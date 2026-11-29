@@ -312,7 +312,7 @@ export async function onRequest({ request, env, params }) {
           if (r) { if (r.qty <= 0) return J({ error: prod.name + ': sorry, this colour and size is out of stock.' }, 409); if (qty > r.qty) return J({ error: prod.name + ': only ' + r.qty + ' left in stock.' }, 409); dec.push({ k: ik(prod.name, col, sz), qty }); }
         }
         total += Number(prod.price || 0) * qty;
-        lines.push(prod.name + ' x' + qty + ' | size ' + cl(it.size, 20) + ' | colour ' + cl(it.color, 20));
+        lines.push(prod.gender === 'beauty' ? prod.name + ' x' + qty : prod.name + ' x' + qty + ' | size ' + cl(it.size, 20) + ' | colour ' + cl(it.color, 20));
         olines.push({ product: prod.name, color: col, size: sz, qty, price: Number(prod.price || 0) });
       }
       const id = 'NV' + Date.now().toString(36).toUpperCase() + rnd(1).toUpperCase();
