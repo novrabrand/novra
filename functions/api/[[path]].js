@@ -159,6 +159,13 @@ export async function onRequest({ request, env, params }) {
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
     if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
     if (p[0] === 'customers' && method === 'GET') return J({ items: JSON.parse((await kv.get('idx:cust')) || '[]') });
+    if (p[0] === 'customers' && p[1] === 'delete' && method === 'POST') {
+      const b = await request.json().catch(() => ({})); const em = cln(b.email, 120).toLowerCase();
+      const raw = await kv.get('u:' + em); if (!raw) return J({ error: 'No such customer' }, 404);
+      const u = JSON.parse(raw); await kv.delete('u:' + em); await kv.delete('ph:' + u.phone);
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]').filter(c => c.email !== em); await kv.put('idx:cust', JSON.stringify(ix));
+      return J({ ok: true });
+    }
     if (p[0] === 'customers' && p[1] === 'password' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const em = cln(b.email, 120).toLowerCase(); const pw = String(b.password || '');
       const raw = await kv.get('u:' + em); if (!raw) return J({ error: 'No such customer' }, 404); if (pw.length < 8) return J({ error: 'Password must be at least 8 characters' }, 400);
