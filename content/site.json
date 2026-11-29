@@ -1,140 +1,140 @@
 {
-  "page_title": "Nøvra",
-  "featured_title": "Featured",
-  "categories_title": "Elevate Your Everyday",
-  "men_label": "MEN",
-  "women_label": "WOMEN",
-  "story_label": "THE STORY",
-  "story_title": "Nøvra is a new kind of shine.",
-  "story_text": "Born from one chrome letter and a simple idea: clothing that looks sharp, feels heavy and stays minimal. Every drop is small, numbered and made to last.",
-  "copyright": "© Nøvra 2026",
-  "footer_sections": [
+ "page_title": "Nøvra",
+ "featured_title": "Featured",
+ "categories_title": "Elevate Your Everyday",
+ "men_label": "MEN",
+ "women_label": "WOMEN",
+ "story_label": "THE STORY",
+ "story_title": "Nøvra is a new kind of shine.",
+ "story_text": "Born from one chrome letter and a simple idea: clothing that looks sharp, feels heavy and stays minimal. Every drop is small, numbered and made to last.",
+ "copyright": "© NOVRA (Nøvra) 2026",
+ "footer_sections": [
+  {
+   "title": "Shop",
+   "links": [
     {
-      "title": "Shop",
-      "links": [
-        {
-          "text": "New Arrivals",
-          "link": "#"
-        },
-        {
-          "text": "Men",
-          "link": "#"
-        },
-        {
-          "text": "Women",
-          "link": "#"
-        },
-        {
-          "text": "Footwear",
-          "link": "#"
-        },
-        {
-          "text": "Accessories",
-          "link": "#"
-        }
-      ]
+     "text": "New Arrivals",
+     "link": "#"
     },
     {
-      "title": "Nøvra",
-      "links": [
-        {
-          "text": "Our Story",
-          "link": "#"
-        },
-        {
-          "text": "Drops",
-          "link": "#"
-        },
-        {
-          "text": "Contact Us",
-          "link": "#"
-        }
-      ]
+     "text": "Men",
+     "link": "#"
     },
     {
-      "title": "Customer Support",
-      "links": [
-        {
-          "text": "Shipping",
-          "link": "#"
-        },
-        {
-          "text": "Returns & Exchange",
-          "link": "#"
-        },
-        {
-          "text": "Track Order",
-          "link": "#"
-        },
-        {
-          "text": "FAQ",
-          "link": "#"
-        }
-      ]
+     "text": "Women",
+     "link": "#"
     },
     {
-      "title": "Account",
-      "links": [
-        {
-          "text": "Login",
-          "link": "#"
-        },
-        {
-          "text": "My Orders",
-          "link": "#"
-        }
-      ]
+     "text": "Footwear",
+     "link": "#"
     },
     {
-      "title": "Legal",
-      "links": [
-        {
-          "text": "Privacy Policy",
-          "link": "#"
-        },
-        {
-          "text": "Terms of Service",
-          "link": "#"
-        },
-        {
-          "text": "Refund Policy",
-          "link": "#"
-        }
-      ]
+     "text": "Accessories",
+     "link": "#"
     }
-  ],
-  "follow_title": "Follow",
-  "follow_text": "Connect with us on our social channels",
-  "socials": [
+   ]
+  },
+  {
+   "title": "Nøvra",
+   "links": [
     {
-      "network": "facebook",
-      "link": "#"
+     "text": "Our Story",
+     "link": "/about"
     },
     {
-      "network": "x",
-      "link": "#"
+     "text": "Drops",
+     "link": "#"
     },
     {
-      "network": "instagram",
-      "link": "#"
-    },
-    {
-      "network": "linkedin",
-      "link": "#"
-    },
-    {
-      "network": "youtube",
-      "link": "#"
+     "text": "Contact Us",
+     "link": "/contact"
     }
-  ],
-  "payment_methods": [
-    "AMEX",
-    "DINERS",
-    "MAESTRO",
-    "MASTERCARD",
-    "RUPAY",
-    "VISA",
-    "UPI"
-  ],
-  "wordmark": "NØVRA"
+   ]
+  },
+  {
+   "title": "Customer Support",
+   "links": [
+    {
+     "text": "Shipping",
+     "link": "/shipping-policy"
+    },
+    {
+     "text": "Returns & Exchange",
+     "link": "/refund-policy"
+    },
+    {
+     "text": "Track Order",
+     "link": "#"
+    },
+    {
+     "text": "FAQ",
+     "link": "#"
+    }
+   ]
+  },
+  {
+   "title": "Account",
+   "links": [
+    {
+     "text": "Login",
+     "link": "#"
+    },
+    {
+     "text": "My Orders",
+     "link": "#"
+    }
+   ]
+  },
+  {
+   "title": "Legal",
+   "links": [
+    {
+     "text": "Privacy Policy",
+     "link": "/privacy"
+    },
+    {
+     "text": "Terms of Service",
+     "link": "/terms"
+    },
+    {
+     "text": "Refund Policy",
+     "link": "/refund-policy"
+    }
+   ]
+  }
+ ],
+ "follow_title": "Follow",
+ "follow_text": "Connect with us on our social channels",
+ "socials": [
+  {
+   "network": "facebook",
+   "link": "#"
+  },
+  {
+   "network": "x",
+   "link": "#"
+  },
+  {
+   "network": "instagram",
+   "link": "#"
+  },
+  {
+   "network": "linkedin",
+   "link": "#"
+  },
+  {
+   "network": "youtube",
+   "link": "#"
+  }
+ ],
+ "payment_methods": [
+  "AMEX",
+  "DINERS",
+  "MAESTRO",
+  "MASTERCARD",
+  "RUPAY",
+  "VISA",
+  "UPI"
+ ],
+ "wordmark": "NØVRA"
 }
