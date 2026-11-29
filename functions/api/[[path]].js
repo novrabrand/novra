@@ -6,6 +6,34 @@ const PRIV = ['orders', 'coupons', 'settings'];
 const NAMES = PUB.concat(PRIV);
 const DEF = { orders: { items: [] }, coupons: { items: [] }, settings: { store_name: 'Nøvra', email: '', phone: '', whatsapp: '', address: '', currency: 'Rs' } };
 const enc = new TextEncoder();
+// ---- D1 (SQL) for inventory: atomic stock changes. CHECK(qty>=0) makes an oversell fail the whole batch. ----
+const SCHEMA = [
+  'CREATE TABLE IF NOT EXISTS inv(k TEXT PRIMARY KEY, product TEXT, colour TEXT, size TEXT, qty INTEGER NOT NULL CHECK(qty>=0), damaged INTEGER NOT NULL DEFAULT 0 CHECK(damaged>=0), updated TEXT)',
+  'CREATE TABLE IF NOT EXISTS inv_log(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, k TEXT, product TEXT, colour TEXT, size TEXT, delta INTEGER, bal INTEGER, kind TEXT, ref TEXT, note TEXT, who TEXT)',
+  'CREATE TABLE IF NOT EXISTS notif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, type TEXT, text TEXT, ref TEXT, seen INTEGER DEFAULT 0)'
+];
+let dbReady = false;
+const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); dbReady = true; } return env.DB; };
+const nowS = () => new Date(Date.now() + 19800000).toISOString().slice(0, 16).replace('T', ' ');
+const ik = (p, c, s) => p + '\u0001' + c + '\u0001' + s;
+const logSt = (db, k, delta, kind, ref, note, who) => db.prepare("INSERT INTO inv_log(ts,k,product,colour,size,delta,bal,kind,ref,note,who) SELECT ?1,k,product,colour,size,?3,qty,?4,?5,?6,?7 FROM inv WHERE k=?2").bind(nowS(), k, delta, kind, ref || '', note || '', who || '');
+const notify = async (db, type, text, ref) => { try { await db.prepare('INSERT INTO notif(ts,type,text,ref) VALUES(?1,?2,?3,?4)').bind(nowS(), type, text, ref || '').run(); } catch (e) {} };
+const stockAlerts = async (db, kv, keys) => {
+  let th = 5; try { const s = JSON.parse((await kv.get('c:settings')) || '{}'); if (Number(s.low_stock) > 0) th = Number(s.low_stock); } catch (e) {}
+  for (const k of keys) { const r = await db.prepare('SELECT product,colour,size,qty FROM inv WHERE k=?1').bind(k).first(); if (!r) continue; const nm = r.product + ' (' + r.colour + ', ' + r.size + ')';
+    if (r.qty === 0) await notify(db, 'out', nm + ' is out of stock', k); else if (r.qty <= th) await notify(db, 'low', nm + ': only ' + r.qty + ' left', k); }
+};
+const esc2 = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const invoiceHtml = (o, st) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${esc2(o.id)}</title><style>body{font:15px/1.5 Helvetica,Arial,sans-serif;color:#111;max-width:760px;margin:30px auto;padding:0 20px}h1{font-weight:300;letter-spacing:.2em;margin:0}table{width:100%;border-collapse:collapse;margin:18px 0}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right}.m{color:#666;font-size:13px}button{padding:10px 18px;background:#111;color:#fff;border:0;border-radius:8px;margin-bottom:16px;cursor:pointer}@media print{button{display:none}}</style><button onclick="print()">Print / Save as PDF</button><h1>N\u00d8VRA</h1><p class="m">${esc2(st.store_name || 'N\u00f8vra')}${st.address ? '<br>' + esc2(st.address) : ''}${st.phone ? '<br>' + esc2(st.phone) : ''}${st.gstin ? '<br>GSTIN ' + esc2(st.gstin) : ''}</p><h2>Invoice ${esc2(o.id)}</h2><p>Date: ${esc2(o.date)}<br>Status: ${esc2(o.status)}<br>Payment: ${esc2(o.payment)}${o.tracking ? '<br>Tracking: ' + esc2(o.courier || '') + ' ' + esc2(o.tracking) : ''}</p><p><b>Bill to / Ship to</b><br>${esc2(o.customer)}<br>${esc2(o.address).replace(/\n/g, '<br>')}</p><table><tr><th>Item</th><th>Size / colour</th><th class="r">Qty</th><th class="r">Price</th></tr>${(o.lines && o.lines.length ? o.lines : String(o.items || '').split('\n').map(x => ({ product: x, qty: '', price: '' }))).map(l => `<tr><td>${esc2(l.product)}</td><td>${esc2(l.size || '')} ${esc2(l.color || '')}</td><td class="r">${esc2(l.qty)}</td><td class="r">${l.price !== '' ? 'Rs ' + l.price * l.qty : ''}</td></tr>`).join('')}${Number(o.shipping) ? `<tr><td colspan="3" class="r">Shipping</td><td class="r">Rs ${Number(o.shipping)}</td></tr>` : ''}<tr><td colspan="3" class="r"><b>Total</b></td><td class="r"><b>Rs ${Number(o.total || 0) + Number(o.shipping || 0)}</b></td></tr></table>${/^DEMO/.test(o.payment || '') ? '<p class="m"><b>DEMO order.</b> No real payment was made. This is not a tax invoice.</p>' : '<p class="m">Thank you for shopping with us.</p>'}`;
+const seedFrom = async (db, products) => { const st = [];
+  for (const x of products || []) for (const [key, val] of Object.entries(x.stock || {})) { if (val === '' || val === null || val === undefined || isNaN(Number(val))) continue; const [c, s] = key.split('|'); const k = ik(x.name, c, s || '');
+    st.push(db.prepare('INSERT OR IGNORE INTO inv(k,product,colour,size,qty,updated) VALUES(?1,?2,?3,?4,?5,?6)').bind(k, x.name, c, s || '', Math.max(0, parseInt(val) || 0), nowS()));
+    st.push(db.prepare("INSERT INTO inv_log(ts,k,product,colour,size,delta,bal,kind,ref,note,who) SELECT ?1,k,product,colour,size,qty,qty,'opening','','Opening stock','admin' FROM inv WHERE k=?2 AND NOT EXISTS (SELECT 1 FROM inv_log WHERE k=?2)").bind(nowS(), k)); }
+  if (st.length) await db.batch(st); };
+let seeded = false;
+const ensureSeed = async (db, kv) => { if (seeded) return; const raw = await kv.get('c:products'); if (raw) { const pr = JSON.parse(raw); if ((pr.products || []).some(x => x.stock && Object.keys(x.stock).length)) { await seedFrom(db, pr.products); for (const x of pr.products) delete x.stock; await kv.put('c:products', JSON.stringify(pr)); } } seeded = true; };
+const restock = async (db, lines, ref, kind, note) => { const st = []; for (const l of lines) { const k = ik(l.product, l.color, l.size); st.push(db.prepare('UPDATE inv SET qty=qty+?2, updated=?3 WHERE k=?1').bind(k, l.qty, nowS())); st.push(logSt(db, k, l.qty, kind, ref, note, 'admin')); } if (st.length) await db.batch(st); };
+
 const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h } });
 
 async function hmac(key, msg) {
@@ -61,6 +89,16 @@ export async function onRequest({ request, env, params }) {
     // public: content
     if (p[0] === 'c' && method === 'GET' && PUB.includes(p[1])) {
       let v = kv ? await kv.get('c:' + p[1]) : null;
+      if (p[1] === 'products') {
+        const db = await getDb(env);
+        if (db) { try {
+          await ensureSeed(db, kv); v = await kv.get('c:products');
+          if (!v) { const r0 = await env.ASSETS.fetch(new URL('/content/products.json', request.url)); v = await r0.text(); }
+          const pr = JSON.parse(v); const rows = (await db.prepare('SELECT product,colour,size,qty FROM inv').all()).results || [];
+          for (const x of pr.products || []) { x.stock = x.stock || {}; for (const r of rows) if (r.product === x.name) x.stock[r.colour + '|' + r.size] = r.qty; }
+          v = JSON.stringify(pr);
+        } catch (e) {} }
+      }
       if (v) return new Response(v, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
       const r = await env.ASSETS.fetch(new URL('/content/' + p[1] + '.json', request.url));
       return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -97,6 +135,7 @@ export async function onRequest({ request, env, params }) {
         await kv.put('u:' + email, JSON.stringify(u)); await kv.put('ph:' + ph, email);
         const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); ix.unshift({ id: u.id, name, email, phone: ph, created: u.created });
         await kv.put('idx:cust', JSON.stringify(ix.slice(0, 5000)));
+        { const db = await getDb(env); if (db) await notify(db, 'customer', 'New customer: ' + name + ' (' + ph + ')', u.id); }
         return J({ user: pubU(u) }, 200, await sess(u));
       }
       if (act === 'otp' && method === 'POST') {
@@ -144,9 +183,14 @@ export async function onRequest({ request, env, params }) {
       if (act === 'wishlist' && method === 'PUT') {
         const b = await request.json().catch(() => ({})); u.wish = (Array.isArray(b.wish) ? b.wish : []).slice(0, 100).map(x => cln(x, 120)); await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
       }
+      if (act === 'invoice' && method === 'GET') {
+        const id = new URL(request.url).searchParams.get('id') || ''; const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === id && (x.cid === u.id || (x.email && x.email === u.email)));
+        if (!o) return new Response('Not found', { status: 404 }); const st = JSON.parse((await kv.get('c:settings')) || '{}');
+        return new Response(invoiceHtml(o, st), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+      }
       if (act === 'orders' && method === 'GET') {
         const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}');
-        return J({ orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).slice(0, 30).map(o => ({ id: o.id, date: o.date, items: o.items, total: o.total, status: o.status, payment: o.payment })) });
+        return J({ orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).slice(0, 30).map(o => ({ id: o.id, date: o.date, items: o.items, total: o.total, shipping: o.shipping, status: o.status, payment: o.payment, courier: o.courier, tracking: o.tracking, tracking_url: o.tracking_url, history: o.history })) });
       }
       return J({ error: 'Not found' }, 404);
     }
@@ -163,30 +207,39 @@ export async function onRequest({ request, env, params }) {
       const pay = PAYNAME[b.pay] ? b.pay : 'cod'; const cod = pay === 'cod';
       if (!cod && (PAYMENT_MODE !== 'demo' || b.demo !== 'success')) return J({ error: 'Payment was not completed' }, 402);
       const list = (Array.isArray(b.items) && b.items.length ? b.items : [{ product: b.product, color: b.color, size: b.size, qty: b.qty }]).slice(0, 10);
+      const idem = cl(b.idem, 60);
+      if (idem) { const prev = await kv.get('idem:' + idem); if (prev) return J(JSON.parse(prev)); }
+      const db = await getDb(env); if (db) await ensureSeed(db, kv);
       const pv = await kv.get('c:products'); const pr = pv ? JSON.parse(pv) : null;
-      let total = 0, stockChanged = false; const lines = [];
+      let total = 0; const lines = [], olines = [], dec = [];
       for (const it of list) {
         const prod = pr && (pr.products || []).find(x => x.name === it.product && x.active !== false);
         if (!prod) return J({ error: 'Product not found' }, 404);
         const qty = Math.max(1, Math.min(10, parseInt(it.qty) || 1));
-        const sk = String(it.color || '') + '|' + String(it.size || '');
-        if (prod.stock && prod.stock[sk] !== undefined && prod.stock[sk] !== '' && prod.stock[sk] !== null) {
-          const left = Number(prod.stock[sk]) || 0;
-          if (left <= 0) return J({ error: prod.name + ': sorry, this colour and size is out of stock.' }, 409);
-          if (qty > left) return J({ error: prod.name + ': only ' + left + ' left in stock.' }, 409);
-          prod.stock[sk] = left - qty; stockChanged = true;
+        const col = String(it.color || ''), sz = String(it.size || '');
+        if (db) {
+          const r = await db.prepare('SELECT qty FROM inv WHERE k=?1').bind(ik(prod.name, col, sz)).first();
+          if (r) { if (r.qty <= 0) return J({ error: prod.name + ': sorry, this colour and size is out of stock.' }, 409); if (qty > r.qty) return J({ error: prod.name + ': only ' + r.qty + ' left in stock.' }, 409); dec.push({ k: ik(prod.name, col, sz), qty }); }
         }
         total += Number(prod.price || 0) * qty;
         lines.push(prod.name + ' x' + qty + ' | size ' + cl(it.size, 20) + ' | colour ' + cl(it.color, 20));
+        olines.push({ product: prod.name, color: col, size: sz, qty, price: Number(prod.price || 0) });
       }
-      if (stockChanged) await kv.put('c:products', JSON.stringify(pr));
+      const id = 'NV' + Date.now().toString(36).toUpperCase() + rnd(1).toUpperCase();
+      if (db && dec.length) {
+        // reservation: stock is taken atomically at order time. CHECK(qty>=0) aborts the whole batch if anyone else took the last unit.
+        const st = []; for (const d of dec) { st.push(db.prepare('UPDATE inv SET qty=qty-?2, updated=?3 WHERE k=?1').bind(d.k, d.qty, nowS())); st.push(logSt(db, d.k, -d.qty, 'order', id, 'Customer order', cu.id)); }
+        try { await db.batch(st); } catch (e) { return J({ error: 'Sorry, someone just bought the last unit. Please check the stock and try again.' }, 409); }
+      }
       const ov = await kv.get('c:orders'); const od = ov ? JSON.parse(ov) : { items: [] };
       od.items = od.items || [];
       if (od.items.length > 3000) return J({ error: 'Try later' }, 429);
-      const id = 'NV' + Date.now().toString(36).toUpperCase();
-      od.items.unshift({ id, customer: name, phone, email: String(cu.email).endsWith(NOMAIL) ? '' : cu.email, cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
-      await kv.put('c:orders', JSON.stringify(od));
-      return J({ ok: true, id, total, pay, demo: !cod, address: fmtAd(ad) });
+      od.items.unshift({ id, lines: olines, history: [{ ts: nowS(), status: 'New' }], shipping: 0, customer: name, phone, email: String(cu.email).endsWith(NOMAIL) ? '' : cu.email, cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+      try { await kv.put('c:orders', JSON.stringify(od)); } catch (e) { if (db && dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
+      const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad) };
+      if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
+      if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'COD' : 'DEMO payment') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
+      return J(out);
     }
     if (p[0] === 'login' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
@@ -221,9 +274,49 @@ export async function onRequest({ request, env, params }) {
     if (p[0] === 'c' && method === 'PUT' && NAMES.includes(p[1])) {
       const t = await request.text();
       if (t.length > 900000) return J({ error: 'Too big' }, 413);
-      JSON.parse(t);
-      await kv.put('c:' + p[1], t);
+      const parsed = JSON.parse(t);
+      if (p[1] === 'orders') {
+        // keep orders placed in the last 3 minutes that a stale admin page does not know about; track status history and cancellations
+        const cur = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const inc = parsed.items || [], seen = new Set(inc.map(o => o.id)); const db = await getDb(env);
+        for (const o of cur.items || []) { if (!seen.has(o.id) && o.id && Date.now() - parseInt(String(o.id).slice(2, 10), 36) < 180000) inc.push(o); }
+        const old = {}; for (const o of cur.items || []) old[o.id] = o;
+        for (const o of inc) { const prev = old[o.id]; o.history = Array.isArray(o.history) ? o.history : []; if (prev && prev.history && (!o.history.length)) o.history = prev.history;
+          if (!o.history.length) o.history.push({ ts: o.date || nowS(), status: prev ? prev.status : (o.status || 'New') });
+          if (prev && prev.status !== o.status) { o.history.push({ ts: nowS(), status: o.status, by: 'admin' });
+            if (o.status === 'Cancelled' && !o.restocked && Array.isArray(o.lines) && db) { try { await restock(db, o.lines, o.id, 'cancel', 'Order cancelled'); o.restocked = true; } catch (e) {} } } }
+        inc.sort((a, b) => (parseInt(String(b.id).slice(2, 10), 36) || 0) - (parseInt(String(a.id).slice(2, 10), 36) || 0)); parsed.items = inc;
+        await kv.put('c:orders', JSON.stringify(parsed)); return J({ ok: true });
+      }
+      if (p[1] === 'products') { const db = await getDb(env); if (db) { try { await seedFrom(db, parsed.products); for (const x of parsed.products || []) delete x.stock; } catch (e) {} } }
+      await kv.put('c:' + p[1], JSON.stringify(parsed));
       return J({ ok: true });
+    }
+    if (p[0] === 'invoice' && method === 'GET') {
+      const id = new URL(request.url).searchParams.get('id') || ''; const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === id);
+      if (!o) return new Response('Not found', { status: 404 }); return new Response(invoiceHtml(o, JSON.parse((await kv.get('c:settings')) || '{}')), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+    }
+    if (p[0] === 'inventory') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500); await ensureSeed(db, kv);
+      if (method === 'GET') { const rows = (await db.prepare('SELECT k,product,colour,size,qty,damaged,updated FROM inv').all()).results || []; const log = (await db.prepare('SELECT ts,product,colour,size,delta,bal,kind,ref,note,who FROM inv_log ORDER BY id DESC LIMIT 150').all()).results || [];
+        return J({ rows, log }); }
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({})); const cl2 = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+        const product = cl2(b.product, 120), colour = cl2(b.colour, 20), size = cl2(b.size, 20), k = ik(product, colour, size), mode = b.mode, note = cl2(b.note, 200), val = Math.max(0, Math.min(100000, parseInt(b.value) || 0));
+        const pv = JSON.parse((await kv.get('c:products')) || '{"products":[]}'); if (!(pv.products || []).some(x => x.name === product)) return J({ error: 'Unknown product' }, 400);
+        const cur = await db.prepare('SELECT qty,damaged FROM inv WHERE k=?1').bind(k).first();
+        if (mode === 'unlimited') { await db.batch([logSt(db, k, 0, 'unlimited', '', 'Stock tracking turned off', 'admin'), db.prepare('DELETE FROM inv WHERE k=?1').bind(k)]); return J({ ok: true }); }
+        if (mode === 'set') { if (cur) { await db.batch([db.prepare('UPDATE inv SET qty=?2, updated=?3 WHERE k=?1').bind(k, val, nowS()), logSt(db, k, val - cur.qty, 'adjust', '', note || 'Manual set', 'admin')]); } else { await db.batch([db.prepare('INSERT INTO inv(k,product,colour,size,qty,updated) VALUES(?1,?2,?3,?4,?5,?6)').bind(k, product, colour, size, val, nowS()), logSt(db, k, val, 'opening', '', note || 'Tracking started', 'admin')]); } await stockAlerts(db, kv, [k]); return J({ ok: true }); }
+        if (!cur) return J({ error: 'Stock is not tracked for this item. Set a number first.' }, 400);
+        if (mode === 'add') { await db.batch([db.prepare('UPDATE inv SET qty=qty+?2, updated=?3 WHERE k=?1').bind(k, val, nowS()), logSt(db, k, val, 'adjust', '', note || 'Stock added', 'admin')]); return J({ ok: true }); }
+        if (mode === 'damage') { if (val > cur.qty) return J({ error: 'Only ' + cur.qty + ' in stock' }, 400); await db.batch([db.prepare('UPDATE inv SET qty=qty-?2, damaged=damaged+?2, updated=?3 WHERE k=?1').bind(k, val, nowS()), logSt(db, k, -val, 'damaged', '', note || 'Marked damaged', 'admin')]); await stockAlerts(db, kv, [k]); return J({ ok: true }); }
+        if (mode === 'undamage') { if (val > cur.damaged) return J({ error: 'Only ' + cur.damaged + ' damaged' }, 400); await db.batch([db.prepare('UPDATE inv SET qty=qty+?2, damaged=damaged-?2, updated=?3 WHERE k=?1').bind(k, val, nowS()), logSt(db, k, val, 'restored', '', note || 'Damaged unit passed inspection', 'admin')]); return J({ ok: true }); }
+        return J({ error: 'Bad request' }, 400);
+      }
+    }
+    if (p[0] === 'notifications') {
+      const db = await getDb(env); if (!db) return J({ items: [], unseen: 0 });
+      if (method === 'POST') { await db.prepare('UPDATE notif SET seen=1').run(); return J({ ok: true }); }
+      const items = (await db.prepare('SELECT id,ts,type,text,ref,seen FROM notif ORDER BY id DESC LIMIT 100').all()).results || []; return J({ items, unseen: items.filter(x => !x.seen).length });
     }
     if (p[0] === 'img' && method === 'POST') {
       const type = request.headers.get('content-type') || 'image/jpeg';
