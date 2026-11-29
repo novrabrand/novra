@@ -415,6 +415,7 @@ export async function onRequest({ request, env, params }) {
       const pay = PAYNAME[b.pay] ? b.pay : 'cod'; const cod = pay === 'cod'; const idem0 = String(b.idem == null ? '' : b.idem).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
       const online = pay === 'online' || pay === 'cod30'; const adv = pay === 'cod30';
       if (online && idem0) { const pi = await kv.get('ppi:' + idem0); if (pi) { const pr0 = await kv.get('pp:' + pi); if (pr0) { const q = JSON.parse(pr0); return J({ ok: true, awaiting: true, id: pi, total: q.rec.total, pay: q.rec.pay_code, demo: !q.rec.live_payment, session: q.session, mode: q.rec.live_payment ? 'production' : 'sandbox', advance: q.rec.advance_paid || 0, cod_due: q.rec.cod_due || 0 }); } } }
+      if (cod) return J({ error: 'Cash on Delivery now needs a 30% advance. Please choose that option.' }, 400);
       if (!cod && !online) return J({ error: 'Payment was not completed' }, 402);
       if (adv && b.policy !== true) return J({ error: 'Please accept the Cancellation and Refund Policy to continue.' }, 400);
       if (online) { await sweepPP(env, kv); if (!(await cfCfg(env, kv))) return J({ error: 'Online payment is not available right now. Please use Cash on Delivery.' }, 503); }
