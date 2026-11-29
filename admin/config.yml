@@ -89,11 +89,33 @@ collections:
           - {label: Story small label, name: story_label, widget: string}
           - {label: Story title, name: story_title, widget: string}
           - {label: Story text, name: story_text, widget: text}
-          - label: Footer links
-            name: footer_links
+          - label: Footer sections (collapsible)
+            name: footer_sections
             widget: list
-            summary: "{{fields.text}}"
+            label_singular: section
+            summary: "{{fields.title}}"
             fields:
-              - {label: Text, name: text, widget: string}
-              - {label: Link, name: link, widget: string, default: "#"}
+              - {label: Section title, name: title, widget: string}
+              - label: Links
+                name: links
+                widget: list
+                summary: "{{fields.text}}"
+                fields:
+                  - {label: Text, name: text, widget: string}
+                  - {label: Link, name: link, widget: string, default: "#"}
+          - {label: Follow heading, name: follow_title, widget: string}
+          - {label: Follow text, name: follow_text, widget: string}
+          - label: Social icons
+            name: socials
+            widget: list
+            label_singular: icon
+            summary: "{{fields.network}}"
+            fields:
+              - {label: Network, name: network, widget: select, options: [facebook, x, instagram, linkedin, youtube, whatsapp]}
+              - {label: Link (profile URL), name: link, widget: string, default: "#"}
           - {label: Copyright line, name: copyright, widget: string}
+          - label: Payment methods shown
+            name: payment_methods
+            widget: list
+            field: {label: Name, name: name, widget: string}
+          - {label: Big wordmark at bottom, name: wordmark, widget: string}
