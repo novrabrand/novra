@@ -291,11 +291,11 @@ box.innerHTML='';const lowT=Number((D.settings&&D.settings.low_stock)||5);
 let low=0,out=0,val=0;const rowsEl=[];
 P().forEach(p=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']);const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';const sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean):(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);
 const pn=$('div',{className:'panel',style:'margin-bottom:12px'},$('h3',{textContent:p.name+(p.active===false?' (hidden)':'')}));
-const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Colour</th><th>Size</th><th>In stock</th><th>Damaged</th><th></th></tr></thead>';const tb=$('tbody');
+const t=$('table',{className:'tbl'});const bty=p.gender=='beauty';t.innerHTML='<thead><tr>'+(bty?'<th></th><th></th>':'<th>Colour</th><th>Size</th>')+'<th>In stock</th><th>Damaged</th><th></th></tr></thead>';const tb=$('tbody');
 cols.forEach(c=>sz.forEach(s=>{const r=map[p.name+'\u0001'+c+'\u0001'+s];if(r){if(r.qty==0)out++;else if(r.qty<=lowT)low++;val+=r.qty*(Number(p.price)||0)}
 const tr=$('tr');const td=()=>{const x=$('td');tr.append(x);return x};
-const a=td();a.append($('span',{style:'display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #ccc;vertical-align:middle;background:'+c}));
-td().textContent=s;const q=td();q.innerHTML=r?'<b style="color:'+(r.qty==0?'#b00020':r.qty<=lowT?'#b45309':'#111')+'">'+r.qty+'</b>'+(r.qty==0?' sold out':r.qty<=lowT?' low':''):'<span class="hint">Unlimited</span>';
+const a=td();if(!bty)a.append($('span',{style:'display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #ccc;vertical-align:middle;background:'+c}));
+td().textContent=bty?'':s;const q=td();q.innerHTML=r?'<b style="color:'+(r.qty==0?'#b00020':r.qty<=lowT?'#b45309':'#111')+'">'+r.qty+'</b>'+(r.qty==0?' sold out':r.qty<=lowT?' low':''):'<span class="hint">Unlimited</span>';
 td().textContent=r&&r.damaged?r.damaged:'';const ac=td();
 const call=async(mode,label)=>{const v=prompt(label+(mode=='set'?' (new stock number)':' (how many?)'));if(v===null||v==='')return;const note=mode=='set'||mode=='add'?'':prompt('Note (optional)')||'';try{await api('POST','../api/inventory',JSON.stringify({product:p.name,colour:c,size:s,mode,value:v,note}));toast('Stock updated');load()}catch(e){toast(e.message,true)}};
 const b=(txt,fn)=>ac.append($('button',{className:'btn s',type:'button',style:'margin:2px;width:auto;padding:6px 10px',textContent:txt,on:{click:fn}}));
