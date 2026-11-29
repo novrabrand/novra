@@ -93,6 +93,7 @@ header{mix-blend-mode:normal;position:relative;top:auto;background:#000 radial-g
 .drop .dt{position:relative;z-index:2;max-width:55%}.drop .de{font-size:clamp(20px,5vw,44px);font-weight:700;letter-spacing:.04em;margin-bottom:8px}.drop p{font-size:clamp(12px,2vw,18px);margin-bottom:16px;color:#ddd}
 .drop a{display:inline-block;background:#fff;color:#000;border-radius:40px;padding:12px 22px;font-weight:700;font-size:14px;text-decoration:none}
 .drop img{position:absolute;right:0;top:0;height:100%;width:58%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
+footer .fpay img{height:44px;border-radius:10px;display:block}
 </style></head><body>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
@@ -136,7 +137,7 @@ fsec.innerHTML=(S.footer_sections||[]).map(s=>`<details><summary>${esc(s.title)}
 if(innerWidth>=900)fsec.querySelectorAll('details').forEach(d=>d.open=true);
 fh.textContent=S.follow_title||'';fp.textContent=S.follow_text||'';
 soc.innerHTML=(S.socials||[]).map(s=>`<a href="${esc(s.link||'#')}" aria-label="${esc(s.network)}"><svg viewBox="0 0 24 24">${IC[s.network]||''}</svg></a>`).join('');
-fc.textContent=S.copyright||'';fpay.innerHTML=(S.payment_methods||[]).map(p=>`<span>${esc(p)}</span>`).join('');fm.textContent=S.wordmark||'NØVRA';
+fc.textContent=S.copyright||'';const PI={mastercard:1,rupay:1,visa:1,upi:1};fpay.innerHTML=(S.payment_methods||[]).map(p=>{const k=String(p).toLowerCase().replace(/[^a-z]/g,'');return PI[k]?`<img src="/images/pay/${k}.jpg" alt="${esc(p)}">`:`<span>${esc(p)}</span>`}).join('');fm.textContent=S.wordmark||'NØVRA';
 const tb=document.querySelectorAll('.tabs button');tb[0].textContent=S.men_label||'MEN';tb[1].textContent=S.women_label||'WOMEN';
 const slides=document.getElementById('slides'),dots=document.getElementById('dots');
 slides.innerHTML=(H.slides||[]).map((s,i)=>`<div class="sl ${s.theme=='black'?'s2':'s1'}">${s.big_text?`<div class="eb">${esc(s.big_text)}</div>`:''}<h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p><div>${(s.buttons||[]).slice(0,1).map(b=>`<a class="pill" href="${esc(b.link||'#')}">${esc(b.text)} &rarr;</a>`).join('')}</div>${s.image?`<img class="ph" src="${esc(s.image)}" alt="">`:''}</div>`).join('');
