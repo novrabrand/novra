@@ -253,7 +253,7 @@ export async function onRequest({ request, env, params }) {
       const cl = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
       if (b.website) return J({ ok: true });
       const ad = cleanAd(b.addr || {});
-      if (ad.name.length < 2 || ad.phone.replace(/\D/g, '').length < 10 || ad.pin.length !== 6 || !ad.house || !ad.street || !ad.area || !ad.city || !ad.state) return J({ error: 'Please fill the full delivery address' }, 400);
+      if (ad.name.length < 2 || ad.phone.replace(/\D/g, '').length < 10 || ad.pin.length !== 6 || !ad.house || !ad.street || !ad.city || !ad.state) return J({ error: 'Please fill the full delivery address' }, 400);
       const name = ad.name, phone = ad.phone;
       const pay = PAYNAME[b.pay] ? b.pay : 'cod'; const cod = pay === 'cod';
       if (!cod && (PAYMENT_MODE !== 'demo' || b.demo !== 'success')) return J({ error: 'Payment was not completed' }, 402);
