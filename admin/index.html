@@ -129,7 +129,7 @@ const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['pro
 const KEYS=['site','hero','categories','products','marketing','orders','coupons','settings'];
 S.products.fields.push({t:'bool',k:'active',l:'Status'});
 S.coupons={fields:[{t:'text',k:'code',l:'Coupon code (e.g. NOVRA10)'},{t:'select',k:'type',l:'Type',o:[['percent','Percent off'],['flat','Flat Rs off']]},{t:'num',k:'value',l:'Value'},{t:'num',k:'min_order',l:'Minimum order (Rs, 0 for none)'},{t:'text',k:'expires',l:'Expiry date (optional, YYYY-MM-DD)'},{t:'bool',k:'active',l:'Status'}]};
-S.orders={fields:[{t:'text',k:'customer',l:'Customer name'},{t:'text',k:'phone',l:'Phone'},{t:'text',k:'email',l:'Email'},{t:'area',k:'items',l:'Items'},{t:'num',k:'total',l:'Total (Rs)'},{t:'text',k:'payment',l:'Payment (Cashfree, COD...)'},{t:'select',k:'status',l:'Status',o:['New','Paid','Shipped','Delivered','Cancelled'].map(x=>[x,x])},{t:'text',k:'date',l:'Date'}]};
+S.orders={fields:[{t:'text',k:'customer',l:'Customer name'},{t:'text',k:'phone',l:'Phone'},{t:'text',k:'email',l:'Email'},{t:'area',k:'items',l:'Items'},{t:'num',k:'total',l:'Total (Rs)'},{t:'text',k:'payment',l:'Payment (Cashfree, COD...)'},{t:'select',k:'status',l:'Status',o:['New','Paid','Shipped','Delivered','Cancelled'].map(x=>[x,x])},{t:'text',k:'date',l:'Date'},{t:'text',k:'id',l:'Order ID'}]};
 const R=document.getElementById('app');
 let hist=[],page='dashboard',pq='',sortBy='',tabSite='Headings';
 const toast=(t,bad)=>{const e=$('div',{className:'toast'+(bad?' bad':'')},$('i',{textContent:bad?'!':'✓'}),$('span',{textContent:t}));document.body.append(e);setTimeout(()=>e.remove(),3200)};
