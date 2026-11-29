@@ -102,6 +102,26 @@ header svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.65))}
 header img{mix-blend-mode:normal;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
 .hero::before{content:"";position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(rgba(0,0,0,.42),transparent);z-index:2;pointer-events:none}
 .sl{padding-top:56px;min-height:340px}
+
+#pd{position:fixed;inset:0;background:#fff;z-index:80;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+#pd.on{display:block}
+#pd .pb{position:fixed;top:12px;left:12px;z-index:82;width:44px;height:44px;border-radius:50%;border:0;background:#111;color:#fff;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 2px 10px #0004}
+#pd .pw{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:0}
+#pd .pg{background:#f3f3f4;position:relative}
+#pd .pm{aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#pd .pm img{width:100%;height:100%;object-fit:cover}#pd .pm svg{width:70%}
+#pd .th{display:flex;gap:8px;padding:10px;overflow-x:auto}#pd .th img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid transparent;cursor:pointer}#pd .th img.on{border-color:#111}
+#pd .pi{padding:22px 20px 40px}
+#pd .pi small{color:#777;font-weight:700;letter-spacing:.06em;font-size:12px}
+#pd h1{font-size:26px;margin:6px 0 8px}#pd .rt{font-size:15px;color:#444}#pd .pp{font-size:28px;font-weight:700;margin:14px 0}
+#pd .ds{color:#555;line-height:1.6;margin-bottom:18px}
+#pd h5{font-size:13px;letter-spacing:.06em;margin:16px 0 8px}
+#pd .cl{display:flex;gap:10px}#pd .cl span{width:34px;height:34px;border-radius:50%;border:1px solid #ccc;cursor:pointer}#pd .cl span.on{outline:2px solid #111;outline-offset:2px}
+#pd .sz{display:flex;gap:8px;flex-wrap:wrap}#pd .sz b{min-width:48px;text-align:center;padding:12px 8px;border:1.5px solid #ccc;border-radius:10px;cursor:pointer;font-size:14px}#pd .sz b.on{background:#111;color:#fff;border-color:#111}
+#pd .ab{margin-top:26px;width:100%;background:#111;color:#fff;border:0;border-radius:40px;padding:18px;font-size:17px;font-weight:700;cursor:pointer}
+#pd .msg{margin-top:10px;font-size:14px;color:#1a7f37;min-height:18px}
+@media(min-width:900px){#pd .pw{grid-template-columns:1.1fr 1fr;padding-top:20px}#pd .pi{padding:50px 30px}}
+.pgrid .pc{cursor:pointer}
 </style></head><body>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
@@ -118,6 +138,7 @@ header img{mix-blend-mode:normal;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
 <div class="ctl" id="cctl"><span class="n">1 / 4</span><a>‹</a><div class="bar"><span></span></div><a>›</a></div></div>
 <div class="story"><div id="sl" style="letter-spacing:.3em;font-size:12px;color:#777"></div><h3 id="st"></h3><p id="sp"></p></div>
 <footer><div class="fw"><img class="flogo" src="logo.jpg" alt="Nøvra"><div class="fsec" id="fsec"></div><div class="hr"></div><div class="fol"><h4 id="fh"></h4><p id="fp"></p><div class="soc" id="soc"></div></div><div class="hr"></div><div class="fcopy" id="fc"></div><div class="fpay" id="fpay"></div></div><div class="fmark" id="fm"></div></footer>
+<div id="pd"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div></div></div>
 <script>
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
@@ -172,6 +193,25 @@ let showAll=false;const prod=document.getElementById('prod'),pu=()=>{};wire(cats
 function render(g){prod.innerHTML=(showAll?D[g]:D[g].slice(0,4)).map((p,i)=>{const cols=p.colors&&p.colors.length?p.colors:['#111'];
 return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}<i>♡</i>${p.badge?`<em class="sold">${esc(p.badge)}</em>`:''}</div><small>${esc(((g=='w'?"WOMEN'S ":"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span><span>★ ${esc(p.rating)}</span></div><div class="pr">₹ ${Number(p.price||0).toLocaleString('en-IN')}.00</div><div class="sw">${cols.map(c=>`<span data-c="${esc(c)}" style="background:${esc(c)}"></span>`).join('')}<u>+</u></div></div>`}).join('');
 prod.querySelectorAll('.sw span').forEach(sp=>sp.onclick=()=>{const card=sp.closest('.pc'),p=D[card.dataset.g][card.dataset.i];const sv=card.querySelector('.im svg');if(sv)sv.outerHTML=art(p.art||'tee',sp.dataset.c)})}
+
+const pd=document.getElementById('pd');let pdOpen=false;
+function openP(g,i){const p=D[g][i];if(!p)return;const cols=p.colors&&p.colors.length?p.colors:['#111'];let col=cols[0];
+const ph=[p.image].concat((p.photos||[]).map(x=>x&&x.image)).filter(Boolean);
+const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';const sizes=(p.sizes&&p.sizes.length)?p.sizes:(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);let sz=sizes[0];
+const m=document.getElementById('pdm'),t=document.getElementById('pdt'),inf=document.getElementById('pdi');
+const show=k=>{m.innerHTML=k=='art'?art(p.art||'tee',col,1):`<img src="${esc(k)}" alt="${esc(p.name)}">`;t.querySelectorAll('img').forEach(x=>x.classList.toggle('on',x.dataset.k==k))};
+t.innerHTML=ph.length>1?ph.map(u=>`<img data-k="${esc(u)}" src="${esc(u)}" alt="">`).join(''):'';t.querySelectorAll('img').forEach(x=>x.onclick=()=>show(x.dataset.k));
+show(ph[0]||'art');
+const dsc=p.description||'Heavy fabric, clean fit and a small N mark. Made in small batches by N\u00f8vra.';
+inf.innerHTML=`<small>${esc(((g=='w'?"WOMEN'S ":"MEN'S ")+(p.category||'')).toUpperCase())}</small><h1>${esc(p.name)}</h1><div class="rt">\u2605 ${esc(p.rating)}</div><div class="pp">\u20b9 ${Number(p.price||0).toLocaleString('en-IN')}.00</div><p class="ds">${esc(dsc)}</p><h5>COLOUR</h5><div class="cl">${cols.map((c,k)=>`<span data-c="${esc(c)}" class="${k?'':'on'}" style="background:${esc(c)}"></span>`).join('')}</div><h5>SIZE</h5><div class="sz">${sizes.map((z,k)=>`<b class="${k?'':'on'}">${esc(z)}</b>`).join('')}</div><button class="ab">Add to bag</button><div class="msg" id="pmsg"></div>`;
+inf.querySelectorAll('.cl span').forEach(e=>e.onclick=()=>{inf.querySelectorAll('.cl span').forEach(x=>x.classList.remove('on'));e.classList.add('on');col=e.dataset.c;if(!ph.length)show('art')});
+inf.querySelectorAll('.sz b').forEach(e=>e.onclick=()=>{inf.querySelectorAll('.sz b').forEach(x=>x.classList.remove('on'));e.classList.add('on');sz=e.textContent});
+inf.querySelector('.ab').onclick=()=>{try{const b=JSON.parse(localStorage.nvbag||'[]');b.push({n:p.name,c:col,s:sz,p:p.price});localStorage.nvbag=JSON.stringify(b)}catch(e){}document.getElementById('pmsg').textContent='Added to bag: '+p.name+' ('+sz+')'};
+pd.scrollTop=0;pd.classList.add('on');document.body.style.overflow='hidden';if(!pdOpen){history.pushState({pd:1},'','#product');pdOpen=true}}
+function closeP(){pd.classList.remove('on');document.body.style.overflow='';pdOpen=false}
+addEventListener('popstate',()=>{if(pdOpen)closeP()});
+document.getElementById('pdb').onclick=()=>{if(pdOpen)history.back()};
+prod.addEventListener('click',e=>{if(e.target.closest('.sw span'))return;const c=e.target.closest('.pc');if(c)openP(c.dataset.g,+c.dataset.i)});
 let cg='m';render('m');tb.forEach(b=>b.onclick=()=>{tb.forEach(x=>x.classList.remove('on'));b.classList.add('on');cg=b.dataset.g;render(cg)});va.onclick=e=>{e.preventDefault();showAll=!showAll;va.textContent=showAll?(HM.show_less||'Show less'):((HM.view_all||'View All')+' →');render(cg)};
 });
 fetch('api/c/marketing',{cache:'no-store'}).then(r=>r.json()).then(M=>{const a=M.announcement;if(a&&a.enabled&&a.text){const e=document.getElementById('ann');e.textContent=a.text;if(a.link){e.style.cursor='pointer';e.onclick=()=>location.href=a.link}e.style.display='block';document.documentElement.style.setProperty('--ah',e.offsetHeight+'px')}}).catch(()=>{});
