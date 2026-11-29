@@ -508,7 +508,7 @@ export async function onRequest({ request, env, params }) {
         const r = await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/refunds/RF_' + encodeURIComponent(id), { headers: cfH(c) }).catch(() => null);
         const j = r ? await r.json().catch(() => ({})) : {}; const stt = String(j.refund_status || '').toUpperCase();
         if (!r || !r.ok || !stt) return J({ error: 'Could not read refund status', code: r && r.status, detail: String(j.message || '').slice(0, 120) }, 502);
-        await ordTx(env, kv, id, x => { x.refund_status = stt; x.refund_synced_at = nowSec(); return x; });
+        await ordTx(env, kv, id, x => { x.refund_status = stt; x.refund_synced_at = nowSec(); });
         return J({ ok: true, status: stt, processed_at: j.processed_at || '', cf_refund_id: j.cf_refund_id || '' });
       }
       if (act === 'refund-retry') { const r = await autoRefund(env, kv, id, true); return J({ ok: !r.error && !r.skipped, ...r }, r.skipped || r.error ? 409 : 200); }
