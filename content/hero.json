@@ -2,54 +2,46 @@
   "slides": [
     {
       "theme": "silver",
-      "image": "/images/uploads/72703.jpg",
-      "text_color": "dark",
-      "art": "shoes",
-      "big_text": "",
-      "title": "Slip Into The Chrome",
-      "subtitle": "The Drop Is You",
+      "art": "none",
+      "big_text": "NØVRA FASHION HOUSE",
+      "title": "Elevate Your Everyday.",
+      "subtitle": "Premium Streetwear. Timeless Style.",
+      "image": "/images/home/hero-model.jpg",
       "buttons": [
         {
           "text": "Shop Now",
           "style": "white",
-          "link": "#"
+          "link": "#prod"
         }
       ]
     },
     {
       "theme": "black",
-      "image": "",
-      "text_color": "dark",
       "art": "none",
-      "big_text": "DROP 01",
-      "title": "Chrome 01. Limited Drop.",
-      "subtitle": "Goes live 4 days from now, 9:00 PM IST",
+      "big_text": "NEW COLLECTION",
+      "title": "NØVRA Drop 001",
+      "subtitle": "Be the first to own the new collection.",
+      "image": "/images/home/drop.jpg",
       "buttons": [
         {
-          "text": "You'll be notified",
-          "style": "grey",
-          "link": "#"
-        },
-        {
-          "text": "Explore",
+          "text": "Shop the Drop",
           "style": "white",
-          "link": "#"
+          "link": "#prod"
         }
       ]
     },
     {
-      "theme": "beige",
-      "image": "",
-      "text_color": "dark",
-      "art": "clothes",
-      "big_text": "",
-      "title": "Built For Every Day",
+      "theme": "silver",
+      "art": "none",
+      "big_text": "ESSENTIALS",
+      "title": "Built For Every Day.",
       "subtitle": "Heavy fabrics. Small batches.",
+      "image": "/images/home/hero-hoodie.jpg",
       "buttons": [
         {
           "text": "Shop Now",
           "style": "white",
-          "link": "#"
+          "link": "#prod"
         }
       ]
     }
