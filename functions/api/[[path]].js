@@ -1,7 +1,8 @@
 // Payment provider switch. 'demo' = simulated online payments (no real money). Later: 'cashfree'.
 const PAYMENT_MODE = 'cashfree'; // 'cashfree' = Cashfree SANDBOX (test) until live keys are added; keys live in KV sec:cf (admin-only write, never returned)
 const CF_BASE = 'https://sandbox.cashfree.com/pg';
-const cfCfg = async (env, kv) => { if (env.CASHFREE_APP_ID && env.CASHFREE_SECRET) return { id: env.CASHFREE_APP_ID, secret: env.CASHFREE_SECRET }; try { const v = JSON.parse((await kv.get('sec:cf')) || 'null'); return v && v.id && v.secret ? v : null; } catch (e) { return null; } };
+const CF_LIVE = 'https://api.cashfree.com/pg';
+const cfCfg = async (env, kv) => { try { const mode = (await kv.get('cf:mode')) || 'sandbox'; if (mode === 'live') { const l = JSON.parse((await kv.get('sec:cfl')) || 'null'); if (l && l.id && l.secret) return { id: l.id, secret: l.secret, live: true, base: CF_LIVE }; return null; } const v = JSON.parse((await kv.get('sec:cf')) || 'null'); return v && v.id && v.secret ? { id: v.id, secret: v.secret, live: false, base: CF_BASE } : null; } catch (e) { return null; } };
 const cfH = c => ({ 'x-client-id': c.id, 'x-client-secret': c.secret, 'x-api-version': '2023-08-01', 'content-type': 'application/json' });
 const PAYNAME = { cod: 'Cash on Delivery', online: 'Online (UPI / Card / Net Banking)', cod30: 'Cash on Delivery with 30% advance', upi: 'UPI', card: 'Debit/Credit Card', netbanking: 'Net Banking' };
 const PUB = ['site', 'hero', 'categories', 'products', 'marketing'];
@@ -105,10 +106,10 @@ const ppDrop = async (kv, id) => { await kv.delete('pp:' + id); const ix = JSON.
 const finalizePaid = async (env, kv, id) => {
   const raw = await kv.get('pp:' + id); if (!raw) return { gone: true };
   const pp = JSON.parse(raw); const c = await cfCfg(env, kv); if (!c) return { paid: false, status: 'NOT_CONFIGURED' };
-  let o; try { o = await (await fetch(CF_BASE + '/orders/' + encodeURIComponent(id), { headers: cfH(c) })).json(); } catch (e) { return { paid: false, status: 'UNKNOWN' }; }
+  let o; try { o = await (await fetch(c.base + '/orders/' + encodeURIComponent(id), { headers: cfH(c) })).json(); } catch (e) { return { paid: false, status: 'UNKNOWN' }; }
   if (o.order_status !== 'PAID') return { paid: false, status: o.order_status || 'UNKNOWN' };
   const db = await getDb(env); await ordMigrate(db, kv);
-  const rec = pp.rec; rec.pay_ref = id; try { const pl = await (await fetch(CF_BASE + '/orders/' + encodeURIComponent(id) + '/payments', { headers: cfH(c) })).json(); const ok = (Array.isArray(pl) ? pl : []).find(x => x.payment_status === 'SUCCESS'); if (ok) rec.cf_payment_id = String(ok.cf_payment_id); } catch (e) {} rec.pay_status = rec.advance_paid ? 'Advance paid (TEST)' : 'Paid online (TEST)'; rec.paid_at = nowSec(); rec.history.push({ ts: nowSec(), at: Date.now(), status: 'Pending Confirmation', by: 'payment verified' });
+  const rec = pp.rec; rec.pay_ref = id; try { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/payments', { headers: cfH(c) })).json(); const ok = (Array.isArray(pl) ? pl : []).find(x => x.payment_status === 'SUCCESS'); if (ok) rec.cf_payment_id = String(ok.cf_payment_id); } catch (e) {} rec.pay_status = rec.advance_paid ? (c.live ? 'Advance paid' : 'Advance paid (TEST)') : (c.live ? 'Paid online' : 'Paid online (TEST)'); rec.paid_at = nowSec(); rec.history.push({ ts: nowSec(), at: Date.now(), status: 'Pending Confirmation', by: 'payment verified' });
   const r = await db.prepare('INSERT OR IGNORE INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, rec.cid, rec.created_ms, rec.status, JSON.stringify(rec)).run();
   await ppDrop(kv, id);
   if (r && r.meta && r.meta.changes) await notify(db, 'order', 'New order ' + id + ' from ' + rec.customer + ' (Rs ' + rec.total + ', ONLINE TEST payment)', id);
@@ -368,7 +369,7 @@ export async function onRequest({ request, env, params }) {
       if (act === 'pay-verify' && method === 'POST') {
         const b = await request.json().catch(() => ({})); const id = String(b.id || '').slice(0, 40);
         const f = await finalizePaid(env, kv, id);
-        if (f.paid) { const r = f.rec; if (r.cid !== u.id) return J({ error: 'Not your order' }, 403); return J({ ok: true, paid: true, id, total: r.total, pay: r.pay_code || 'online', advance: r.advance_paid || 0, cod_due: r.cod_due || 0, demo: true, address: String(r.address).split('\n')[1] || '', created_ms: r.created_ms, server_now: Date.now(), status: r.status }); }
+        if (f.paid) { const r = f.rec; if (r.cid !== u.id) return J({ error: 'Not your order' }, 403); return J({ ok: true, paid: true, id, total: r.total, pay: r.pay_code || 'online', advance: r.advance_paid || 0, cod_due: r.cod_due || 0, demo: !r.live_payment, test: !r.live_payment, address: String(r.address).split('\n')[1] || '', created_ms: r.created_ms, server_now: Date.now(), status: r.status }); }
         if (f.gone) { const od = await ordList(env, kv); const o = (od.items || []).find(x => x.id === id && x.cid === u.id); if (o) return J({ ok: true, paid: true, id, total: o.total, pay: 'online', demo: true, address: String(o.address).split('\n')[1] || '', created_ms: o.created_ms, server_now: Date.now(), status: o.status }); return J({ ok: false, paid: false, status: 'EXPIRED' }); }
         return J({ ok: false, paid: false, status: f.status });
       }
@@ -386,7 +387,7 @@ export async function onRequest({ request, env, params }) {
       const name = ad.name, phone = ad.phone;
       const pay = PAYNAME[b.pay] ? b.pay : 'cod'; const cod = pay === 'cod'; const idem0 = String(b.idem == null ? '' : b.idem).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
       const online = pay === 'online' || pay === 'cod30'; const adv = pay === 'cod30';
-      if (online && idem0) { const pi = await kv.get('ppi:' + idem0); if (pi) { const pr0 = await kv.get('pp:' + pi); if (pr0) { const q = JSON.parse(pr0); return J({ ok: true, awaiting: true, id: pi, total: q.rec.total, pay: q.rec.pay_code, demo: true, session: q.session, mode: 'sandbox', advance: q.rec.advance_paid || 0, cod_due: q.rec.cod_due || 0 }); } } }
+      if (online && idem0) { const pi = await kv.get('ppi:' + idem0); if (pi) { const pr0 = await kv.get('pp:' + pi); if (pr0) { const q = JSON.parse(pr0); return J({ ok: true, awaiting: true, id: pi, total: q.rec.total, pay: q.rec.pay_code, demo: !q.rec.live_payment, session: q.session, mode: q.rec.live_payment ? 'production' : 'sandbox', advance: q.rec.advance_paid || 0, cod_due: q.rec.cod_due || 0 }); } } }
       if (!cod && !online) return J({ error: 'Payment was not completed' }, 402);
       if (adv && b.policy !== true) return J({ error: 'Please accept the Cancellation and Refund Policy to continue.' }, 400);
       if (online) { await sweepPP(env, kv); if (!(await cfCfg(env, kv))) return J({ error: 'Online payment is not available right now. Please use Cash on Delivery.' }, 503); }
@@ -418,12 +419,12 @@ export async function onRequest({ request, env, params }) {
       if (!db) return J({ error: 'Database not connected' }, 500); await ordMigrate(db, kv);
       const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
       if (online) {
-        rec.payment = adv ? 'COD with 30% advance - Cashfree TEST mode (no real money)' : 'Online - Cashfree TEST mode (no real money)'; rec.demo = true; rec.test_payment = true; rec.pay_code = pay; const payAmt = adv ? Math.round(total * 30) / 100 : total; if (adv) { rec.advance_paid = payAmt; rec.cod_due = Math.round((total - payAmt) * 100) / 100; rec.policy_accepted = nowSec(); } rec.pay_status = 'Awaiting payment';
-        const c = await cfCfg(env, kv); let cf;
-        try { const phd = phone.replace(/\D/g, '').slice(-10); cf = await (await fetch(CF_BASE + '/orders', { method: 'POST', headers: cfH(c), body: JSON.stringify({ order_id: id, order_amount: payAmt, order_currency: 'INR', customer_details: { customer_id: String(cu.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'cust', customer_phone: phd, customer_name: name }, order_meta: { return_url: new URL('/', request.url).origin + '/?pay=' + id }, order_expiry_time: new Date(Date.now() + 30 * 60000).toISOString() }) })).json(); } catch (e) { cf = {}; }
+        const c = await cfCfg(env, kv); if (!c) return J({ error: 'Online payment is not set up yet. Please use Cash on Delivery.' }, 503); rec.payment = adv ? (c.live ? 'COD with 30% advance (Cashfree)' : 'COD with 30% advance - Cashfree TEST mode (no real money)') : (c.live ? 'Online (Cashfree)' : 'Online - Cashfree TEST mode (no real money)'); rec.demo = !c.live; rec.test_payment = !c.live; rec.live_payment = !!c.live; rec.pay_code = pay; const payAmt = adv ? Math.round(total * 30) / 100 : total; if (adv) { rec.advance_paid = payAmt; rec.cod_due = Math.round((total - payAmt) * 100) / 100; rec.policy_accepted = nowSec(); } rec.pay_status = 'Awaiting payment';
+        let cf;
+        try { const phd = phone.replace(/\D/g, '').slice(-10); cf = await (await fetch(c.base + '/orders', { method: 'POST', headers: cfH(c), body: JSON.stringify({ order_id: id, order_amount: payAmt, order_currency: 'INR', customer_details: { customer_id: String(cu.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'cust', customer_phone: phd, customer_name: name }, order_meta: { return_url: new URL('/', request.url).origin + '/?pay=' + id }, order_expiry_time: new Date(Date.now() + 30 * 60000).toISOString() }) })).json(); } catch (e) { cf = {}; }
         if (!cf.payment_session_id) { if (dec.length) await restock(db, olines, id, 'cancel', 'Payment could not start'); return J({ error: 'Could not start the payment. Please try again or use Cash on Delivery.' }, 502); }
         await ppSave(kv, id, { rec, olines, t: nowMs, cid: cu.id, address: fmtAd(ad), session: cf.payment_session_id }); if (idem0) await kv.put('ppi:' + idem0, id, { expirationTtl: 3600 });
-        return J({ ok: true, awaiting: true, id, total, pay, demo: true, session: cf.payment_session_id, mode: 'sandbox', advance: rec.advance_paid || 0, cod_due: rec.cod_due || 0 });
+        return J({ ok: true, awaiting: true, id, total, pay, demo: !c.live, session: cf.payment_session_id, mode: c.live ? 'production' : 'sandbox', advance: rec.advance_paid || 0, cod_due: rec.cod_due || 0 });
       }
       try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, cu.id, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
@@ -442,9 +443,16 @@ export async function onRequest({ request, env, params }) {
     if (p[0] === 'logout') return J({ ok: true }, 200, { 'set-cookie': 'nv=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
     if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
+    if (p[0] === 'pay-mode' && method === 'GET') { const c = await cfCfg(env, kv); return J({ live: !!(c && c.live), configured: !!c }); }
     if (p[0] === 'cf-keys') {
-      if (method === 'GET') return J({ configured: !!(await cfCfg(env, kv)), mode: 'sandbox' });
-      if (method === 'POST') { const b = await request.json().catch(() => ({})); const id = String(b.id || '').trim(), secret = String(b.secret || '').trim(); if (!id || !secret || !id.startsWith('TEST')) return J({ error: 'Only Cashfree TEST keys are accepted here' }, 400); await kv.put('sec:cf', JSON.stringify({ id, secret })); return J({ ok: true }); }
+      if (method === 'GET') { const c = await cfCfg(env, kv); return J({ configured: !!c, mode: c && c.live ? 'live' : 'sandbox', live_keys_saved: !!(await kv.get('sec:cfl')), test_keys_saved: !!(await kv.get('sec:cf')) }); }
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        if (b.mode) { if (!['live', 'sandbox'].includes(b.mode)) return J({ error: 'Mode must be live or sandbox' }, 400); if (b.mode === 'live' && !(await kv.get('sec:cfl'))) return J({ error: 'Live keys are not saved yet' }, 400); await kv.put('cf:mode', b.mode); return J({ ok: true, mode: b.mode }); }
+        const id = String(b.id || '').trim(), secret = String(b.secret || '').trim(); if (!id || !secret) return J({ error: 'Missing keys' }, 400);
+        if (b.live === true) { if (id.startsWith('TEST')) return J({ error: 'That looks like a test key' }, 400); await kv.put('sec:cfl', JSON.stringify({ id, secret })); return J({ ok: true, saved: 'live' }); }
+        if (!id.startsWith('TEST')) return J({ error: 'Test keys must start with TEST' }, 400); await kv.put('sec:cf', JSON.stringify({ id, secret })); return J({ ok: true, saved: 'test' });
+      }
     }
     if (p[0] === 'customers' && !p[1] && method === 'GET') return J({ items: JSON.parse((await kv.get('idx:cust')) || '[]') });
     if (p[0] === 'customers' && p[1] === 'delete' && method === 'POST') {
