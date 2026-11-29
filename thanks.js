@@ -1,7 +1,7 @@
 import*as T from'/vendor/three.min.js';
 const ease=u=>1-Math.pow(1-u,3),eb=u=>{const c=1.70158;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export default function play(){
-let ov,rd,raf,done=false;const disposables=[];const dd=o=>(disposables.push(o),o);
+let ov,rd,raf,done=false,err='';const disposables=[];const dd=o=>(disposables.push(o),o);
 const close=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',onRs);removeEventListener('keydown',onKey);if(ov){ov.style.opacity='0';setTimeout(()=>ov&&ov.remove(),350)}try{disposables.forEach(o=>o.dispose&&o.dispose());rd&&rd.dispose();rd&&rd.forceContextLoss&&rd.forceContextLoss()}catch(e){}};
 const onKey=e=>{if(e.key=='Escape')close()};let onRs=()=>{};
 try{
@@ -81,5 +81,5 @@ if(t>=TC){const u=cl((t-TC)/(TE-TC),0,1),e=ease(u);const sc2=.05+.95*eb(cl(u*1.2
 let sh=0;if(t>=TL&&t<TL+.45)sh=.12*Math.pow(1-(t-TL)/.45,2);if(t>=TB&&t<TB+.5)sh+=.22*Math.pow(1-(t-TB)/.5,2);const b=cam.userData.base;cam.position.set(b.x+(Math.random()-.5)*sh,b.y+(Math.random()-.5)*sh,b.z);cam.lookAt(look);
 rd.render(sc,cam)};
 raf=requestAnimationFrame(frame);
-}catch(e){console.warn('thanks fx',e);close()}
-return{close}}
+}catch(e){console.warn('thanks fx',e);err=(e&&e.message)||String(e);close()}
+return{close,error:err}}
