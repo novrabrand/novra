@@ -1,1 +1,104 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Nøvra Admin</title></head><body><script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Nøvra Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f3f1;color:#111}
+button,input,select,textarea{font:inherit}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#0b0b0b}
+.lbox{background:#fff;border-radius:18px;padding:28px 22px;width:100%;max-width:360px;text-align:center}
+.lbox img{width:150px;border-radius:10px;background:#000}.lbox h1{font-size:22px;margin:16px 0 4px}.lbox p{color:#666;margin:0 0 18px;font-size:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff;margin-top:6px}
+textarea{min-height:90px}input[type=color]{padding:2px;height:44px;width:70px}
+.btn{background:#111;color:#fff;border:0;border-radius:10px;padding:13px 18px;font-weight:600;cursor:pointer;width:100%;margin-top:12px}
+.btn.s{width:auto;padding:9px 14px;margin:0;font-size:14px}.btn.g{background:#e6e6e3;color:#111}.btn.r{background:#fbe3e3;color:#b00020}
+.err{color:#b00020;font-size:14px;min-height:18px;margin-top:10px}
+.top{position:sticky;top:0;background:#111;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;z-index:5}
+.top img{height:34px;border-radius:5px}.top b{flex:1;font-size:16px}.top a,.top button{color:#fff;background:#333;border:0;border-radius:8px;padding:8px 12px;font-size:13px;text-decoration:none}
+.tabs{display:flex;gap:8px;padding:12px 14px;overflow-x:auto;background:#fff;border-bottom:1px solid #ddd}
+.tabs button{border:0;background:#eee;border-radius:20px;padding:10px 16px;white-space:nowrap;font-weight:600}.tabs button.on{background:#111;color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 110px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.cd{background:#fff;border-radius:14px;padding:14px}.cd b{font-size:26px;display:block}.cd span{color:#666;font-size:13px}
+label{display:block;font-size:13px;color:#444;margin-top:12px;font-weight:600}
+.item{background:#fff;border-radius:14px;margin:10px 0;border:1px solid #e3e3e0;overflow:hidden}
+.item>summary{padding:14px;font-weight:600;cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}.item>summary::-webkit-details-marker{display:none}
+.item>summary span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item>summary i{color:#888;font-style:normal;font-size:20px}
+.body{padding:0 14px 14px;border-top:1px solid #eee}.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sub{margin-top:14px;padding:10px;background:#f7f7f5;border-radius:12px}.sub h4{margin:0 0 4px;font-size:14px}
+.img{display:flex;gap:10px;align-items:center;margin-top:6px}.img img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#ddd}
+.save{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:12px 14px;display:flex;gap:10px;align-items:center;z-index:6}
+.save .btn{margin:0;flex:1;max-width:300px}.msg{font-size:14px;color:#0a7d33;flex:1}.msg.bad{color:#b00020}
+.cols{display:flex;gap:8px;flex-wrap:wrap}.cols>div{display:flex;flex-direction:column;align-items:center}
+.hint{color:#777;font-size:13px;margin:4px 0 0}
+</style></head><body>
+<div id="app"></div>
+<script>
+const $=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k=='on')for(const ev in a.on)e.addEventListener(ev,a.on[ev]);else if(k=='html')e.innerHTML=a[k];else e[k]=a[k]}c.flat().forEach(x=>x!=null&&e.append(x.nodeType?x:document.createTextNode(x)));return e};
+const DEMO=location.hash=='#demo';
+const THEME=[['silver','Silver satin'],['black','Black dots'],['beige','Beige satin']];
+const S={
+hero:{label:'Hero slides',key:'hero',root:'slides',icon:'▦',hint:'The big banner at the top',fields:[
+ {t:'select',k:'theme',l:'Look',o:THEME},{t:'img',k:'image',l:'Photo (optional, replaces the look)'},
+ {t:'select',k:'text_color',l:'Text colour on photo',o:[['dark','Dark'],['light','Light']]},
+ {t:'select',k:'art',l:'Drawing (when no photo)',o:[['shoes','Shoes'],['clothes','Clothes'],['none','None']]},
+ {t:'text',k:'big_text',l:'Big text (like DROP 01)'},{t:'text',k:'title',l:'Title'},{t:'text',k:'subtitle',l:'Sub title'},
+ {t:'list',k:'buttons',l:'Buttons',name:'text',f:[{t:'text',k:'text',l:'Button text'},{t:'select',k:'style',l:'Style',o:[['white','White'],['grey','Grey']]},{t:'text',k:'link',l:'Link'}]}],name:'title'},
+products:{label:'Products',key:'products',root:'products',icon:'◼',hint:'Names, prices, photos, colours',name:p=>(p.gender=='women'?'Women':'Men')+' · '+p.name+' · Rs '+p.price,fields:[
+ {t:'select',k:'gender',l:'For',o:[['men','Men'],['women','Women']]},{t:'text',k:'category',l:'Category (Tee, Hoodie, Bottoms, Accessory, Footwear)'},
+ {t:'text',k:'name',l:'Name'},{t:'num',k:'price',l:'Price (Rs)'},{t:'text',k:'rating',l:'Rating'},{t:'img',k:'image',l:'Photo (optional, replaces the drawing)'},
+ {t:'select',k:'art',l:'Drawing (when no photo)',o:[['tee','Tee'],['hoodie','Hoodie'],['jog','Joggers'],['cap','Cap'],['tote','Tote'],['shoe','Shoe']]},
+ {t:'colors',k:'colors',l:'Colours'},{t:'text',k:'badge',l:'Badge text (empty for none)'}]},
+categories:{label:'Categories',key:'categories',root:'categories',icon:'▤',hint:'The 4 tiles under "Elevate Your Everyday"',name:'title',fields:[
+ {t:'text',k:'title',l:'Title'},{t:'text',k:'button_text',l:'Button text'},{t:'text',k:'link',l:'Link'},{t:'img',k:'image',l:'Photo (optional)'},
+ {t:'select',k:'background',l:'Background (when no photo)',o:[['charcoal','Charcoal'],['sand','Sand'],['steel','Steel'],['grey','Grey']]},
+ {t:'select',k:'art',l:'Drawing (when no photo)',o:[['shoe','Shoe'],['tee','Tee'],['tote','Tote'],['cap','Cap'],['none','None']]},{t:'color',k:'art_color',l:'Drawing colour'}]},
+site:{label:'Texts & Footer',key:'site',icon:'✎',hint:'Headings, story, footer, social links',root:null,fields:[
+ {t:'text',k:'page_title',l:'Browser tab title'},{t:'text',k:'featured_title',l:'Products heading'},{t:'text',k:'men_label',l:'Men tab'},{t:'text',k:'women_label',l:'Women tab'},
+ {t:'text',k:'categories_title',l:'Categories heading'},{t:'text',k:'story_label',l:'Story small label'},{t:'text',k:'story_title',l:'Story title'},{t:'area',k:'story_text',l:'Story text'},
+ {t:'list',k:'footer_sections',l:'Footer sections',name:'title',f:[{t:'text',k:'title',l:'Section title'},{t:'list',k:'links',l:'Links',name:'text',f:[{t:'text',k:'text',l:'Text'},{t:'text',k:'link',l:'Link'}]}]},
+ {t:'text',k:'follow_title',l:'Follow heading'},{t:'text',k:'follow_text',l:'Follow text'},
+ {t:'list',k:'socials',l:'Social icons',name:'network',f:[{t:'select',k:'network',l:'Network',o:['facebook','x','instagram','linkedin','youtube','whatsapp'].map(x=>[x,x])},{t:'text',k:'link',l:'Profile link'}]},
+ {t:'text',k:'copyright',l:'Copyright line'},{t:'strlist',k:'payment_methods',l:'Payment methods shown'},{t:'text',k:'wordmark',l:'Big wordmark at bottom'}]}};
+let D={},tab=null,dirty=false;
+const api=async(m,u,b,h)=>{if(DEMO)return {ok:true};const r=await fetch(u,{method:m,headers:h||{'content-type':'application/json'},body:b});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Error'),{st:r.status});return j};
+const load=async n=>{D[n]=await (await fetch(DEMO?'../content/'+n+'.json':'../api/c/'+n,{cache:'no-store'})).json()};
+function hex(c){c=c||'#000000';if(/^#[0-9a-f]{3}$/i.test(c))c='#'+[...c.slice(1)].map(x=>x+x).join('');return /^#[0-9a-f]{6}$/i.test(c)?c:'#000000'}
+async function up(file,set,prev){const m=document.getElementById('msg');try{m.textContent='Uploading photo...';const bm=await createImageBitmap(file);const s=Math.min(1,1400/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=bm.width*s;cv.height=bm.height*s;cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));const j=await api('POST','../api/img',blob,{'content-type':'image/jpeg'});set(j.url);prev.src=j.url;prev.style.display='';m.textContent='Photo added. Press Save.';m.className='msg'}catch(e){m.textContent='Photo failed: '+e.message;m.className='msg bad'}}
+function field(f,o,rerender){const w=$('div');const mk=l=>$('label',{},l);const set=v=>{o[f.k]=v;dirty=true};
+if(f.t=='text'||f.t=='num'){w.append(mk(f.l),$('input',{type:f.t=='num'?'number':'text',value:o[f.k]??'',on:{input:e=>set(f.t=='num'?Number(e.target.value):e.target.value)}}))}
+else if(f.t=='area'){w.append(mk(f.l),$('textarea',{value:o[f.k]??'',on:{input:e=>set(e.target.value)}}))}
+else if(f.t=='select'){const s=$('select',{on:{change:e=>set(e.target.value)}},f.o.map(([v,l])=>$('option',{value:v,textContent:l,selected:o[f.k]==v})));w.append(mk(f.l),s)}
+else if(f.t=='color'){w.append(mk(f.l),$('input',{type:'color',value:hex(o[f.k]),on:{input:e=>set(e.target.value)}}))}
+else if(f.t=='img'){const im=$('img',{src:o[f.k]||'',style:o[f.k]?'':'display:none'});const fi=$('input',{type:'file',accept:'image/*',style:'display:none',on:{change:e=>e.target.files[0]&&up(e.target.files[0],set,im)}});
+ w.append(mk(f.l),$('div',{className:'img'},im,$('button',{className:'btn s g',type:'button',textContent:'Choose photo',on:{click:()=>fi.click()}}),$('button',{className:'btn s r',type:'button',textContent:'Remove',on:{click:()=>{set('');im.style.display='none'}}}),fi))}
+else if(f.t=='colors'){const arr=o[f.k]=o[f.k]||[];const box=$('div',{className:'cols'});const draw=()=>{box.innerHTML='';arr.forEach((c,i)=>box.append($('div',{},$('input',{type:'color',value:hex(c),on:{input:e=>{arr[i]=e.target.value;dirty=true}}}),$('button',{className:'btn s r',type:'button',textContent:'x',on:{click:()=>{arr.splice(i,1);dirty=true;draw()}}}))));box.append($('button',{className:'btn s g',type:'button',textContent:'+ Colour',on:{click:()=>{arr.push('#111111');dirty=true;draw()}}}))};draw();w.append(mk(f.l),box)}
+else if(f.t=='strlist'){const arr=o[f.k]=o[f.k]||[];const box=$('div');const draw=()=>{box.innerHTML='';arr.forEach((c,i)=>box.append($('div',{className:'row',style:'margin-top:6px'},$('input',{value:c,style:'flex:1;margin:0',on:{input:e=>{arr[i]=e.target.value;dirty=true}}}),$('button',{className:'btn s r',type:'button',textContent:'x',on:{click:()=>{arr.splice(i,1);dirty=true;draw()}}}))));box.append($('div',{className:'row'},$('button',{className:'btn s g',type:'button',textContent:'+ Add',on:{click:()=>{arr.push('');dirty=true;draw()}}})))};draw();w.append(mk(f.l),box)}
+else if(f.t=='list'){const arr=o[f.k]=o[f.k]||[];w.append(listUI(f.l,arr,f.f,f.name,true))}
+return w}
+function listUI(title,arr,fields,name,sub){const box=$('div',{className:sub?'sub':''});const nm=x=>typeof name=='function'?name(x):(x[name]||'(new)');
+const draw=()=>{box.innerHTML='';if(title)box.append($('h4',{textContent:title}));
+ arr.forEach((it,i)=>{const d=$('details',{className:'item'});const sm=$('span',{textContent:nm(it)});d.append($('summary',{},sm,$('i',{textContent:'›'})));
+  const b=$('div',{className:'body'});fields.forEach(f=>b.append(field(f,it,draw)));
+  b.addEventListener('input',()=>sm.textContent=nm(it));
+  b.append($('div',{className:'row'},$('button',{className:'btn s g',type:'button',textContent:'↑ Up',on:{click:()=>{if(i){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];dirty=true;draw()}}}}),$('button',{className:'btn s g',type:'button',textContent:'↓ Down',on:{click:()=>{if(i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];dirty=true;draw()}}}}),$('button',{className:'btn s g',type:'button',textContent:'Copy',on:{click:()=>{arr.splice(i+1,0,JSON.parse(JSON.stringify(it)));dirty=true;draw()}}}),$('button',{className:'btn s r',type:'button',textContent:'Delete',on:{click:()=>{if(confirm('Delete this?')){arr.splice(i,1);dirty=true;draw()}}}})));
+  d.append(b);box.append(d)});
+ box.append($('button',{className:'btn s',type:'button',style:'margin-top:8px',textContent:'+ Add new',on:{click:()=>{const n={};fields.forEach(f=>{n[f.k]=f.t=='list'||f.t=='colors'||f.t=='strlist'?[]:f.t=='num'?0:f.o?(f.o[0][0]||f.o[0]):''});arr.push(n);dirty=true;draw();box.querySelectorAll('details.item')[arr.length-1].open=true}}}))};
+draw();return box}
+function view(){const a=document.getElementById('app');a.innerHTML='';
+ const top=$('div',{className:'top'},$('img',{src:'../logo.jpg'}),$('b',{textContent:'Nøvra Admin'}),$('a',{href:'../',target:'_blank',textContent:'View site'}),$('button',{textContent:'Logout',on:{click:async()=>{await api('POST','../api/logout','{}').catch(()=>0);location.reload()}}}));
+ const tabs=$('div',{className:'tabs'},$('button',{className:tab==null?'on':'',textContent:'Home',on:{click:()=>go(null)}}),Object.entries(S).map(([k,s])=>$('button',{className:tab==k?'on':'',textContent:s.label,on:{click:()=>go(k)}})));
+ const w=$('div',{className:'wrap'});
+ if(tab==null){const P=D.products?.products||[];w.append($('div',{className:'cards'},[[D.hero?.slides?.length||0,'Hero slides'],[P.length,'Products'],[D.categories?.categories?.length||0,'Categories'],[P.filter(p=>p.gender=='women').length+' / '+P.filter(p=>p.gender!='women').length,'Women / Men']].map(([n,l])=>$('div',{className:'cd'},$('b',{textContent:n}),$('span',{textContent:l})))),
+  $('p',{className:'hint',textContent:'Pick a section to edit. Changes go live as soon as you press Save.'}),
+  ...Object.entries(S).map(([k,s])=>$('div',{className:'item',style:'cursor:pointer',on:{click:()=>go(k)}},$('div',{className:'body',style:'border:0;padding:16px;display:flex;gap:12px;align-items:center'},$('span',{style:'font-size:26px',textContent:s.icon}),$('div',{style:'flex:1'},$('b',{textContent:s.label}),$('div',{className:'hint',textContent:s.hint})),$('i',{textContent:'›',style:'font-size:22px;color:#888'})))));
+ }else{const s=S[tab],d=D[s.key];w.append($('h2',{textContent:s.label,style:'margin:6px 0'}));
+  if(s.root)w.append(listUI('',d[s.root],s.fields,s.name||'title'));else s.fields.forEach(f=>w.append(field(f,d,view)));
+  const msg=$('div',{className:'msg',id:'msg'});
+  a.append($('div',{className:'save'},msg,$('button',{className:'btn',textContent:'Save changes',on:{click:async()=>{msg.className='msg';msg.textContent='Saving...';try{await api('PUT','../api/c/'+s.key,JSON.stringify(d));dirty=false;msg.textContent='Saved. Live on the website now.'}catch(e){msg.className='msg bad';msg.textContent='Could not save: '+e.message}}}})))}
+ a.prepend(w);a.prepend(tabs);a.prepend(top)}
+async function go(t){if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return;dirty=false;tab=t;view();scrollTo(0,0)}
+function loginUI(){const a=document.getElementById('app');a.innerHTML='';const e=$('div',{className:'err'});
+ const u=$('input',{placeholder:'Username',autocomplete:'username',autocapitalize:'none'}),p=$('input',{type:'password',placeholder:'Password',autocomplete:'current-password'});
+ const go=async()=>{e.textContent='';try{await api('POST','../api/login',JSON.stringify({username:u.value,password:p.value}));start()}catch(x){e.textContent=x.message}};
+ p.addEventListener('keydown',ev=>ev.key=='Enter'&&go());
+ a.append($('div',{className:'login'},$('div',{className:'lbox'},$('img',{src:'../logo.jpg'}),$('h1',{textContent:'Admin Panel'}),$('p',{textContent:'Log in to manage your store'}),u,$('div',{style:'height:10px'}),p,e,$('button',{className:'btn',textContent:'Log in',on:{click:go}}))))}
+async function start(){try{await Promise.all(Object.keys(S).map(load));view()}catch(x){loginUI()}}
+(async()=>{if(location.hash=='#login')return loginUI();if(DEMO){await start();const t=new URLSearchParams(location.search).get('tab');if(t){tab=t;view();const d=document.querySelector('details.item');if(d)d.open=true}return}const m=await fetch('../api/me').then(r=>r.json()).catch(()=>({}));m.ok?start():loginUI()})();
+</script></body></html>
