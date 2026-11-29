@@ -91,7 +91,7 @@ const THEME={silver:'s1',black:'s2',beige:'s3'},BG={charcoal:'c1',sand:'c2',stee
 function shoeSvg(c){return art('shoe',c).replace('viewBox="0 0 200 200"','viewBox="8 82 184 92"').replace('width:78%;max-height:100%;','')}
 function artRow(k){if(k=='shoes')return '<div class="shoes">'+['#e8d9a8','#d6dae0','#c99a94'].map(shoeSvg).join('')+'</div>';
 if(k=='clothes')return '<div class="shoes row">'+['hoodie','tee','jog'].map((t,i)=>art(t,['#111','#f2f2f2','#2b2f36'][i]).replace('width:78%;max-height:100%;','')).join('')+'</div>';return ''}
-Promise.all([J('content/site.json'),J('content/hero.json'),J('content/categories.json'),J('content/products.json')]).then(([S,H,C,PR])=>{
+Promise.all([J('api/c/site'),J('api/c/hero'),J('api/c/categories'),J('api/c/products')]).then(([S,H,C,PR])=>{
 document.title=S.page_title||'Nøvra';
 ft.textContent=S.featured_title||'';ct.textContent=S.categories_title||'';
 sl.textContent=S.story_label||'';st.textContent=S.story_title||'';sp.textContent=S.story_text||'';
