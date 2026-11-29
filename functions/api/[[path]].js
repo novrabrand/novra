@@ -51,6 +51,14 @@ export async function onRequest({ request, env, params }) {
       const prod = pr && (pr.products || []).find(x => x.name === b.product && x.active !== false);
       if (!prod) return J({ error: 'Product not found' }, 404);
       const qty = Math.max(1, Math.min(10, parseInt(b.qty) || 1));
+      const sk = String(b.color || '') + '|' + String(b.size || '');
+      if (prod.stock && prod.stock[sk] !== undefined && prod.stock[sk] !== '' && prod.stock[sk] !== null) {
+        const left = Number(prod.stock[sk]) || 0;
+        if (left <= 0) return J({ error: 'Sorry, this colour and size is out of stock.' }, 409);
+        if (qty > left) return J({ error: 'Only ' + left + ' left in stock.' }, 409);
+        prod.stock[sk] = left - qty;
+        await kv.put('c:products', JSON.stringify(pr));
+      }
       const total = Number(prod.price || 0) * qty;
       const ov = await kv.get('c:orders'); const od = ov ? JSON.parse(ov) : { items: [] };
       od.items = od.items || [];
