@@ -1,0 +1,29 @@
+{
+  "page_title": "Nøvra",
+  "featured_title": "Featured",
+  "categories_title": "Elevate Your Everyday",
+  "men_label": "MEN",
+  "women_label": "WOMEN",
+  "story_label": "THE STORY",
+  "story_title": "Nøvra is a new kind of shine.",
+  "story_text": "Born from one chrome letter and a simple idea: clothing that looks sharp, feels heavy and stays minimal. Every drop is small, numbered and made to last.",
+  "footer_links": [
+    {
+      "text": "INSTAGRAM",
+      "link": "#"
+    },
+    {
+      "text": "CONTACT",
+      "link": "#"
+    },
+    {
+      "text": "SHIPPING",
+      "link": "#"
+    },
+    {
+      "text": "RETURNS",
+      "link": "#"
+    }
+  ],
+  "copyright": "© 2026 NØVRA"
+}
