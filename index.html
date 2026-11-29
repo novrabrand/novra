@@ -62,7 +62,7 @@ footer .fmark{font-family:Impact,'Arial Black',sans-serif;font-size:27vw;line-he
 @media(min-width:900px){footer .fsec{display:grid;grid-template-columns:repeat(5,1fr);gap:30px}footer summary{font-size:20px;cursor:default;pointer-events:none}footer summary b{display:none}footer .fmark{font-size:26vw;height:18vw}}
 </style></head><body>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
-<header><div class="l"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
+<header><div class="l"><svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
 <img src="logo.jpg" alt="Nøvra"><div class="r"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg></div></header>
 <div class="hero"><div class="slides" id="slides"></div><div class="dots" id="dots"></div></div>
 <div class="wrap"><h3 id="ft"></h3>
@@ -124,4 +124,5 @@ prod.scrollLeft=0;pu();prod.querySelectorAll('.sw span').forEach(sp=>sp.onclick=
 render('m');tb.forEach(b=>b.onclick=()=>{tb.forEach(x=>x.classList.remove('on'));b.classList.add('on');render(b.dataset.g)});
 });
 fetch('api/c/marketing',{cache:'no-store'}).then(r=>r.json()).then(M=>{const a=M.announcement;if(a&&a.enabled&&a.text){const e=document.getElementById('ann');e.textContent=a.text;if(a.link){e.style.cursor='pointer';e.onclick=()=>location.href=a.link}e.style.display='block';document.documentElement.style.setProperty('--ah',e.offsetHeight+'px')}}).catch(()=>{});
+(function(){const b=document.getElementById('bk');if(!b)return;const sh=()=>{b.style.display=(history.length>1&&document.referrer)||scrollY>400?'block':'none'};b.onclick=()=>{if(history.length>1&&document.referrer&&scrollY<=400)history.back();else scrollTo({top:0,behavior:'smooth'})};addEventListener('scroll',sh,{passive:true});sh()})();
 </script></body></html>
