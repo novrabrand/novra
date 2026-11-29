@@ -171,7 +171,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="pnbg"></div><div id="pn"><div class="pnh"><b id="pnt"></b><button id="pnx" aria-label="Close">&times;</button></div><div id="pnb"></div></div>
 <div id="pd"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div></div></div>
 <script>
-const BUILD='b12';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b13';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -199,7 +199,7 @@ if(innerWidth>=900)fsec.querySelectorAll('details').forEach(d=>d.open=true);
 fh.textContent=S.follow_title||'';fp.textContent=S.follow_text||'';
 soc.innerHTML=(S.socials||[]).map(s=>`<a href="${esc(s.link||'#')}" aria-label="${esc(s.network)}"><svg viewBox="0 0 24 24">${IC[s.network]||''}</svg></a>`).join('');
 fc.textContent=S.copyright||'';const PI={mastercard:1,rupay:1,visa:1,upi:1};fpay.innerHTML=(S.payment_methods||[]).map(p=>{const k=String(p).toLowerCase().replace(/[^a-z]/g,'');return PI[k]?`<img src="/images/pay/${k}.svg" alt="${esc(p)}">`:`<span>${esc(p)}</span>`}).join('');fm.textContent=S.wordmark||'NØVRA';
-const tb=document.querySelectorAll('.tabs button');tb[0].textContent=S.men_label||'MEN';tb[1].textContent=S.women_label||'WOMEN';
+const tb=document.querySelectorAll('.tabs button');tb[0].textContent=S.men_label||'MEN';
 const slides=document.getElementById('slides'),dots=document.getElementById('dots');
 slides.innerHTML=(H.slides||[]).map((s,i)=>`<div class="sl ${s.theme=='black'?'s2':'s1'}">${s.big_text?`<div class="eb">${esc(s.big_text)}</div>`:''}<h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p><div>${(s.buttons||[]).slice(0,1).map(b=>`<a class="pill" href="${esc(b.link||'#')}">${esc(b.text)} &rarr;</a>`).join('')}</div>${s.image?`<img class="ph" src="${esc(s.image)}" alt="">`:''}</div>`).join('');
 const N=(H.slides||[]).length,pad=n=>String(n).padStart(2,'0');
