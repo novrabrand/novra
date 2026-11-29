@@ -1,5 +1,5 @@
 import*as T from'/vendor/three.min.js';
-const ease=u=>1-Math.pow(1-u,3),back=u=>{const c=1.70158;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=u=>1-Math.pow(1-u,3),eb=u=>{const c=1.70158;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export default function play(){
 let ov,rd,raf,done=false;const disposables=[];const dd=o=>(disposables.push(o),o);
 const close=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',onRs);removeEventListener('keydown',onKey);if(ov){ov.style.opacity='0';setTimeout(()=>ov&&ov.remove(),350)}try{disposables.forEach(o=>o.dispose&&o.dispose());rd&&rd.dispose();rd&&rd.forceContextLoss&&rd.forceContextLoss()}catch(e){}};
@@ -76,7 +76,7 @@ if(t>=TB&&!burst){burst=true;bomb.visible=false;emit(sparks,[.88,.92,.97],3,9.5,
 if(burst){const u=t-TB;flash.intensity=90*Math.exp(-u*5);const k=Math.min(1,u/.9);r1.scale.setScalar(.3+6.5*ease(k));r1.material.opacity=.8*(1-k);const k2=Math.min(1,u/.7);r2.scale.setScalar(.3+4.5*ease(k2));r2.material.opacity=.7*(1-k2);if(u>1){r1.visible=r2.visible=false}
 smoke.forEach(o=>{if(o.age>=o.life){o.s.visible=false;return}o.age+=dt;const f=o.age/o.life;o.v.multiplyScalar(Math.pow(.5,dt*1.6));o.s.position.addScaledVector(o.v,dt);o.s.scale.setScalar(.6+o.max*ease(Math.min(1,f*1.3)));o.m.opacity=(o.add?.75:.4)*Math.pow(1-f,1.5)*Math.min(1,o.age*8)});upd(sparks,dt);upd(glow,dt)}
 // card
-if(t>=TC){const u=cl((t-TC)/(TE-TC),0,1),e=ease(u);const sc2=.05+.95*back(cl(u*1.25,0,1));card.scale.setScalar(Math.max(.01,sc2));const fl=Math.sin(t*1.3)*.05*u;card.position.set(0,.4+(1.8-.4)*e+fl,(1-e)*.5);const sett=u>=1?1:0;ptr.x+=(ptr.tx-ptr.x)*.06;ptr.y+=(ptr.ty-ptr.y)*.06;card.rotation.y=(1-e)*Math.PI*5+ptr.x*.22+Math.sin(t*.8)*.06*u;card.rotation.x=-ptr.y*.12+Math.sin(t*.6)*.03*u;card.rotation.z=(1-e)*Math.sin(u*9)*.18;cl2.intensity=7*e;if(u>=1&&btn.textContent=='Skip'){btn.textContent='Continue'}}
+if(t>=TC){const u=cl((t-TC)/(TE-TC),0,1),e=ease(u);const sc2=.05+.95*eb(cl(u*1.25,0,1));card.scale.setScalar(Math.max(.01,sc2));const fl=Math.sin(t*1.3)*.05*u;card.position.set(0,.4+(1.8-.4)*e+fl,(1-e)*.5);const sett=u>=1?1:0;ptr.x+=(ptr.tx-ptr.x)*.06;ptr.y+=(ptr.ty-ptr.y)*.06;card.rotation.y=(1-e)*Math.PI*5+ptr.x*.22+Math.sin(t*.8)*.06*u;card.rotation.x=-ptr.y*.12+Math.sin(t*.6)*.03*u;card.rotation.z=(1-e)*Math.sin(u*9)*.18;cl2.intensity=7*e;if(u>=1&&btn.textContent=='Skip'){btn.textContent='Continue'}}
 // camera shake
 let sh=0;if(t>=TL&&t<TL+.45)sh=.12*Math.pow(1-(t-TL)/.45,2);if(t>=TB&&t<TB+.5)sh+=.22*Math.pow(1-(t-TB)/.5,2);const b=cam.userData.base;cam.position.set(b.x+(Math.random()-.5)*sh,b.y+(Math.random()-.5)*sh,b.z);cam.lookAt(look);
 rd.render(sc,cam)};
