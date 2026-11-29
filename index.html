@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nøvra</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><link rel="icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nøvra"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style>
+<style>[hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#fff;color:#111;font-family:Helvetica,Arial,sans-serif}
 .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
@@ -153,8 +153,9 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div class="hero"><div class="slides" id="slides"></div><button class="ha l" id="hp" aria-label="Previous">&#8249;</button><button class="ha r" id="hn" aria-label="Next">&#8250;</button><div class="hmeta"><span id="hcount">01 / 01</span><div class="dots" id="dots"></div></div></div>
 <div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"></div></section>
 <section class="hsec"><div class="sh"><h3 id="ft"></h3><a id="va" href="#prod">View All &rarr;</a></div>
-<div class="tabs"><button class="on" data-g="m">MEN</button><button data-g="w">WOMEN</button><button data-g="b">BEAUTY</button></div>
+<div class="tabs"><button class="on" data-g="m">MEN</button><button data-g="w">WOMEN</button></div>
 <div class="pgrid" id="prod"></div></section>
+<section class="hsec" id="beautysec" hidden><div class="sh"><h3 id="bt">Beauty</h3></div><div class="pgrid" id="bprod"></div></section>
 <div class="drop" id="drop"></div>
 <h3 id="ct"></h3>
 <div class="car cats" id="cats"></div>
@@ -201,22 +202,22 @@ const cur=()=>{const i=Math.min(N-1,Math.round(slides.scrollLeft/slides.clientWi
 slides.addEventListener('scroll',cur);cur();
 const go=i=>slides.scrollTo({left:((i%N+N)%N)*slides.clientWidth,behavior:'smooth'});
 let pz=false;const AP=H.autoplay!==false,SEC=Math.max(2,Number(H.seconds)||5),hr=document.querySelector('.hero');['mouseenter','touchstart'].forEach(e=>hr.addEventListener(e,()=>pz=true,{passive:true}));['mouseleave','touchend'].forEach(e=>hr.addEventListener(e,()=>setTimeout(()=>pz=false,e=='touchend'?6000:0),{passive:true}));setInterval(()=>{if(AP&&!pz&&N>1&&!document.hidden)go(cur()+1)},SEC*1000);hp.onclick=()=>go(cur()-1);hn.onclick=()=>go(cur()+1);dd.forEach((d,j)=>d.onclick=()=>go(j));
-const cir=HM.circles||[{title:'Tee',image:'/images/home/c-tee.jpg'},{title:'Hoodie',image:'/images/home/c-hoodie.jpg'},{title:'Bottoms',image:'/images/home/c-bottoms.jpg'},{title:'Accessory',image:'/images/home/c-cap.jpg'}];
+const cir=(HM.circles||[{title:'Tee',image:'/images/home/c-tee.jpg'},{title:'Hoodie',image:'/images/home/c-hoodie.jpg'},{title:'Bottoms',image:'/images/home/c-bottoms.jpg'},{title:'Accessory',image:'/images/home/c-cap.jpg'}]).slice();
 circles.innerHTML=cir.map(c=>`<a href="${esc(c.link||'#prod')}">${c.image?`<img src="${esc(c.image)}" alt="${esc(c.title)}">`:''}<span>${esc(c.title)}</span></a>`).join('');
 const dr=HM.drop||{eyebrow:'NØVRA DROP 001',text:'Be the first to own the new collection.',button:'Shop the Drop',link:'#prod',image:'/images/home/drop.jpg'};
 if(dr.show===false)drop.style.display='none';else drop.innerHTML=`<div class="dt"><div class="de">${esc(dr.eyebrow)}</div><p>${esc(dr.text)}</p><a href="${esc(dr.link||'#')}">${esc(dr.button||'Shop')} &rarr;</a></div>${dr.image?`<img src="${esc(dr.image)}" alt="">`:''}`;
 const cats=document.getElementById('cats');
 cats.innerHTML=(C.categories||[]).map(c=>`<div class="pc"><div class="cat ${BG[c.background]||'c1'}" style="${c.image?`background:url('${esc(c.image)}') center/cover`:''}"><span class="N"></span>${esc(c.title)}<a class="pill" href="${esc(c.link||'#')}">${esc(c.button_text||'Shop Now')}</a></div></div>`).join('');
 cats.querySelectorAll('.cat').forEach((el,i)=>{const c=C.categories[i];if(c.image||!c.art||c.art=='none')return;const n=el.querySelector('.N');n.style.cssText='opacity:1;font-size:0;';n.innerHTML=art(c.art,c.art_color||'#f2f2f2',1).replace('max-height:100%','max-height:60%')});
-const D={m:[],w:[],b:[]};(PR.products||[]).filter(p=>p.active!==false).forEach(p=>D[p.gender=='women'?'w':p.gender=='beauty'?'b':'m'].push(p));
+const D={m:[],w:[],b:[]};(PR.products||[]).filter(p=>p.active!==false).forEach(p=>D[p.gender=='women'?'w':p.gender=='beauty'?'b':'m'].push(p));if(D.b.length&&!cir.some(c=>/beauty/i.test(c.title))){cir.push({title:HM.beauty_title||'Beauty',image:D.b[0].image,link:'#beautysec'});circles.innerHTML=cir.map(c=>`<a href="${esc(c.link||'#prod')}">${c.image?`<img src="${esc(c.image)}" alt="${esc(c.title)}">`:''}<span>${esc(c.title)}</span></a>`).join('')}
 function wire(car,ctl){const n=ctl.querySelector('.n'),b=ctl.querySelector('.bar span'),a=ctl.querySelectorAll('a');
 const upd=()=>{const k=car.children;if(!k.length)return;const w=k[0].offsetWidth+14,i=Math.min(k.length,Math.round(car.scrollLeft/w)+1);n.textContent=i+' / '+k.length;const mx=car.scrollWidth-car.clientWidth||1;b.style.left=(car.scrollLeft/mx)*(ctl.querySelector('.bar').offsetWidth-26)+'px'};
 car.addEventListener('scroll',upd);a[0].onclick=()=>car.scrollBy({left:-car.children[0].offsetWidth-14,behavior:'smooth'});a[1].onclick=()=>car.scrollBy({left:car.children[0].offsetWidth+14,behavior:'smooth'});upd();return upd}
 
 let showAll=false;const prod=document.getElementById('prod'),pu=()=>{};wire(cats,document.getElementById('cctl'));
-function render(g){prod.innerHTML=(showAll?D[g]:D[g].slice(0,4)).map((p,i)=>{const cols=p.colors&&p.colors.length?p.colors:['#111'];
-return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}<i>♡</i>${p.badge?`<em class="sold">${esc(p.badge)}</em>`:''}</div><small>${esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span><span>★ ${esc(p.rating)}</span></div><div class="pr">₹ ${Number(p.price||0).toLocaleString('en-IN')}.00</div><div class="sw">${g=='b'?'':cols.map(c=>`<span data-c="${esc(c)}" style="background:${esc(c)}"></span>`).join('')+'<u>+</u>'}</div></div>`}).join('');
-prod.querySelectorAll('.sw span').forEach(sp=>sp.onclick=()=>{const card=sp.closest('.pc'),p=D[card.dataset.g][card.dataset.i];const sv=card.querySelector('.im svg');if(sv)sv.outerHTML=art(p.art||'tee',sp.dataset.c)})}
+function render(g){const T=g=='b'?bprod:prod;T.innerHTML=(showAll||g=='b'?D[g]:D[g].slice(0,4)).map((p,i)=>{const cols=p.colors&&p.colors.length?p.colors:['#111'];
+return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}<i>♡</i>${p.badge?`<em class="sold">${esc(p.badge)}</em>`:''}</div><small>${esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span>${p.rating?`<span>★ ${esc(p.rating)}</span>`:''}</div><div class="pr">₹ ${Number(p.price||0).toLocaleString('en-IN')}.00</div><div class="sw">${g=='b'?'':cols.map(c=>`<span data-c="${esc(c)}" style="background:${esc(c)}"></span>`).join('')+'<u>+</u>'}</div></div>`}).join('');
+T.querySelectorAll('.sw span').forEach(sp=>sp.onclick=()=>{const card=sp.closest('.pc'),p=D[card.dataset.g][card.dataset.i];const sv=card.querySelector('.im svg');if(sv)sv.outerHTML=art(p.art||'tee',sp.dataset.c)})}
 
 const BUY={label:'Buy Now',note:'Online payment is not connected yet. Your order is saved and we will contact you to confirm payment.',cta:'Confirm order (pay later)'};const pd=document.getElementById('pd');let pdOpen=false;
 function openP(g,i){const p=D[g][i];if(!p)return;LS.s('nvrv',[p.name].concat(LS.g('nvrv',[]).filter(x=>x!=p.name)).slice(0,8));const cols=p.colors&&p.colors.length?p.colors:['#111'];let col=null,qty=1;
@@ -241,7 +242,7 @@ if(g=='b')upd();pd.scrollTop=0;pd.classList.add('on');document.body.style.overfl
 function closeP(){pd.classList.remove('on');document.body.style.overflow='';pdOpen=false}
 const stk2=[];addEventListener('popstate',()=>{const t=stk2.pop();if(t=='pn')closePn();else if(t=='pd')closeP();else if(pdOpen)closeP();else if(pnOpen)closePn()});
 document.getElementById('pdb').onclick=()=>{if(pdOpen)history.back()};
-prod.addEventListener('click',e=>{if(e.target.closest('.sw span'))return;const c=e.target.closest('.pc');if(c)openP(c.dataset.g,+c.dataset.i)});
+[prod,bprod].forEach(T=>T.addEventListener('click',e=>{if(e.target.closest('.sw span'))return;const c=e.target.closest('.pc');if(c)openP(c.dataset.g,+c.dataset.i)}));
 
 let ME=null;fetch('api/cust/me',{cache:'no-store'}).then(r=>r.json()).then(d=>{ME=d.user||null}).catch(()=>{});
 const gate=fn=>{if(ME)fn();else authP(fn)};
@@ -398,7 +399,7 @@ if(r.ok&&d.id){if(after)after();
 H.innerHTML=`<h1>Order placed</h1>${d.demo?'<div class="fi" style="background:#fff7ed;border-color:#b45309;color:#7c2d12"><b>DEMO payment</b><br>This was a simulated payment. No real money was received.</div>':''}<p class="ds">Order <b>${esc(d.id)}</b><br>${items.map(x=>esc(x.p.name)+' ('+esc(x.sz)+') x'+x.qty).join('<br>')}<br><br>Total <b>${money(d.total)}</b><br>Payment: <b>${d.demo?'DEMO ('+esc(MET.find(m=>m[0]==d.pay)[1])+')':'Cash on Delivery'}</b><br><br><b>Delivery address</b><br>${esc(addr.name)}, ${esc(addr.phone)}<br>${esc(d.address)}</p><p class="ds">${d.demo?'This is a demo order. We will contact you to confirm.':'Please keep the cash ready. We will contact you to confirm.'}</p><p class="ds" style="font-size:13px"><a href="#" id="fxr">&#9654; Replay animation</a> <span id="fxn"></span></p><button class="ab" id="pdone">Continue shopping</button>`;top();$('#pdone').onclick=fin;const fxw=w=>{const n=document.getElementById('fxn');if(n)n.textContent=w};$('#fxr').onclick=e=>{e.preventDefault();fxw('');thanksFx(true,fxw)};thanksFx(false,fxw)}else{if(bt)bt.disabled=false;const m=$('#pmsg');if(m)m.textContent=d.error||'Could not place the order. Please try again.'}};
 stepA()}
 hm.onclick=menuP;hs.onclick=()=>searchP('');hb.onclick=cartP;ha.onclick=()=>gate(accP);
-let cg='m';render('m');tb.forEach(b=>b.onclick=()=>{tb.forEach(x=>x.classList.remove('on'));b.classList.add('on');cg=b.dataset.g;render(cg)});va.onclick=e=>{e.preventDefault();showAll=!showAll;va.textContent=showAll?(HM.show_less||'Show less'):((HM.view_all||'View All')+' →');render(cg)};
+let cg='m';render('m');if(D.b.length){beautysec.hidden=false;bt.textContent=HM.beauty_title||'Beauty';render('b')}tb.forEach(b=>b.onclick=()=>{tb.forEach(x=>x.classList.remove('on'));b.classList.add('on');cg=b.dataset.g;render(cg)});va.onclick=e=>{e.preventDefault();showAll=!showAll;va.textContent=showAll?(HM.show_less||'Show less'):((HM.view_all||'View All')+' →');render(cg)};
 });
 fetch('api/c/marketing',{cache:'no-store'}).then(r=>r.json()).then(M=>{const a=M.announcement;if(a&&a.enabled&&a.text){const e=document.getElementById('ann');e.textContent=a.text;if(a.link){e.style.cursor='pointer';e.onclick=()=>location.href=a.link}e.style.display='block';document.documentElement.style.setProperty('--ah',e.offsetHeight+'px')}}).catch(()=>{});
 (function(){const b=document.getElementById('bk');if(!b)return;const sh=()=>{b.style.display=(history.length>1&&document.referrer)||scrollY>400?'block':'none'};b.onclick=()=>{if(history.length>1&&document.referrer&&scrollY<=400)history.back();else scrollTo({top:0,behavior:'smooth'})};addEventListener('scroll',sh,{passive:true});sh()})();
