@@ -79,8 +79,8 @@ hero:{label:'Hero slides',key:'hero',root:'slides',icon:'▦',hint:'The big bann
  {t:'select',k:'art',l:'Drawing (when no photo)',o:[['shoes','Shoes'],['clothes','Clothes'],['none','None']]},
  {t:'text',k:'big_text',l:'Small label above title (like NØVRA FASHION HOUSE)'},{t:'text',k:'title',l:'Title'},{t:'text',k:'subtitle',l:'Sub title'},
  {t:'list',k:'buttons',l:'Buttons',name:'text',f:[{t:'text',k:'text',l:'Button text'},{t:'select',k:'style',l:'Style',o:[['white','White'],['grey','Grey']]},{t:'text',k:'link',l:'Link'}]}],name:'title'},
-products:{label:'Products',key:'products',root:'products',icon:'◼',hint:'Names, prices, photos, colours',name:p=>(p.gender=='women'?'Women':'Men')+' · '+p.name+' · Rs '+p.price,fields:[
- {t:'select',k:'gender',l:'For',o:[['men','Men'],['women','Women']]},{t:'text',k:'category',l:'Category (Tee, Hoodie, Bottoms, Accessory, Footwear)'},
+products:{label:'Products',key:'products',root:'products',icon:'◼',hint:'Names, prices, photos, colours',name:p=>(p.gender=='women'?'Women (hidden)':p.gender=='beauty'?'Beauty':'Men')+' · '+p.name+' · Rs '+p.price,fields:[
+ {t:'select',k:'gender',l:'For',o:[['men','Men'],['beauty','Beauty']]},{t:'text',k:'category',l:'Category (Tee, Hoodie, Bottoms, Accessory, Footwear)'},
  {t:'text',k:'name',l:'Name'},{t:'num',k:'price',l:'Price (Rs)'},{t:'text',k:'rating',l:'Rating'},{t:'img',k:'image',l:'Photo (optional, replaces the drawing)'},
  {t:'select',k:'art',l:'Drawing (when no photo)',o:[['tee','Tee'],['hoodie','Hoodie'],['jog','Joggers'],['cap','Cap'],['tote','Tote'],['shoe','Shoe']]},
  {t:'colors',k:'colors',l:'Colours'},{t:'text',k:'badge',l:'Badge text (empty for none)'},{t:'area',k:'description',l:'Description (shown on the product page)'},{t:'strlist',k:'sizes',l:'Sizes (S, M, L, XL... leave empty for default)'},{t:'stock',k:'stock',l:'Stock per colour and size (leave a box empty = no limit)'},{t:'list',k:'photos',l:'Extra photos (product page)',name:'image',f:[{t:'img',k:'image',l:'Photo'}]}]},
@@ -182,7 +182,7 @@ const newProd=()=>({gender:'men',category:'Tee',name:'New product',rating:'4.5',
 const V={};
 V.dashboard=pg=>{const p=P(),sl=D.hero.slides,cats=D.categories.categories,O=D.orders.items.filter(o=>!/^(Cancelled|Declined)$/.test(o.status)&&!/^DEMO/.test(o.payment||''));
  pg.append(...head('Dashboard','Welcome back, Admin!'));
- pg.append($('div',{className:'stats'},stat('box',p.length,'Total Products','Men '+p.filter(x=>x.gender!='women').length+' · Women '+p.filter(x=>x.gender=='women').length),stat('grid',cats.length,'Categories'),stat('image',sl.length,'Hero Slides'),stat('cart',D.orders.items.length,'Total Orders',D.orders.items.length?'':'No orders yet')));
+ pg.append($('div',{className:'stats'},stat('box',p.length,'Total Products','Men '+p.filter(x=>x.gender!='women'&&x.gender!='beauty').length+' · Beauty '+p.filter(x=>x.gender=='beauty').length),stat('grid',cats.length,'Categories'),stat('image',sl.length,'Hero Slides'),stat('cart',D.orders.items.length,'Total Orders',D.orders.items.length?'':'No orders yet')));
  // sales overview
  const days={'7D':7,'30D':30,'90D':90,'1Y':365};const rng=window._rng||'30D';
  const since=Date.now()-days[rng]*864e5;const dt=o=>{const t=Date.parse(o.date);return isNaN(t)?(o._t||Date.now()):t};
