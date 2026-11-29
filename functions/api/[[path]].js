@@ -117,8 +117,20 @@ const finalizePaid = async (env, kv, id) => {
 };
 const sweepPP = async (env, kv) => {
   try { const ix = JSON.parse((await kv.get('pp:idx')) || '[]'); const old = ix.filter(x => Date.now() - x.t > 35 * 60000); if (!old.length) return; const db = await getDb(env);
-    for (const x of old.slice(0, 5)) { const f = await finalizePaid(env, kv, x.id); if (f.paid || f.gone) { if (f.gone) await ppDrop(kv, x.id); continue; } if (f.status === 'UNKNOWN' || f.status === 'NOT_CONFIGURED') continue; const raw = await kv.get('pp:' + x.id); if (!raw) continue; const pp = JSON.parse(raw); await restock(db, pp.olines, x.id, 'cancel', 'Online payment not completed'); await ppDrop(kv, x.id); } } catch (e) {}
+    for (const x of old.slice(0, 5)) { const f = await finalizePaid(env, kv, x.id); if (f.paid || f.gone) { if (f.gone) await ppDrop(kv, x.id); continue; } if (f.status === 'UNKNOWN' || f.status === 'NOT_CONFIGURED') continue; const raw = await kv.get('pp:' + x.id); if (!raw) continue; const pp = JSON.parse(raw); await restock(db, pp.olines, x.id, 'cancel', 'Online payment not completed'); { const sm = { rec: pp.rec, cid: pp.cid, address: pp.address, t: pp.t }; await kv.put('pf:' + x.id, JSON.stringify(sm), { expirationTtl: 604800 }); const pi = JSON.parse((await kv.get('pf:idx')) || '[]').filter(y => y.id !== x.id); pi.push({ id: x.id, t: pp.t }); await kv.put('pf:idx', JSON.stringify(pi.slice(-40))); } await ppDrop(kv, x.id); } } catch (e) {}
 };
+const ppItem = (id, pp, status, retry, prods) => { const r = pp.rec || {}; const first = (r.lines && r.lines[0]) || {}; const pr = (prods || []).find(x => x.name === first.product); return { id, date: r.date, created_ms: r.created_ms, items: r.items, lines: (r.lines || []).map(l => ({ product: l.product, size: l.size, qty: l.qty, price: l.price })), image: pr && pr.image || '', total: r.total, shipping: 0, status, decline_reason: '', cancel_reason: '', payment: r.payment, advance: r.advance_paid || 0, cod_due: r.cod_due || 0, pay_status: status === 'Payment Failed' ? 'Payment failed. No order was placed and nothing was charged.' : 'Waiting for payment', address: pp.address ? (r.customer || '') + ', ' + (r.phone || '') + '\n' + pp.address : r.address, history: [], server_now: Date.now(), can_cancel: false, cancel_left_ms: 0, unpaid: true, retry: retry || null, customer: r.customer, phone: r.phone, cid: r.cid }; };
+const ppUnpaid = async (env, kv, cid, prods) => {
+  const out = []; try {
+    const c = await cfCfg(env, kv); const ix = JSON.parse((await kv.get('pp:idx')) || '[]').slice(-12).reverse();
+    for (const x of ix) { const raw = await kv.get('pp:' + x.id); if (!raw) continue; const pp = JSON.parse(raw); if (cid && pp.cid !== cid) continue;
+      let st = 'pending';
+      if (c) { try { const o = await (await fetch(c.base + '/orders/' + encodeURIComponent(x.id), { headers: cfH(c) })).json(); if (o.order_status === 'PAID') { await finalizePaid(env, kv, x.id); continue; }
+        if (o.order_status === 'EXPIRED' || o.order_status === 'TERMINATED') st = 'failed'; else { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(x.id) + '/payments', { headers: cfH(c) })).json(); const last = Array.isArray(pl) && pl.length ? pl[0] : null; if (last && ['FAILED', 'USER_DROPPED', 'CANCELLED', 'VOID'].includes(last.payment_status)) st = 'failed'; } } catch (e) {} }
+      out.push(ppItem(x.id, pp, st === 'failed' ? 'Payment Failed' : 'Payment Pending', pp.session && Date.now() - pp.t < 30 * 60000 ? { session: pp.session, mode: pp.rec && pp.rec.live_payment ? 'production' : 'sandbox', method: pp.rec && pp.rec.pay_code === 'cod30' ? 'cod30' : 'online' } : null, prods)); }
+    const pf = JSON.parse((await kv.get('pf:idx')) || '[]').slice(-20).reverse();
+    for (const x of pf) { if (out.some(o => o.id === x.id)) continue; const raw = await kv.get('pf:' + x.id); if (!raw) continue; const pp = JSON.parse(raw); if (cid && pp.cid !== cid) continue; out.push(ppItem(x.id, pp, 'Payment Failed', null, prods)); }
+  } catch (e) {} return out; };
 const nowSec = () => new Date(Date.now() + 19800000).toISOString().slice(0, 19).replace('T', ' ');
 const ordMigrate = async (db, kv) => {
   if (await kv.get('orders_migrated')) return;
@@ -364,7 +376,8 @@ export async function onRequest({ request, env, params }) {
       }
       if (act === 'orders' && method === 'GET') {
         const od = await ordList(env, kv); const pv = JSON.parse((await kv.get('c:products')) || '{"products":[]}'); const now = Date.now();
-        return J({ orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).slice(0, 30).map(o => ordPublic(o, pv.products, now)), server_now: now });
+        const up = await ppUnpaid(env, kv, u.id, pv.products); const od2 = await ordList(env, kv);
+        return J({ orders: up.concat((od2.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).slice(0, 30).map(o => ordPublic(o, pv.products, now))), server_now: now });
       }
       if (act === 'pay-verify' && method === 'POST') {
         const b = await request.json().catch(() => ({})); const id = String(b.id || '').slice(0, 40);
@@ -470,6 +483,7 @@ export async function onRequest({ request, env, params }) {
     }
     if (!kv) return J({ error: 'Storage not connected' }, 500);
     if (p[0] === 'c' && method === 'GET' && p[1] === 'orders') { const od = await ordList(env, kv); const pvv = JSON.parse((await kv.get('c:products')) || '{"products":[]}').products; return J({ items: od.items.map(o => bclean(o, pvv)), server_now: Date.now() }); }
+    if (p[0] === 'unpaid' && method === 'GET') { const pvv = JSON.parse((await kv.get('c:products')) || '{"products":[]}').products; return J({ items: await ppUnpaid(env, kv, null, pvv) }); }
     if (p[0] === 'order-action' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const id = cln(b.id, 40), act = cln(b.action, 20); const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
       const reasonIn = cln(b.reason, 40), custom = cln(b.note, 300);
