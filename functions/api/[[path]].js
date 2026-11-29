@@ -13,7 +13,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS returns(id TEXT PRIMARY KEY, ts TEXT, order_id TEXT, cid TEXT, customer TEXT, phone TEXT, kind TEXT, items TEXT, reason TEXT, details TEXT, status TEXT, refund TEXT, note TEXT, restocked INTEGER DEFAULT 0, updated TEXT)',
   'CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, customer TEXT, phone TEXT, email TEXT, subject TEXT, message TEXT, status TEXT, reply TEXT, updated TEXT)',
   'CREATE TABLE IF NOT EXISTS cnotif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, text TEXT, seen INTEGER DEFAULT 0)',
-  'CREATE TABLE IF NOT EXISTS notif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, type TEXT, text TEXT, ref TEXT, seen INTEGER DEFAULT 0)'
+  'CREATE TABLE IF NOT EXISTS notif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, type TEXT, text TEXT, ref TEXT, seen INTEGER DEFAULT 0)',
+  'CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, cid TEXT, created INTEGER, status TEXT, ver INTEGER NOT NULL DEFAULT 0, json TEXT NOT NULL)'
 ];
 let dbReady = false;
 const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); dbReady = true; } return env.DB; };
@@ -37,6 +38,42 @@ const seedFrom = async (db, products) => { const st = [];
 let seeded = false;
 const ensureSeed = async (db, kv) => { if (seeded) return; const raw = await kv.get('c:products'); if (raw) { const pr = JSON.parse(raw); if ((pr.products || []).some(x => x.stock && Object.keys(x.stock).length)) { await seedFrom(db, pr.products); for (const x of pr.products) delete x.stock; await kv.put('c:products', JSON.stringify(pr)); } } seeded = true; };
 const restock = async (db, lines, ref, kind, note) => { const st = []; for (const l of lines) { const k = ik(l.product, l.color, l.size); st.push(db.prepare('UPDATE inv SET qty=qty+?2, updated=?3 WHERE k=?1').bind(k, l.qty, nowS())); st.push(logSt(db, k, l.qty, kind, ref, note, 'admin')); } if (st.length) await db.batch(st); };
+
+// ---- Orders live in D1. Every status change is a compare-and-swap on `ver`, so two clicks (or customer cancel vs admin update) can never both win. ----
+const STATUSES = ['Pending Confirmation', 'Confirmed', 'Declined', 'Packing', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'];
+const LEGACY = { New: 'Pending Confirmation', Paid: 'Confirmed' };
+const NEXT = { Confirmed: 'Packing', Packing: 'Shipped', Shipped: 'Out for Delivery', 'Out for Delivery': 'Delivered' };
+const DECLINE_REASONS = ['Out of Stock', 'Invalid Address', 'Payment Issue', 'Customer Request', 'Other'];
+const CANCEL_MS = 3600000;
+const oMs = o => o.created_ms || ((parseInt(String(o.id).slice(2, 10), 36) || 0) + 0);
+const nowSec = () => new Date(Date.now() + 19800000).toISOString().slice(0, 19).replace('T', ' ');
+const ordMigrate = async (db, kv) => {
+  if (await kv.get('orders_migrated')) return;
+  const od = (await ordList(env, kv)); const st = [];
+  for (const o of od.items || []) { if (!o.id) continue; const legacy = o.status; o.status = LEGACY[legacy] || (STATUSES.includes(legacy) ? legacy : 'Pending Confirmation'); if (legacy !== o.status) o.legacy_status = legacy; o.created_ms = o.created_ms || oMs(o); o.history = Array.isArray(o.history) ? o.history : [];
+    if (!o.history.length) o.history.push({ ts: o.date || nowS(), status: o.status });
+    st.push(db.prepare('INSERT OR IGNORE INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(o.id, o.cid || '', o.created_ms, o.status, JSON.stringify(o))); }
+  for (let i = 0; i < st.length; i += 40) await db.batch(st.slice(i, i + 40));
+  await kv.put('orders_migrated', nowSec());
+};
+const ordRow = r => { const o = JSON.parse(r.json); o._v = r.ver; o.status = r.status; return o; };
+const ordList = async (env, kv) => { const db = await getDb(env); if (!db) return { items: (await ordList(env, kv)).items || [] }; await ordMigrate(db, kv); const rows = (await db.prepare('SELECT json,ver,status FROM orders ORDER BY created DESC').all()).results || []; return { items: rows.map(ordRow) }; };
+const ordGet = async (db, id) => { const r = await db.prepare('SELECT json,ver,status FROM orders WHERE id=?1').bind(id).first(); return r ? ordRow(r) : null; };
+const ordCas = async (db, o, ver) => { const v = o._v; delete o._v; const res = await db.prepare('UPDATE orders SET status=?3, ver=ver+1, json=?4 WHERE id=?1 AND ver=?2').bind(o.id, ver, o.status, JSON.stringify(o)).run(); o._v = v; return !!(res.meta && res.meta.changes); };
+// mutate(o) returns an error string to stop, or null after changing o. Retries when someone else changed the order first.
+const ordTx = async (env, kv, id, mutate) => {
+  const db = await getDb(env); if (!db) return { error: 'Database not connected', code: 500 }; await ordMigrate(db, kv);
+  for (let i = 0; i < 4; i++) { const o = await ordGet(db, id); if (!o) return { error: 'Order not found', code: 404 }; const ver = o._v; const before = o.status; const err = mutate(o); if (err) return { error: err, code: 409 };
+    if (await ordCas(db, o, ver)) { o._v = ver + 1; return { ok: true, order: o, before }; } }
+  return { error: 'Order was just updated by someone else. Please refresh and try again.', code: 409 };
+};
+const ordFinish = async (db, o, before, ref, who, note) => {
+  if (['Declined', 'Cancelled'].includes(o.status) && !['Declined', 'Cancelled'].includes(before) && Array.isArray(o.lines) && o.lines.length && !o.restocked) {
+    try { await restock(db, o.lines, o.id, 'cancel', note || ('Order ' + o.status.toLowerCase())); const x = await ordGet(db, o.id); if (x) { const v = x._v; x.restocked = true; await ordCas(db, x, v); } } catch (e) {} }
+  if (o.cid) await cnotify(db, o.cid, o.status === 'Declined' ? 'Order ' + o.id + ' was declined: ' + (o.decline_reason || '') : 'Order ' + o.id + ' is now ' + o.status);
+};
+const ordPublic = (o, prods, now) => { const first = (o.lines && o.lines[0]) || {}; const pr = (prods || []).find(x => x.name === first.product); const t = oMs(o); const left = Math.max(0, t + CANCEL_MS - now); const can = ['Pending Confirmation', 'Confirmed'].includes(o.status) && left > 0;
+  return { id: o.id, date: o.date, created_ms: t, items: o.items, lines: (o.lines || []).map(l => ({ product: l.product, size: l.size, qty: l.qty, price: l.price })), image: pr && pr.image || '', total: o.total, shipping: o.shipping, status: o.status, decline_reason: o.decline_reason || '', cancel_reason: o.cancel_reason || '', payment: o.payment, address: o.address, courier: o.courier, tracking: o.tracking, tracking_url: o.tracking_url, history: (o.history || []).map(h => ({ ts: h.ts, at: h.at, status: h.status, by: h.by === 'customer' ? 'You' : h.by ? 'Nøvra' : '', reason: h.reason })), server_now: now, can_cancel: can, cancel_left_ms: can ? left : 0 }; };
 
 const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h } });
 
@@ -206,11 +243,13 @@ export async function onRequest({ request, env, params }) {
         return J({ ok: true }, 200, { 'set-cookie': 'nvc=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' });
       }
       if (act === 'cancel' && method === 'POST') {
-        const b = await request.json().catch(() => ({})); const db = await getDb(env); const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === b.id && (x.cid === u.id || (x.email && x.email === u.email)));
-        if (!o) return J({ error: 'Order not found' }, 404); if (o.status !== 'New' && o.status !== 'Paid') return J({ error: 'This order can no longer be cancelled here. Please contact support.' }, 400);
-        o.status = 'Cancelled'; o.history = (o.history || []).concat({ ts: nowS(), status: 'Cancelled', by: 'customer' });
-        if (db && !o.restocked && Array.isArray(o.lines)) { try { await restock(db, o.lines, o.id, 'cancel', 'Cancelled by customer'); o.restocked = true; } catch (e) {} }
-        await kv.put('c:orders', JSON.stringify(od)); if (db) { await notify(db, 'order', 'Customer cancelled order ' + o.id, o.id); await cnotify(db, u.id, 'Order ' + o.id + ' was cancelled'); }
+        const b = await request.json().catch(() => ({})); const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+        const mine = await ordGet(db, String(b.id || '')); if (!mine || !(mine.cid === u.id || (mine.email && mine.email === u.email))) return J({ error: 'Order not found' }, 404);
+        const reason = cln(b.reason, 200); const now = Date.now();
+        const res = await ordTx(env, kv, mine.id, o => { if (['Cancelled', 'Declined'].includes(o.status)) return 'This order is already ' + o.status.toLowerCase() + '.'; if (!['Pending Confirmation', 'Confirmed'].includes(o.status)) return 'This order is already ' + o.status + ' and can no longer be cancelled here. Please contact support.'; if (Date.now() - oMs(o) > CANCEL_MS) return 'The 1 hour cancellation window is over. Please contact support.';
+          o.status = 'Cancelled'; o.cancel_reason = reason; o.history = (o.history || []).concat({ ts: nowSec(), at: Date.now(), status: 'Cancelled', by: 'customer', reason }); return null; });
+        if (res.error) return J({ error: res.error }, res.code);
+        await ordFinish(db, res.order, res.before, res.order.id, 'customer', 'Cancelled by customer'); await notify(db, 'order', 'Customer cancelled order ' + res.order.id + (reason ? ' (' + reason + ')' : ''), res.order.id);
         return J({ ok: true });
       }
       if (act === 'returns' || act === 'tickets' || act === 'notifications') {
@@ -223,7 +262,7 @@ export async function onRequest({ request, env, params }) {
             const rc = 'tr:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 5) return J({ error: 'Too many requests today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
             await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), u.id, u.name, u.phone, u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), sub, msg, 'Open', '', nowS()).run();
             await notify(db, 'support', 'New support message from ' + u.name + ': ' + sub, id); return J({ ok: true, id }); }
-          const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === b.order_id && (x.cid === u.id || (x.email && x.email === u.email)));
+          const od = (await ordList(env, kv)); const o = (od.items || []).find(x => x.id === b.order_id && (x.cid === u.id || (x.email && x.email === u.email)));
           if (!o) return J({ error: 'Order not found' }, 404); if (o.status !== 'Delivered') return J({ error: 'Return or exchange can be requested after the order is delivered.' }, 400);
           const kind = b.kind === 'exchange' ? 'exchange' : 'return'; const reasons = ['Wrong size', 'Defective or damaged', 'Not as described', 'Changed my mind', 'Other']; const reason = reasons.includes(b.reason) ? b.reason : 'Other';
           const open = await db.prepare("SELECT id FROM returns WHERE order_id=?1 AND status NOT IN ('Rejected','Closed')").bind(o.id).first(); if (open) return J({ error: 'A request for this order is already open (' + open.id + ').' }, 409);
@@ -235,13 +274,13 @@ export async function onRequest({ request, env, params }) {
         const b = await request.json().catch(() => ({})); u.wish = (Array.isArray(b.wish) ? b.wish : []).slice(0, 100).map(x => cln(x, 120)); await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
       }
       if (act === 'invoice' && method === 'GET') {
-        const id = new URL(request.url).searchParams.get('id') || ''; const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === id && (x.cid === u.id || (x.email && x.email === u.email)));
+        const id = new URL(request.url).searchParams.get('id') || ''; const od = (await ordList(env, kv)); const o = (od.items || []).find(x => x.id === id && (x.cid === u.id || (x.email && x.email === u.email)));
         if (!o) return new Response('Not found', { status: 404 }); const st = JSON.parse((await kv.get('c:settings')) || '{}');
         return new Response(invoiceHtml(o, st), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
       }
       if (act === 'orders' && method === 'GET') {
-        const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}');
-        return J({ orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).slice(0, 30).map(o => ({ id: o.id, date: o.date, items: o.items, total: o.total, shipping: o.shipping, status: o.status, payment: o.payment, courier: o.courier, tracking: o.tracking, tracking_url: o.tracking_url, history: o.history })) });
+        const od = await ordList(env, kv); const pv = JSON.parse((await kv.get('c:products')) || '{"products":[]}'); const now = Date.now();
+        return J({ orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).slice(0, 30).map(o => ordPublic(o, pv.products, now)), server_now: now });
       }
       return J({ error: 'Not found' }, 404);
     }
@@ -282,12 +321,10 @@ export async function onRequest({ request, env, params }) {
         const st = []; for (const d of dec) { st.push(db.prepare('UPDATE inv SET qty=qty-?2, updated=?3 WHERE k=?1').bind(d.k, d.qty, nowS())); st.push(logSt(db, d.k, -d.qty, 'order', id, 'Customer order', cu.id)); }
         try { await db.batch(st); } catch (e) { return J({ error: 'Sorry, someone just bought the last unit. Please check the stock and try again.' }, 409); }
       }
-      const ov = await kv.get('c:orders'); const od = ov ? JSON.parse(ov) : { items: [] };
-      od.items = od.items || [];
-      if (od.items.length > 3000) return J({ error: 'Try later' }, 429);
-      od.items.unshift({ id, lines: olines, history: [{ ts: nowS(), status: 'New' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
-      try { await kv.put('c:orders', JSON.stringify(od)); } catch (e) { if (db && dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
-      const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad) };
+      if (!db) return J({ error: 'Database not connected' }, 500); await ordMigrate(db, kv);
+      const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
+      try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, cu.id, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
+      const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
       if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'COD' : 'DEMO payment') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
       return J(out);
@@ -318,6 +355,31 @@ export async function onRequest({ request, env, params }) {
       return J({ ok: true });
     }
     if (!kv) return J({ error: 'Storage not connected' }, 500);
+    if (p[0] === 'c' && method === 'GET' && p[1] === 'orders') { const od = await ordList(env, kv); return J({ items: od.items, server_now: Date.now() }); }
+    if (p[0] === 'order-action' && method === 'POST') {
+      const b = await request.json().catch(() => ({})); const id = cln(b.id, 40), act = cln(b.action, 20); const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const reasonIn = cln(b.reason, 40), custom = cln(b.note, 300);
+      const stamp = (o, st, extra) => { o.status = st; o.history = (o.history || []).concat(Object.assign({ ts: nowSec(), at: Date.now(), status: st, by: 'admin' }, extra || {})); };
+      let res;
+      if (act === 'accept') res = await ordTx(env, kv, id, o => { if (o.status !== 'Pending Confirmation') return 'This order is already ' + o.status + '. Nothing to accept.'; stamp(o, 'Confirmed'); return null; });
+      else if (act === 'decline') {
+        if (!DECLINE_REASONS.includes(reasonIn)) return J({ error: 'Please choose a decline reason.' }, 400); if (reasonIn === 'Other' && custom.length < 3) return J({ error: 'Please write the reason.' }, 400);
+        const full = reasonIn === 'Other' ? custom : (custom ? reasonIn + ': ' + custom : reasonIn);
+        res = await ordTx(env, kv, id, o => { if (o.status !== 'Pending Confirmation') return 'This order is already ' + o.status + '. It can only be declined while it is waiting for confirmation.'; o.decline_reason = full; stamp(o, 'Declined', { reason: full }); return null; });
+      }
+      else if (act === 'status') {
+        const to = cln(b.status, 30); if (to === 'Cancelled') { if (!reasonIn && !custom) return J({ error: 'Please give a reason for cancelling.' }, 400); }
+        res = await ordTx(env, kv, id, o => { if (to === 'Cancelled') { if (!['Confirmed', 'Packing'].includes(o.status)) return 'Only Confirmed or Packing orders can be cancelled by you. This one is ' + o.status + '.'; o.cancel_reason = custom || reasonIn; stamp(o, 'Cancelled', { reason: custom || reasonIn }); return null; }
+          if (NEXT[o.status] !== to) return 'This order is ' + o.status + '. The next step is ' + (NEXT[o.status] || 'none') + '.'; stamp(o, to); return null; });
+      }
+      else if (act === 'delete' && b.confirm === 'DELETE') { const cur = await ordGet(db, id); if (!cur) return J({ error: 'Order not found' }, 404); if (!['Cancelled', 'Declined'].includes(cur.status)) return J({ error: 'Only cancelled or declined orders can be removed.' }, 400); if (Date.now() - oMs(cur) < 180000) return J({ error: 'Too new to remove. Try again in 3 minutes.' }, 400); await db.prepare('DELETE FROM orders WHERE id=?1 AND ver=?2').bind(id, cur._v).run(); return J({ ok: true }); }
+      else if (act === 'ship-info') res = await ordTx(env, kv, id, o => { for (const k of ['courier', 'tracking', 'tracking_url', 'dispatch']) if (b[k] !== undefined) o[k] = cln(b[k], 200); if (b.shipping !== undefined) o.shipping = Math.max(0, Number(b.shipping) || 0); return null; });
+      else return J({ error: 'Unknown action' }, 400);
+      if (res.error) return J({ error: res.error }, res.code);
+      if (act !== 'ship-info') await ordFinish(db, res.order, res.before, id, 'admin');
+      else if (res.order.cid && res.order.tracking) await cnotify(db, res.order.cid, 'Order ' + id + ' tracking: ' + (res.order.courier || 'courier') + ' ' + res.order.tracking);
+      return J({ ok: true, order: res.order });
+    }
     if (p[0] === 'c' && method === 'GET' && PRIV.includes(p[1])) {
       const v = await kv.get('c:' + p[1]);
       return v ? new Response(v, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } }) : J(DEF[p[1]]);
@@ -326,26 +388,13 @@ export async function onRequest({ request, env, params }) {
       const t = await request.text();
       if (t.length > 900000) return J({ error: 'Too big' }, 413);
       const parsed = JSON.parse(t);
-      if (p[1] === 'orders') {
-        // keep orders placed in the last 3 minutes that a stale admin page does not know about; track status history and cancellations
-        const cur = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const inc = parsed.items || [], seen = new Set(inc.map(o => o.id)); const db = await getDb(env);
-        for (const o of cur.items || []) { if (!seen.has(o.id) && o.id && Date.now() - parseInt(String(o.id).slice(2, 10), 36) < 180000) inc.push(o); }
-        const old = {}; for (const o of cur.items || []) old[o.id] = o;
-        for (const o of inc) { const prev = old[o.id]; o.history = Array.isArray(o.history) ? o.history : []; if (prev && prev.history && (!o.history.length)) o.history = prev.history;
-          if (!o.history.length) o.history.push({ ts: o.date || nowS(), status: prev ? prev.status : (o.status || 'New') });
-          if (prev && db && o.cid && prev.status !== o.status) await cnotify(db, o.cid, 'Order ' + o.id + ' is now ' + o.status);
-          if (prev && db && o.cid && o.tracking && prev.tracking !== o.tracking) await cnotify(db, o.cid, 'Order ' + o.id + ' shipped with ' + (o.courier || 'courier') + ', tracking ' + o.tracking);
-          if (prev && prev.status !== o.status) { o.history.push({ ts: nowS(), status: o.status, by: 'admin' });
-            if (o.status === 'Cancelled' && !o.restocked && Array.isArray(o.lines) && db) { try { await restock(db, o.lines, o.id, 'cancel', 'Order cancelled'); o.restocked = true; } catch (e) {} } } }
-        inc.sort((a, b) => (parseInt(String(b.id).slice(2, 10), 36) || 0) - (parseInt(String(a.id).slice(2, 10), 36) || 0)); parsed.items = inc;
-        await kv.put('c:orders', JSON.stringify(parsed)); return J({ ok: true });
-      }
+      if (p[1] === 'orders') return J({ error: 'Orders are changed with the order actions (Accept, Decline, status). Please refresh the page.' }, 400);
       if (p[1] === 'products') { const db = await getDb(env); if (db) { try { await seedFrom(db, parsed.products); for (const x of parsed.products || []) delete x.stock; } catch (e) {} } }
       await kv.put('c:' + p[1], JSON.stringify(parsed));
       return J({ ok: true });
     }
     if (p[0] === 'invoice' && method === 'GET') {
-      const id = new URL(request.url).searchParams.get('id') || ''; const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === id);
+      const id = new URL(request.url).searchParams.get('id') || ''; const od = (await ordList(env, kv)); const o = (od.items || []).find(x => x.id === id);
       if (!o) return new Response('Not found', { status: 404 }); return new Response(invoiceHtml(o, JSON.parse((await kv.get('c:settings')) || '{}')), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     }
     if (p[0] === 'inventory') {
@@ -377,7 +426,7 @@ export async function onRequest({ request, env, params }) {
           await db.prepare('UPDATE tickets SET reply=?2,status=?3,updated=?4 WHERE id=?1').bind(r.id, reply || r.reply, st, nowS()).run(); if (reply && reply !== r.reply) await cnotify(db, r.cid, 'Support replied to "' + r.subject + '": ' + reply.slice(0, 120)); return J({ ok: true }); }
         const st = ['Requested', 'Approved', 'Rejected', 'Received', 'Closed'].includes(b.status) ? b.status : r.status, rf = ['', 'Pending', 'Refunded', 'Not applicable'].includes(b.refund) ? b.refund : r.refund, note = cl2(b.note, 500);
         let restocked = r.restocked;
-        if ((b.action === 'restock' || b.action === 'damaged') && !r.restocked) { const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === r.order_id);
+        if ((b.action === 'restock' || b.action === 'damaged') && !r.restocked) { const od = (await ordList(env, kv)); const o = (od.items || []).find(x => x.id === r.order_id);
           if (o && Array.isArray(o.lines)) { const lines = o.lines; if (b.action === 'restock') await restock(db, lines, r.id, 'return', 'Return inspected: restocked'); else { const sts = []; for (const l of lines) { const k = ik(l.product, l.color, l.size); sts.push(db.prepare('UPDATE inv SET damaged=damaged+?2, updated=?3 WHERE k=?1').bind(k, l.qty, nowS())); sts.push(logSt(db, k, 0, 'damaged', r.id, 'Return inspected: damaged (' + l.qty + ')', 'admin')); } await db.batch(sts); } restocked = b.action === 'restock' ? 1 : 2; } else return J({ error: 'This order has no item lines to restock. Adjust stock in Inventory.' }, 400); }
         await db.prepare('UPDATE returns SET status=?2,refund=?3,note=?4,restocked=?5,updated=?6 WHERE id=?1').bind(r.id, st, rf, note || r.note, restocked, nowS()).run();
         if (st !== r.status || rf !== r.refund) await cnotify(db, r.cid, 'Your ' + r.kind + ' request ' + r.id + ' is now ' + st + (rf ? ' (refund: ' + rf + ')' : '')); return J({ ok: true });
@@ -392,7 +441,7 @@ export async function onRequest({ request, env, params }) {
     }
     if (p[0] === 'customers' && p[1] === 'detail' && method === 'GET') {
       const em = cln(new URL(request.url).searchParams.get('email') || '', 120).toLowerCase(); const raw = await kv.get('u:' + em); if (!raw) return J({ error: 'No such customer' }, 404);
-      const u = JSON.parse(raw); const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}');
+      const u = JSON.parse(raw); const od = (await ordList(env, kv));
       return J({ id: u.id, name: u.name, phone: u.phone, email: u.contact !== undefined ? u.contact : (em.endsWith(NOMAIL) ? '' : em), photo: u.photo || 0, created: u.created, verified: !!(u.verified || u.otpv), vlog: u.vlog || [], addresses: u.addresses || [], orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).map(o => ({ id: o.id, date: o.date, total: o.total, status: o.status, payment: o.payment })) });
     }
     if (p[0] === 'customers' && p[1] === 'photo' && method === 'GET') { const r = await kv.getWithMetadata('pf:' + (new URL(request.url).searchParams.get('id') || ''), 'arrayBuffer'); if (!r.value) return new Response('', { status: 404 }); return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg' } }); }
