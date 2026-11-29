@@ -2,7 +2,10 @@
   "slides": [
     {
       "theme": "silver",
+      "image": "/images/uploads/72703.jpg",
+      "text_color": "dark",
       "art": "shoes",
+      "big_text": "",
       "title": "Slip Into The Chrome",
       "subtitle": "The Drop Is You",
       "buttons": [
@@ -15,8 +18,10 @@
     },
     {
       "theme": "black",
-      "big_text": "DROP 01",
+      "image": "",
+      "text_color": "dark",
       "art": "none",
+      "big_text": "DROP 01",
       "title": "Chrome 01. Limited Drop.",
       "subtitle": "Goes live 4 days from now, 9:00 PM IST",
       "buttons": [
@@ -34,7 +39,10 @@
     },
     {
       "theme": "beige",
+      "image": "",
+      "text_color": "dark",
       "art": "clothes",
+      "big_text": "",
       "title": "Built For Every Day",
       "subtitle": "Heavy fabrics. Small batches.",
       "buttons": [
