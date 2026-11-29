@@ -369,6 +369,7 @@ export async function onRequest({ request, env, params }) {
     if (p[0] === 'returns' || p[0] === 'tickets') {
       const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500); const t = p[0];
       if (method === 'GET') return J({ items: (await db.prepare('SELECT * FROM ' + t + ' ORDER BY ts DESC LIMIT 300').all()).results || [] });
+      if (method === 'POST' && p[1] === 'delete') { const b = await request.json().catch(() => ({})); await db.prepare('DELETE FROM ' + t + ' WHERE id=?1').bind(String(b.id || '').slice(0, 30)).run(); return J({ ok: true }); }
       if (method === 'POST' && p[1] === 'update') {
         const b = await request.json().catch(() => ({})); const cl2 = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
         const r = await db.prepare('SELECT * FROM ' + t + ' WHERE id=?1').bind(cl2(b.id, 30)).first(); if (!r) return J({ error: 'Not found' }, 404);
