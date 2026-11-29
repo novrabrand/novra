@@ -1,0 +1,99 @@
+backend:
+  name: github
+  repo: novrabrand/novra
+  branch: main
+media_folder: images/uploads
+public_folder: /images/uploads
+site_url: https://novra.pages.dev
+display_url: https://novra.pages.dev
+logo_url: /logo.jpg
+locale: en
+collections:
+  - name: pages
+    label: Website
+    files:
+      - name: hero
+        label: Hero slides (top banner)
+        file: content/hero.json
+        fields:
+          - label: Slides
+            name: slides
+            widget: list
+            label_singular: slide
+            summary: "{{fields.title}}"
+            fields:
+              - {label: Look, name: theme, widget: select, options: [{label: Silver satin, value: silver}, {label: Black dots, value: black}, {label: Beige satin, value: beige}], default: silver}
+              - {label: Photo (optional, replaces the look and drawing), name: image, widget: image, required: false}
+              - {label: Text colour on photo, name: text_color, widget: select, options: [{label: Dark, value: dark}, {label: Light, value: light}], default: dark, required: false}
+              - {label: Drawing (when no photo), name: art, widget: select, options: [{label: Shoes, value: shoes}, {label: Clothes, value: clothes}, {label: None, value: none}], default: none, required: false}
+              - {label: Big text (like DROP 01), name: big_text, widget: string, required: false}
+              - {label: Title, name: title, widget: string}
+              - {label: Sub title, name: subtitle, widget: string, required: false}
+              - label: Buttons
+                name: buttons
+                widget: list
+                required: false
+                summary: "{{fields.text}}"
+                fields:
+                  - {label: Text, name: text, widget: string}
+                  - {label: Style, name: style, widget: select, options: [{label: White, value: white}, {label: Grey, value: grey}], default: white}
+                  - {label: Link (page or product link), name: link, widget: string, default: "#", required: false}
+      - name: products
+        label: Products
+        file: content/products.json
+        fields:
+          - label: Products
+            name: products
+            widget: list
+            label_singular: product
+            summary: "{{fields.name}} - Rs {{fields.price}}"
+            fields:
+              - {label: For, name: gender, widget: select, options: [{label: Men, value: men}, {label: Women, value: women}], default: men}
+              - {label: Category (Tee, Hoodie, Bottoms, Accessory, Footwear), name: category, widget: string}
+              - {label: Name, name: name, widget: string}
+              - {label: Price (Rs), name: price, widget: number, value_type: int, min: 0}
+              - {label: Rating, name: rating, widget: string, default: "4.8"}
+              - {label: Photo (optional, replaces the drawing), name: image, widget: image, required: false}
+              - {label: Drawing (when no photo), name: art, widget: select, options: [{label: Tee, value: tee}, {label: Hoodie, value: hoodie}, {label: Joggers/Pants, value: jog}, {label: Cap, value: cap}, {label: Tote, value: tote}, {label: Shoe, value: shoe}], default: tee, required: false}
+              - label: Colours
+                name: colors
+                widget: list
+                field: {label: Colour, name: color, widget: color, allowInput: true}
+              - {label: Badge text (like SOLD OUT SOON, leave empty for none), name: badge, widget: string, required: false}
+      - name: categories
+        label: Category tiles (Elevate Your Everyday)
+        file: content/categories.json
+        fields:
+          - label: Categories
+            name: categories
+            widget: list
+            label_singular: category
+            summary: "{{fields.title}}"
+            fields:
+              - {label: Title, name: title, widget: string}
+              - {label: Button text, name: button_text, widget: string, default: Shop Now}
+              - {label: Link, name: link, widget: string, default: "#", required: false}
+              - {label: Photo (optional), name: image, widget: image, required: false}
+              - {label: Background colour (when no photo), name: background, widget: select, options: [{label: Charcoal, value: charcoal}, {label: Sand, value: sand}, {label: Steel, value: steel}, {label: Grey, value: grey}], default: charcoal, required: false}
+              - {label: Drawing (when no photo), name: art, widget: select, options: [{label: Shoe, value: shoe}, {label: Tee, value: tee}, {label: Tote, value: tote}, {label: Cap, value: cap}, {label: None, value: none}], default: none, required: false}
+              - {label: Drawing colour, name: art_color, widget: color, default: "#f2f2f2", required: false}
+      - name: site
+        label: Texts (headings, story, footer)
+        file: content/site.json
+        fields:
+          - {label: Browser tab title, name: page_title, widget: string}
+          - {label: Products heading, name: featured_title, widget: string}
+          - {label: Men tab, name: men_label, widget: string}
+          - {label: Women tab, name: women_label, widget: string}
+          - {label: Categories heading, name: categories_title, widget: string}
+          - {label: Story small label, name: story_label, widget: string}
+          - {label: Story title, name: story_title, widget: string}
+          - {label: Story text, name: story_text, widget: text}
+          - label: Footer links
+            name: footer_links
+            widget: list
+            summary: "{{fields.text}}"
+            fields:
+              - {label: Text, name: text, widget: string}
+              - {label: Link, name: link, widget: string, default: "#"}
+          - {label: Copyright line, name: copyright, widget: string}
