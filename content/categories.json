@@ -1,0 +1,36 @@
+{
+  "categories": [
+    {
+      "title": "Footwear",
+      "button_text": "Shop Now",
+      "link": "#",
+      "background": "charcoal",
+      "art": "shoe",
+      "art_color": "#f2f2f2"
+    },
+    {
+      "title": "Clothing",
+      "button_text": "Shop Now",
+      "link": "#",
+      "background": "sand",
+      "art": "tee",
+      "art_color": "#111111"
+    },
+    {
+      "title": "Accessories",
+      "button_text": "Shop Now",
+      "link": "#",
+      "background": "steel",
+      "art": "tote",
+      "art_color": "#c9ccd1"
+    },
+    {
+      "title": "Caps & Bags",
+      "button_text": "Shop Now",
+      "link": "#",
+      "background": "grey",
+      "art": "cap",
+      "art_color": "#e8e0d4"
+    }
+  ]
+}
