@@ -384,7 +384,7 @@ export async function onRequest({ request, env, params }) {
         const b = await request.json().catch(() => ({})); const id = String(b.id || '').slice(0, 40);
         const f = await finalizePaid(env, kv, id);
         if (f.paid) { const r = f.rec; if (r.cid !== u.id) return J({ error: 'Not your order' }, 403); return J({ ok: true, paid: true, id, total: r.total, pay: r.pay_code || 'online', advance: r.advance_paid || 0, cod_due: r.cod_due || 0, demo: !r.live_payment, test: !r.live_payment, address: String(r.address).split('\n')[1] || '', created_ms: r.created_ms, server_now: Date.now(), status: r.status }); }
-        if (f.gone) { const od = await ordList(env, kv); const o = (od.items || []).find(x => x.id === id && x.cid === u.id); if (o) return J({ ok: true, paid: true, id, total: o.total, pay: 'online', demo: true, address: String(o.address).split('\n')[1] || '', created_ms: o.created_ms, server_now: Date.now(), status: o.status }); return J({ ok: false, paid: false, status: 'EXPIRED' }); }
+        if (f.gone) { const od = await ordList(env, kv); const o = (od.items || []).find(x => x.id === id && x.cid === u.id); if (o) return J({ ok: true, paid: true, id, total: o.total, pay: o.pay_code || 'online', advance: o.advance_paid || 0, cod_due: o.cod_due || 0, demo: !o.live_payment, test: !o.live_payment, address: String(o.address).split('\n')[1] || '', created_ms: o.created_ms, server_now: Date.now(), status: o.status }); return J({ ok: false, paid: false, status: 'EXPIRED' }); }
         return J({ ok: false, paid: false, status: f.status });
       }
       return J({ error: 'Not found' }, 404);
