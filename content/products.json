@@ -1,0 +1,221 @@
+{
+  "products": [
+    {
+      "gender": "men",
+      "category": "Tee",
+      "name": "Chrome Oversized Tee",
+      "rating": "4.8",
+      "price": 1499,
+      "colors": [
+        "#111",
+        "#c9ccd1",
+        "#e8e0d4",
+        "#3b4a6b"
+      ],
+      "art": "tee",
+      "badge": ""
+    },
+    {
+      "gender": "men",
+      "category": "Hoodie",
+      "name": "Noir Heavy Hoodie",
+      "rating": "4.9",
+      "price": 2799,
+      "colors": [
+        "#111",
+        "#4a4d52",
+        "#7b1e2b"
+      ],
+      "art": "hoodie",
+      "badge": ""
+    },
+    {
+      "gender": "men",
+      "category": "Bottoms",
+      "name": "Silver Edge Joggers",
+      "rating": "4.7",
+      "price": 2199,
+      "colors": [
+        "#111",
+        "#8b9099",
+        "#2f3e33"
+      ],
+      "art": "jog",
+      "badge": "● SOLD OUT SOON"
+    },
+    {
+      "gender": "men",
+      "category": "Accessory",
+      "name": "N Emblem Cap",
+      "rating": "4.6",
+      "price": 999,
+      "colors": [
+        "#111",
+        "#f2f2f2",
+        "#6e6a5e"
+      ],
+      "art": "cap",
+      "badge": ""
+    },
+    {
+      "gender": "men",
+      "category": "Tee",
+      "name": "Raw Edge Boxy Tee",
+      "rating": "4.7",
+      "price": 1699,
+      "colors": [
+        "#f2f2f2",
+        "#111",
+        "#8b9099"
+      ],
+      "art": "tee",
+      "badge": ""
+    },
+    {
+      "gender": "men",
+      "category": "Hoodie",
+      "name": "Steel Zip Hoodie",
+      "rating": "4.8",
+      "price": 3199,
+      "colors": [
+        "#8b9099",
+        "#111"
+      ],
+      "art": "hoodie",
+      "badge": ""
+    },
+    {
+      "gender": "men",
+      "category": "Footwear",
+      "name": "Novra Court Low",
+      "rating": "4.9",
+      "price": 4999,
+      "colors": [
+        "#f2f2f2",
+        "#111"
+      ],
+      "art": "shoe",
+      "badge": ""
+    },
+    {
+      "gender": "men",
+      "category": "Accessory",
+      "name": "Chrome Tote",
+      "rating": "4.5",
+      "price": 1299,
+      "colors": [
+        "#111",
+        "#c9ccd1"
+      ],
+      "art": "tote",
+      "badge": ""
+    },
+    {
+      "gender": "women",
+      "category": "Tee",
+      "name": "Chrome Cropped Tee",
+      "rating": "4.8",
+      "price": 1399,
+      "colors": [
+        "#f2f2f2",
+        "#111",
+        "#d8b4b4"
+      ],
+      "art": "tee",
+      "badge": ""
+    },
+    {
+      "gender": "women",
+      "category": "Hoodie",
+      "name": "Noir Zip Hoodie",
+      "rating": "4.9",
+      "price": 2699,
+      "colors": [
+        "#111",
+        "#a9a9b0",
+        "#d8b4b4"
+      ],
+      "art": "hoodie",
+      "badge": ""
+    },
+    {
+      "gender": "women",
+      "category": "Bottoms",
+      "name": "Silver Flow Pants",
+      "rating": "4.7",
+      "price": 2099,
+      "colors": [
+        "#111",
+        "#8b9099"
+      ],
+      "art": "jog",
+      "badge": ""
+    },
+    {
+      "gender": "women",
+      "category": "Accessory",
+      "name": "N Mini Tote",
+      "rating": "4.6",
+      "price": 1299,
+      "colors": [
+        "#e8e0d4",
+        "#111"
+      ],
+      "art": "tote",
+      "badge": "● SOLD OUT SOON"
+    },
+    {
+      "gender": "women",
+      "category": "Tee",
+      "name": "Soft Rib Tee",
+      "rating": "4.7",
+      "price": 1299,
+      "colors": [
+        "#111",
+        "#e8e0d4",
+        "#3b4a6b"
+      ],
+      "art": "tee",
+      "badge": ""
+    },
+    {
+      "gender": "women",
+      "category": "Hoodie",
+      "name": "Pearl Oversized Hoodie",
+      "rating": "4.8",
+      "price": 2999,
+      "colors": [
+        "#e8e0d4",
+        "#111"
+      ],
+      "art": "hoodie",
+      "badge": ""
+    },
+    {
+      "gender": "women",
+      "category": "Footwear",
+      "name": "Novra Court Low W",
+      "rating": "4.9",
+      "price": 4799,
+      "colors": [
+        "#f2f2f2",
+        "#d8b4b4"
+      ],
+      "art": "shoe",
+      "badge": ""
+    },
+    {
+      "gender": "women",
+      "category": "Accessory",
+      "name": "N Emblem Cap",
+      "rating": "4.6",
+      "price": 999,
+      "colors": [
+        "#111",
+        "#f2f2f2"
+      ],
+      "art": "cap",
+      "badge": ""
+    }
+  ]
+}
