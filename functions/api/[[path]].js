@@ -43,7 +43,15 @@ async function custFrom(req, kv) {
 }
 const cleanAd = a => ({ name: cln(a.name, 80), phone: cln(a.phone, 20).replace(/[^0-9+]/g, ''), alt: cln(a.alt, 20).replace(/[^0-9+]/g, ''), pin: cln(a.pin, 10).replace(/\D/g, ''), house: cln(a.house, 100), street: cln(a.street, 120), area: cln(a.area, 120), landmark: cln(a.landmark, 100), city: cln(a.city, 60), state: cln(a.state, 60), type: ['Home', 'Work', 'Other'].includes(a.type) ? a.type : 'Home' });
 const fmtAd = a => [a.house, a.street, a.area].filter(Boolean).join(', ') + (a.landmark ? ', Near ' + a.landmark : '') + ', ' + a.city + ', ' + a.state + ' - ' + a.pin;
-const pubU = u => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, addresses: u.addresses || [] });
+const NOMAIL = '@phone.novra';
+const pubU = u => ({ id: u.id, name: u.name, email: String(u.email).endsWith(NOMAIL) ? '' : u.email, phone: u.phone, addresses: u.addresses || [], wish: u.wish || [], created: u.created });
+// OTP provider switch. 'demo' = code is returned to the browser and shown on screen (NO SMS is sent, NOT secure).
+// Later: 'sms' / 'email' provider that sends the code and never returns it.
+const OTP_MODE = 'demo'; // 'demo' | 'email' (email needs env.RESEND_API_KEY and env.MAIL_FROM, a sender on a domain verified in Resend)
+const sendMail = async (env, to, code) => { const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: 'Your verification code', text: 'Your code is ' + code + '. It expires in 5 minutes. If you did not ask for it, ignore this email.' }) }); return r.ok; };
+const OTP_DEMO_ACCOUNT_ACCESS = true; // while demo: OTP login / forgot password work for anyone who knows a phone number. Set false before launch if no real OTP provider.
+const otpOk = async (kv, purpose, ph, code) => { const k = 'o:' + purpose + ':' + ph; const raw = await kv.get(k); if (!raw) return false; const o = JSON.parse(raw); if (o.t >= 5) { await kv.delete(k); return false; } if (o.h !== (await sha(String(code || '') + ':' + ph + ':' + purpose))) { o.t++; await kv.put(k, JSON.stringify(o), { expirationTtl: 300 }); return false; } await kv.delete(k); return true; };
+const sha = async s => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))));
 
 export async function onRequest({ request, env, params }) {
   const p = (params.path || []);
@@ -74,19 +82,41 @@ export async function onRequest({ request, env, params }) {
       const sess = async u => { const t = rnd(24); await kv.put('s:' + t, u.email, { expirationTtl: 2592000 }); return { 'set-cookie': 'nvc=' + t + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000' }; };
       if (act === 'signup' && method === 'POST') {
         const b = await request.json().catch(() => ({}));
-        const name = cln(b.name, 80), email = cln(b.email, 120).toLowerCase(), ph = cln(b.phone, 20).replace(/\D/g, '').slice(-10), pw = String(b.password || '');
+        const name = cln(b.name, 80), email0 = cln(b.email, 120).toLowerCase(), email = email0 || ((cln(b.phone, 20).replace(/\D/g, '').slice(-10)) + NOMAIL), ph = cln(b.phone, 20).replace(/\D/g, '').slice(-10), pw = String(b.password || '');
         if (b.website) return J({ ok: true });
         if (name.length < 2) return J({ error: 'Please enter your name' }, 400);
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return J({ error: 'Please enter a valid email' }, 400);
+        if (email0 && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email0)) return J({ error: 'Please enter a valid email or leave it empty' }, 400);
+        if (b.terms !== true) return J({ error: 'Please accept the Terms and Privacy Policy' }, 400);
         if (ph.length !== 10) return J({ error: 'Please enter a 10 digit phone number' }, 400);
         if (pw.length < 8 || pw.length > 100) return J({ error: 'Password must be at least 8 characters' }, 400);
+        if (!(await otpOk(kv, 'signup', ph, b.otp))) return J({ error: 'Wrong or expired OTP. Please request a new one.' }, 400);
         if (await kv.get('u:' + email)) return J({ error: 'This email already has an account. Please log in.' }, 409);
         if (await kv.get('ph:' + ph)) return J({ error: 'This phone number already has an account. Please log in.' }, 409);
         const salt = rnd(16);
-        const u = { id: 'C' + Date.now().toString(36).toUpperCase(), name, email, phone: ph, salt, hash: await pbk(pw, salt), addresses: [], created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+        const u = { id: 'C' + Date.now().toString(36).toUpperCase(), name, email, phone: ph, salt, hash: await pbk(pw, salt), addresses: [], wish: [], terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
         await kv.put('u:' + email, JSON.stringify(u)); await kv.put('ph:' + ph, email);
         const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); ix.unshift({ id: u.id, name, email, phone: ph, created: u.created });
         await kv.put('idx:cust', JSON.stringify(ix.slice(0, 5000)));
+        return J({ user: pubU(u) }, 200, await sess(u));
+      }
+      if (act === 'otp' && method === 'POST') {
+        const b = await request.json().catch(() => ({})); const ph = cln(b.phone, 20).replace(/\D/g, '').slice(-10); const purpose = ['signup', 'login', 'reset'].includes(b.purpose) ? b.purpose : 'signup';
+        if (ph.length !== 10) return J({ error: 'Please enter a 10 digit mobile number' }, 400);
+        const rk = 'or:' + ph, n = Number((await kv.get(rk)) || 0); if (n >= 5) return J({ error: 'Too many OTP requests. Please wait 15 minutes.' }, 429);
+        await kv.put(rk, String(n + 1), { expirationTtl: 900 });
+        if (purpose === 'signup' && (await kv.get('ph:' + ph))) return J({ error: 'This mobile number already has an account. Please log in.' }, 409);
+        if (purpose !== 'signup') { if (!OTP_DEMO_ACCOUNT_ACCESS) return J({ error: 'OTP login is not available yet.' }, 503); if (!(await kv.get('ph:' + ph))) return J({ error: 'No account found for this number.' }, 404); }
+        const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+        await kv.put('o:' + purpose + ':' + ph, JSON.stringify({ h: await sha(code + ':' + ph + ':' + purpose), t: 0 }), { expirationTtl: 300 });
+        if (OTP_MODE === 'email') { const to = purpose === 'signup' ? cln(b.email, 120).toLowerCase() : String(await kv.get('ph:' + ph)); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to) || to.endsWith(NOMAIL)) return J({ error: 'An email address is needed to send the OTP' }, 400); if (!(await sendMail(env, to, code))) return J({ error: 'Could not send the email. Try again later.' }, 502); return J({ ok: true, sent_to: to.replace(/^(.).*(@.*)$/, '$1***$2') }); }
+        return J(OTP_MODE === 'demo' ? { ok: true, demo: true, demo_otp: code } : { ok: true });
+      }
+      if ((act === 'otplogin' || act === 'reset') && method === 'POST') {
+        const b = await request.json().catch(() => ({})); const ph = cln(b.phone, 20).replace(/\D/g, '').slice(-10), purpose = act === 'reset' ? 'reset' : 'login';
+        if (!OTP_DEMO_ACCOUNT_ACCESS) return J({ error: 'Not available yet.' }, 503);
+        const em = await kv.get('ph:' + ph); if (!em || !(await otpOk(kv, purpose, ph, b.otp))) return J({ error: 'Wrong or expired OTP.' }, 400);
+        const u = JSON.parse(await kv.get('u:' + em));
+        if (act === 'reset') { const pw = String(b.password || ''); if (pw.length < 8 || pw.length > 100) return J({ error: 'Password must be at least 8 characters' }, 400); u.salt = rnd(16); u.hash = await pbk(pw, u.salt); await kv.put('u:' + em, JSON.stringify(u)); await kv.delete('f:' + em); }
         return J({ user: pubU(u) }, 200, await sess(u));
       }
       if (act === 'login' && method === 'POST') {
@@ -107,9 +137,16 @@ export async function onRequest({ request, env, params }) {
         await kv.put('u:' + u.email, JSON.stringify(u));
         return J({ user: pubU(u) });
       }
+      if (act === 'profile' && method === 'PUT') {
+        const b = await request.json().catch(() => ({})); const nm = cln(b.name, 80); if (nm.length < 2) return J({ error: 'Please enter your name' }, 400);
+        u.name = nm; await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
+      }
+      if (act === 'wishlist' && method === 'PUT') {
+        const b = await request.json().catch(() => ({})); u.wish = (Array.isArray(b.wish) ? b.wish : []).slice(0, 100).map(x => cln(x, 120)); await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
+      }
       if (act === 'orders' && method === 'GET') {
         const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}');
-        return J({ orders: (od.items || []).filter(o => o.email === u.email).slice(0, 30).map(o => ({ id: o.id, date: o.date, items: o.items, total: o.total, status: o.status, payment: o.payment })) });
+        return J({ orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).slice(0, 30).map(o => ({ id: o.id, date: o.date, items: o.items, total: o.total, status: o.status, payment: o.payment })) });
       }
       return J({ error: 'Not found' }, 404);
     }
@@ -147,7 +184,7 @@ export async function onRequest({ request, env, params }) {
       od.items = od.items || [];
       if (od.items.length > 3000) return J({ error: 'Try later' }, 429);
       const id = 'NV' + Date.now().toString(36).toUpperCase();
-      od.items.unshift({ id, customer: name, phone, email: cu.email, cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+      od.items.unshift({ id, customer: name, phone, email: String(cu.email).endsWith(NOMAIL) ? '' : cu.email, cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
       await kv.put('c:orders', JSON.stringify(od));
       return J({ ok: true, id, total, pay, demo: !cod, address: fmtAd(ad) });
     }
