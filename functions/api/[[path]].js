@@ -10,6 +10,9 @@ const enc = new TextEncoder();
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS inv(k TEXT PRIMARY KEY, product TEXT, colour TEXT, size TEXT, qty INTEGER NOT NULL CHECK(qty>=0), damaged INTEGER NOT NULL DEFAULT 0 CHECK(damaged>=0), updated TEXT)',
   'CREATE TABLE IF NOT EXISTS inv_log(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, k TEXT, product TEXT, colour TEXT, size TEXT, delta INTEGER, bal INTEGER, kind TEXT, ref TEXT, note TEXT, who TEXT)',
+  'CREATE TABLE IF NOT EXISTS returns(id TEXT PRIMARY KEY, ts TEXT, order_id TEXT, cid TEXT, customer TEXT, phone TEXT, kind TEXT, items TEXT, reason TEXT, details TEXT, status TEXT, refund TEXT, note TEXT, restocked INTEGER DEFAULT 0, updated TEXT)',
+  'CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, customer TEXT, phone TEXT, email TEXT, subject TEXT, message TEXT, status TEXT, reply TEXT, updated TEXT)',
+  'CREATE TABLE IF NOT EXISTS cnotif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, text TEXT, seen INTEGER DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS notif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, type TEXT, text TEXT, ref TEXT, seen INTEGER DEFAULT 0)'
 ];
 let dbReady = false;
@@ -18,6 +21,7 @@ const nowS = () => new Date(Date.now() + 19800000).toISOString().slice(0, 16).re
 const ik = (p, c, s) => p + '\u0001' + c + '\u0001' + s;
 const logSt = (db, k, delta, kind, ref, note, who) => db.prepare("INSERT INTO inv_log(ts,k,product,colour,size,delta,bal,kind,ref,note,who) SELECT ?1,k,product,colour,size,?3,qty,?4,?5,?6,?7 FROM inv WHERE k=?2").bind(nowS(), k, delta, kind, ref || '', note || '', who || '');
 const notify = async (db, type, text, ref) => { try { await db.prepare('INSERT INTO notif(ts,type,text,ref) VALUES(?1,?2,?3,?4)').bind(nowS(), type, text, ref || '').run(); } catch (e) {} };
+const cnotify = async (db, cid, text) => { if (!cid) return; try { await db.prepare('INSERT INTO cnotif(ts,cid,text) VALUES(?1,?2,?3)').bind(nowS(), cid, text).run(); } catch (e) {} };
 const stockAlerts = async (db, kv, keys) => {
   let th = 5; try { const s = JSON.parse((await kv.get('c:settings')) || '{}'); if (Number(s.low_stock) > 0) th = Number(s.low_stock); } catch (e) {}
   for (const k of keys) { const r = await db.prepare('SELECT product,colour,size,qty FROM inv WHERE k=?1').bind(k).first(); if (!r) continue; const nm = r.product + ' (' + r.colour + ', ' + r.size + ')';
@@ -72,7 +76,7 @@ async function custFrom(req, kv) {
 const cleanAd = a => ({ name: cln(a.name, 80), phone: cln(a.phone, 20).replace(/[^0-9+]/g, ''), alt: cln(a.alt, 20).replace(/[^0-9+]/g, ''), pin: cln(a.pin, 10).replace(/\D/g, ''), house: cln(a.house, 100), street: cln(a.street, 120), area: cln(a.area, 120), landmark: cln(a.landmark, 100), city: cln(a.city, 60), state: cln(a.state, 60), type: ['Home', 'Work', 'Other'].includes(a.type) ? a.type : 'Home' });
 const fmtAd = a => [a.house, a.street, a.area].filter(Boolean).join(', ') + (a.landmark ? ', Near ' + a.landmark : '') + ', ' + a.city + ', ' + a.state + ' - ' + a.pin;
 const NOMAIL = '@phone.novra';
-const pubU = u => ({ id: u.id, name: u.name, email: String(u.email).endsWith(NOMAIL) ? '' : u.email, phone: u.phone, addresses: u.addresses || [], wish: u.wish || [], created: u.created });
+const pubU = u => ({ id: u.id, name: u.name, email: u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), photo: u.photo || 0, phone: u.phone, addresses: u.addresses || [], wish: u.wish || [], created: u.created });
 // OTP provider switch. 'demo' = code is returned to the browser and shown on screen (NO SMS is sent, NOT secure).
 // Later: 'sms' / 'email' provider that sends the code and never returns it.
 const OTP_MODE = 'demo'; // 'demo' | 'email' (email needs env.RESEND_API_KEY and env.MAIL_FROM, a sender on a domain verified in Resend)
@@ -172,13 +176,60 @@ export async function onRequest({ request, env, params }) {
       if (!u) return J({ error: 'Please log in', login: true }, 401);
       if (act === 'addresses' && method === 'PUT') {
         const b = await request.json().catch(() => ({}));
-        u.addresses = (Array.isArray(b.addresses) ? b.addresses : []).slice(0, 5).map(cleanAd);
+        u.addresses = (Array.isArray(b.addresses) ? b.addresses : []).slice(0, 10).map(cleanAd);
         await kv.put('u:' + u.email, JSON.stringify(u));
         return J({ user: pubU(u) });
       }
       if (act === 'profile' && method === 'PUT') {
         const b = await request.json().catch(() => ({})); const nm = cln(b.name, 80); if (nm.length < 2) return J({ error: 'Please enter your name' }, 400);
-        u.name = nm; await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
+        const em = cln(b.email, 120).toLowerCase(); if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return J({ error: 'Please enter a valid email or leave it empty' }, 400);
+        u.name = nm; u.contact = em; await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
+      }
+      if (act === 'photo') {
+        if (method === 'GET') { const r = await kv.getWithMetadata('pf:' + u.id, 'arrayBuffer'); if (!r.value) return new Response('', { status: 404 }); return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'private, max-age=60' } }); }
+        if (method === 'POST') { const type = request.headers.get('content-type') || ''; if (!/^image\/(jpeg|png|webp)$/.test(type)) return J({ error: 'Please choose a JPG, PNG or WebP image' }, 400); const buf = await request.arrayBuffer(); if (buf.byteLength > 400000) return J({ error: 'Image too big' }, 413);
+          await kv.put('pf:' + u.id, buf, { metadata: { type } }); u.photo = Date.now(); await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) }); }
+        if (method === 'DELETE') { await kv.delete('pf:' + u.id); u.photo = 0; await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) }); }
+      }
+      if (act === 'password' && method === 'POST') {
+        const b = await request.json().catch(() => ({})); const nw = String(b.new || '');
+        if ((await pbk(String(b.old || ''), u.salt)) !== u.hash) return J({ error: 'Your current password is wrong' }, 400);
+        if (nw.length < 8 || nw.length > 100) return J({ error: 'New password must be at least 8 characters' }, 400);
+        u.salt = rnd(16); u.hash = await pbk(nw, u.salt); await kv.put('u:' + u.email, JSON.stringify(u)); return J({ ok: true });
+      }
+      if (act === 'deleteaccount' && method === 'POST') {
+        const b = await request.json().catch(() => ({})); if ((await pbk(String(b.password || ''), u.salt)) !== u.hash) return J({ error: 'Password is wrong' }, 400);
+        await kv.delete('u:' + u.email); await kv.delete('ph:' + u.phone); await kv.delete('pf:' + u.id); await kv.delete('f:' + u.email);
+        const ix = JSON.parse((await kv.get('idx:cust')) || '[]').filter(c => c.email !== u.email); await kv.put('idx:cust', JSON.stringify(ix));
+        const m = /(?:^|;\s*)nvc=([a-f0-9]{48})/.exec(request.headers.get('cookie') || ''); if (m) await kv.delete('s:' + m[1]);
+        const db = await getDb(env); if (db) { await notify(db, 'customer', 'Customer deleted their account: ' + u.name + ' (' + u.phone + '). Past orders are kept for your records.', u.id); await db.prepare('DELETE FROM cnotif WHERE cid=?1').bind(u.id).run(); }
+        return J({ ok: true }, 200, { 'set-cookie': 'nvc=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' });
+      }
+      if (act === 'cancel' && method === 'POST') {
+        const b = await request.json().catch(() => ({})); const db = await getDb(env); const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === b.id && (x.cid === u.id || (x.email && x.email === u.email)));
+        if (!o) return J({ error: 'Order not found' }, 404); if (o.status !== 'New' && o.status !== 'Paid') return J({ error: 'This order can no longer be cancelled here. Please contact support.' }, 400);
+        o.status = 'Cancelled'; o.history = (o.history || []).concat({ ts: nowS(), status: 'Cancelled', by: 'customer' });
+        if (db && !o.restocked && Array.isArray(o.lines)) { try { await restock(db, o.lines, o.id, 'cancel', 'Cancelled by customer'); o.restocked = true; } catch (e) {} }
+        await kv.put('c:orders', JSON.stringify(od)); if (db) { await notify(db, 'order', 'Customer cancelled order ' + o.id, o.id); await cnotify(db, u.id, 'Order ' + o.id + ' was cancelled'); }
+        return J({ ok: true });
+      }
+      if (act === 'returns' || act === 'tickets' || act === 'notifications') {
+        const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+        if (act === 'notifications') { if (method === 'POST') { await db.prepare('UPDATE cnotif SET seen=1 WHERE cid=?1').bind(u.id).run(); return J({ ok: true }); } const items = (await db.prepare('SELECT ts,text,seen FROM cnotif WHERE cid=?1 ORDER BY id DESC LIMIT 50').bind(u.id).all()).results || []; return J({ items, unseen: items.filter(x => !x.seen).length }); }
+        if (method === 'GET') { const t = act === 'returns' ? 'returns' : 'tickets'; return J({ items: (await db.prepare('SELECT * FROM ' + t + ' WHERE cid=?1 ORDER BY ts DESC LIMIT 50').bind(u.id).all()).results || [] }); }
+        if (method === 'POST') {
+          const b = await request.json().catch(() => ({})); const id = (act === 'returns' ? 'RT' : 'TK') + Date.now().toString(36).toUpperCase() + rnd(1).toUpperCase();
+          if (act === 'tickets') { const sub = cln(b.subject, 100), msg = cln(b.message, 1500); if (sub.length < 3 || msg.length < 5) return J({ error: 'Please write a subject and a message' }, 400);
+            const rc = 'tr:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 5) return J({ error: 'Too many requests today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
+            await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), u.id, u.name, u.phone, u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), sub, msg, 'Open', '', nowS()).run();
+            await notify(db, 'support', 'New support message from ' + u.name + ': ' + sub, id); return J({ ok: true, id }); }
+          const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === b.order_id && (x.cid === u.id || (x.email && x.email === u.email)));
+          if (!o) return J({ error: 'Order not found' }, 404); if (o.status !== 'Delivered') return J({ error: 'Return or exchange can be requested after the order is delivered.' }, 400);
+          const kind = b.kind === 'exchange' ? 'exchange' : 'return'; const reasons = ['Wrong size', 'Defective or damaged', 'Not as described', 'Changed my mind', 'Other']; const reason = reasons.includes(b.reason) ? b.reason : 'Other';
+          const open = await db.prepare("SELECT id FROM returns WHERE order_id=?1 AND status NOT IN ('Rejected','Closed')").bind(o.id).first(); if (open) return J({ error: 'A request for this order is already open (' + open.id + ').' }, 409);
+          await db.prepare('INSERT INTO returns(id,ts,order_id,cid,customer,phone,kind,items,reason,details,status,refund,note,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)').bind(id, nowS(), o.id, u.id, o.customer, o.phone, kind, cln(b.items || o.items, 600), reason, cln(b.details, 800), 'Requested', '', '', nowS()).run();
+          await notify(db, 'return', 'New ' + kind + ' request ' + id + ' for order ' + o.id + ' (' + reason + ')', id); await cnotify(db, u.id, 'Your ' + kind + ' request ' + id + ' was received'); return J({ ok: true, id });
+        }
       }
       if (act === 'wishlist' && method === 'PUT') {
         const b = await request.json().catch(() => ({})); u.wish = (Array.isArray(b.wish) ? b.wish : []).slice(0, 100).map(x => cln(x, 120)); await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
@@ -234,7 +285,7 @@ export async function onRequest({ request, env, params }) {
       const ov = await kv.get('c:orders'); const od = ov ? JSON.parse(ov) : { items: [] };
       od.items = od.items || [];
       if (od.items.length > 3000) return J({ error: 'Try later' }, 429);
-      od.items.unshift({ id, lines: olines, history: [{ ts: nowS(), status: 'New' }], shipping: 0, customer: name, phone, email: String(cu.email).endsWith(NOMAIL) ? '' : cu.email, cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+      od.items.unshift({ id, lines: olines, history: [{ ts: nowS(), status: 'New' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
       try { await kv.put('c:orders', JSON.stringify(od)); } catch (e) { if (db && dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad) };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
@@ -282,6 +333,8 @@ export async function onRequest({ request, env, params }) {
         const old = {}; for (const o of cur.items || []) old[o.id] = o;
         for (const o of inc) { const prev = old[o.id]; o.history = Array.isArray(o.history) ? o.history : []; if (prev && prev.history && (!o.history.length)) o.history = prev.history;
           if (!o.history.length) o.history.push({ ts: o.date || nowS(), status: prev ? prev.status : (o.status || 'New') });
+          if (prev && db && o.cid && prev.status !== o.status) await cnotify(db, o.cid, 'Order ' + o.id + ' is now ' + o.status);
+          if (prev && db && o.cid && o.tracking && prev.tracking !== o.tracking) await cnotify(db, o.cid, 'Order ' + o.id + ' shipped with ' + (o.courier || 'courier') + ', tracking ' + o.tracking);
           if (prev && prev.status !== o.status) { o.history.push({ ts: nowS(), status: o.status, by: 'admin' });
             if (o.status === 'Cancelled' && !o.restocked && Array.isArray(o.lines) && db) { try { await restock(db, o.lines, o.id, 'cancel', 'Order cancelled'); o.restocked = true; } catch (e) {} } } }
         inc.sort((a, b) => (parseInt(String(b.id).slice(2, 10), 36) || 0) - (parseInt(String(a.id).slice(2, 10), 36) || 0)); parsed.items = inc;
@@ -313,6 +366,28 @@ export async function onRequest({ request, env, params }) {
         return J({ error: 'Bad request' }, 400);
       }
     }
+    if (p[0] === 'returns' || p[0] === 'tickets') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500); const t = p[0];
+      if (method === 'GET') return J({ items: (await db.prepare('SELECT * FROM ' + t + ' ORDER BY ts DESC LIMIT 300').all()).results || [] });
+      if (method === 'POST' && p[1] === 'update') {
+        const b = await request.json().catch(() => ({})); const cl2 = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+        const r = await db.prepare('SELECT * FROM ' + t + ' WHERE id=?1').bind(cl2(b.id, 30)).first(); if (!r) return J({ error: 'Not found' }, 404);
+        if (t === 'tickets') { const reply = cl2(b.reply, 1500), st = ['Open', 'Answered', 'Closed'].includes(b.status) ? b.status : (reply ? 'Answered' : r.status);
+          await db.prepare('UPDATE tickets SET reply=?2,status=?3,updated=?4 WHERE id=?1').bind(r.id, reply || r.reply, st, nowS()).run(); if (reply && reply !== r.reply) await cnotify(db, r.cid, 'Support replied to "' + r.subject + '": ' + reply.slice(0, 120)); return J({ ok: true }); }
+        const st = ['Requested', 'Approved', 'Rejected', 'Received', 'Closed'].includes(b.status) ? b.status : r.status, rf = ['', 'Pending', 'Refunded', 'Not applicable'].includes(b.refund) ? b.refund : r.refund, note = cl2(b.note, 500);
+        let restocked = r.restocked;
+        if ((b.action === 'restock' || b.action === 'damaged') && !r.restocked) { const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const o = (od.items || []).find(x => x.id === r.order_id);
+          if (o && Array.isArray(o.lines)) { const lines = o.lines; if (b.action === 'restock') await restock(db, lines, r.id, 'return', 'Return inspected: restocked'); else { const sts = []; for (const l of lines) { const k = ik(l.product, l.color, l.size); sts.push(db.prepare('UPDATE inv SET damaged=damaged+?2, updated=?3 WHERE k=?1').bind(k, l.qty, nowS())); sts.push(logSt(db, k, 0, 'damaged', r.id, 'Return inspected: damaged (' + l.qty + ')', 'admin')); } await db.batch(sts); } restocked = b.action === 'restock' ? 1 : 2; } else return J({ error: 'This order has no item lines to restock. Adjust stock in Inventory.' }, 400); }
+        await db.prepare('UPDATE returns SET status=?2,refund=?3,note=?4,restocked=?5,updated=?6 WHERE id=?1').bind(r.id, st, rf, note || r.note, restocked, nowS()).run();
+        if (st !== r.status || rf !== r.refund) await cnotify(db, r.cid, 'Your ' + r.kind + ' request ' + r.id + ' is now ' + st + (rf ? ' (refund: ' + rf + ')' : '')); return J({ ok: true });
+      }
+    }
+    if (p[0] === 'customers' && p[1] === 'detail' && method === 'GET') {
+      const em = cln(new URL(request.url).searchParams.get('email') || '', 120).toLowerCase(); const raw = await kv.get('u:' + em); if (!raw) return J({ error: 'No such customer' }, 404);
+      const u = JSON.parse(raw); const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}');
+      return J({ id: u.id, name: u.name, phone: u.phone, email: u.contact !== undefined ? u.contact : (em.endsWith(NOMAIL) ? '' : em), photo: u.photo || 0, created: u.created, addresses: u.addresses || [], orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).map(o => ({ id: o.id, date: o.date, total: o.total, status: o.status, payment: o.payment })) });
+    }
+    if (p[0] === 'customers' && p[1] === 'photo' && method === 'GET') { const r = await kv.getWithMetadata('pf:' + (new URL(request.url).searchParams.get('id') || ''), 'arrayBuffer'); if (!r.value) return new Response('', { status: 404 }); return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg' } }); }
     if (p[0] === 'notifications') {
       const db = await getDb(env); if (!db) return J({ items: [], unseen: 0 });
       if (method === 'POST') { await db.prepare('UPDATE notif SET seen=1').run(); return J({ ok: true }); }
