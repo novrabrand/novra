@@ -74,7 +74,7 @@ const DEMO=location.hash=='#demo';
 const THEME=[['silver','Silver satin'],['black','Black dots'],['beige','Beige satin']];
 const S={
 hero:{label:'Hero slides',key:'hero',root:'slides',icon:'▦',hint:'The big banner at the top',fields:[
- {t:'select',k:'theme',l:'Look',o:THEME},{t:'img',k:'image',l:'Photo (shown on the right side)'},
+ {t:'select',k:'theme',l:'Look',o:THEME},{t:'img',k:'image',l:'Photo (shown on the right side)'},{t:'text',k:'video',l:'Video file (optional, e.g. /images/home/hero-video.mp4). When set, the slide plays this video muted on loop and ignores the photo and title'},{t:'text',k:'poster',l:'Video poster picture (shown before the video loads)'},
  {t:'select',k:'text_color',l:'Text colour on photo',o:[['dark','Dark'],['light','Light']]},
  {t:'select',k:'art',l:'Drawing (when no photo)',o:[['shoes','Shoes'],['clothes','Clothes'],['none','None']]},
  {t:'text',k:'big_text',l:'Small label above title (like NØVRA FASHION HOUSE)'},{t:'text',k:'title',l:'Title'},{t:'text',k:'subtitle',l:'Sub title'},
