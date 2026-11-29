@@ -236,6 +236,7 @@ export async function onRequest({ request, env, params }) {
       if (!r.value) return new Response('Not found', { status: 404 });
       return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'public, max-age=3600' } });
     }
+    if (p[0] === 'pay-mode' && method === 'GET') { const c = await cfCfg(env, kv); return J({ live: !!(c && c.live), configured: !!c }); }
     if (p[0] === 'cf-webhook' && method === 'POST') {
       const raw = await request.text(); const c = await cfCfg(env, kv); if (!c) return J({ ok: true });
       const ts = request.headers.get('x-webhook-timestamp') || '', sig = request.headers.get('x-webhook-signature') || '';
@@ -457,7 +458,6 @@ export async function onRequest({ request, env, params }) {
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
     if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
     if (p[0] === 'pp-release' && method === 'POST') { const b = await request.json().catch(() => ({})); const db = await getDb(env); const ix = JSON.parse((await kv.get('pp:idx')) || '[]'); const done = []; for (const x of ix) { if (b.only && !b.only.includes(x.id)) continue; const raw = await kv.get('pp:' + x.id); if (!raw) continue; const pp = JSON.parse(raw); if (!(pp.rec && pp.rec.test_payment)) continue; const dup = await db.prepare("SELECT 1 AS d FROM inv_log WHERE ref=?1 AND kind='cancel' LIMIT 1").bind(x.id).first(); if (!dup) await restock(db, pp.olines, x.id, 'cancel', 'Test payment released'); await ppDrop(kv, x.id); done.push(x.id); } return J({ ok: true, released: done }); }
-    if (p[0] === 'pay-mode' && method === 'GET') { const c = await cfCfg(env, kv); return J({ live: !!(c && c.live), configured: !!c }); }
     if (p[0] === 'cf-keys') {
       if (method === 'GET') { const c = await cfCfg(env, kv); return J({ configured: !!c, mode: c && c.live ? 'live' : 'sandbox', live_keys_saved: !!(await kv.get('sec:cfl')), test_keys_saved: !!(await kv.get('sec:cf')) }); }
       if (method === 'POST') {
