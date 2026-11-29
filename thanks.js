@@ -67,7 +67,7 @@ const burstSmoke=()=>{smoke.forEach(o=>{const th=Math.random()*6.283,sp=1.2+Math
 const ringM=dd(new T.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));const ringG=dd(new T.RingGeometry(.92,1,96));const r1=new T.Mesh(ringG,ringM),r2=new T.Mesh(ringG,ringM.clone());dd(r2.material);r1.rotation.x=-Math.PI/2;r1.position.y=.05;r2.position.y=.7;r1.visible=r2.visible=false;sc.add(r1,r2);
 // timeline
 const TL=1.0,TB=1.75,TC=1.8,TE=TC+2.6;let t0=performance.now(),last=t0,burst=false,landed=false;const ptr={x:0,y:0,tx:0,ty:0};ov.addEventListener('pointermove',e=>{ptr.tx=(e.clientX/innerWidth-.5)*2;ptr.ty=(e.clientY/innerHeight-.5)*2});
-const frame=now=>{if(done)return;raf=requestAnimationFrame(frame);const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+const frame=now=>{if(done)return;raf=requestAnimationFrame(frame);const t=(now-t0)/1000*(window.__tslow||1),dt=Math.min(.05,(now-last)/1000)*(window.__tslow||1);last=now;
 // bomb
 if(t<TB){if(t<TL){const u=cl(t/TL,0,1);bomb.position.y=.55+8.45*(1-u*u);bomb.rotation.z=(1-u)*.9;bomb.rotation.y=(1-u)*2}else{const u=(t-TL)/(TB-TL);bomb.position.y=.55+.28*Math.sin(Math.min(1,u*2)*Math.PI)*(1-Math.min(1,u*2))*1.6;bomb.rotation.z=0;const pulse=1+.22*Math.pow(u,2);const sq=t-TL<.18?1-.18*Math.sin((t-TL)/.18*Math.PI):1;bomb.scale.set(pulse/Math.sqrt(sq),pulse*sq,pulse/Math.sqrt(sq));bm.emissive.setRGB(.05+.35*u*u,.15*u*u,.4*u*u)}sp.material.opacity=.7+.3*Math.sin(t*60);sp.scale.setScalar(.45+.15*Math.sin(t*47))}
 if(t>=TL&&!landed){landed=true}
