@@ -461,6 +461,7 @@ export async function onRequest({ request, env, params }) {
     }
     return J({ error: 'Not found' }, 404);
   } catch (e) {
-    return J({ error: 'Server error' }, 500);
+    let detail = ''; try { if (await isAuthed(request, env)) detail = String(e && e.message || e).slice(0, 300); } catch (e2) {}
+    return J({ error: 'Server error', detail }, 500);
   }
 }
