@@ -503,6 +503,14 @@ export async function onRequest({ request, env, params }) {
       const b = await request.json().catch(() => ({})); const id = cln(b.id, 40), act = cln(b.action, 20); const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
       const reasonIn = cln(b.reason, 40), custom = cln(b.note, 300);
       const stamp = (o, st, extra) => { o.status = st; o.history = (o.history || []).concat(Object.assign({ ts: nowSec(), at: Date.now(), status: st, by: 'admin' }, extra || {})); };
+      if (act === 'refund-sync') {
+        const c = await cfCfg(env, kv); if (!c) return J({ error: 'Payment keys not available' }, 409);
+        const r = await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/refunds/RF_' + encodeURIComponent(id), { headers: cfH(c) }).catch(() => null);
+        const j = r ? await r.json().catch(() => ({})) : {}; const stt = String(j.refund_status || '').toUpperCase();
+        if (!r || !r.ok || !stt) return J({ error: 'Could not read refund status', code: r && r.status, detail: String(j.message || '').slice(0, 120) }, 502);
+        await ordTx(env, kv, id, x => { x.refund_status = stt; x.refund_synced_at = nowSec(); return x; });
+        return J({ ok: true, status: stt, processed_at: j.processed_at || '', cf_refund_id: j.cf_refund_id || '' });
+      }
       if (act === 'refund-retry') { const r = await autoRefund(env, kv, id, true); return J({ ok: !r.error && !r.skipped, ...r }, r.skipped || r.error ? 409 : 200); }
       let res;
       if (act === 'accept') res = await ordTx(env, kv, id, o => { if (o.status !== 'Pending Confirmation') return 'This order is already ' + o.status + '. Nothing to accept.'; stamp(o, 'Confirmed'); return null; });
