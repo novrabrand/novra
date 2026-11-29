@@ -76,7 +76,7 @@ async function custFrom(req, kv) {
 const cleanAd = a => ({ name: cln(a.name, 80), phone: cln(a.phone, 20).replace(/[^0-9+]/g, ''), alt: cln(a.alt, 20).replace(/[^0-9+]/g, ''), pin: cln(a.pin, 10).replace(/\D/g, ''), house: cln(a.house, 100), street: cln(a.street, 120), area: cln(a.area, 120), landmark: cln(a.landmark, 100), city: cln(a.city, 60), district: cln(a.district, 60), state: cln(a.state, 60), type: ['Home', 'Work', 'Other'].includes(a.type) ? a.type : 'Home' });
 const fmtAd = a => [a.house, a.street, a.area].filter(Boolean).join(', ') + (a.landmark ? ', Near ' + a.landmark : '') + ', ' + a.city + ', ' + a.state + ' - ' + a.pin;
 const NOMAIL = '@phone.novra';
-const pubU = u => ({ id: u.id, name: u.name, email: u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), photo: u.photo || 0, phone: u.phone, addresses: u.addresses || [], wish: u.wish || [], created: u.created });
+const pubU = u => ({ id: u.id, name: u.name, email: u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), photo: u.photo || 0, phone: u.phone, addresses: u.addresses || [], wish: u.wish || [], created: u.created, verified: !!(u.verified || u.otpv) });
 // OTP provider switch. 'demo' = code is returned to the browser and shown on screen (NO SMS is sent, NOT secure).
 // Later: 'sms' / 'email' provider that sends the code and never returns it.
 const OTP_MODE = 'demo'; // 'demo' | 'email' (email needs env.RESEND_API_KEY and env.MAIL_FROM, a sender on a domain verified in Resend)
@@ -135,9 +135,9 @@ export async function onRequest({ request, env, params }) {
         if (await kv.get('u:' + email)) return J({ error: 'This email already has an account. Please log in.' }, 409);
         if (await kv.get('ph:' + ph)) return J({ error: 'This phone number already has an account. Please log in.' }, 409);
         const salt = rnd(16);
-        const u = { id: 'C' + Date.now().toString(36).toUpperCase(), name, email, phone: ph, salt, hash: await pbk(pw, salt), addresses: [], wish: [], terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+        const u = { id: 'C' + Date.now().toString(36).toUpperCase(), name, email, phone: ph, salt, hash: await pbk(pw, salt), addresses: [], wish: [], otpv: OTP_MODE !== 'demo', terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
         await kv.put('u:' + email, JSON.stringify(u)); await kv.put('ph:' + ph, email);
-        const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); ix.unshift({ id: u.id, name, email, phone: ph, created: u.created });
+        const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); ix.unshift({ id: u.id, name, email, phone: ph, created: u.created, verified: !!u.otpv });
         await kv.put('idx:cust', JSON.stringify(ix.slice(0, 5000)));
         { const db = await getDb(env); if (db) await notify(db, 'customer', 'New customer: ' + name + ' (' + ph + ')', u.id); }
         return J({ user: pubU(u) }, 200, await sess(u));
@@ -383,10 +383,17 @@ export async function onRequest({ request, env, params }) {
         if (st !== r.status || rf !== r.refund) await cnotify(db, r.cid, 'Your ' + r.kind + ' request ' + r.id + ' is now ' + st + (rf ? ' (refund: ' + rf + ')' : '')); return J({ ok: true });
       }
     }
+    if (p[0] === 'customers' && p[1] === 'verify' && method === 'POST') {
+      const b = await request.json().catch(() => ({})); const em = cln(b.email, 120).toLowerCase(); const raw = await kv.get('u:' + em); if (!raw) return J({ error: 'No such customer' }, 404);
+      const u = JSON.parse(raw); const v = !!b.verified; if (!!u.verified === v) return J({ ok: true, verified: !!(u.verified || u.otpv) });
+      u.verified = v; u.vlog = [{ ts: new Date().toISOString().slice(0, 16).replace('T', ' '), action: v ? 'Verified by admin' : 'Unverified by admin' }].concat(u.vlog || []).slice(0, 30); await kv.put('u:' + em, JSON.stringify(u));
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); ix.forEach(c => { if (c.email === em) c.verified = !!(u.verified || u.otpv); }); await kv.put('idx:cust', JSON.stringify(ix));
+      return J({ ok: true, verified: !!(u.verified || u.otpv) });
+    }
     if (p[0] === 'customers' && p[1] === 'detail' && method === 'GET') {
       const em = cln(new URL(request.url).searchParams.get('email') || '', 120).toLowerCase(); const raw = await kv.get('u:' + em); if (!raw) return J({ error: 'No such customer' }, 404);
       const u = JSON.parse(raw); const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}');
-      return J({ id: u.id, name: u.name, phone: u.phone, email: u.contact !== undefined ? u.contact : (em.endsWith(NOMAIL) ? '' : em), photo: u.photo || 0, created: u.created, addresses: u.addresses || [], orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).map(o => ({ id: o.id, date: o.date, total: o.total, status: o.status, payment: o.payment })) });
+      return J({ id: u.id, name: u.name, phone: u.phone, email: u.contact !== undefined ? u.contact : (em.endsWith(NOMAIL) ? '' : em), photo: u.photo || 0, created: u.created, verified: !!(u.verified || u.otpv), vlog: u.vlog || [], addresses: u.addresses || [], orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).map(o => ({ id: o.id, date: o.date, total: o.total, status: o.status, payment: o.payment })) });
     }
     if (p[0] === 'customers' && p[1] === 'photo' && method === 'GET') { const r = await kv.getWithMetadata('pf:' + (new URL(request.url).searchParams.get('id') || ''), 'arrayBuffer'); if (!r.value) return new Response('', { status: 404 }); return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg' } }); }
     if (p[0] === 'notifications') {
