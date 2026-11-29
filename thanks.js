@@ -1,8 +1,8 @@
 import*as T from'/vendor/three.min.js';
 const ease=u=>1-Math.pow(1-u,3),eb=u=>{const c=1.70158;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export default function play(report){const rp=m=>{try{report&&report(m)}catch(e){}};
-let ov,rd,raf,done=false,err='',frames=0;const disposables=[];const dd=o=>(disposables.push(o),o);
-const close=()=>{if(done)return;done=true;if(!err)rp(frames?'Animation finished.':'Animation closed before it drew a frame.');cancelAnimationFrame(raf);removeEventListener('resize',onRs);removeEventListener('keydown',onKey);if(ov){ov.style.opacity='0';setTimeout(()=>ov&&ov.remove(),350)}try{disposables.forEach(o=>o.dispose&&o.dispose());rd&&rd.dispose();rd&&rd.forceContextLoss&&rd.forceContextLoss()}catch(e){}};
+let ov,rd,raf,done=false,err='',frames=0,ac=null,master=null;const disposables=[];const dd=o=>(disposables.push(o),o);
+const close=()=>{if(done)return;done=true;if(!err)rp(frames?'Animation finished.':'Animation closed before it drew a frame.');cancelAnimationFrame(raf);removeEventListener('resize',onRs);removeEventListener('keydown',onKey);if(ov){ov.style.opacity='0';setTimeout(()=>ov&&ov.remove(),350)}try{ac&&ac.close()}catch(e){}try{disposables.forEach(o=>o.dispose&&o.dispose());rd&&rd.dispose();rd&&rd.forceContextLoss&&rd.forceContextLoss()}catch(e){}};
 const onKey=e=>{if(e.key=='Escape')close()};let onRs=()=>{};
 try{
 const mob=innerWidth<700;rp('Animation starting...');
@@ -10,6 +10,13 @@ ov=document.createElement('div');ov.setAttribute('role','dialog');ov.setAttribut
 ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;opacity:0;transition:opacity .35s;touch-action:none';
 const sr=document.createElement('div');sr.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';sr.textContent='Order confirmed. Thank you for your order.';ov.append(sr);
 const btn=document.createElement('button');btn.type='button';btn.textContent='Skip';btn.style.cssText='position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:2;background:rgba(0,0,0,.5);color:#e8ecf0;border:1px solid #9aa2ab;border-radius:999px;padding:10px 22px;font:600 14px/1 system-ui,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer';btn.onclick=close;ov.append(btn);
+const muted=()=>{try{return localStorage.getItem('nvmute')=='1'}catch(e){return false}};
+try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();master=ac.createGain();master.gain.value=muted()?0:.35;master.connect(ac.destination);if(ac.state=='suspended')ac.resume().catch(()=>{})}}catch(e){ac=null}
+if(ac){const mb=document.createElement('button');mb.type='button';const lab=()=>mb.textContent=muted()?'Sound off':'Sound on';lab();mb.style.cssText=btn.style.cssText.replace('right:16px','left:16px');mb.onclick=()=>{try{localStorage.setItem('nvmute',muted()?'0':'1')}catch(e){}master.gain.value=muted()?0:.35;lab();if(ac.state=='suspended')ac.resume().catch(()=>{})};ov.append(mb)}
+const noise=d=>{const b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;return s};
+const osc=(f0,f1,d,v)=>{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.6);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)};
+const thud=()=>{try{if(ac)osc(110,40,.2,.8)}catch(e){}};
+const boom=()=>{try{if(!ac)return;const t=ac.currentTime;const n=noise(1.6),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(70,t+1.2);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+1.5);n.connect(f);f.connect(g);g.connect(master);n.start(t);osc(130,30,1,.9);const c=noise(.5),h=ac.createBiquadFilter(),cg=ac.createGain();h.type='highpass';h.frequency.value=3500;cg.gain.setValueAtTime(.3,t);cg.gain.exponentialRampToValueAtTime(.001,t+.45);c.connect(h);h.connect(cg);cg.connect(master);c.start(t)}catch(e){}};
 rd=new T.WebGLRenderer({antialias:!mob,powerPreference:'high-performance'});rd.setPixelRatio(Math.min(devicePixelRatio||1,mob?1.75:2));rd.setClearColor(0x000000);rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1.1;rd.outputColorSpace=T.SRGBColorSpace;
 rd.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();err='WebGL context lost';rp('Animation error: WebGL context lost');close()});rd.domElement.style.cssText='width:100%;height:100%;display:block';ov.append(rd.domElement);document.body.append(ov);requestAnimationFrame(()=>ov.style.opacity='1');
 const sc=new T.Scene();sc.fog=new T.Fog(0x000000,10,22);
@@ -71,8 +78,8 @@ const frame=now=>{if(done)return;raf=requestAnimationFrame(frame);try{frameBody(
 const frameBody=now=>{const t=(now-t0)/1000*(window.__tslow||1),dt=Math.min(.05,(now-last)/1000)*(window.__tslow||1);last=now;
 // bomb
 if(t<TB){if(t<TL){const u=cl(t/TL,0,1);bomb.position.y=.55+8.45*(1-u*u);bomb.rotation.z=(1-u)*.9;bomb.rotation.y=(1-u)*2}else{const u=(t-TL)/(TB-TL);bomb.position.y=.55+.28*Math.sin(Math.min(1,u*2)*Math.PI)*(1-Math.min(1,u*2))*1.6;bomb.rotation.z=0;const pulse=1+.22*Math.pow(u,2);const sq=t-TL<.18?1-.18*Math.sin((t-TL)/.18*Math.PI):1;bomb.scale.set(pulse/Math.sqrt(sq),pulse*sq,pulse/Math.sqrt(sq));bm.emissive.setRGB(0,.2*u*u,.65*u*u)}sp.material.opacity=.7+.3*Math.sin(t*60);sp.scale.setScalar(.45+.15*Math.sin(t*47))}
-if(t>=TL&&!landed){landed=true}
-if(t>=TB&&!burst){burst=true;bomb.visible=false;emit(sparks,[.88,.92,.97],3,9.5,1.6,2.6);emit(glow,[.2,.62,1],1,3.6,2.4,3.6);burstSmoke();r1.visible=r2.visible=true;flash.intensity=90;card.visible=true}
+if(t>=TL&&!landed){landed=true;thud()}
+if(t>=TB&&!burst){burst=true;boom();bomb.visible=false;emit(sparks,[.88,.92,.97],3,9.5,1.6,2.6);emit(glow,[.2,.62,1],1,3.6,2.4,3.6);burstSmoke();r1.visible=r2.visible=true;flash.intensity=90;card.visible=true}
 // flash and rings
 if(burst){const u=t-TB;flash.intensity=90*Math.exp(-u*5);const k=Math.min(1,u/.9);r1.scale.setScalar(.3+6.5*ease(k));r1.material.opacity=1*(1-k);const k2=Math.min(1,u/.7);r2.scale.setScalar(.3+4.5*ease(k2));r2.material.opacity=.7*(1-k2);if(u>1){r1.visible=r2.visible=false}
 smoke.forEach(o=>{if(o.age>=o.life){o.s.visible=false;return}o.age+=dt;const f=o.age/o.life;o.v.multiplyScalar(Math.pow(.5,dt*1.6));o.s.position.addScaledVector(o.v,dt);o.s.scale.setScalar(.6+o.max*ease(Math.min(1,f*1.3)));o.m.opacity=(o.add?.75:.4)*Math.pow(1-f,1.5)*Math.min(1,o.age*8)});upd(sparks,dt);upd(glow,dt)}
