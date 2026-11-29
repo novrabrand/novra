@@ -1,17 +1,17 @@
 import*as T from'/vendor/three.min.js';
 const ease=u=>1-Math.pow(1-u,3),eb=u=>{const c=1.70158;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-export default function play(){
-let ov,rd,raf,done=false,err='';const disposables=[];const dd=o=>(disposables.push(o),o);
-const close=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',onRs);removeEventListener('keydown',onKey);if(ov){ov.style.opacity='0';setTimeout(()=>ov&&ov.remove(),350)}try{disposables.forEach(o=>o.dispose&&o.dispose());rd&&rd.dispose();rd&&rd.forceContextLoss&&rd.forceContextLoss()}catch(e){}};
+export default function play(report){const rp=m=>{try{report&&report(m)}catch(e){}};
+let ov,rd,raf,done=false,err='',frames=0;const disposables=[];const dd=o=>(disposables.push(o),o);
+const close=()=>{if(done)return;done=true;if(!err)rp(frames?'Animation finished.':'Animation closed before it drew a frame.');cancelAnimationFrame(raf);removeEventListener('resize',onRs);removeEventListener('keydown',onKey);if(ov){ov.style.opacity='0';setTimeout(()=>ov&&ov.remove(),350)}try{disposables.forEach(o=>o.dispose&&o.dispose());rd&&rd.dispose();rd&&rd.forceContextLoss&&rd.forceContextLoss()}catch(e){}};
 const onKey=e=>{if(e.key=='Escape')close()};let onRs=()=>{};
 try{
-const mob=innerWidth<700;
+const mob=innerWidth<700;rp('Animation starting...');
 ov=document.createElement('div');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Order confirmed');
 ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;opacity:0;transition:opacity .35s;touch-action:none';
 const sr=document.createElement('div');sr.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';sr.textContent='Order confirmed. Thank you for your order.';ov.append(sr);
 const btn=document.createElement('button');btn.type='button';btn.textContent='Skip';btn.style.cssText='position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:2;background:rgba(0,0,0,.5);color:#e8ecf0;border:1px solid #9aa2ab;border-radius:999px;padding:10px 22px;font:600 14px/1 system-ui,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer';btn.onclick=close;ov.append(btn);
 rd=new T.WebGLRenderer({antialias:!mob,powerPreference:'high-performance'});rd.setPixelRatio(Math.min(devicePixelRatio||1,mob?1.75:2));rd.setClearColor(0x000000);rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1.1;rd.outputColorSpace=T.SRGBColorSpace;
-rd.domElement.style.cssText='width:100%;height:100%;display:block';ov.append(rd.domElement);document.body.append(ov);requestAnimationFrame(()=>ov.style.opacity='1');
+rd.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();err='WebGL context lost';rp('Animation error: WebGL context lost');close()});rd.domElement.style.cssText='width:100%;height:100%;display:block';ov.append(rd.domElement);document.body.append(ov);requestAnimationFrame(()=>ov.style.opacity='1');
 const sc=new T.Scene();sc.fog=new T.Fog(0x000000,10,22);
 const cam=new T.PerspectiveCamera(45,1,.1,60);const look=new T.Vector3(0,1.3,0);
 onRs=()=>{const w=innerWidth,h=innerHeight;rd.setSize(w,h);cam.aspect=w/h;const p=w/h<.8;cam.userData.base=p?new T.Vector3(0,2.3,11.5):new T.Vector3(0,2,8.2);cam.updateProjectionMatrix()};addEventListener('resize',onRs);onRs();addEventListener('keydown',onKey);
@@ -67,7 +67,8 @@ const burstSmoke=()=>{smoke.forEach(o=>{const th=Math.random()*6.283,sp=1.2+Math
 const ringM=dd(new T.MeshBasicMaterial({color:0x4fb8ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));const ringG=dd(new T.RingGeometry(.985,1,128));const r1=new T.Mesh(ringG,ringM),r2=new T.Mesh(ringG,ringM.clone());dd(r2.material);r1.rotation.x=-Math.PI/2;r1.position.y=.05;r2.position.y=.7;r1.visible=r2.visible=false;sc.add(r1,r2);
 // timeline
 const TL=1.0,TB=1.75,TC=1.8,TE=TC+2.6;let t0=performance.now(),last=t0,burst=false,landed=false;const ptr={x:0,y:0,tx:0,ty:0};ov.addEventListener('pointermove',e=>{ptr.tx=(e.clientX/innerWidth-.5)*2;ptr.ty=(e.clientY/innerHeight-.5)*2});
-const frame=now=>{if(done)return;raf=requestAnimationFrame(frame);const t=(now-t0)/1000*(window.__tslow||1),dt=Math.min(.05,(now-last)/1000)*(window.__tslow||1);last=now;
+const frame=now=>{if(done)return;raf=requestAnimationFrame(frame);try{frameBody(now)}catch(e){err=(e&&e.message)||String(e);rp('Animation error: '+err);close()}};
+const frameBody=now=>{const t=(now-t0)/1000*(window.__tslow||1),dt=Math.min(.05,(now-last)/1000)*(window.__tslow||1);last=now;
 // bomb
 if(t<TB){if(t<TL){const u=cl(t/TL,0,1);bomb.position.y=.55+8.45*(1-u*u);bomb.rotation.z=(1-u)*.9;bomb.rotation.y=(1-u)*2}else{const u=(t-TL)/(TB-TL);bomb.position.y=.55+.28*Math.sin(Math.min(1,u*2)*Math.PI)*(1-Math.min(1,u*2))*1.6;bomb.rotation.z=0;const pulse=1+.22*Math.pow(u,2);const sq=t-TL<.18?1-.18*Math.sin((t-TL)/.18*Math.PI):1;bomb.scale.set(pulse/Math.sqrt(sq),pulse*sq,pulse/Math.sqrt(sq));bm.emissive.setRGB(0,.2*u*u,.65*u*u)}sp.material.opacity=.7+.3*Math.sin(t*60);sp.scale.setScalar(.45+.15*Math.sin(t*47))}
 if(t>=TL&&!landed){landed=true}
@@ -79,7 +80,7 @@ smoke.forEach(o=>{if(o.age>=o.life){o.s.visible=false;return}o.age+=dt;const f=o
 if(t>=TC){const u=cl((t-TC)/(TE-TC),0,1),e=ease(u);const sc2=.05+.95*eb(cl(u*1.25,0,1));card.scale.setScalar(Math.max(.01,sc2));const fl=Math.sin(t*1.3)*.05*u;card.position.set(0,.4+(1.8-.4)*e+fl,(1-e)*.5);const sett=u>=1?1:0;ptr.x+=(ptr.tx-ptr.x)*.06;ptr.y+=(ptr.ty-ptr.y)*.06;card.rotation.y=(1-e)*Math.PI*5+ptr.x*.22+Math.sin(t*.8)*.06*u;card.rotation.x=-ptr.y*.12+Math.sin(t*.6)*.03*u;card.rotation.z=(1-e)*Math.sin(u*9)*.18;cl2.intensity=7*e;if(u>=1&&btn.textContent=='Skip'){btn.textContent='Continue'}}
 // camera shake
 let sh=0;if(t>=TL&&t<TL+.45)sh=.12*Math.pow(1-(t-TL)/.45,2);if(t>=TB&&t<TB+.5)sh+=.22*Math.pow(1-(t-TB)/.5,2);const b=cam.userData.base;cam.position.set(b.x+(Math.random()-.5)*sh,b.y+(Math.random()-.5)*sh,b.z);cam.lookAt(look);
-rd.render(sc,cam)};
-raf=requestAnimationFrame(frame);
+rd.render(sc,cam);if(++frames==1)rp('Animation playing.')};
+raf=requestAnimationFrame(frame);setTimeout(()=>{if(!done&&!frames){err='no frames rendered';rp('Animation error: nothing was drawn (graphics problem)');close()}},4000);
 }catch(e){console.warn('thanks fx',e);err=(e&&e.message)||String(e);close()}
 return{close,error:err}}
