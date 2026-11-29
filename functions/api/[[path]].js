@@ -1,4 +1,7 @@
-const NAMES = ['site', 'hero', 'categories', 'products'];
+const PUB = ['site', 'hero', 'categories', 'products', 'marketing'];
+const PRIV = ['orders', 'coupons', 'settings'];
+const NAMES = PUB.concat(PRIV);
+const DEF = { orders: { items: [] }, coupons: { items: [] }, settings: { store_name: 'Nøvra', email: '', phone: '', whatsapp: '', address: '', currency: 'Rs' } };
 const enc = new TextEncoder();
 const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h } });
 
@@ -25,7 +28,7 @@ export async function onRequest({ request, env, params }) {
   const kv = env.NOVRA_KV;
   try {
     // public: content
-    if (p[0] === 'c' && method === 'GET' && NAMES.includes(p[1])) {
+    if (p[0] === 'c' && method === 'GET' && PUB.includes(p[1])) {
       let v = kv ? await kv.get('c:' + p[1]) : null;
       if (v) return new Response(v, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
       const r = await env.ASSETS.fetch(new URL('/content/' + p[1] + '.json', request.url));
@@ -49,6 +52,10 @@ export async function onRequest({ request, env, params }) {
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
     if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
     if (!kv) return J({ error: 'Storage not connected' }, 500);
+    if (p[0] === 'c' && method === 'GET' && PRIV.includes(p[1])) {
+      const v = await kv.get('c:' + p[1]);
+      return v ? new Response(v, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } }) : J(DEF[p[1]]);
+    }
     if (p[0] === 'c' && method === 'PUT' && NAMES.includes(p[1])) {
       const t = await request.text();
       if (t.length > 900000) return J({ error: 'Too big' }, 413);
