@@ -40,6 +40,26 @@ export async function onRequest({ request, env, params }) {
       if (!r.value) return new Response('Not found', { status: 404 });
       return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'public, max-age=3600' } });
     }
+    if (p[0] === 'order' && method === 'POST') {
+      if (!kv) return J({ error: 'Storage not connected' }, 500);
+      const b = await request.json().catch(() => ({}));
+      const cl = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+      const name = cl(b.name, 80), phone = cl(b.phone, 20).replace(/[^0-9+]/g, ''), address = cl(b.address, 300), pin = cl(b.pincode, 10).replace(/[^0-9]/g, '');
+      if (b.website) return J({ ok: true });
+      if (!name || phone.replace(/\D/g, '').length < 10 || !address || pin.length < 5) return J({ error: 'Please fill name, phone, address and pincode' }, 400);
+      const pv = await kv.get('c:products'); const pr = pv ? JSON.parse(pv) : null;
+      const prod = pr && (pr.products || []).find(x => x.name === b.product && x.active !== false);
+      if (!prod) return J({ error: 'Product not found' }, 404);
+      const qty = Math.max(1, Math.min(10, parseInt(b.qty) || 1));
+      const total = Number(prod.price || 0) * qty;
+      const ov = await kv.get('c:orders'); const od = ov ? JSON.parse(ov) : { items: [] };
+      od.items = od.items || [];
+      if (od.items.length > 3000) return J({ error: 'Try later' }, 429);
+      const id = 'NV' + Date.now().toString(36).toUpperCase();
+      od.items.unshift({ id, customer: name, phone, email: '', items: prod.name + ' x' + qty + ' | size ' + cl(b.size, 20) + ' | colour ' + cl(b.color, 20) + '\nAddress: ' + address + ', PIN ' + pin, total, payment: 'Pending (online payment not connected)', status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+      await kv.put('c:orders', JSON.stringify(od));
+      return J({ ok: true, id, total });
+    }
     if (p[0] === 'login' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
       const ok = env.ADMIN_PASSWORD && env.ADMIN_USER && await same(String(b.password || ''), env.ADMIN_PASSWORD) && await same(String(b.username || '').trim().toLowerCase(), String(env.ADMIN_USER).toLowerCase());
