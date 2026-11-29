@@ -157,9 +157,21 @@ const ordFinish = async (db, o, before, ref, who, note) => {
     try { await restock(db, o.lines, o.id, 'cancel', note || ('Order ' + o.status.toLowerCase())); const x = await ordGet(db, o.id); if (x) { const v = x._v; x.restocked = true; await ordCas(db, x, v); } } catch (e) {} }
   if (o.cid) await cnotify(db, o.cid, o.status === 'Declined' ? 'Order ' + o.id + ' was declined: ' + (o.decline_reason || '') : 'Order ' + o.id + ' is now ' + o.status);
 };
+// Automatic refund of money paid online (full online payment or the 30% advance). Claimed once with compare-and-swap, so it can never be sent twice.
+const autoRefund = async (env, kv, id, force) => {
+  try {
+    const claim = await ordTx(env, kv, id, o => { if (!['Cancelled', 'Declined'].includes(o.status)) return 'Order is not cancelled or declined.'; if (!o.pay_ref || !(o.advance_paid || o.total)) return 'No online payment to refund.'; if (o.refund_claim && !(force && o.refund_status === 'FAILED')) return 'Refund already started.'; o.refund_claim = nowSec(); o.refund_status = 'Starting'; o.refund_error = ''; o.refund_amount = o.advance_paid || o.total; return null; });
+    if (claim.error) return { skipped: claim.error };
+    const o = claim.order; const c = await cfCfg(env, kv); let st = 'FAILED', rid = 'RF_' + id, err = '', cfid = '';
+    if (!c) err = 'Payment keys not available';
+    else try { const r = await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/refunds', { method: 'POST', headers: cfH(c), body: JSON.stringify({ refund_amount: o.refund_amount, refund_id: rid, refund_note: o.status === 'Declined' ? 'Order declined' : 'Order cancelled', refund_speed: 'STANDARD' }) }); const j = await r.json().catch(() => ({})); if (r.ok && (j.refund_status || j.cf_refund_id)) { st = j.refund_status || 'PENDING'; cfid = String(j.cf_refund_id || ''); } else if (j && /already|duplicate|exist/i.test(String(j.message || '') + String(j.code || ''))) { st = 'PENDING'; err = ''; } else err = String(j.message || j.code || ('HTTP ' + r.status)).slice(0, 160); } catch (e) { err = 'Could not reach Cashfree'; }
+    await ordTx(env, kv, id, x => { x.refund_id = rid; x.cf_refund_id = cfid; x.refund_status = st; x.refund_error = err; x.refund_at = nowSec(); x.history = (x.history || []).concat({ ts: nowSec(), at: Date.now(), status: x.status, by: 'system', reason: st === 'FAILED' ? 'Refund FAILED: ' + err : 'Refund initiated: Rs ' + x.refund_amount }); return null; });
+    return { status: st, error: err };
+  } catch (e) { return { error: 'refund error' }; }
+};
 const bclean = (o, prods) => { const B = new Set((prods || []).filter(x => x.gender === 'beauty').map(x => x.name)); if (!B.size || !o) return o; const c = { ...o }; if (Array.isArray(c.lines)) c.lines = c.lines.map(l => B.has(l.product) ? { ...l, size: '', color: '' } : l); if (c.items) c.items = String(c.items).split('\n').map(t => { const nm = t.split(' x')[0].trim(); return B.has(nm) ? t.replace(/\s*\|\s*size [^|\n]*/g, '').replace(/\s*\|\s*colour [^|\n]*/g, '') : t; }).join('\n'); return c; };
 const ordPublic = (o0, prods, now) => { const o = bclean(o0, prods); const first = (o.lines && o.lines[0]) || {}; const pr = (prods || []).find(x => x.name === first.product); const t = oMs(o); const left = Math.max(0, t + CANCEL_MS - now); const can = ['Pending Confirmation', 'Confirmed'].includes(o.status) && left > 0;
-  return { id: o.id, date: o.date, created_ms: t, items: o.items, lines: (o.lines || []).map(l => ({ product: l.product, size: l.size, qty: l.qty, price: l.price })), image: pr && pr.image || '', total: o.total, shipping: o.shipping, status: o.status, decline_reason: o.decline_reason || '', cancel_reason: o.cancel_reason || '', payment: o.payment, advance: o.advance_paid || 0, cod_due: o.cod_due || 0, pay_status: o.pay_status || '', address: o.address, courier: o.courier, tracking: o.tracking, tracking_url: o.tracking_url, history: (o.history || []).map(h => ({ ts: h.ts, at: h.at, status: h.status, by: h.by === 'customer' ? 'You' : h.by ? 'Nøvra' : '', reason: h.reason })), server_now: now, can_cancel: can, cancel_left_ms: can ? left : 0 }; };
+  return { id: o.id, date: o.date, created_ms: t, items: o.items, lines: (o.lines || []).map(l => ({ product: l.product, size: l.size, qty: l.qty, price: l.price })), image: pr && pr.image || '', total: o.total, shipping: o.shipping, status: o.status, decline_reason: o.decline_reason || '', cancel_reason: o.cancel_reason || '', payment: o.payment, advance: o.advance_paid || 0, cod_due: o.cod_due || 0, pay_status: o.pay_status || '', refund_status: o.refund_status || '', refund_amount: o.refund_amount || 0, address: o.address, courier: o.courier, tracking: o.tracking, tracking_url: o.tracking_url, history: (o.history || []).map(h => ({ ts: h.ts, at: h.at, status: h.status, by: h.by === 'customer' ? 'You' : h.by ? 'Nøvra' : '', reason: h.reason })), server_now: now, can_cancel: can, cancel_left_ms: can ? left : 0 }; };
 
 const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h } });
 
@@ -347,6 +359,7 @@ export async function onRequest({ request, env, params }) {
           o.status = 'Cancelled'; o.cancel_reason = reason; o.history = (o.history || []).concat({ ts: nowSec(), at: Date.now(), status: 'Cancelled', by: 'customer', reason }); return null; });
         if (res.error) return J({ error: res.error }, res.code);
         await ordFinish(db, res.order, res.before, res.order.id, 'customer', 'Cancelled by customer'); await notify(db, 'order', 'Customer cancelled order ' + res.order.id + (reason ? ' (' + reason + ')' : ''), res.order.id);
+        if (res.order.pay_ref && ['Cancelled', 'Declined'].includes(res.order.status)) await autoRefund(env, kv, res.order.id);
         return J({ ok: true });
       }
       if (act === 'returns' || act === 'tickets' || act === 'notifications') {
@@ -489,6 +502,7 @@ export async function onRequest({ request, env, params }) {
       const b = await request.json().catch(() => ({})); const id = cln(b.id, 40), act = cln(b.action, 20); const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
       const reasonIn = cln(b.reason, 40), custom = cln(b.note, 300);
       const stamp = (o, st, extra) => { o.status = st; o.history = (o.history || []).concat(Object.assign({ ts: nowSec(), at: Date.now(), status: st, by: 'admin' }, extra || {})); };
+      if (act === 'refund-retry') { const r = await autoRefund(env, kv, id, true); return J({ ok: !r.error && !r.skipped, ...r }, r.skipped || r.error ? 409 : 200); }
       let res;
       if (act === 'accept') res = await ordTx(env, kv, id, o => { if (o.status !== 'Pending Confirmation') return 'This order is already ' + o.status + '. Nothing to accept.'; stamp(o, 'Confirmed'); return null; });
       else if (act === 'decline') {
@@ -507,6 +521,7 @@ export async function onRequest({ request, env, params }) {
       else return J({ error: 'Unknown action' }, 400);
       if (res.error) return J({ error: res.error }, res.code);
       if (act !== 'ship-info') await ordFinish(db, res.order, res.before, id, 'admin');
+      if (res.order.pay_ref && ['Cancelled', 'Declined'].includes(res.order.status)) await autoRefund(env, kv, id);
       else if (res.order.cid && res.order.tracking) await cnotify(db, res.order.cid, 'Order ' + id + ' tracking: ' + (res.order.courier || 'courier') + ' ' + res.order.tracking);
       return J({ ok: true, order: res.order });
     }
