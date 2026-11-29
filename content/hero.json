@@ -1,0 +1,49 @@
+{
+  "slides": [
+    {
+      "theme": "silver",
+      "art": "shoes",
+      "title": "Slip Into The Chrome",
+      "subtitle": "The Drop Is You",
+      "buttons": [
+        {
+          "text": "Shop Now",
+          "style": "white",
+          "link": "#"
+        }
+      ]
+    },
+    {
+      "theme": "black",
+      "big_text": "DROP 01",
+      "art": "none",
+      "title": "Chrome 01. Limited Drop.",
+      "subtitle": "Goes live 4 days from now, 9:00 PM IST",
+      "buttons": [
+        {
+          "text": "You'll be notified",
+          "style": "grey",
+          "link": "#"
+        },
+        {
+          "text": "Explore",
+          "style": "white",
+          "link": "#"
+        }
+      ]
+    },
+    {
+      "theme": "beige",
+      "art": "clothes",
+      "title": "Built For Every Day",
+      "subtitle": "Heavy fabrics. Small batches.",
+      "buttons": [
+        {
+          "text": "Shop Now",
+          "style": "white",
+          "link": "#"
+        }
+      ]
+    }
+  ]
+}
