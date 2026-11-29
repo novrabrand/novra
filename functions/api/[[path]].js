@@ -1,6 +1,9 @@
 // Payment provider switch. 'demo' = simulated online payments (no real money). Later: 'cashfree'.
-const PAYMENT_MODE = 'demo';
-const PAYNAME = { cod: 'Cash on Delivery', upi: 'UPI', card: 'Debit/Credit Card', netbanking: 'Net Banking' };
+const PAYMENT_MODE = 'cashfree'; // 'cashfree' = Cashfree SANDBOX (test) until live keys are added; keys live in KV sec:cf (admin-only write, never returned)
+const CF_BASE = 'https://sandbox.cashfree.com/pg';
+const cfCfg = async (env, kv) => { if (env.CASHFREE_APP_ID && env.CASHFREE_SECRET) return { id: env.CASHFREE_APP_ID, secret: env.CASHFREE_SECRET }; try { const v = JSON.parse((await kv.get('sec:cf')) || 'null'); return v && v.id && v.secret ? v : null; } catch (e) { return null; } };
+const cfH = c => ({ 'x-client-id': c.id, 'x-client-secret': c.secret, 'x-api-version': '2023-08-01', 'content-type': 'application/json' });
+const PAYNAME = { cod: 'Cash on Delivery', online: 'Online (UPI / Card / Net Banking)', upi: 'UPI', card: 'Debit/Credit Card', netbanking: 'Net Banking' };
 const PUB = ['site', 'hero', 'categories', 'products', 'marketing'];
 const PRIV = ['orders', 'coupons', 'settings'];
 const NAMES = PUB.concat(PRIV);
@@ -46,6 +49,25 @@ const NEXT = { Confirmed: 'Packing', Packing: 'Shipped', Shipped: 'Out for Deliv
 const DECLINE_REASONS = ['Out of Stock', 'Invalid Address', 'Payment Issue', 'Customer Request', 'Other'];
 const CANCEL_MS = 3600000;
 const oMs = o => o.created_ms || ((parseInt(String(o.id).slice(2, 10), 36) || 0) + 0);
+const ppSave = async (kv, id, pp) => { await kv.put('pp:' + id, JSON.stringify(pp), { expirationTtl: 86400 }); const ix = JSON.parse((await kv.get('pp:idx')) || '[]').filter(x => x.id !== id); ix.push({ id, t: pp.t }); await kv.put('pp:idx', JSON.stringify(ix.slice(-200))); };
+const ppDrop = async (kv, id) => { await kv.delete('pp:' + id); const ix = JSON.parse((await kv.get('pp:idx')) || '[]').filter(x => x.id !== id); await kv.put('pp:idx', JSON.stringify(ix)); };
+// Online payment: the order only exists in the orders table once Cashfree says PAID (checked server to server). Stock is held meanwhile and released if unpaid.
+const finalizePaid = async (env, kv, id) => {
+  const raw = await kv.get('pp:' + id); if (!raw) return { gone: true };
+  const pp = JSON.parse(raw); const c = await cfCfg(env, kv); if (!c) return { paid: false, status: 'NOT_CONFIGURED' };
+  let o; try { o = await (await fetch(CF_BASE + '/orders/' + encodeURIComponent(id), { headers: cfH(c) })).json(); } catch (e) { return { paid: false, status: 'UNKNOWN' }; }
+  if (o.order_status !== 'PAID') return { paid: false, status: o.order_status || 'UNKNOWN' };
+  const db = await getDb(env); await ordMigrate(db, kv);
+  const rec = pp.rec; rec.pay_ref = id; rec.paid_at = nowSec(); rec.history.push({ ts: nowSec(), at: Date.now(), status: 'Pending Confirmation', by: 'payment verified' });
+  const r = await db.prepare('INSERT OR IGNORE INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, rec.cid, rec.created_ms, rec.status, JSON.stringify(rec)).run();
+  await ppDrop(kv, id);
+  if (r && r.meta && r.meta.changes) await notify(db, 'order', 'New order ' + id + ' from ' + rec.customer + ' (Rs ' + rec.total + ', ONLINE TEST payment)', id);
+  return { paid: true, rec };
+};
+const sweepPP = async (env, kv) => {
+  try { const ix = JSON.parse((await kv.get('pp:idx')) || '[]'); const old = ix.filter(x => Date.now() - x.t > 35 * 60000); if (!old.length) return; const db = await getDb(env);
+    for (const x of old.slice(0, 5)) { const f = await finalizePaid(env, kv, x.id); if (f.paid || f.gone) { if (f.gone) await ppDrop(kv, x.id); continue; } if (f.status === 'UNKNOWN' || f.status === 'NOT_CONFIGURED') continue; const raw = await kv.get('pp:' + x.id); if (!raw) continue; const pp = JSON.parse(raw); await restock(db, pp.olines, x.id, 'cancel', 'Online payment not completed'); await ppDrop(kv, x.id); } } catch (e) {}
+};
 const nowSec = () => new Date(Date.now() + 19800000).toISOString().slice(0, 19).replace('T', ' ');
 const ordMigrate = async (db, kv) => {
   if (await kv.get('orders_migrated')) return;
@@ -149,6 +171,16 @@ export async function onRequest({ request, env, params }) {
       const r = await kv.getWithMetadata('i:' + p[1], 'arrayBuffer');
       if (!r.value) return new Response('Not found', { status: 404 });
       return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'public, max-age=3600' } });
+    }
+    if (p[0] === 'cf-webhook' && method === 'POST') {
+      const raw = await request.text(); const c = await cfCfg(env, kv); if (!c) return J({ ok: true });
+      const ts = request.headers.get('x-webhook-timestamp') || '', sig = request.headers.get('x-webhook-signature') || '';
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(c.secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const mac = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(ts + raw)))));
+      if (mac !== sig) return J({ error: 'bad signature' }, 401);
+      let j = {}; try { j = JSON.parse(raw); } catch (e) {} const oid = j.data && j.data.order && j.data.order.order_id;
+      if (oid && /^NV[A-Z0-9]+$/.test(oid)) await finalizePaid(env, kv, oid);
+      return J({ ok: true });
     }
     if (p[0] === 'cust') {
       if (!kv) return J({ error: 'Storage not connected' }, 500);
@@ -282,6 +314,13 @@ export async function onRequest({ request, env, params }) {
         const od = await ordList(env, kv); const pv = JSON.parse((await kv.get('c:products')) || '{"products":[]}'); const now = Date.now();
         return J({ orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).slice(0, 30).map(o => ordPublic(o, pv.products, now)), server_now: now });
       }
+      if (act === 'pay-verify' && method === 'POST') {
+        const b = await request.json().catch(() => ({})); const id = String(b.id || '').slice(0, 40);
+        const f = await finalizePaid(env, kv, id);
+        if (f.paid) { const r = f.rec; if (r.cid !== u.id) return J({ error: 'Not your order' }, 403); return J({ ok: true, paid: true, id, total: r.total, pay: 'online', demo: true, address: String(r.address).split('\n')[1] || '', created_ms: r.created_ms, server_now: Date.now(), status: r.status }); }
+        if (f.gone) { const od = await ordList(env, kv); const o = (od.items || []).find(x => x.id === id && x.cid === u.id); if (o) return J({ ok: true, paid: true, id, total: o.total, pay: 'online', demo: true, address: String(o.address).split('\n')[1] || '', created_ms: o.created_ms, server_now: Date.now(), status: o.status }); return J({ ok: false, paid: false, status: 'EXPIRED' }); }
+        return J({ ok: false, paid: false, status: f.status });
+      }
       return J({ error: 'Not found' }, 404);
     }
     if (p[0] === 'order' && method === 'POST') {
@@ -295,7 +334,9 @@ export async function onRequest({ request, env, params }) {
       if (ad.name.length < 2 || ad.phone.replace(/\D/g, '').length < 10 || ad.pin.length !== 6 || !ad.house || !ad.street || !ad.city || !ad.state) return J({ error: 'Please fill the full delivery address' }, 400);
       const name = ad.name, phone = ad.phone;
       const pay = PAYNAME[b.pay] ? b.pay : 'cod'; const cod = pay === 'cod';
-      if (!cod && (PAYMENT_MODE !== 'demo' || b.demo !== 'success')) return J({ error: 'Payment was not completed' }, 402);
+      const online = pay === 'online';
+      if (!cod && !online) return J({ error: 'Payment was not completed' }, 402);
+      if (online) { await sweepPP(env, kv); if (!(await cfCfg(env, kv))) return J({ error: 'Online payment is not available right now. Please use Cash on Delivery.' }, 503); }
       const list = (Array.isArray(b.items) && b.items.length ? b.items : [{ product: b.product, color: b.color, size: b.size, qty: b.qty }]).slice(0, 10);
       const idem = cl(b.idem, 60);
       if (idem) { const prev = await kv.get('idem:' + idem); if (prev) return J(JSON.parse(prev)); }
@@ -323,6 +364,14 @@ export async function onRequest({ request, env, params }) {
       }
       if (!db) return J({ error: 'Database not connected' }, 500); await ordMigrate(db, kv);
       const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
+      if (online) {
+        rec.payment = 'Online - Cashfree TEST mode (no real money)'; rec.demo = true; rec.test_payment = true;
+        const c = await cfCfg(env, kv); let cf;
+        try { const phd = phone.replace(/\D/g, '').slice(-10); cf = await (await fetch(CF_BASE + '/orders', { method: 'POST', headers: cfH(c), body: JSON.stringify({ order_id: id, order_amount: total, order_currency: 'INR', customer_details: { customer_id: String(cu.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'cust', customer_phone: phd, customer_name: name }, order_meta: { return_url: new URL('/', request.url).origin + '/?pay=' + id }, order_expiry_time: new Date(Date.now() + 30 * 60000).toISOString() }) })).json(); } catch (e) { cf = {}; }
+        if (!cf.payment_session_id) { if (dec.length) await restock(db, olines, id, 'cancel', 'Payment could not start'); return J({ error: 'Could not start the payment. Please try again or use Cash on Delivery.' }, 502); }
+        await ppSave(kv, id, { rec, olines, t: nowMs, cid: cu.id, address: fmtAd(ad) });
+        return J({ ok: true, awaiting: true, id, total, pay, demo: true, session: cf.payment_session_id, mode: 'sandbox' });
+      }
       try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, cu.id, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
@@ -340,6 +389,10 @@ export async function onRequest({ request, env, params }) {
     if (p[0] === 'logout') return J({ ok: true }, 200, { 'set-cookie': 'nv=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
     if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
+    if (p[0] === 'cf-keys') {
+      if (method === 'GET') return J({ configured: !!(await cfCfg(env, kv)), mode: 'sandbox' });
+      if (method === 'POST') { const b = await request.json().catch(() => ({})); const id = String(b.id || '').trim(), secret = String(b.secret || '').trim(); if (!id || !secret || !id.startsWith('TEST')) return J({ error: 'Only Cashfree TEST keys are accepted here' }, 400); await kv.put('sec:cf', JSON.stringify({ id, secret })); return J({ ok: true }); }
+    }
     if (p[0] === 'customers' && !p[1] && method === 'GET') return J({ items: JSON.parse((await kv.get('idx:cust')) || '[]') });
     if (p[0] === 'customers' && p[1] === 'delete' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const em = cln(b.email, 120).toLowerCase();
