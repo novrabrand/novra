@@ -57,7 +57,7 @@ const ordMigrate = async (db, kv) => {
   await kv.put('orders_migrated', nowSec());
 };
 const ordRow = r => { const o = JSON.parse(r.json); o._v = r.ver; o.status = r.status; return o; };
-const ordList = async (env, kv) => { const db = await getDb(env); if (!db) return { items: (await ordList(env, kv)).items || [] }; await ordMigrate(db, kv); const rows = (await db.prepare('SELECT json,ver,status FROM orders ORDER BY created DESC').all()).results || []; return { items: rows.map(ordRow) }; };
+const ordList = async (env, kv) => { const db = await getDb(env); if (!db) return { items: JSON.parse((await kv.get('c:orders')) || '{"items":[]}').items || [] }; await ordMigrate(db, kv); const rows = (await db.prepare('SELECT json,ver,status FROM orders ORDER BY created DESC').all()).results || []; return { items: rows.map(ordRow) }; };
 const ordGet = async (db, id) => { const r = await db.prepare('SELECT json,ver,status FROM orders WHERE id=?1').bind(id).first(); return r ? ordRow(r) : null; };
 const ordCas = async (db, o, ver) => { const v = o._v; delete o._v; const res = await db.prepare('UPDATE orders SET status=?3, ver=ver+1, json=?4 WHERE id=?1 AND ver=?2').bind(o.id, ver, o.status, JSON.stringify(o)).run(); o._v = v; return !!(res.meta && res.meta.changes); };
 // mutate(o) returns an error string to stop, or null after changing o. Retries when someone else changed the order first.
