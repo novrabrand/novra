@@ -19,7 +19,7 @@ textarea{min-height:90px}input[type=color]{padding:2px;height:42px;width:70px}in
 #side .promo a{display:block;margin-top:10px;border:1px solid #666;border-radius:8px;padding:8px;text-decoration:none;color:#fff;font-size:13px}
 #main{flex:1;margin-left:224px;min-width:0}
 .bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e5e6ea;display:flex;align-items:center;gap:12px;padding:10px 20px}
-.bar .hb{display:none;background:none;border:0;padding:4px;cursor:pointer}.bar .hb svg{width:26px;height:26px;stroke:#111;fill:none;stroke-width:2}
+.bar .hb.bk{display:block}.bar .hb{display:none;background:none;border:0;padding:4px;cursor:pointer}.bar .hb svg{width:26px;height:26px;stroke:#111;fill:none;stroke-width:2}
 .bar .srch{flex:1;max-width:460px}.bar .srch input{margin:0;border-radius:20px;background:#eceef1;border-color:#eceef1}
 .bar .sp{flex:1}.live{display:flex;align-items:center;gap:6px;font-size:13px;color:#0a7d33;white-space:nowrap}.live:before{content:"";width:9px;height:9px;border-radius:50%;background:#1fb455}
 .bar a.vs{background:#111;color:#fff;text-decoration:none;border-radius:9px;padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap}
@@ -131,7 +131,7 @@ S.products.fields.push({t:'bool',k:'active',l:'Status'});
 S.coupons={fields:[{t:'text',k:'code',l:'Coupon code (e.g. NOVRA10)'},{t:'select',k:'type',l:'Type',o:[['percent','Percent off'],['flat','Flat Rs off']]},{t:'num',k:'value',l:'Value'},{t:'num',k:'min_order',l:'Minimum order (Rs, 0 for none)'},{t:'text',k:'expires',l:'Expiry date (optional, YYYY-MM-DD)'},{t:'bool',k:'active',l:'Status'}]};
 S.orders={fields:[{t:'text',k:'customer',l:'Customer name'},{t:'text',k:'phone',l:'Phone'},{t:'text',k:'email',l:'Email'},{t:'area',k:'items',l:'Items'},{t:'num',k:'total',l:'Total (Rs)'},{t:'text',k:'payment',l:'Payment (Cashfree, COD...)'},{t:'select',k:'status',l:'Status',o:['New','Paid','Shipped','Delivered','Cancelled'].map(x=>[x,x])},{t:'text',k:'date',l:'Date'}]};
 const R=document.getElementById('app');
-let page='dashboard',pq='',sortBy='',tabSite='Headings';
+let hist=[],page='dashboard',pq='',sortBy='',tabSite='Headings';
 const toast=(t,bad)=>{const e=$('div',{className:'toast'+(bad?' bad':'')},$('i',{textContent:bad?'!':'✓'}),$('span',{textContent:t}));document.body.append(e);setTimeout(()=>e.remove(),3200)};
 const save=async(k,msgOk)=>{try{await api('PUT','../api/c/'+k,JSON.stringify(D[k]));dirty=false;toast(msgOk||'Changes saved successfully! Your site is live now.')}catch(e){toast('Could not save: '+e.message,true)}};
 const fmt=n=>'Rs '+(Number(n)||0).toLocaleString('en-IN');
@@ -144,7 +144,8 @@ function shell(){R.innerHTML='';
  const hb=$('button',{className:'hb',innerHTML:ic('menu'),on:{click:e=>{e.stopPropagation();side.classList.toggle('open')}}});
  const mn=$('div',{className:'menu'},$('button',{textContent:'Logout',on:{click:async()=>{await api('POST','../api/logout','{}').catch(()=>0);location.reload()}}}));
  const sr=$('input',{placeholder:'Search products...',value:pq,on:{keydown:e=>{if(e.key=='Enter'){pq=e.target.value;go('products')}}}});
- const bar=$('div',{className:'bar'},hb,$('div',{className:'srch'},sr),$('div',{className:'sp'}),$('div',{className:'live',innerHTML:'<span>Site Live</span>'}),$('a',{className:'vs',href:'../',target:'_blank',textContent:'View Site ↗'}),
+ const bk=page=='dashboard'?'':$('button',{className:'hb bk',title:'Back',innerHTML:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',on:{click:e=>{e.stopPropagation();back()}}});
+ const bar=$('div',{className:'bar'},bk,hb,$('div',{className:'srch'},sr),$('div',{className:'sp'}),$('div',{className:'live',innerHTML:'<span>Site Live</span>'}),$('a',{className:'vs',href:'../',target:'_blank',textContent:'View Site ↗'}),
   $('div',{className:'me'},$('button',{className:'av',on:{click:e=>{e.stopPropagation();mn.classList.toggle('open')}}},$('i',{textContent:'N'}),$('b',{textContent:'Admin ▾'})),mn));
  const pg=$('div',{className:'page',id:'pg'});
  R.append($('div',{id:'shell'},side,$('div',{id:'main'},bar,pg)));
@@ -155,7 +156,8 @@ const head=(t,s)=>[$('h1',{textContent:t}),$('p',{className:'sub0',textContent:s
 const savebar=(k,txt)=>$('div',{className:'save'},$('button',{className:'btn',textContent:txt||'Save changes',on:{click:()=>save(k,['orders','coupons','settings'].includes(k)?'Saved.':null)}}));
 const empty=(a,b)=>$('div',{className:'empty'},$('b',{textContent:a}),b);
 function view(){const pg=shell();(V[page]||V.dashboard)(pg)}
-async function go(p){if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return;dirty=false;page=p;view();scrollTo(0,0)}
+async function back(){if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return;dirty=false;page=hist.pop()||'dashboard';view();scrollTo(0,0)}
+async function go(p){if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return;dirty=false;if(p!=page){if(p=='dashboard')hist=[];else hist.push(page)}page=p;view();scrollTo(0,0)}
 function stat(i,n,l,s){return $('div',{className:'stat'},$('div',{className:'ic',innerHTML:ic(i)}),$('div',{},$('b',{textContent:n}),$('span',{textContent:l}),s?$('small',{textContent:s}):''))}
 function prodTable(rows,full){const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr>'+(full?'<th></th>':'')+'<th>Photo</th><th>Name</th><th>Price (Rs)</th><th>Rating</th><th>Gender</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead>';const tb=$('tbody');t.append(tb);
  rows.forEach(p=>{const arr=P(),ix=arr.indexOf(p);const tr=$('tr');const td=(c,h)=>{const d=$('td',{className:c||''});if(h!=null)d.innerHTML=h;tr.append(d);return d};
