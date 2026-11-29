@@ -1,3 +1,6 @@
+// Payment provider switch. 'demo' = simulated online payments (no real money). Later: 'cashfree'.
+const PAYMENT_MODE = 'demo';
+const PAYNAME = { cod: 'Cash on Delivery', upi: 'UPI', card: 'Debit/Credit Card', netbanking: 'Net Banking' };
 const PUB = ['site', 'hero', 'categories', 'products', 'marketing'];
 const PRIV = ['orders', 'coupons', 'settings'];
 const NAMES = PUB.concat(PRIV);
@@ -120,7 +123,8 @@ export async function onRequest({ request, env, params }) {
       const ad = cleanAd(b.addr || {});
       if (ad.name.length < 2 || ad.phone.replace(/\D/g, '').length < 10 || ad.pin.length !== 6 || !ad.house || !ad.street || !ad.area || !ad.city || !ad.state) return J({ error: 'Please fill the full delivery address' }, 400);
       const name = ad.name, phone = ad.phone;
-      const cod = b.pay !== 'online';
+      const pay = PAYNAME[b.pay] ? b.pay : 'cod'; const cod = pay === 'cod';
+      if (!cod && (PAYMENT_MODE !== 'demo' || b.demo !== 'success')) return J({ error: 'Payment was not completed' }, 402);
       const list = (Array.isArray(b.items) && b.items.length ? b.items : [{ product: b.product, color: b.color, size: b.size, qty: b.qty }]).slice(0, 10);
       const pv = await kv.get('c:products'); const pr = pv ? JSON.parse(pv) : null;
       let total = 0, stockChanged = false; const lines = [];
@@ -143,9 +147,9 @@ export async function onRequest({ request, env, params }) {
       od.items = od.items || [];
       if (od.items.length > 3000) return J({ error: 'Try later' }, 429);
       const id = 'NV' + Date.now().toString(36).toUpperCase();
-      od.items.unshift({ id, customer: name, phone, email: cu.email, cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'Online payment - pending (not connected)', status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+      od.items.unshift({ id, customer: name, phone, email: cu.email, cid: cu.id, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'New', date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
       await kv.put('c:orders', JSON.stringify(od));
-      return J({ ok: true, id, total, pay: cod ? 'cod' : 'online', address: fmtAd(ad) });
+      return J({ ok: true, id, total, pay, demo: !cod, address: fmtAd(ad) });
     }
     if (p[0] === 'login' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
