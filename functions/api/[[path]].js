@@ -49,7 +49,7 @@ const oMs = o => o.created_ms || ((parseInt(String(o.id).slice(2, 10), 36) || 0)
 const nowSec = () => new Date(Date.now() + 19800000).toISOString().slice(0, 19).replace('T', ' ');
 const ordMigrate = async (db, kv) => {
   if (await kv.get('orders_migrated')) return;
-  const od = (await ordList(env, kv)); const st = [];
+  const od = JSON.parse((await kv.get('c:orders')) || '{"items":[]}'); const st = [];
   for (const o of od.items || []) { if (!o.id) continue; const legacy = o.status; o.status = LEGACY[legacy] || (STATUSES.includes(legacy) ? legacy : 'Pending Confirmation'); if (legacy !== o.status) o.legacy_status = legacy; o.created_ms = o.created_ms || oMs(o); o.history = Array.isArray(o.history) ? o.history : [];
     if (!o.history.length) o.history.push({ ts: o.date || nowS(), status: o.status });
     st.push(db.prepare('INSERT OR IGNORE INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(o.id, o.cid || '', o.created_ms, o.status, JSON.stringify(o))); }
