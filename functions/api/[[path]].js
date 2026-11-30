@@ -686,7 +686,7 @@ async function onRequestInner({ request, env, params }) {
       return J({ id: u.id, name: u.name, phone: u.phone, email: u.contact !== undefined ? u.contact : (em.endsWith(NOMAIL) ? '' : em), photo: u.photo || 0, created: u.created, verified: !!(u.verified || u.otpv), vlog: u.vlog || [], addresses: u.addresses || [], orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).map(o => ({ id: o.id, date: o.date, total: o.total, status: o.status, payment: o.payment })) });
     }
     if (p[0] === 'customers' && p[1] === 'photo' && method === 'GET') { const r = await kv.getWithMetadata('pf:' + (new URL(request.url).searchParams.get('id') || ''), 'arrayBuffer'); if (!r.value) return new Response('', { status: 404 }); return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg' } }); }
-    if (p[0] === 'audit' && method === 'GET') { const db = await getDb(env); if (!db) return J({ items: [] }); return J({ items: (await db.prepare('SELECT id,ts,ip,action,status,detail FROM audit ORDER BY id DESC LIMIT 200').all()).results || [] }); }
+    if (p[0] === 'audit' && method === 'GET') { const db = await getDb(env); if (!db) return J({ items: [] }); return J({ items: (await db.prepare('SELECT id,ts,ip,action,status,detail FROM audit WHERE path NOT LIKE "/api/cust/%" ORDER BY id DESC LIMIT 200').all()).results || [] }); }
     if (p[0] === 'notifications') {
       const db = await getDb(env); if (!db) return J({ items: [], unseen: 0 });
       if (method === 'POST') { await db.prepare('UPDATE notif SET seen=1').run(); return J({ ok: true }); }
@@ -719,7 +719,7 @@ export async function onRequest(ctx) {
   let adminCall = false;
   try { if (mut && env.DB && (isLogin || isLogout || (await isAuthed(request, env)))) { adminCall = true; if (!isLogin && !(p[0] === 'img')) { try { body = await request.clone().json(); } catch (e) {} } } } catch (e) {}
   const res = await onRequestInner(ctx);
-  if (adminCall && p[0] !== 'notifications') {
+  if (adminCall && p[0] !== 'notifications' && p[0] !== 'cust') {
     try {
       const db = await getDb(env); if (db) {
         let d = ''; if (body && typeof body === 'object' && !Array.isArray(body)) d = AUD_KEYS.filter(k => body[k] != null && typeof body[k] !== 'object').map(k => k + '=' + String(body[k]).replace(/\s+/g, ' ').slice(0, 60)).join(' ');
