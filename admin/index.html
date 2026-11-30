@@ -68,6 +68,33 @@ label{display:block;font-size:13px;color:#444;margin-top:12px;font-weight:600}
 @media(max-width:900px){#side{transform:translateX(-100%)}#side.open{transform:none;box-shadow:0 0 0 100vmax #0006}#main{margin-left:0}.bar .hb{display:block}.bar .srch,.bar .live span{display:none}.save{left:0}.page{padding:16px 12px 120px}.page h1{font-size:26px}.me .av b{display:none}}
 @media(max-width:640px){.hero{grid-template-columns:1fr}.cats{grid-template-columns:1fr 1fr}.stat{padding:12px;gap:10px}.stat .ic{width:40px;height:40px}.stat b{font-size:22px}
 .tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}.tbl tr{display:grid;grid-template-columns:48px 1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid #eef0f2;align-items:center}.tbl td{border:0;padding:0}.tbl td.c1{grid-row:1/4}.tbl td.nm{font-weight:700;grid-column:2}.tbl td.ck{display:none}.tbl td.ex{grid-column:2/4;color:#555;font-size:13px}.tbl td.ac{grid-column:1/4;margin-top:4px}.tbl td.pr{grid-column:3;grid-row:1;font-weight:700}}
+
+.modal.wide>div{max-width:760px}
+.peh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.peh h3{margin:0;flex:1;min-width:120px}
+.pill.dft{background:#fff3cd;color:#8a6d00}
+details.pes{border:1px solid #e5e7eb;border-radius:12px;margin:10px 0;background:#fff}
+details.pes>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;flex-wrap:wrap}
+details.pes>summary::-webkit-details-marker{display:none}
+details.pes>summary .n{width:24px;height:24px;border-radius:50%;background:#111;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+details.pes>summary .t{font-weight:700}
+details.pes>summary .d{color:#777;font-size:12px;flex-basis:100%}
+.pesb{padding:0 14px 14px}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.frm .full{grid-column:1/-1}
+@media(max-width:640px){.frm{grid-template-columns:1fr}}
+.mk{font-size:12px;font-weight:700;color:#555;margin:8px 0 2px;display:block}
+.gal{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.gt{position:relative;width:84px}
+.gt img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid #e3e4e8;display:block}
+.gt.main img{outline:2px solid #111}
+.gtb{display:flex;justify-content:space-between;margin-top:2px}
+.gtb button{border:0;background:#f0f1f3;border-radius:6px;width:18px;height:18px;font-size:11px;line-height:1;cursor:pointer;padding:0}
+.gt.add{width:84px;height:84px;border:2px dashed #c9ccd3;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#9aa0a8;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.chip{border:1px solid #d6d8dc;border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;background:#fff;-webkit-tap-highlight-color:transparent}
+.chip.on{background:#111;color:#fff;border-color:#111}
+.crow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.tbl.inv{min-width:560px}.tbl.inv th,.tbl.inv td{font-size:13px;padding:6px 4px}
+.tbl.inv{display:table}.tbl.inv thead{display:table-header-group}.tbl.inv tbody{display:table-row-group}.tbl.inv tr{display:table-row}.tbl.inv td{display:table-cell}
 </style></head><body><div id="app"></div><script>
 const $=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k=='on')for(const ev in a.on)e.addEventListener(ev,a.on[ev]);else if(k=='html')e.innerHTML=a[k];else e[k]=a[k]}c.flat().forEach(x=>x!=null&&e.append(x.nodeType?x:document.createTextNode(x)));return e};
 const DEMO=location.hash=='#demo';
@@ -143,7 +170,7 @@ const toast=(t,bad)=>{const e=$('div',{className:'toast'+(bad?' bad':'')},$('i',
 const save=async(k,msgOk)=>{try{await api('PUT','../api/c/'+k,JSON.stringify(D[k]));dirty=false;toast(msgOk||'Changes saved successfully! Your site is live now.')}catch(e){toast('Could not save: '+e.message,true)}};
 const fmt=n=>'Rs '+(Number(n)||0).toLocaleString('en-IN');
 const P=()=>D.products.products;
-function thumb(p){return p.image?`<img class="ph0" src="${p.image}">`:`<div class="ph0">${art(p.art,(p.colors||[])[0])}</div>`}
+function thumb(p){return p.image?`<img class="ph0" src="${p.image}">`:`<div class="ph0">${art(p.art,cHex((p.colors||[])[0]))}</div>`}
 function shell(){R.innerHTML='';
  const side=$('div',{id:'side'},$('div',{className:'brand'},$('img',{src:'../logo.jpg'}),$('b',{textContent:'NØVRA'}),$('small',{textContent:'FASHION HOUSE'})),
   $('nav',{},NAV.map(([k,l,i])=>$('button',{className:page==k?'on':'',innerHTML:ic(i)+'<span>'+l+'</span>',on:{click:()=>go(k)}}))),
@@ -169,7 +196,7 @@ function stat(i,n,l,s){return $('div',{className:'stat'},$('div',{className:'ic'
 function prodTable(rows,full){const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr>'+(full?'<th></th>':'')+'<th>Photo</th><th>Name</th><th>Price (Rs)</th><th>Rating</th><th>Gender</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead>';const tb=$('tbody');t.append(tb);
  rows.forEach(p=>{const arr=P(),ix=arr.indexOf(p);const tr=$('tr');const td=(c,h)=>{const d=$('td',{className:c||''});if(h!=null)d.innerHTML=h;tr.append(d);return d};
   if(full){const ck=td('ck','<input type="checkbox">');ck.firstChild.onchange=e=>{p._sel=e.target.checked}}
-  td('c1',thumb(p));td('nm','');tr.lastChild.textContent=p.name;td('pr',Number(p.price||0).toLocaleString('en-IN'));td('ex','★ '+(p.rating||'-'));td('ex',p.gender=='women'?'Women':'Men');td('ex','<span class="pill '+(p.category||'')+'">'+(p.category||'-')+'</span>');td('ex','<span class="pill '+(p.active===false?'off':'on')+'">'+(p.active===false?'Hidden':'Active')+'</span>');
+  td('c1',thumb(p));td('nm','');tr.lastChild.textContent=p.name;td('pr',Number(p.price||0).toLocaleString('en-IN'));td('ex','★ '+(p.rating||'-'));td('ex',p.gender=='women'?'Women':'Men');td('ex','<span class="pill '+(p.category||'')+'">'+(p.category||'-')+'</span>');td('ex','<span class="pill '+(p.status=='draft'?'dft':p.active===false?'off':'on')+'">'+(p.status=='draft'?'Draft':p.active===false?'Hidden':'Active')+'</span>');
   const ac=td('ac');const b=(i,tt,fn,c)=>{const x=$('button',{className:'ib '+(c||''),title:tt,innerHTML:ic(i),on:{click:fn}});ac.append(x)};
   b('edit','Edit',()=>editProd(p));
   b('up','Up',()=>{if(ix>0){[arr[ix-1],arr[ix]]=[arr[ix],arr[ix-1]];dirty=true;view()}});b('down','Down',()=>{if(ix<arr.length-1){[arr[ix+1],arr[ix]]=[arr[ix],arr[ix+1]];dirty=true;view()}});
@@ -177,12 +204,153 @@ function prodTable(rows,full){const t=$('table',{className:'tbl'});t.innerHTML='
   b('trash','Delete',()=>{if(confirm('Delete '+p.name+'?')){arr.splice(ix,1);dirty=true;view()}},'del');
   tb.append(tr)});
  return t}
-function editProd(p,isNew){const m=$('div',{className:'modal'});const box=$('div');m.append(box);box.append($('h3',{textContent:isNew?'New product':'Edit product'}));
- S.products.fields.forEach(f=>box.append(field(f,p,()=>{})));
- box.append($('div',{className:'row'},$('button',{className:'btn s',textContent:'Done',on:{click:()=>{m.remove();dirty=true;view()}}}),$('button',{className:'btn s g',textContent:'Cancel',on:{click:()=>{if(isNew){const a=P();a.splice(a.indexOf(p),1)}m.remove();view()}}})));
- box.append($('p',{className:'hint',textContent:'Press "Save changes" after Done to put it live.'}));
+// ---- Product module editor (Stage 1), adapted for admin/index.html ----
+// Requires existing admin helpers: $, toast, api, hex, art, D, P, dirty, view
+const cHex=c=>typeof c=='string'?c:(c&&c.hex)||'#111111';
+const cNam=c=>typeof c=='string'?'':(c&&c.name)||'';
+const normCols=p=>{const a=(Array.isArray(p.colors)&&p.colors.length?p.colors:['#111111']);p.colors=a.map(c=>typeof c=='string'?{hex:c,name:'',images:[]}:{hex:c.hex||'#111111',name:c.name||'',images:Array.isArray(c.images)?c.images:[]});return p.colors};
+const genSku=p=>{const pre='NVR-'+(((p.category||'GEN')+'').replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase()||'GEN')+'-';let mx=0;P().forEach(x=>{const m=/^NVR-[A-Z0-9]{1,4}-(\d+)$/.exec(x.sku||'');if(m&&(x.sku||'').startsWith(pre))mx=Math.max(mx,+m[1])});return pre+String(mx+1).padStart(4,'0')};
+const upG=async file=>{if(!/^image\/(jpeg|png|webp)$/.test(file.type)){toast('Only JPG, PNG or WEBP photos allowed',true);throw 0}
+ toast('Uploading photo...');const bm=await createImageBitmap(file);const sc=Math.min(1,1400/Math.max(bm.width,bm.height));
+ const cv=document.createElement('canvas');cv.width=bm.width*sc;cv.height=bm.height*sc;cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));const j=await api('POST','../api/img',blob,{'content-type':'image/jpeg'});return j.url};
+const galUI=(get,set,main)=>{const box=$('div',{className:'gal'});
+ const draw=()=>{box.innerHTML='';const urls=get();
+  urls.forEach((u,i)=>{const cell=$('div',{className:'gt'+(main&&i==0?' main':'')});
+   const fi1=$('input',{type:'file',accept:'.jpg,.jpeg,.png,.webp',style:'display:none',on:{change:async e=>{const f=e.target.files[0];if(!f)return;try{const url=await upG(f);const a=get();a[i]=url;set(a);dirty=true;draw();toast('Photo replaced. Press Save to go live.')}catch(_){}}}});
+   const bar=$('div',{className:'gtb'});
+   const bb=(t,ti,fn)=>bar.append($('button',{type:'button',textContent:t,title:ti,on:{click:fn}}));
+   if(main&&i>0)bb('★','Set as main photo',()=>{const a=get();const x=a.splice(i,1)[0];a.unshift(x);set(a);dirty=true;draw()});
+   bb('‹','Move left',()=>{if(i>0){const a=get();[a[i-1],a[i]]=[a[i],a[i-1]];set(a);dirty=true;draw()}});
+   bb('›','Move right',()=>{const a=get();if(i<a.length-1){[a[i+1],a[i]]=[a[i],a[i+1]];set(a);dirty=true;draw()}});
+   bb('⟳','Replace photo',()=>fi1.click());
+   bb('×','Remove photo',()=>{const a=get();a.splice(i,1);set(a);dirty=true;draw()});
+   cell.append($('img',{src:u}),bar,fi1);box.append(cell)});
+  const addB=$('div',{className:'gt add',textContent:'+'});
+  const fiM=$('input',{type:'file',accept:'.jpg,.jpeg,.png,.webp',multiple:true,style:'display:none',on:{change:async e=>{const fs=[...e.target.files];let n=0;for(const f of fs){try{const url=await upG(f);const a=get();a.push(url);set(a);dirty=true;n++}catch(_){}}draw();if(n)toast(n+' photo(s) added. Press Save to go live.')}}});
+  addB.title='Add photos (JPG, PNG, WEBP)';addB.onclick=()=>fiM.click();box.append(addB,fiM)};
+ draw();return box};
+const sizeUI=(p,onchg)=>{const box=$('div');const draw=()=>{box.innerHTML='';p.sizes=p.sizes||[];
+ const cur=$('div',{className:'chips'});
+ if(p.sizes.length)p.sizes.forEach((z,i)=>cur.append($('span',{className:'chip on',textContent:z+' ×',title:'Remove '+z,on:{click:()=>{p.sizes.splice(i,1);dirty=true;draw();onchg()}}})));
+ else cur.append($('span',{className:'hint',textContent:'None selected - automatic sizes will be used for this category.'}));
+ box.append($('div',{className:'mk',textContent:'Selected sizes (tap to remove)'}),cur);
+ [['Clothing',['S','M','L','XL','XXL','3XL']],['Shoes',['38','39','40','41','42']]].forEach(([gl,gs])=>{const row=$('div',{className:'chips'});
+  gs.forEach(z=>row.append($('span',{className:'chip'+(p.sizes.includes(z)?' on':''),textContent:z,on:{click:()=>{const i=p.sizes.indexOf(z);if(i>=0)p.sizes.splice(i,1);else p.sizes.push(z);dirty=true;draw();onchg()}}})));
+  box.append($('div',{className:'mk',textContent:gl+' - tap to add'}),row)});
+ const ci=$('input',{type:'text',placeholder:'Custom size (e.g. 4XL, Free)',style:'max-width:220px'});
+ box.append($('div',{className:'chips'},ci,$('button',{className:'btn s g',type:'button',textContent:'Add custom',on:{click:()=>{const v=ci.value.trim();if(v&&!p.sizes.includes(v)){p.sizes.push(v);dirty=true;ci.value='';draw();onchg()}}}})))};
+ draw();return box};
+const invUI=p=>{const box=$('div');const draw=()=>{box.innerHTML='';
+ const cols=normCols(p);const shoe=/foot|shoe/i.test(p.category||'');const szs=(p.sizes&&p.sizes.length?p.sizes:(shoe?['38','39','40','41','42']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']));
+ const st=p.stock=p.stock||{};const vs=p.vsku=p.vsku||{};
+ const t=$('table',{className:'tbl inv'});t.innerHTML='<thead><tr><th>Colour</th><th>Size</th><th>Stock</th><th>SKU (optional)</th><th>Status</th></tr></thead>';const tb=$('tbody');
+ cols.forEach(c=>{szs.forEach(z=>{const k=c.hex+'|'+z;const tr=$('tr');
+  tr.append($('td',{},$('span',{style:'display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #ccc;vertical-align:-2px;margin-right:6px;background:'+c.hex}),c.name?c.name+' ('+c.hex+')':c.hex),$('td',{textContent:z}));
+  const stTd=$('td');
+  const rdS=()=>{const v=st[k];stTd.innerHTML='';if(v===undefined||v===null||v==='')stTd.append($('span',{className:'pill on',textContent:'No limit'}));
+   else if(Number(v)<=0)stTd.append($('span',{className:'pill off',textContent:'Out of stock'}));
+   else if(Number(v)<=5)stTd.append($('span',{className:'pill dft',textContent:'Low: '+v+' left'}));
+   else stTd.append($('span',{className:'pill on',textContent:'In stock ('+v+')'}))};
+  tr.append($('td',{},$('input',{type:'number',min:'0',value:st[k]??'',placeholder:'--',style:'width:72px',on:{input:e=>{if(e.target.value==='')delete st[k];else st[k]=Math.max(0,Math.floor(Number(e.target.value)||0));dirty=true;rdS()}}})));
+  tr.append($('td',{},$('input',{type:'text',value:vs[k]||'',placeholder:'(same as product)',style:'width:150px',on:{input:e=>{if(e.target.value.trim())vs[k]=e.target.value.trim();else delete vs[k];dirty=true}}})));
+  rdS();tr.append(stTd);tb.append(tr)})});
+ t.append(tb);box.append(t);
+ box.append($('p',{className:'hint',textContent:'Empty stock box = no limit. Stock comes down on its own after every successful order, and customers cannot order more than what is available.'}))};
+ draw();return{box,draw}};
+function editProd(p,isNew){normCols(p);p.photos=Array.isArray(p.photos)?p.photos:[];p.sizes=Array.isArray(p.sizes)?p.sizes:[];
+ p.shipping=p.shipping||{weight:'',delivery_info:'',eta:''};if(p.mrp===undefined||p.mrp===null)p.mrp='';
+ if(!p.sku)p.sku=genSku(p);if(!p.status)p.status=(isNew||p.active===false)?'draft':'published';
+ const m=$('div',{className:'modal wide'});const box=$('div');m.append(box);
+ const hdrPill=$('span',{className:'pill '+(p.status=='draft'?'dft':p.active===false?'off':'on')});
+ const setHdr=()=>{hdrPill.className='pill '+(p.status=='draft'?'dft':p.active===false?'off':'on');hdrPill.textContent=p.status=='draft'?'Draft':p.active===false?'Inactive':'Live'};
+ setHdr();
+ box.append($('div',{className:'peh'},$('h3',{textContent:(isNew?'New product':'Edit product')}),hdrPill,$('span',{className:'hint',textContent:p.sku})));
+ const mkSec=(n,t,d)=>{const dd=$('details',{className:'pes'});dd.open=true;const b=$('div',{className:'pesb'});dd.append($('summary',{},$('span',{className:'n',textContent:n}),$('span',{className:'t',textContent:t}),$('span',{className:'d',textContent:d||''})),b);return[dd,b]};
+ const rowF=(l,el,full)=>{const w=$('div',{className:full?'full':''});w.append($('label',{className:'mk',textContent:l}),el);return w};
+ const inv=invUI(p);
+ // 1 basic
+ const [s1,b1]=mkSec('1','Basic info','Name, category, brand, descriptions, SKU');
+ const nameIn=$('input',{type:'text',value:p.name||'',placeholder:'Product name (required)',on:{input:e=>{p.name=e.target.value;dirty=true}}});
+ const catDl=$('datalist',{id:'catdl'});[...new Set(P().map(x=>x.category).filter(Boolean).concat(['Tee','Hoodie','Bottoms','Accessory','Footwear','Beauty']))].forEach(c=>catDl.append($('option',{value:c})));
+ const catIn=$('input',{type:'text',value:p.category||'',on:{input:e=>{p.category=e.target.value;dirty=true}}});catIn.setAttribute('list','catdl');
+ const subIn=$('input',{type:'text',value:p.sub||'',placeholder:'e.g. Oversized, Slim fit',on:{input:e=>{p.sub=e.target.value;dirty=true}}});
+ const genSel=$('select',{on:{change:e=>{p.gender=e.target.value;dirty=true}}},[['men','Men'],['beauty','Beauty']].map(([v,l])=>$('option',{value:v,textContent:l,selected:(p.gender||'men')==v})));
+ const brSel=$('select',{on:{change:e=>{p.brand=e.target.value;dirty=true}}},[$('option',{value:'',textContent:'(no brand)',selected:!p.brand})].concat(((D.brands&&D.brands.brands)||[]).map(b=>$('option',{value:b.name,textContent:b.name,selected:p.brand==b.name}))));
+ const sdIn=$('textarea',{rows:2,value:p.short_desc||'',placeholder:'One line shown near the price',on:{input:e=>{p.short_desc=e.target.value;dirty=true}}});
+ const fdIn=$('textarea',{rows:5,value:p.description||'',placeholder:'Full description on the product page',on:{input:e=>{p.description=e.target.value;dirty=true}}});
+ const skuIn=$('input',{type:'text',value:p.sku||'',on:{input:e=>{p.sku=e.target.value;dirty=true}}});
+ b1.append($('div',{className:'frm'},rowF('Name *',nameIn,1),rowF('Category',catIn),rowF('Subcategory',subIn),rowF('Section',genSel),rowF('Brand',brSel),rowF('Short description',sdIn,1),rowF('Full description',fdIn,1),rowF('SKU (auto-filled, you can change it)',skuIn)),catDl);
+ // 2 photos
+ const [s2,b2]=mkSec('2','Photos','Main photo + extra photos. First photo is the main one.');
+ const getM=()=>[p.image].concat(p.photos.map(x=>x&&x.image)).filter(Boolean);
+ const setM=a=>{p.image=a[0]||'';p.photos=a.slice(1).map(u=>({image:u}))};
+ b2.append(galUI(getM,setM,true),$('p',{className:'hint',textContent:'JPG, PNG or WEBP. Big photos are resized automatically. Use the star to make a photo the main one, arrows to reorder.'}));
+ // 3 pricing
+ const [s3,b3]=mkSec('3','Pricing','MRP, selling price, automatic discount %');
+ const dOut=$('b',{textContent:'--'});
+ const updD=()=>{const mrp=Number(p.mrp)||0,pr=Number(p.price)||0;const d=mrp>pr?Math.round((1-pr/mrp)*100):0;dOut.textContent=d?d+'% off (same on product card and hero badge)':'No discount (set an MRP above the selling price)'};
+ const mrpIn=$('input',{type:'number',min:'0',value:p.mrp||'',placeholder:'e.g. 1999',on:{input:e=>{p.mrp=e.target.value===''?'':Number(e.target.value);dirty=true;updD()}}});
+ const prIn=$('input',{type:'number',min:'0',value:p.price||'',placeholder:'e.g. 1299',on:{input:e=>{p.price=Number(e.target.value)||0;dirty=true;updD()}}});
+ updD();
+ b3.append($('div',{className:'frm'},rowF('MRP (Rs)',mrpIn),rowF('Selling price (Rs) *',prIn),rowF('Discount',dOut)),$('p',{className:'hint',textContent:'Customers always pay the selling price. The MRP only shows as the struck-through price and the % off.'}));
+ // 4 colours + their galleries
+ const [s4,b4]=mkSec('4','Colours','Unlimited colours, each with its own photos');
+ const colBox=$('div');const drawCols=()=>{colBox.innerHTML='';normCols(p).forEach((c,i)=>{
+  const cw=$('div',{className:'crow'});
+  cw.append($('input',{type:'color',value:hex(c.hex),style:'width:44px;height:34px;padding:2px',on:{input:e=>{c.hex=e.target.value;dirty=true;inv.draw()}}}),
+   $('input',{type:'text',value:c.name||'',placeholder:'Colour name (e.g. Jet Black)',style:'flex:1;min-width:140px',on:{input:e=>{c.name=e.target.value;dirty=true;inv.draw()}}}),
+   $('button',{className:'btn s r',type:'button',textContent:'×',title:'Remove colour',on:{click:()=>{if(normCols(p).length<=1){toast('Keep at least one colour',true);return}p.colors.splice(i,1);dirty=true;drawCols();inv.draw()}}}));
+  const cg=galUI(()=>c.images,a=>{c.images=a},false);
+  const wrap=$('div',{},cw,$('div',{style:'padding-left:52px'},$('div',{className:'mk',textContent:'Photos for this colour (customer sees these when they pick it)'}),cg));
+  colBox.append(wrap)});
+  colBox.append($('button',{className:'btn s g',type:'button',textContent:'+ Add colour',on:{click:()=>{p.colors.push({hex:'#111111',name:'',images:[]});dirty=true;drawCols();inv.draw()}}}))};
+ drawCols();b4.append(colBox);
+ // 5 sizes
+ const [s5,b5]=mkSec('5','Sizes','S-3XL, shoe sizes 38-42, or custom');
+ b5.append(sizeUI(p,()=>inv.draw()));
+ // 6 inventory
+ const [s6,b6]=mkSec('6','Inventory','Stock and SKU for every colour x size');
+ b6.append(inv.box);
+ // 7 shipping
+ const [s7,b7]=mkSec('7','Shipping','Weight and delivery info');
+ const wIn=$('input',{type:'text',value:p.shipping.weight||'',placeholder:'e.g. 400 g',on:{input:e=>{p.shipping.weight=e.target.value;dirty=true}}});
+ const eIn=$('input',{type:'text',value:p.shipping.eta||'',placeholder:'e.g. 3-5 working days',on:{input:e=>{p.shipping.eta=e.target.value;dirty=true}}});
+ const dIn=$('textarea',{rows:2,value:p.shipping.delivery_info||'',placeholder:'e.g. Free shipping above Rs 1999. COD available.',on:{input:e=>{p.shipping.delivery_info=e.target.value;dirty=true}}});
+ b7.append($('div',{className:'frm'},rowF('Weight',wIn),rowF('Estimated delivery time',eIn),rowF('Delivery info',dIn,1)));
+ // 8 publish
+ const [s8,b8]=mkSec('8','Publish','Draft or publish, featured, active');
+ const pubBox=$('div');const drawPub=()=>{pubBox.innerHTML='';
+  const chips=$('div',{className:'chips'});
+  chips.append($('span',{className:'chip'+(p.status=='draft'?' on':''),textContent:'Draft (hidden)',on:{click:()=>{p.status='draft';dirty=true;drawPub();setHdr()}}}));
+  const pubChip=$('span',{className:'chip'+(p.status!='draft'?' on':''),textContent:'Published'});
+  pubChip.onclick=()=>{if(p.status!='draft')return;
+   if(!pubChip.dataset.arm){pubChip.dataset.arm='1';pubChip.textContent='Sure? Tap again to publish';setTimeout(()=>{if(pubChip.dataset.arm)drawPub()},4000);return}
+   p.status='published';if(p.active===false)p.active=true;dirty=true;drawPub();setHdr()};
+  chips.append(pubChip);
+  const feat=$('label',{style:'display:flex;gap:8px;align-items:center;margin:10px 0'},$('input',{type:'checkbox',checked:!!p.featured,on:{change:e=>{p.featured=e.target.checked;dirty=true}}}),'Featured - show first in the Featured Products section');
+  const act=$('label',{style:'display:flex;gap:8px;align-items:center;margin:10px 0'},$('input',{type:'checkbox',checked:p.active!==false,on:{change:e=>{p.active=e.target.checked;dirty=true;setHdr()}}}),'Active (inactive products stay saved but hidden from the site)');
+  pubBox.append(chips,feat,act)};
+ drawPub();b8.append(pubBox);
+ box.append(s1,s2,s3,s4,s5,s6,s7,s8);
+ // footer
+ const valid=()=>{if(!(p.name||'').trim()){toast('Name is required',true);s1.open=true;nameIn.focus();return false}
+  if(!(Number(p.price)>0)){toast('Selling price must be more than 0',true);s3.open=true;prIn.focus();return false}
+  if(p.mrp!==''&&Number(p.mrp)<Number(p.price)){toast('MRP cannot be less than the selling price',true);s3.open=true;mrpIn.focus();return false}
+  return true};
+ const foot=$('div',{className:'row',style:'margin-top:14px;display:flex;gap:10px;flex-wrap:wrap'});
+ foot.append($('button',{className:'btn s',textContent:isNew?'Add product':'Done',on:{click:()=>{if(!valid())return;m.remove();dirty=true;view();toast(isNew?'Product added. Press "Save changes" to put it live.':'Product updated. Press "Save changes" to put it live.')}}}),
+  $('button',{className:'btn s g',textContent:'Cancel',on:{click:()=>{if(isNew){const a=P();const ix=a.indexOf(p);if(ix>=0)a.splice(ix,1)}m.remove();view()}}}));
+ if(!isNew){
+  foot.append($('button',{className:'btn s g',textContent:'Duplicate',on:{click:()=>{const c=JSON.parse(JSON.stringify(p));delete c.sku;c.name=(p.name||'Product')+' (copy)';c.status='draft';c.active=false;c.featured=false;const a=P();a.splice(a.indexOf(p)+1,0,c);m.remove();dirty=true;view();toast('Duplicated as a draft. Edit it, then press Save changes.')}}}));
+  const delB=$('button',{className:'btn s r',type:'button',textContent:'Delete product'});
+  delB.onclick=()=>{if(!delB.dataset.arm){delB.dataset.arm='1';delB.textContent='Sure? Tap again to delete forever';setTimeout(()=>{if(delB.dataset.arm){delete delB.dataset.arm;delB.textContent='Delete product'}},5000);
+    toast('Tip: making a product Inactive hides it but keeps it safe.',false);return}
+   const a=P();const ix=a.indexOf(p);if(ix>=0)a.splice(ix,1);m.remove();dirty=true;view();toast('Deleted. Press "Save changes" to make it permanent.')};
+  foot.append(delB)}
+ box.append(foot,$('p',{className:'hint',textContent:'Nothing goes live until you press "Save changes" at the bottom of the Products page.'}));
  document.body.append(m)}
-const newProd=()=>({gender:'men',category:'Tee',name:'New product',brand:'',rating:'4.5',price:999,colors:['#111111'],art:'tee',badge:'',active:true});
+const newProd=()=>({gender:'men',category:'Tee',name:'',brand:'',rating:'',price:'',mrp:'',colors:[{hex:'#111111',name:'',images:[]}],photos:[],sizes:[],shipping:{weight:'',delivery_info:'',eta:''},art:'tee',badge:'',active:true,status:'draft'});
 const V={};
 V.dashboard=pg=>{const p=P(),sl=D.hero.slides,cats=D.categories.categories,O=D.orders.items.filter(o=>!/^(Cancelled|Declined)$/.test(o.status)&&!/^DEMO/.test(o.payment||''));
  pg.append(...head('Dashboard','Welcome back, Admin!'));
@@ -216,7 +384,7 @@ V.dashboard=pg=>{const p=P(),sl=D.hero.slides,cats=D.categories.categories,O=D.o
  const qb=(i,t,fn)=>$('button',{className:'btn g',style:'margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;font-weight:600;font-size:13px',innerHTML:ic(i).replace('<svg','<svg style="width:24px;height:24px;stroke:#111;fill:none;stroke-width:1.8"')+'<span>'+t+'</span>',on:{click:fn}});
  qa.append($('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:10px'},qb('box','Add Product',()=>{const n=newProd();P().push(n);page='products';view();editProd(n,true)}),qb('grid','Manage Categories',()=>go('categories')),qb('image','Edit Hero Slides',()=>go('hero')),qb('edit','Update Texts & Footer',()=>go('site'))));
  pg.append($('div',{className:'grid3'},tp,sc,qa))};
-V.hero=pg=>{pg.append(...head('Hero Slides','The big banner at the top of the site'));const ap=$('div',{className:'panel'});if(D.hero.seconds==null)D.hero.seconds=5;[{t:'bool',k:'autoplay',l:'Auto-slide',yes:'On',no:'Off'},{t:'num',k:'seconds',l:'Seconds per slide (e.g. 5)'}].forEach(f=>ap.append(field(f,D.hero,()=>{})));pg.append(ap);pg.append(listUI('',D.hero.slides,S.hero.fields,'title'),savebar('hero'));const ppan=$('div',{className:'panel'});ppan.append($('h3',{textContent:'Product slides'}));ppan.append($('p',{style:'color:#777;font-size:13px;margin:4px 0 10px',textContent:'Turn a product ON to show it as a hero slide with its photo. The discount % sets that product MRP so the badge matches the real selling price everywhere on the site. Checkout prices never change.'}));P().filter(p=>p.active!==false).forEach(p=>{const dc=()=>p.mrp&&Number(p.mrp)>Number(p.price)?Math.round((1-Number(p.price)/Number(p.mrp))*100):0;const row=$('div',{style:'display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eee;flex-wrap:wrap'});row.append($('div',{style:'width:44px;height:44px;flex:none;overflow:hidden;border-radius:8px;background:#f3f3f4',innerHTML:thumb(p)}));row.append($('div',{style:'flex:1;min-width:140px'},$('b',{textContent:p.name}),$('div',{style:'color:#777;font-size:13px',textContent:'Rs '+Number(p.price||0).toLocaleString('en-IN')})));const din=$('input',{type:'number',min:'0',max:'90',style:'width:64px',value:dc()||'',placeholder:'0',on:{input:e=>{const d=Math.max(0,Math.min(90,Number(e.target.value)||0));p.mrp=d>0?Math.round(Number(p.price)/(1-d/100)):'';dirty=true}}});row.append($('label',{style:'font-size:13px;color:#555;display:flex;align-items:center;gap:6px'},'Discount %',din));const tog=$('input',{type:'checkbox',checked:!!p.heroOn,on:{change:e=>{p.heroOn=e.target.checked;dirty=true}}});row.append($('label',{style:'font-size:13px;color:#555;display:flex;align-items:center;gap:6px;margin-left:auto'},tog,'Hero slide'));ppan.append(row)});if(window.__showPS)pg.append(ppan,savebar('products','Save product slides'))};
+V.hero=pg=>{pg.append(...head('Hero Slides','The big banner at the top of the site'));const ap=$('div',{className:'panel'});if(D.hero.seconds==null)D.hero.seconds=5;[{t:'bool',k:'autoplay',l:'Auto-slide',yes:'On',no:'Off'},{t:'num',k:'seconds',l:'Seconds per slide (e.g. 5)'}].forEach(f=>ap.append(field(f,D.hero,()=>{})));pg.append(ap);pg.append(listUI('',D.hero.slides,S.hero.fields,'title'),savebar('hero'));const ppan=$('div',{className:'panel'});ppan.append($('h3',{textContent:'Product slides'}));ppan.append($('p',{style:'color:#777;font-size:13px;margin:4px 0 10px',textContent:'Turn a product ON to show it as a hero slide with its photo. The discount % sets that product MRP so the badge matches the real selling price everywhere on the site. Checkout prices never change.'}));P().filter(p=>p.active!==false&&p.status!='draft').forEach(p=>{const dc=()=>p.mrp&&Number(p.mrp)>Number(p.price)?Math.round((1-Number(p.price)/Number(p.mrp))*100):0;const row=$('div',{style:'display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eee;flex-wrap:wrap'});row.append($('div',{style:'width:44px;height:44px;flex:none;overflow:hidden;border-radius:8px;background:#f3f3f4',innerHTML:thumb(p)}));row.append($('div',{style:'flex:1;min-width:140px'},$('b',{textContent:p.name}),$('div',{style:'color:#777;font-size:13px',textContent:'Rs '+Number(p.price||0).toLocaleString('en-IN')})));const din=$('input',{type:'number',min:'0',max:'90',style:'width:64px',value:dc()||'',placeholder:'0',on:{input:e=>{const d=Math.max(0,Math.min(90,Number(e.target.value)||0));p.mrp=d>0?Math.round(Number(p.price)/(1-d/100)):'';dirty=true}}});row.append($('label',{style:'font-size:13px;color:#555;display:flex;align-items:center;gap:6px'},'Discount %',din));const tog=$('input',{type:'checkbox',checked:!!p.heroOn,on:{change:e=>{p.heroOn=e.target.checked;dirty=true}}});row.append($('label',{style:'font-size:13px;color:#555;display:flex;align-items:center;gap:6px;margin-left:auto'},tog,'Hero slide'));ppan.append(row)});if(window.__showPS)pg.append(ppan,savebar('products','Save product slides'))};
 V.categories=pg=>{pg.append(...head('Categories','The 4 tiles under "'+(D.site.categories_title||'')+'"'));pg.append(listUI('',D.categories.categories,S.categories.fields,'title'),savebar('categories'))};
 V.brands=pg=>{D.brands=D.brands||{};D.brands.brands=D.brands.brands||[];pg.append(...head('Brands','The first brand is your own label - its products show in the homepage collection section. Add unlimited brands here.'));pg.append(listUI('',D.brands.brands,S.brands.fields,'name'),savebar('brands'))};
 V.site=pg=>{pg.append(...head('Texts & Footer','Headings, story, footer links, social links, copyright'));const w=$('div',{className:'panel'});S.site.fields.forEach(f=>w.append(field(f,D.site,view)));pg.append(w,savebar('site'))};
@@ -296,7 +464,7 @@ const load=async()=>{box.innerHTML='<p class="hint">Loading...</p>';let d;try{d=
 const map={};d.rows.forEach(r=>map[r.product+'\u0001'+r.colour+'\u0001'+r.size]=r);
 box.innerHTML='';const lowT=Number((D.settings&&D.settings.low_stock)||5);
 let low=0,out=0,val=0;const rowsEl=[];
-P().forEach(p=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']);const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';const sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean):(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);
+P().forEach(p=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';const sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean):(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);
 const pn=$('div',{className:'panel',style:'margin-bottom:12px'},$('h3',{textContent:p.name+(p.active===false?' (hidden)':'')}));
 const t=$('table',{className:'tbl'});const bty=p.gender=='beauty';t.innerHTML='<thead><tr>'+(bty?'<th></th><th></th>':'<th>Colour</th><th>Size</th>')+'<th>In stock</th><th>Damaged</th><th></th></tr></thead>';const tb=$('tbody');
 cols.forEach(c=>sz.forEach(s=>{const r=map[p.name+'\u0001'+c+'\u0001'+s];if(r){if(r.qty==0)out++;else if(r.qty<=lowT)low++;val+=r.qty*(Number(p.price)||0)}
