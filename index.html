@@ -156,7 +156,7 @@ header img{mix-blend-mode:normal;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
 #pd .sz b i{display:block;font-style:normal;font-size:10px;font-weight:600;color:#777;margin-top:2px;min-height:12px}#pd .sz b.on i{color:#ddd}#pd .sz b.off{opacity:.45;text-decoration:line-through;cursor:not-allowed}#pd .stk{margin:10px 0 4px;font-size:14px;font-weight:600;color:#444}
 #pd .msg{margin-top:10px;font-size:14px;color:#1a7f37;min-height:18px}
 @media(min-width:900px){#pd .pw{grid-template-columns:1.1fr 1fr;padding-top:20px}#pd .pi{padding:50px 30px}}
-.pgrid .pc{cursor:pointer}
+.pgrid .pc{cursor:pointer}#prod.fsl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px}#prod.fsl::-webkit-scrollbar{display:none}#prod.fsl .pc{flex:0 0 calc(50% - 6px);scroll-snap-align:start}@media(min-width:900px){#prod.fsl .pc{flex-basis:calc(25% - 9px)}}
 header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px Arial,sans-serif;text-align:center;font-style:normal;display:none;padding:0 4px}
 #pnbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:69;display:none}#pn{position:fixed;top:0;bottom:0;left:0;right:0;background:#fff;z-index:70;display:none;flex-direction:column}#pn.on,#pnbg.on{display:flex}#pnbg.on{display:block}
 #pn.top{z-index:90}#pn.menu{right:auto;width:86%;max-width:340px;box-shadow:4px 0 24px #0005}.pnh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #eee;font-size:18px}#pnx{border:0;background:#111;color:#fff;width:38px;height:38px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer}
@@ -234,7 +234,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"></div></section>
 <section class="hsec"><div class="sh"><h3 id="ft"></h3><a id="va" href="#prod">View All &rarr;</a></div>
 <div class="tabs"><button class="on" data-g="m">MEN</button></div>
-<div class="pgrid" id="prod"></div></section>
+<div class="pgrid fsl" id="prod"></div><div class="ctl" id="fctl" style="margin-top:16px"><span class="n">1 / 1</span><a>‹</a><div class="bar"><span></span></div><a>›</a></div></section>
 <section class="hsec" id="beautysec" hidden><div class="sh"><h3 id="bt">Beauty</h3></div><div class="pgrid" id="bprod"></div></section>
 <div class="drop" id="drop"></div>
 <h3 id="ct"></h3>
@@ -245,7 +245,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="pnbg"></div><div id="pn"><div class="pnh"><b id="pnt"></b><button id="pnx" aria-label="Close">&times;</button></div><div id="pnb"></div></div>
 <div id="pd"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div></div></div>
 <script>
-const BUILD='b53';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b54';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -295,10 +295,10 @@ function wire(car,ctl){const n=ctl.querySelector('.n'),b=ctl.querySelector('.bar
 const upd=()=>{const k=car.children;if(!k.length)return;const w=k[0].offsetWidth+14,i=Math.min(k.length,Math.round(car.scrollLeft/w)+1);n.textContent=i+' / '+k.length;const mx=car.scrollWidth-car.clientWidth||1;b.style.left=(car.scrollLeft/mx)*(ctl.querySelector('.bar').offsetWidth-26)+'px'};
 car.addEventListener('scroll',upd);a[0].onclick=()=>car.scrollBy({left:-car.children[0].offsetWidth-14,behavior:'smooth'});a[1].onclick=()=>car.scrollBy({left:car.children[0].offsetWidth+14,behavior:'smooth'});upd();return upd}
 
-let showAll=false,cf='';const prod=document.getElementById('prod'),pu=()=>{};wire(cats,document.getElementById('cctl'));
-function render(g){const T=g=='b'?bprod:prod;const LST=D[g].map((p,i)=>[p,i]).filter(x=>g=='b'||!cf||String(x[0].category||'').toLowerCase()==cf.toLowerCase());T.innerHTML=(LST.length?(showAll||g=='b'||cf?LST:LST.slice(0,4)).map(([p,i])=>{const cols=p.colors&&p.colors.length?p.colors:['#111'];
+let showAll=false,cf='';const prod=document.getElementById('prod'),pu=()=>{};wire(cats,document.getElementById('cctl'));const fupd=wire(prod,document.getElementById('fctl'));
+function render(g){const T=g=='b'?bprod:prod;const LST=D[g].map((p,i)=>[p,i]).filter(x=>g=='b'||!cf||String(x[0].category||'').toLowerCase()==cf.toLowerCase());T.innerHTML=(LST.length?LST.map(([p,i])=>{const cols=p.colors&&p.colors.length?p.colors:['#111'];
 return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}<i>♡</i>${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}</div><small>${esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span>${p.rating?`<span>★ ${esc(p.rating)}</span>`:''}</div><div class="pr">₹ ${Number(p.price||0).toLocaleString('en-IN')}.00</div><div class="sw">${g=='b'?'':cols.map(c=>`<span data-c="${esc(c)}" style="background:${esc(c)}"></span>`).join('')+'<u>+</u>'}</div></div>`}).join(''):'<p style="grid-column:1/-1;padding:24px 4px;color:#777">No products in this category yet.</p>');
-T.querySelectorAll('.sw span').forEach(sp=>sp.onclick=()=>{const card=sp.closest('.pc'),p=D[card.dataset.g][card.dataset.i];const sv=card.querySelector('.im svg');if(sv)sv.outerHTML=art(p.art||'tee',sp.dataset.c)})}
+T.querySelectorAll('.sw span').forEach(sp=>sp.onclick=()=>{const card=sp.closest('.pc'),p=D[card.dataset.g][card.dataset.i];const sv=card.querySelector('.im svg');if(sv)sv.outerHTML=art(p.art||'tee',sp.dataset.c)});if(g=='m'){prod.classList.toggle('fsl',!showAll);document.getElementById('fctl').style.display=showAll?'none':'';prod.scrollLeft=0;fupd()}}
 
 const BUY={label:'Buy Now',note:'Online payment is not connected yet. Your order is saved and we will contact you to confirm payment.',cta:'Confirm order (pay later)'};const pd=document.getElementById('pd');let pdOpen=false;
 function openP(g,i){RS({k:'prod',g:arguments[0],i:arguments[1]});const p=D[g][i];if(!p)return;pd.classList.remove('cfm');LS.s('nvrv',[p.name].concat(LS.g('nvrv',[]).filter(x=>x!=p.name)).slice(0,8));const cols=p.colors&&p.colors.length?p.colors:['#111'];let col=null,qty=1;
