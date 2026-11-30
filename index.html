@@ -103,7 +103,7 @@ header{mix-blend-mode:normal;position:relative;top:auto;background:#000 radial-g
 .sl p{font-size:clamp(12px,2.1vw,22px);margin-bottom:3vw;max-width:50%;position:relative;z-index:1}
 .sl .pill{background:#0b0c0f;color:#fff;padding:clamp(10px,2vw,20px) clamp(18px,3.4vw,38px);font-size:clamp(13px,2vw,20px);margin:0}
 .sl.s2 .pill{background:#fff;color:#000}
-.sl .ph{position:absolute;right:0;top:0;height:100%;width:50%;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
+.sl .ph{position:absolute;right:0;top:0;height:100%;width:50%;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
 .ha{position:absolute;top:50%;transform:translateY(-50%);width:clamp(32px,5vw,46px);height:clamp(32px,5vw,46px);border-radius:50%;border:0;background:rgba(60,60,60,.8);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:3}.ha.l{left:10px}.ha.r{right:10px}
 .hmeta{position:absolute;left:5vw;bottom:14px;display:flex;align-items:center;gap:14px;z-index:3;font-size:clamp(11px,1.6vw,15px);color:#111}
 .hero .dots{position:static;display:flex;gap:6px}.hero .dots i{width:30px;height:3px;border-radius:2px;background:#bbb}.hero .dots i.on{background:#111}
@@ -262,7 +262,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b72';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b73';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
