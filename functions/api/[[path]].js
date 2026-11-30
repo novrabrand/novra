@@ -108,6 +108,8 @@ const finalizePaid = async (env, kv, id) => {
   const pp = JSON.parse(raw); const c = await cfCfg(env, kv); if (!c) return { paid: false, status: 'NOT_CONFIGURED' };
   let o; try { o = await (await fetch(c.base + '/orders/' + encodeURIComponent(id), { headers: cfH(c) })).json(); } catch (e) { return { paid: false, status: 'UNKNOWN' }; }
   if (o.order_status !== 'PAID') return { paid: false, status: o.order_status || 'UNKNOWN' };
+  if (o.order_currency && o.order_currency !== 'INR') return { paid: false, status: 'CURRENCY_MISMATCH' };
+  if (pp.amt != null && Math.abs(Number(o.order_amount) - Number(pp.amt)) > 0.005) return { paid: false, status: 'AMOUNT_MISMATCH' };
   const db = await getDb(env); await ordMigrate(db, kv);
   const rec = pp.rec; rec.pay_ref = id; try { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/payments', { headers: cfH(c) })).json(); const ok = (Array.isArray(pl) ? pl : []).find(x => x.payment_status === 'SUCCESS'); if (ok) rec.cf_payment_id = String(ok.cf_payment_id); } catch (e) {} rec.pay_status = rec.advance_paid ? (c.live ? 'Advance paid' : 'Advance paid (TEST)') : (c.live ? 'Paid online' : 'Paid online (TEST)'); rec.paid_at = nowSec(); rec.history.push({ ts: nowSec(), at: Date.now(), status: 'Pending Confirmation', by: 'payment verified' });
   const r = await db.prepare('INSERT OR IGNORE INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, rec.cid, rec.created_ms, rec.status, JSON.stringify(rec)).run();
@@ -193,6 +195,39 @@ async function isAuthed(req, env) {
 }
 
 
+
+// ---- Passkeys (WebAuthn). Verified on the server; the password login stays as backup. ----
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => { s = String(s || '').replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+const cborDec = u8 => { let i = 0; const rd = () => { const ib = u8[i++]; const mt = ib >> 5; const ai = ib & 31; let len = ai;
+  if (ai === 24) len = u8[i++]; else if (ai === 25) { len = (u8[i] << 8) | u8[i + 1]; i += 2; } else if (ai === 26) { len = u8[i] * 16777216 + (u8[i + 1] << 16) + (u8[i + 2] << 8) + u8[i + 3]; i += 4; } else if (ai > 26) throw new Error('cbor');
+  if (mt === 0) return len; if (mt === 1) return -1 - len;
+  if (mt === 2) { const v = u8.slice(i, i + len); i += len; return v; }
+  if (mt === 3) { const v = new TextDecoder().decode(u8.slice(i, i + len)); i += len; return v; }
+  if (mt === 4) { const a = []; for (let k = 0; k < len; k++) a.push(rd()); return a; }
+  if (mt === 5) { const m = new Map(); for (let k = 0; k < len; k++) { const key = rd(); m.set(key, rd()); } return m; }
+  throw new Error('cbor type'); }; return rd(); };
+const derToRaw = der => { let i = 2; if (der[1] & 0x80) i += der[1] & 0x7f; const rd = () => { i++; let l = der[i++]; let v = der.slice(i, i + l); i += l; while (v.length > 32 && v[0] === 0) v = v.slice(1); const o = new Uint8Array(32); o.set(v, 32 - v.length); return o; }; const r = rd(), x = rd(); const out = new Uint8Array(64); out.set(r, 0); out.set(x, 32); return out; };
+const cat = (a, b) => { const o = new Uint8Array(a.length + b.length); o.set(a, 0); o.set(b, a.length); return o; };
+const sha256b = async d => new Uint8Array(await crypto.subtle.digest('SHA-256', d));
+const rlHit = async (kv, key, max, ttl) => { const n = Number((await kv.get(key)) || 0); if (n >= max) return true; await kv.put(key, String(n + 1), { expirationTtl: ttl }); return false; };
+const waMaxed = async (kv, request) => rlHit(kv, 'rl:wa:' + (request.headers.get('cf-connecting-ip') || 'x'), 20, 900);
+const waCheckClient = async (kv, cdB64, type, request) => {
+  const raw = unb64u(cdB64); const cd = JSON.parse(new TextDecoder().decode(raw));
+  if (cd.type !== type) throw new Error('Wrong request type');
+  if (cd.origin !== new URL(request.url).origin) throw new Error('Wrong site');
+  const ck = 'wach:' + cd.challenge; const kind = await kv.get(ck); if (!kind) throw new Error('Expired. Please try again.'); await kv.delete(ck);
+  if (kind !== (type === 'webauthn.create' ? 'reg' : 'login')) throw new Error('Wrong challenge');
+  return await sha256b(raw);
+};
+const waCheckAuth = async (authData, request, needAT) => {
+  const host = new URL(request.url).hostname; const rp = await sha256b(enc.encode(host));
+  for (let k = 0; k < 32; k++) if (authData[k] !== rp[k]) throw new Error('Wrong site');
+  const fl = authData[32]; if (!(fl & 1) || !(fl & 4)) throw new Error('Face or fingerprint check was not done'); if (needAT && !(fl & 0x40)) throw new Error('No key received');
+  return fl;
+};
+const waMk = (tok) => `nv=${tok.ts}.${tok.sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${30 * 86400}`;
+
 const hex = a => [...new Uint8Array(a)].map(b => b.toString(16).padStart(2, '0')).join('');
 async function pbk(pw, salt) {
   const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
@@ -254,7 +289,7 @@ export async function onRequest({ request, env, params }) {
       const ts = request.headers.get('x-webhook-timestamp') || '', sig = request.headers.get('x-webhook-signature') || '';
       const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(c.secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
       const mac = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(ts + raw)))));
-      if (mac !== sig) return J({ error: 'bad signature' }, 401);
+      if (!(await same(mac, sig))) return J({ error: 'bad signature' }, 401);
       let j = {}; try { j = JSON.parse(raw); } catch (e) {} const oid = j.data && j.data.order && j.data.order.order_id;
       if (oid && /^NV[A-Z0-9]+$/.test(oid)) await finalizePaid(env, kv, oid);
       return J({ ok: true });
@@ -451,7 +486,7 @@ export async function onRequest({ request, env, params }) {
         let cf;
         try { const phd = phone.replace(/\D/g, '').slice(-10); cf = await (await fetch(c.base + '/orders', { method: 'POST', headers: cfH(c), body: JSON.stringify({ order_id: id, order_amount: payAmt, order_currency: 'INR', customer_details: { customer_id: String(cu.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'cust', customer_phone: phd, customer_name: name }, order_meta: { return_url: new URL('/', request.url).origin + '/?pay=' + id }, order_expiry_time: new Date(Date.now() + 30 * 60000).toISOString() }) })).json(); } catch (e) { cf = {}; }
         if (!cf.payment_session_id) { if (dec.length) await restock(db, olines, id, 'cancel', 'Payment could not start'); return J({ error: 'Could not start the payment. Please try again or use Cash on Delivery.' }, 502); }
-        await ppSave(kv, id, { rec, olines, t: nowMs, cid: cu.id, address: fmtAd(ad), session: cf.payment_session_id }); if (idem0) await kv.put('ppi:' + idem0, id, { expirationTtl: 3600 });
+        await ppSave(kv, id, { rec, olines, t: nowMs, cid: cu.id, address: fmtAd(ad), session: cf.payment_session_id, amt: payAmt }); if (idem0) await kv.put('ppi:' + idem0, id, { expirationTtl: 3600 });
         return J({ ok: true, awaiting: true, id, total, pay, demo: !c.live, session: cf.payment_session_id, mode: c.live ? 'production' : 'sandbox', advance: rec.advance_paid || 0, cod_due: rec.cod_due || 0 });
       }
       try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, cu.id, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
@@ -460,8 +495,26 @@ export async function onRequest({ request, env, params }) {
       if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'COD' : 'DEMO payment') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
       return J(out);
     }
+    if (p[0] === 'passkey' && method === 'POST' && kv) {
+      if (await waMaxed(kv, request)) return J({ error: 'Too many tries. Please wait 15 minutes.' }, 429);
+      const b = await request.json().catch(() => ({})); const list = JSON.parse((await kv.get('wa:list')) || '[]');
+      if (p[1] === 'options') { if (!list.length) return J({ error: 'No passkey is set up yet.' }, 404); const ch = b64u(crypto.getRandomValues(new Uint8Array(32))); await kv.put('wach:' + ch, 'login', { expirationTtl: 180 });
+        return J({ challenge: ch, rpId: new URL(request.url).hostname, allow: list.map(x => x.id), timeout: 60000 }); }
+      if (p[1] === 'verify') { try {
+        const cred = JSON.parse((await kv.get('wa:c:' + String(b.id || '').slice(0, 300))) || 'null'); if (!cred) return J({ error: 'This passkey is not registered.' }, 401);
+        const cdh = await waCheckClient(kv, b.clientDataJSON, 'webauthn.get', request); const ad = unb64u(b.authenticatorData); await waCheckAuth(ad, request, false);
+        const data = cat(ad, cdh); const sig = unb64u(b.signature); let ok = false;
+        if (cred.alg === -7) { const k = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: cred.x, y: cred.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, derToRaw(sig), data); }
+        else if (cred.alg === -257) { const k = await crypto.subtle.importKey('jwk', { kty: 'RSA', alg: 'RS256', n: cred.n, e: cred.e, ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']); ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', k, sig, data); }
+        if (!ok) return J({ error: 'Passkey check failed.' }, 401);
+        const cnt = (ad[33] << 24 | ad[34] << 16 | ad[35] << 8 | ad[36]) >>> 0; if (cnt || cred.count) { if (cnt <= (cred.count || 0)) return J({ error: 'Passkey check failed.' }, 401); } cred.count = cnt; cred.last = nowS(); await kv.put('wa:c:' + b.id, JSON.stringify(cred));
+        const ts = String(Date.now()); const sg = await hmac(env.ADMIN_PASSWORD + '|' + env.ADMIN_USER, 'session|' + ts);
+        return J({ ok: true }, 200, { 'set-cookie': waMk({ ts, sig: sg }) });
+      } catch (e) { return J({ error: 'Passkey check failed. ' + String(e.message || '').slice(0, 80) }, 401); } }
+    }
     if (p[0] === 'login' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
+      if (kv && await rlHit(kv, 'rl:al:' + (request.headers.get('cf-connecting-ip') || 'x'), 10, 900)) return J({ error: 'Too many tries. Please wait 15 minutes.' }, 429);
       const ok = env.ADMIN_PASSWORD && env.ADMIN_USER && await same(String(b.password || ''), env.ADMIN_PASSWORD) && await same(String(b.username || '').trim().toLowerCase(), String(env.ADMIN_USER).toLowerCase());
       if (!ok) { await new Promise(r => setTimeout(r, 800)); return J({ error: 'Wrong username or password' }, 401); }
       const ts = String(Date.now());
@@ -471,6 +524,22 @@ export async function onRequest({ request, env, params }) {
     if (p[0] === 'logout') return J({ ok: true }, 200, { 'set-cookie': 'nv=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
     if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
+    if (p[0] === 'webauthn' && kv) {
+      const list = JSON.parse((await kv.get('wa:list')) || '[]');
+      if (p[1] === 'list' && method === 'GET') return J({ items: list });
+      if (p[1] === 'remove' && method === 'POST') { const b = await request.json().catch(() => ({})); const nl = list.filter(x => x.id !== b.id); await kv.delete('wa:c:' + b.id); await kv.put('wa:list', JSON.stringify(nl)); return J({ ok: true, items: nl }); }
+      if (p[1] === 'reg-options' && method === 'POST') { if (list.length >= 5) return J({ error: 'Remove an old passkey first (limit 5).' }, 400); const ch = b64u(crypto.getRandomValues(new Uint8Array(32))); await kv.put('wach:' + ch, 'reg', { expirationTtl: 180 });
+        return J({ challenge: ch, rp: { name: 'Novra Admin', id: new URL(request.url).hostname }, user: { id: b64u(enc.encode('novra-admin')), name: String(env.ADMIN_USER || 'admin'), displayName: 'Novra Admin' }, exclude: list.map(x => x.id) }); }
+      if (p[1] === 'reg-verify' && method === 'POST') { try {
+        const b = await request.json().catch(() => ({})); await waCheckClient(kv, b.clientDataJSON, 'webauthn.create', request);
+        const att = cborDec(unb64u(b.attestationObject)); const ad = att.get('authData'); await waCheckAuth(ad, request, true);
+        let i = 37 + 16; const idLen = (ad[i] << 8) | ad[i + 1]; i += 2; const cid = b64u(ad.slice(i, i + idLen)); i += idLen; const key = cborDec(ad.slice(i)); const alg = key.get(3); let cred;
+        if (alg === -7 && key.get(1) === 2 && key.get(-1) === 1) cred = { alg, x: b64u(key.get(-2)), y: b64u(key.get(-3)) }; else if (alg === -257) cred = { alg, n: b64u(key.get(-1)), e: b64u(key.get(-2)) }; else return J({ error: 'This device key type is not supported.' }, 400);
+        if (list.some(x => x.id === cid)) return J({ error: 'This passkey is already added.' }, 409);
+        const nm = cln(b.name, 40) || 'Passkey'; cred.count = (ad[33] << 24 | ad[34] << 16 | ad[35] << 8 | ad[36]) >>> 0; cred.name = nm; cred.created = nowS();
+        await kv.put('wa:c:' + cid, JSON.stringify(cred)); list.push({ id: cid, name: nm, created: cred.created }); await kv.put('wa:list', JSON.stringify(list)); return J({ ok: true, items: list });
+      } catch (e) { return J({ error: 'Could not add the passkey. ' + String(e.message || '').slice(0, 80) }, 400); } }
+    }
     if (p[0] === 'pp-release' && method === 'POST') { const b = await request.json().catch(() => ({})); const db = await getDb(env); const ix = JSON.parse((await kv.get('pp:idx')) || '[]'); const done = []; for (const x of ix) { if (b.only && !b.only.includes(x.id)) continue; const raw = await kv.get('pp:' + x.id); if (!raw) continue; const pp = JSON.parse(raw); if (!(pp.rec && pp.rec.test_payment)) continue; const dup = await db.prepare("SELECT 1 AS d FROM inv_log WHERE ref=?1 AND kind='cancel' LIMIT 1").bind(x.id).first(); if (!dup) await restock(db, pp.olines, x.id, 'cancel', 'Test payment released'); await ppDrop(kv, x.id); done.push(x.id); } return J({ ok: true, released: done }); }
     if (p[0] === 'cf-keys') {
       if (method === 'GET') { const c = await cfCfg(env, kv); return J({ configured: !!c, mode: c && c.live ? 'live' : 'sandbox', live_keys_saved: !!(await kv.get('sec:cfl')), test_keys_saved: !!(await kv.get('sec:cf')) }); }
