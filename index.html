@@ -185,14 +185,14 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 #ckpg>div:first-child{background:#ffffffcc!important;border-bottom:1px solid #fff!important}
 @supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
 #ckpg>div:first-child{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#ckpg input.fi,#ckpg div.fi.ad,#ckpg .fi.pmt,#ckpg .bkd,#ckpg .pol,#ckpg .dlv{background:linear-gradient(135deg,#ffffffb8,#ffffff4d)!important;backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1px solid #ffffffcc!important;box-shadow:0 8px 24px #3a6a8a26,inset 0 1px 0 #fff,inset 0 -1px 0 #43BDEB22!important}
-#ckpg div.fi.ad.sel,#ckpg .fi.pmt[style*="2px solid #43BDEB"]{border:1.5px solid #43BDEB!important;background:linear-gradient(135deg,#ffffffd0,#d9f3ff90)!important;box-shadow:0 0 0 1px #43BDEB55,0 0 18px #43BDEB66,0 10px 26px #3a6a8a30,inset 0 1px 0 #fff!important}
+#ckpg input.fi,#ckpg div.fi.ad,#ckpg .fi.pmt,#ckpg .bkd,#ckpg .pol,#ckpg .dlv{background:linear-gradient(135deg,#ffffffb8,#ffffff4d)!important;backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1.5px solid #43BDEB!important;box-shadow:0 8px 24px #3a6a8a26,inset 0 1px 0 #fff,inset 0 -1px 0 #43BDEB22!important}
+#ckpg div.fi.ad.sel,#ckpg .fi.pmt[style*="2px solid #43BDEB"]{border:2.5px solid #43BDEB!important;background:linear-gradient(135deg,#ffffffd0,#d9f3ff90)!important;box-shadow:0 0 0 1px #43BDEB55,0 0 18px #43BDEB66,0 10px 26px #3a6a8a30,inset 0 1px 0 #fff!important}
 #ckpg input.fi:focus{border-color:#43BDEB!important;box-shadow:0 0 0 3px #43BDEB33,0 0 16px #43BDEB66,inset 0 1px 0 #fff!important}
-#ckpg .dlv{box-shadow:0 0 14px #43BDEB44,0 8px 24px #3a6a8a22,inset 0 1px 0 #fff!important;border:1px solid #43BDEBaa!important}
-#ckpg .sz b{background:#ffffff90!important;backdrop-filter:blur(10px);border:1px solid #fff!important;box-shadow:0 4px 12px #3a6a8a22,inset 0 1px 0 #fff}
+#ckpg .dlv{box-shadow:0 0 14px #43BDEB44,0 8px 24px #3a6a8a22,inset 0 1px 0 #fff!important}
+#ckpg .sz b{background:#ffffff90!important;backdrop-filter:blur(10px);border:1.5px solid #43BDEB!important;box-shadow:0 4px 12px #3a6a8a22,inset 0 1px 0 #fff}
 #ckpg .sz b.on{background:linear-gradient(180deg,#6fd0f5,#43BDEB)!important;color:#fff;box-shadow:0 0 14px #43BDEB88,inset 0 1px 0 #ffffff99}
 #ckpg #addn{background:#ffffff80!important;backdrop-filter:blur(12px);border:1.5px solid #43BDEB!important;box-shadow:0 0 14px #43BDEB44,inset 0 1px 0 #fff}
-#ckpg .ad .rm{background:#ffffffb0!important;border:1px solid #fff!important;box-shadow:0 2px 8px #3a6a8a22}
+#ckpg .ad .rm{background:#ffffffb0!important;border:1px solid #43BDEB!important;box-shadow:0 2px 8px #3a6a8a22}
 #ckpg .tg{background:linear-gradient(180deg,#6fd0f5,#43BDEB)!important;box-shadow:0 0 10px #43BDEB88}
 #ckpg #po,#ckpg #cont{background:linear-gradient(180deg,#2a2a2a,#0a0a0a)!important;box-shadow:0 8px 20px #0004,inset 0 1px 0 #ffffff40}
 #ckpg #pc{background:#ffffff80!important;backdrop-filter:blur(12px)}
@@ -220,7 +220,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="pnbg"></div><div id="pn"><div class="pnh"><b id="pnt"></b><button id="pnx" aria-label="Close">&times;</button></div><div id="pnb"></div></div>
 <div id="pd"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div></div></div>
 <script>
-const BUILD='b40';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b41';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
