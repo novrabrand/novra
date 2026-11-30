@@ -15,6 +15,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS inv(k TEXT PRIMARY KEY, product TEXT, colour TEXT, size TEXT, qty INTEGER NOT NULL CHECK(qty>=0), damaged INTEGER NOT NULL DEFAULT 0 CHECK(damaged>=0), updated TEXT)',
   'CREATE TABLE IF NOT EXISTS inv_log(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, k TEXT, product TEXT, colour TEXT, size TEXT, delta INTEGER, bal INTEGER, kind TEXT, ref TEXT, note TEXT, who TEXT)',
   'CREATE TABLE IF NOT EXISTS returns(id TEXT PRIMARY KEY, ts TEXT, order_id TEXT, cid TEXT, customer TEXT, phone TEXT, kind TEXT, items TEXT, reason TEXT, details TEXT, status TEXT, refund TEXT, note TEXT, restocked INTEGER DEFAULT 0, updated TEXT)',
+  'CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, ip TEXT, action TEXT, path TEXT, status INTEGER, detail TEXT)',
   'CREATE TABLE IF NOT EXISTS tmsgs(id INTEGER PRIMARY KEY AUTOINCREMENT, tid TEXT, ts TEXT, who TEXT, body TEXT)',
   'CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, customer TEXT, phone TEXT, email TEXT, subject TEXT, message TEXT, status TEXT, reply TEXT, updated TEXT)',
   'CREATE TABLE IF NOT EXISTS cnotif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, text TEXT, seen INTEGER DEFAULT 0)',
@@ -262,7 +263,7 @@ const OTP_DEMO_ACCOUNT_ACCESS = false; // while demo: OTP login / forgot passwor
 const otpOk = async (kv, purpose, ph, code) => { const k = 'o:' + purpose + ':' + ph; const raw = await kv.get(k); if (!raw) return false; const o = JSON.parse(raw); if (o.t >= 5) { await kv.delete(k); return false; } if (o.h !== (await sha(String(code || '') + ':' + ph + ':' + purpose))) { o.t++; await kv.put(k, JSON.stringify(o), { expirationTtl: 300 }); return false; } await kv.delete(k); return true; };
 const sha = async s => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))));
 
-export async function onRequest({ request, env, params }) {
+async function onRequestInner({ request, env, params }) {
   const p = (params.path || []);
   const method = request.method;
   const kv = env.NOVRA_KV;
@@ -684,6 +685,7 @@ export async function onRequest({ request, env, params }) {
       return J({ id: u.id, name: u.name, phone: u.phone, email: u.contact !== undefined ? u.contact : (em.endsWith(NOMAIL) ? '' : em), photo: u.photo || 0, created: u.created, verified: !!(u.verified || u.otpv), vlog: u.vlog || [], addresses: u.addresses || [], orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).map(o => ({ id: o.id, date: o.date, total: o.total, status: o.status, payment: o.payment })) });
     }
     if (p[0] === 'customers' && p[1] === 'photo' && method === 'GET') { const r = await kv.getWithMetadata('pf:' + (new URL(request.url).searchParams.get('id') || ''), 'arrayBuffer'); if (!r.value) return new Response('', { status: 404 }); return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg' } }); }
+    if (p[0] === 'audit' && method === 'GET') { const db = await getDb(env); if (!db) return J({ items: [] }); return J({ items: (await db.prepare('SELECT id,ts,ip,action,status,detail FROM audit ORDER BY id DESC LIMIT 200').all()).results || [] }); }
     if (p[0] === 'notifications') {
       const db = await getDb(env); if (!db) return J({ items: [], unseen: 0 });
       if (method === 'POST') { await db.prepare('UPDATE notif SET seen=1').run(); return J({ ok: true }); }
@@ -703,4 +705,30 @@ export async function onRequest({ request, env, params }) {
     let detail = ''; try { if (await isAuthed(request, env)) detail = String(e && e.message || e).slice(0, 300); } catch (e2) {}
     return J({ error: 'Server error', detail }, 500);
   }
+}
+
+// ---- Audit log: records admin sign-ins and every admin change (who/when/what). Never stores passwords, keys or bodies. ----
+const AUD_KEYS = ['id', 'action', 'status', 'email', 'order', 'ticket', 'name', 'code', 'sku'];
+export async function onRequest(ctx) {
+  const { request, env, params } = ctx;
+  let body = null; const m = request.method; const p = params.path || [];
+  const isLogin = p[0] === 'login' && m === 'POST';
+  const isLogout = p[0] === 'logout';
+  const mut = m !== 'GET' && m !== 'HEAD' && m !== 'OPTIONS';
+  let adminCall = false;
+  try { if (mut && env.DB && (isLogin || isLogout || (await isAuthed(request, env)))) { adminCall = true; if (!isLogin && !(p[0] === 'img')) { try { body = await request.clone().json(); } catch (e) {} } } } catch (e) {}
+  const res = await onRequestInner(ctx);
+  if (adminCall && p[0] !== 'notifications') {
+    try {
+      const db = await getDb(env); if (db) {
+        let d = ''; if (body && typeof body === 'object' && !Array.isArray(body)) d = AUD_KEYS.filter(k => body[k] != null && typeof body[k] !== 'object').map(k => k + '=' + String(body[k]).replace(/\s+/g, ' ').slice(0, 60)).join(' ');
+        const act = isLogin ? (res.status === 200 ? 'admin sign-in' : 'admin sign-in FAILED') : isLogout ? 'admin sign-out' : (m + ' ' + p.join('/'));
+        if (!(isLogout && res.status !== 200)) {
+          await db.prepare('INSERT INTO audit(ts,ip,action,path,status,detail) VALUES(?1,?2,?3,?4,?5,?6)').bind(nowS(), String(request.headers.get('cf-connecting-ip') || '').slice(0, 45), act, '/api/' + p.join('/'), res.status, d.slice(0, 300)).run();
+          if (Math.random() < 0.02) await db.prepare('DELETE FROM audit WHERE id < (SELECT MAX(id) FROM audit) - 5000').run();
+        }
+      }
+    } catch (e) {}
+  }
+  return res;
 }
