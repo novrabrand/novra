@@ -114,7 +114,7 @@ const finalizePaid = async (env, kv, id) => {
   const rec = pp.rec; rec.pay_ref = id; try { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/payments', { headers: cfH(c) })).json(); const ok = (Array.isArray(pl) ? pl : []).find(x => x.payment_status === 'SUCCESS'); if (ok) rec.cf_payment_id = String(ok.cf_payment_id); } catch (e) {} rec.pay_status = rec.advance_paid ? (c.live ? 'Advance paid' : 'Advance paid (TEST)') : (c.live ? 'Paid online' : 'Paid online (TEST)'); rec.paid_at = nowSec(); rec.history.push({ ts: nowSec(), at: Date.now(), status: 'Pending Confirmation', by: 'payment verified' });
   const r = await db.prepare('INSERT OR IGNORE INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, rec.cid, rec.created_ms, rec.status, JSON.stringify(rec)).run();
   await ppDrop(kv, id);
-  if (r && r.meta && r.meta.changes) await notify(db, 'order', 'New order ' + id + ' from ' + rec.customer + ' (Rs ' + rec.total + ', ONLINE TEST payment)', id);
+  if (r && r.meta && r.meta.changes) await notify(db, 'order', 'New order ' + id + ' from ' + rec.customer + ' (Rs ' + rec.total + ', ' + (rec.live_payment ? 'ONLINE paid' : 'ONLINE TEST payment') + ')', id);
   return { paid: true, rec };
 };
 const sweepPP = async (env, kv) => {
