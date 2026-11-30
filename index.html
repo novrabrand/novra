@@ -28,7 +28,7 @@ if(v&&v.paid&&!/^(Cancelled|Declined)$/.test(v.status||''))show(v);else fin()})(
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#fff;color:#111;font-family:Helvetica,Arial,sans-serif}
 .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
-header{mix-blend-mode:screen;background:transparent;position:absolute;top:var(--ah,0px);left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 20px;color:#fff;z-index:2}
+header{mix-blend-mode:screen;background:transparent;position:absolute;top:var(--ah,0px);left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 20px;color:#fff;z-index:2}header.noh{mix-blend-mode:normal;position:relative;top:auto;background:#000 radial-gradient(#2a2a2a 1.4px,transparent 1.6px);background-size:9px 9px}
 header .l,header .r{display:flex;gap:22px;align-items:center}header .r{justify-content:flex-end}
 header svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round}
 header img{height:64px;display:block}
@@ -263,7 +263,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b78';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b79';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -299,7 +299,7 @@ slides.innerHTML=ALL.map((s,i)=>s.video&&!window.__payRet?`<div class="sl s2 vid
 slides.querySelectorAll('[data-psi]').forEach(a=>a.onclick=e=>{e.preventDefault();openP(a.dataset.psg,+a.dataset.psi)});
 slides.querySelectorAll('video').forEach(v=>{v.muted=true;const pl=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})};pl();v.addEventListener('canplay',pl,{once:true})});
 const N=ALL.length;
-hr.style.display=N?'':'none';
+hr.style.display=N?'':'none';document.querySelector('header').classList.toggle('noh',!N);
 dots.innerHTML=ALL.map(()=>'<i></i>').join('');
 HD={N,dd:dots.querySelectorAll('i'),sls:slides.querySelectorAll('.sl')};
 HD.dd.forEach((d,j)=>d.onclick=()=>go(j));
