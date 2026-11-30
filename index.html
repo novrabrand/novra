@@ -39,6 +39,7 @@ header img{height:64px;display:block}
 .pill.w{background:#fff;color:#000}.pill.g{background:#8e8e8e;color:#111}
 h3{font-size:32px;margin:56px 0 22px}
 .tabs{display:flex;gap:16px;margin-bottom:22px}.tabs button{border:1.5px solid #111;background:#fff;border-radius:40px;padding:12px 28px;font-weight:700;font-size:14px;letter-spacing:.04em;cursor:pointer}.tabs button.on{background:#111;color:#fff}
+#bchips{scrollbar-width:none}#bchips::-webkit-scrollbar{display:none}
 .car{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.car::-webkit-scrollbar{display:none}
 .pc{flex:0 0 min(86%,340px);scroll-snap-align:start;background:#f5f5f5;border-radius:14px;padding:14px}
 .pc .im{height:300px;background:linear-gradient(#f0f0f0,#e4e4e6);display:flex;align-items:center;justify-content:center;position:relative;border-radius:10px}
@@ -247,7 +248,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="pnbg"></div><div id="pn"><div class="pnh"><b id="pnt"></b><button id="pnx" aria-label="Close">&times;</button></div><div id="pnb"></div></div>
 <div id="pd"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div></div></div>
 <script>
-const BUILD='b63';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b64';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
