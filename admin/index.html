@@ -260,7 +260,7 @@ const invUI=p=>{const box=$('div');const draw=()=>{box.innerHTML='';
  draw();return{box,draw}};
 function editProd(p,isNew){normCols(p);p.photos=Array.isArray(p.photos)?p.photos:[];p.sizes=Array.isArray(p.sizes)?p.sizes:[];
  p.shipping=p.shipping||{weight:'',delivery_info:'',eta:''};if(p.mrp===undefined||p.mrp===null)p.mrp='';
- if(!p.sku)p.sku=genSku(p);if(!p.status)p.status=(isNew||p.active===false)?'draft':'published';
+ if(!p.sku)p.sku=genSku(p);if(!p.status)p.status=isNew?'draft':'published';
  const m=$('div',{className:'modal wide'});const box=$('div');m.append(box);
  const hdrPill=$('span',{className:'pill '+(p.status=='draft'?'dft':p.active===false?'off':'on')});
  const setHdr=()=>{hdrPill.className='pill '+(p.status=='draft'?'dft':p.active===false?'off':'on');hdrPill.textContent=p.status=='draft'?'Draft':p.active===false?'Inactive':'Live'};
