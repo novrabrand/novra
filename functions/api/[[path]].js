@@ -694,9 +694,10 @@ async function onRequestInner({ request, env, params }) {
     }
     if (p[0] === 'img' && method === 'POST') {
       const type = request.headers.get('content-type') || 'image/jpeg';
-      if (!/^image\/(jpeg|png|webp|gif)$/.test(type)) return J({ error: 'Image only' }, 400);
+      const isImg = /^image\/(jpeg|png|webp|gif)$/.test(type), isVid = /^video\/(mp4|webm|quicktime)$/.test(type);
+      if (!isImg && !isVid) return J({ error: 'Image or video only' }, 400);
       const buf = await request.arrayBuffer();
-      if (buf.byteLength > 5e6) return J({ error: 'Image too big' }, 413);
+      if (buf.byteLength > (isVid ? 20e6 : 5e6)) return J({ error: isVid ? 'Video too big' : 'Image too big' }, 413);
       const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
       await kv.put('i:' + id, buf, { metadata: { type } });
       return J({ url: '/api/img/' + id });
