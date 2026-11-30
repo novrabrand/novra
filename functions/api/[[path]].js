@@ -257,7 +257,7 @@ const pubU = u => ({ id: u.id, name: u.name, email: u.contact !== undefined ? u.
 // Later: 'sms' / 'email' provider that sends the code and never returns it.
 const OTP_MODE = 'demo'; // 'demo' | 'email' (email needs env.RESEND_API_KEY and env.MAIL_FROM, a sender on a domain verified in Resend)
 const sendMail = async (env, to, code) => { const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: 'Your verification code', text: 'Your code is ' + code + '. It expires in 5 minutes. If you did not ask for it, ignore this email.' }) }); return r.ok; };
-const OTP_DEMO_ACCOUNT_ACCESS = true; // while demo: OTP login / forgot password work for anyone who knows a phone number. Set false before launch if no real OTP provider.
+const OTP_DEMO_ACCOUNT_ACCESS = false; // while demo: OTP login / forgot password work for anyone who knows a phone number. Set false before launch if no real OTP provider.
 const otpOk = async (kv, purpose, ph, code) => { const k = 'o:' + purpose + ':' + ph; const raw = await kv.get(k); if (!raw) return false; const o = JSON.parse(raw); if (o.t >= 5) { await kv.delete(k); return false; } if (o.h !== (await sha(String(code || '') + ':' + ph + ':' + purpose))) { o.t++; await kv.put(k, JSON.stringify(o), { expirationTtl: 300 }); return false; } await kv.delete(k); return true; };
 const sha = async s => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))));
 
@@ -318,7 +318,7 @@ export async function onRequest({ request, env, params }) {
         if (b.terms !== true) return J({ error: 'Please accept the Terms and Privacy Policy' }, 400);
         if (ph.length !== 10) return J({ error: 'Please enter a 10 digit phone number' }, 400);
         if (pw.length < 8 || pw.length > 100) return J({ error: 'Password must be at least 8 characters' }, 400);
-        if (!(await otpOk(kv, 'signup', ph, b.otp))) return J({ error: 'Wrong or expired OTP. Please request a new one.' }, 400);
+        if (OTP_MODE !== 'demo' && !(await otpOk(kv, 'signup', ph, b.otp))) return J({ error: 'Wrong or expired OTP. Please request a new one.' }, 400);
         if (await kv.get('u:' + email)) return J({ error: 'This email already has an account. Please log in.' }, 409);
         if (await kv.get('ph:' + ph)) return J({ error: 'This phone number already has an account. Please log in.' }, 409);
         const salt = rnd(16);
@@ -330,6 +330,7 @@ export async function onRequest({ request, env, params }) {
         return J({ user: pubU(u) }, 200, await sess(u));
       }
       if (act === 'otp' && method === 'POST') {
+        if (OTP_MODE === 'demo') return J({ error: 'OTP is not available yet.' }, 503);
         const b = await request.json().catch(() => ({})); const ph = cln(b.phone, 20).replace(/\D/g, '').slice(-10); const purpose = ['signup', 'login', 'reset'].includes(b.purpose) ? b.purpose : 'signup';
         if (ph.length !== 10) return J({ error: 'Please enter a 10 digit mobile number' }, 400);
         const rk = 'or:' + ph, n = Number((await kv.get(rk)) || 0); if (n >= 5) return J({ error: 'Too many OTP requests. Please wait 15 minutes.' }, 429);
