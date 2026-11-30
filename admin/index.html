@@ -241,7 +241,7 @@ const sizeUI=(p,onchg)=>{const box=$('div');const draw=()=>{box.innerHTML='';p.s
  const ci=$('input',{type:'text',placeholder:'Custom size (e.g. 4XL, Free)',style:'max-width:220px'});
  box.append($('div',{className:'chips'},ci,$('button',{className:'btn s g',type:'button',textContent:'Add custom',on:{click:()=>{const v=ci.value.trim();if(v&&!p.sizes.includes(v)){p.sizes.push(v);dirty=true;ci.value='';draw();onchg()}}}})))};
  draw();return box};
-const invUI=p=>{const box=$('div');const draw=()=>{box.innerHTML='';
+const invUI=p=>{const box=$('div',{style:'overflow-x:auto'});const draw=()=>{box.innerHTML='';
  const cols=normCols(p);const shoe=/foot|shoe/i.test(p.category||'');const szs=(p.sizes&&p.sizes.length?p.sizes:(shoe?['38','39','40','41','42']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']));
  const st=p.stock=p.stock||{};const vs=p.vsku=p.vsku||{};
  const t=$('table',{className:'tbl inv'});t.innerHTML='<thead><tr><th>Colour</th><th>Size</th><th>Stock</th><th>SKU (optional)</th><th>Status</th></tr></thead>';const tb=$('tbody');
