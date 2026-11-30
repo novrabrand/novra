@@ -336,8 +336,8 @@ pnb.querySelectorAll('.qm').forEach(e=>e.onclick=()=>{const k=+e.parentNode.data
 pnb.querySelectorAll('.qp').forEach(e=>e.onclick=()=>{const k=+e.parentNode.dataset.k,f=findP(b[k].n),st=stkOf(f.p,b[k].c,b[k].s),cap=st==null?10:Math.min(10,st);if((b[k].q||1)>=cap){const m=pnb.querySelector('#cmsg');m.textContent=st!=null&&st<10?'Only '+st+' in stock.':'Maximum 10 per item.';return}b[k].q=(b[k].q||1)+1;save()});
 pnb.querySelectorAll('.rm').forEach(e=>e.onclick=()=>{b.splice(+e.dataset.k,1);save()});
 pnb.querySelector('#cb').onclick=()=>{const items=b.map(x=>({p:findP(x.n).p,col:x.c,sz:x.s,qty:x.q||1}));const bad=items.find(x=>stkOf(x.p,x.col,x.sz)===0);if(bad){pnb.querySelector('#cmsg').textContent=bad.p.name+' is out of stock. Remove it to continue.';return}RS({k:'checkout',src:'cart'});gate(()=>checkout(pnb,items,cartP,()=>closePn(),()=>{LS.s('nvbag',[]);bagN()}))}}
-function authP(after){let mode='login',otpSent=false,demo='';const T={login:['Welcome back','Log in with your mobile number.'],otp:['Login with OTP','We will send a one time code to your mobile.'],signup:['Create account','Join Nøvra. Your orders, addresses and wishlist stay saved.'],forgot:['Forgot password','Verify your mobile with an OTP and set a new password.']};
-const draw=()=>{showPn('full',T[mode][0]);const so=mode!='login';
+function authP(after){const OTPUI=false;let mode='login',otpSent=false,demo='';const T={login:['Welcome back','Log in with your mobile number.'],otp:['Login with OTP','We will send a one time code to your mobile.'],signup:['Create account','Join Nøvra. Your orders, addresses and wishlist stay saved.'],forgot:['Forgot password','Verify your mobile with an OTP and set a new password.']};
+const draw=()=>{showPn('full',T[mode][0]);const so=OTPUI&&mode!='login';
 pnb.innerHTML=`<div class="au"><h1>${T[mode][0]}</h1><p class="ds">${T[mode][1]}</p>`+
 (mode=='signup'?`<input class="fi" id="an" placeholder="Full name" autocomplete="name">`:'')+
 `<input class="fi" id="ap" placeholder="Mobile number (10 digits)" inputmode="tel" autocomplete="tel">`+
@@ -348,20 +348,20 @@ pnb.innerHTML=`<div class="au"><h1>${T[mode][0]}</h1><p class="ds">${T[mode][1]}
 (so?`<div class="otr"><input class="fi" id="ao" placeholder="6 digit OTP" inputmode="numeric" maxlength="6" ${otpSent?'':'disabled'}><button class="ob" id="aso">${otpSent?'Resend':'Send OTP'}</button></div>${demo?`<div class="dmo"><b>DEMO OTP: ${demo}</b><br>No SMS was sent. Real SMS needs a paid provider.</div>`:''}`:'')+
 (mode=='signup'?`<label class="tc"><input type="checkbox" id="atc"> <span>I agree to the Terms of Service and Privacy Policy</span></label>`:'')+
 `<input class="fi" id="aw" style="display:none" tabindex="-1" autocomplete="off"><button class="ab" id="ago">${{login:'Log in',otp:'Verify and log in',signup:'Create account',forgot:'Set new password'}[mode]}</button>`+
-(mode=='login'?`<div class="lk"><a id="m1">Login with OTP</a><a id="m2">Forgot password?</a></div>`:`<div class="lk"><a id="m0">Back to password login</a></div>`)+
+(mode=='login'?`<div class="lk">${OTPUI?'<a id="m1">Login with OTP</a>':''}<a id="m2">Forgot password?</a></div>`:`<div class="lk"><a id="m0">Back to password login</a></div>`)+
 (mode=='login'?`<button class="ab" id="asw" style="background:#fff;color:#111;border:1.5px solid #111;margin-top:6px">New here? Create an account</button>`:mode=='signup'?`<button class="ab" id="asw" style="background:#fff;color:#111;border:1.5px solid #111;margin-top:6px">Have an account? Log in</button>`:'')+
 `<div class="or"><span>or</span></div><button class="ab gg" id="agg" disabled>Continue with Google <small>(coming soon)</small></button><div class="msg" id="amsg"></div></div>`;
 const $=q=>pnb.querySelector(q),msg=t=>$('#amsg').textContent=t||'';const sw=m=>{mode=m;otpSent=false;demo='';draw()};
-if($('#asw'))$('#asw').onclick=()=>sw(mode=='login'?'signup':'login');if($('#m0'))$('#m0').onclick=()=>sw('login');if($('#m1'))$('#m1').onclick=()=>sw('otp');if($('#m2'))$('#m2').onclick=()=>sw('forgot');
+if($('#asw'))$('#asw').onclick=()=>sw(mode=='login'?'signup':'login');if($('#m0'))$('#m0').onclick=()=>sw('login');if($('#m1'))$('#m1').onclick=()=>sw('otp');if($('#m2'))$('#m2').onclick=()=>OTPUI?sw('forgot'):msg('To reset your password, contact support from the Contact Us page with your registered mobile number. We will reset it for you.');
 const post=async(u,b)=>{let r,d;try{r=await fetch('api/cust/'+u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});d=await r.json().catch(()=>({}))}catch(e){r={ok:false};d={}}return[r,d]};
 const g2=i=>$(i)?$(i).value:'';
 if($('#aso'))$('#aso').onclick=async()=>{msg('');const ph=$('#ap').value;if(ph.replace(/\D/g,'').length<10)return msg('Please enter a 10 digit mobile number');const keep={n:$('#an')&&$('#an').value,e:$('#ae')&&$('#ae').value,p:$('#ap').value,w:$('#apw')&&$('#apw').value,w2:$('#apw2')&&$('#apw2').value};$('#aso').disabled=true;const[r,d]=await post('otp',{phone:ph,email:g2('#ae'),purpose:mode=='signup'?'signup':mode=='forgot'?'reset':'login'});if(r.ok&&d.ok){otpSent=true;demo=d.demo_otp||'';draw();$('#ap').value=keep.p;if(keep.n!=null)$('#an').value=keep.n;if(keep.e!=null)$('#ae').value=keep.e;if(keep.w!=null)$('#apw').value=keep.w;if(keep.w2!=null)$('#apw2').value=keep.w2}else{$('#aso').disabled=false;msg(d.error||'Could not send OTP')}};
 const go=async()=>{msg('');const g=i=>$(i)?$(i).value:'';const ph=g('#ap');let u,b;
 if(mode=='login'){u='login';b={id:ph,password:g('#apw')}}
-else{if(!otpSent)return msg('Tap Send OTP first');if(g('#ao').length!=6)return msg('Enter the 6 digit OTP');
+else{if(OTPUI){if(!otpSent)return msg('Tap Send OTP first');if(g('#ao').length!=6)return msg('Enter the 6 digit OTP')}
 if(mode=='otp'){u='otplogin';b={phone:ph,otp:g('#ao')}}
 else if(mode=='forgot'){u='reset';b={phone:ph,otp:g('#ao'),password:g('#apw')}}
-else{if(g('#an').trim().length<2)return msg('Please enter your full name');if(g('#apw').length<8)return msg('Password must be at least 8 characters');if(g('#apw')!=g('#apw2'))return msg('Passwords do not match');if(!$('#atc').checked)return msg('Please accept the Terms and Privacy Policy');u='signup';b={name:g('#an'),phone:ph,email:g('#ae'),password:g('#apw'),otp:g('#ao'),terms:true,website:g('#aw')}}}
+else{if(g('#an').trim().length<2)return msg('Please enter your full name');if(g('#apw').length<8)return msg('Password must be at least 8 characters');if(g('#apw')!=g('#apw2'))return msg('Passwords do not match');if(!$('#atc').checked)return msg('Please accept the Terms and Privacy Policy');u='signup';b={name:g('#an'),phone:ph,email:g('#ae'),password:g('#apw'),otp:OTPUI?g('#ao'):'',terms:true,website:g('#aw')}}}
 const bt=$('#ago');bt.disabled=true;const[r,d]=await post(u,b);
 if(r.ok&&d.user){ME=d.user;closePnThen(()=>{if(after)after()})}else{bt.disabled=false;msg(d.error||'Could not continue. Please try again.')}};
 $('#ago').onclick=go;pnb.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')go()})};draw()}
