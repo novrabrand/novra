@@ -186,12 +186,18 @@ async function same(a, b) {
   const x = await hmac('cmp', a), y = await hmac('cmp', b);
   return x === y;
 }
+const ADM_IDLE = 1800, ADM_MAX = 8 * 3600;
+const admCookie = t => `nv=${t}; Path=/; HttpOnly; Secure; SameSite=Strict`;
+async function admStart(env) { const kv = env.NOVRA_KV; const t = rnd(32); const n = Date.now(); await kv.put('as:' + t, JSON.stringify({ c: n, l: n }), { expirationTtl: ADM_IDLE }); return admCookie(t); }
 async function isAuthed(req, env) {
-  const m = /(?:^|;\s*)nv=([^;]+)/.exec(req.headers.get('cookie') || '');
-  if (!m || !env.ADMIN_PASSWORD) return false;
-  const [ts, sig] = m[1].split('.');
-  if (!ts || !sig || Date.now() - Number(ts) > 30 * 864e5) return false;
-  return await same(sig, await hmac(env.ADMIN_PASSWORD + '|' + env.ADMIN_USER, 'session|' + ts));
+  const m = /(?:^|;\s*)nv=([0-9a-f]{64})/.exec(req.headers.get('cookie') || '');
+  const kv = env.NOVRA_KV; if (!m || !kv) return false;
+  const raw = await kv.get('as:' + m[1]); if (!raw) return false;
+  let o; try { o = JSON.parse(raw); } catch (e) { return false; }
+  const n = Date.now();
+  if (n - o.c > ADM_MAX * 1000 || n - o.l > ADM_IDLE * 1000) { await kv.delete('as:' + m[1]); return false; }
+  if (n - o.l > 120000) { o.l = n; await kv.put('as:' + m[1], JSON.stringify(o), { expirationTtl: ADM_IDLE }); }
+  return true;
 }
 
 
@@ -226,7 +232,7 @@ const waCheckAuth = async (authData, request, needAT) => {
   const fl = authData[32]; if (!(fl & 1) || !(fl & 4)) throw new Error('Face or fingerprint check was not done'); if (needAT && !(fl & 0x40)) throw new Error('No key received');
   return fl;
 };
-const waMk = (tok) => `nv=${tok.ts}.${tok.sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${30 * 86400}`;
+
 
 const hex = a => [...new Uint8Array(a)].map(b => b.toString(16).padStart(2, '0')).join('');
 async function pbk(pw, salt) {
@@ -508,8 +514,7 @@ export async function onRequest({ request, env, params }) {
         else if (cred.alg === -257) { const k = await crypto.subtle.importKey('jwk', { kty: 'RSA', alg: 'RS256', n: cred.n, e: cred.e, ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']); ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', k, sig, data); }
         if (!ok) return J({ error: 'Passkey check failed.' }, 401);
         const cnt = (ad[33] << 24 | ad[34] << 16 | ad[35] << 8 | ad[36]) >>> 0; if (cnt || cred.count) { if (cnt <= (cred.count || 0)) return J({ error: 'Passkey check failed.' }, 401); } cred.count = cnt; cred.last = nowS(); await kv.put('wa:c:' + b.id, JSON.stringify(cred));
-        const ts = String(Date.now()); const sg = await hmac(env.ADMIN_PASSWORD + '|' + env.ADMIN_USER, 'session|' + ts);
-        return J({ ok: true }, 200, { 'set-cookie': waMk({ ts, sig: sg }) });
+        return J({ ok: true }, 200, { 'set-cookie': await admStart(env) });
       } catch (e) { return J({ error: 'Passkey check failed. ' + String(e.message || '').slice(0, 80) }, 401); } }
     }
     if (p[0] === 'login' && method === 'POST') {
@@ -517,10 +522,9 @@ export async function onRequest({ request, env, params }) {
       if (kv && await rlHit(kv, 'rl:al:' + (request.headers.get('cf-connecting-ip') || 'x'), 10, 900)) return J({ error: 'Too many tries. Please wait 15 minutes.' }, 429);
       const ok = env.ADMIN_PASSWORD && env.ADMIN_USER && await same(String(b.password || ''), env.ADMIN_PASSWORD) && await same(String(b.username || '').trim().toLowerCase(), String(env.ADMIN_USER).toLowerCase());
       if (!ok) { await new Promise(r => setTimeout(r, 800)); return J({ error: 'Wrong username or password' }, 401); }
-      const ts = String(Date.now());
-      const sig = await hmac(env.ADMIN_PASSWORD + '|' + env.ADMIN_USER, 'session|' + ts);
-      return J({ ok: true }, 200, { 'set-cookie': `nv=${ts}.${sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${30 * 86400}` });
+      return J({ ok: true }, 200, { 'set-cookie': await admStart(env) });
     }
+    if (p[0] === 'logout') { try { const kv = env.NOVRA_KV; const m = /(?:^|;\s*)nv=([0-9a-f]{64})/.exec(request.headers.get('cookie') || ''); if (m) { await kv.delete('as:' + m[1]); } } catch (e) {} }
     if (p[0] === 'logout') return J({ ok: true }, 200, { 'set-cookie': 'nv=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
     if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
