@@ -15,6 +15,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS inv(k TEXT PRIMARY KEY, product TEXT, colour TEXT, size TEXT, qty INTEGER NOT NULL CHECK(qty>=0), damaged INTEGER NOT NULL DEFAULT 0 CHECK(damaged>=0), updated TEXT)',
   'CREATE TABLE IF NOT EXISTS inv_log(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, k TEXT, product TEXT, colour TEXT, size TEXT, delta INTEGER, bal INTEGER, kind TEXT, ref TEXT, note TEXT, who TEXT)',
   'CREATE TABLE IF NOT EXISTS returns(id TEXT PRIMARY KEY, ts TEXT, order_id TEXT, cid TEXT, customer TEXT, phone TEXT, kind TEXT, items TEXT, reason TEXT, details TEXT, status TEXT, refund TEXT, note TEXT, restocked INTEGER DEFAULT 0, updated TEXT)',
+  'CREATE TABLE IF NOT EXISTS tmsgs(id INTEGER PRIMARY KEY AUTOINCREMENT, tid TEXT, ts TEXT, who TEXT, body TEXT)',
   'CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, customer TEXT, phone TEXT, email TEXT, subject TEXT, message TEXT, status TEXT, reply TEXT, updated TEXT)',
   'CREATE TABLE IF NOT EXISTS cnotif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, text TEXT, seen INTEGER DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS notif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, type TEXT, text TEXT, ref TEXT, seen INTEGER DEFAULT 0)',
@@ -407,9 +408,17 @@ export async function onRequest({ request, env, params }) {
       if (act === 'returns' || act === 'tickets' || act === 'notifications') {
         const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
         if (act === 'notifications') { if (method === 'POST') { await db.prepare('UPDATE cnotif SET seen=1 WHERE cid=?1').bind(u.id).run(); return J({ ok: true }); } const items = (await db.prepare('SELECT ts,text,seen FROM cnotif WHERE cid=?1 ORDER BY id DESC LIMIT 50').bind(u.id).all()).results || []; return J({ items, unseen: items.filter(x => !x.seen).length }); }
+        const tkMsgs = async (tk) => { const ms = ((await db.prepare('SELECT ts,who,body FROM tmsgs WHERE tid=?1 ORDER BY id').bind(tk.id).all()).results || []); const out = [{ ts: tk.ts, who: 'customer', body: tk.message }]; if (tk.reply && !ms.some(m => m.who === 'admin')) out.push({ ts: tk.updated || tk.ts, who: 'admin', body: tk.reply }); return out.concat(ms); };
+        if (act === 'tickets' && method === 'GET') { const tid = cln(new URL(request.url).searchParams.get('id') || '', 30); if (tid) { const tk = await db.prepare('SELECT * FROM tickets WHERE id=?1 AND cid=?2').bind(tid, u.id).first(); if (!tk) return J({ error: 'Ticket not found' }, 404); return J({ ticket: { id: tk.id, subject: tk.subject, status: tk.status, ts: tk.ts }, msgs: await tkMsgs(tk) }); } }
         if (method === 'GET') { const t = act === 'returns' ? 'returns' : 'tickets'; return J({ items: (await db.prepare('SELECT * FROM ' + t + ' WHERE cid=?1 ORDER BY ts DESC LIMIT 50').bind(u.id).all()).results || [] }); }
         if (method === 'POST') {
           const b = await request.json().catch(() => ({})); const id = (act === 'returns' ? 'RT' : 'TK') + Date.now().toString(36).toUpperCase() + rnd(1).toUpperCase();
+          if (act === 'tickets' && b.id) { const tk = await db.prepare('SELECT * FROM tickets WHERE id=?1 AND cid=?2').bind(cln(b.id, 30), u.id).first(); if (!tk) return J({ error: 'Ticket not found' }, 404); if (tk.status === 'Closed') return J({ error: 'This ticket is solved. Please raise a new ticket.' }, 400);
+            const m = cln(b.message, 1500); if (m.length < 2) return J({ error: 'Please write a message' }, 400);
+            const rc = 'tm:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 40) return J({ error: 'Too many messages today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
+            if (tk.reply && !(await db.prepare('SELECT 1 x FROM tmsgs WHERE tid=?1 AND who=?2').bind(tk.id, 'admin').first())) await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, tk.updated || tk.ts, 'admin', tk.reply).run();
+            await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, nowS(), 'customer', m).run(); await db.prepare('UPDATE tickets SET status=?2,updated=?3 WHERE id=?1').bind(tk.id, 'Open', nowS()).run();
+            await notify(db, 'support', 'New message from ' + u.name + ' on "' + tk.subject + '"', tk.id); return J({ ok: true }); }
           if (act === 'tickets') { const sub = cln(b.subject, 100), msg = cln(b.message, 1500); if (sub.length < 3 || msg.length < 5) return J({ error: 'Please write a subject and a message' }, 400);
             const rc = 'tr:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 5) return J({ error: 'Too many requests today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
             await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), u.id, u.name, u.phone, u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), sub, msg, 'Open', '', nowS()).run();
@@ -645,12 +654,14 @@ export async function onRequest({ request, env, params }) {
     }
     if (p[0] === 'returns' || p[0] === 'tickets') {
       const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500); const t = p[0];
-      if (method === 'GET') return J({ items: (await db.prepare('SELECT * FROM ' + t + ' ORDER BY ts DESC LIMIT 300').all()).results || [] });
-      if (method === 'POST' && p[1] === 'delete') { const b = await request.json().catch(() => ({})); await db.prepare('DELETE FROM ' + t + ' WHERE id=?1').bind(String(b.id || '').slice(0, 30)).run(); return J({ ok: true }); }
+      if (method === 'GET') { const items = (await db.prepare('SELECT * FROM ' + t + ' ORDER BY ts DESC LIMIT 300').all()).results || []; if (t === 'tickets') { const ms = (await db.prepare('SELECT tid,ts,who,body FROM tmsgs ORDER BY id LIMIT 5000').all()).results || []; const by = {}; ms.forEach(m => { (by[m.tid] = by[m.tid] || []).push(m); }); items.forEach(x => { const l = by[x.id] || []; x.msgs = [{ ts: x.ts, who: 'customer', body: x.message }].concat(x.reply && !l.some(m => m.who === 'admin') ? [{ ts: x.updated || x.ts, who: 'admin', body: x.reply }] : [], l); }); } return J({ items }); }
+      if (method === 'POST' && p[1] === 'delete') { const b = await request.json().catch(() => ({})); await db.prepare('DELETE FROM ' + t + ' WHERE id=?1').bind(String(b.id || '').slice(0, 30)).run(); if (t === 'tickets') await db.prepare('DELETE FROM tmsgs WHERE tid=?1').bind(String(b.id || '').slice(0, 30)).run(); return J({ ok: true }); }
       if (method === 'POST' && p[1] === 'update') {
         const b = await request.json().catch(() => ({})); const cl2 = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
         const r = await db.prepare('SELECT * FROM ' + t + ' WHERE id=?1').bind(cl2(b.id, 30)).first(); if (!r) return J({ error: 'Not found' }, 404);
         if (t === 'tickets') { const reply = cl2(b.reply, 1500), st = ['Open', 'Answered', 'Closed'].includes(b.status) ? b.status : (reply ? 'Answered' : r.status);
+          if (reply && reply !== r.reply && !(await db.prepare('SELECT 1 x FROM tmsgs WHERE tid=?1 AND who=?2').bind(r.id, 'admin').first()) && r.reply) await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(r.id, r.updated || r.ts, 'admin', r.reply).run();
+          if (reply && reply !== r.reply) await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(r.id, nowS(), 'admin', reply).run();
           await db.prepare('UPDATE tickets SET reply=?2,status=?3,updated=?4 WHERE id=?1').bind(r.id, reply || r.reply, st, nowS()).run(); if (reply && reply !== r.reply) await cnotify(db, r.cid, 'Support replied to "' + r.subject + '": ' + reply.slice(0, 120)); return J({ ok: true }); }
         const st = ['Requested', 'Approved', 'Rejected', 'Received', 'Closed'].includes(b.status) ? b.status : r.status, rf = ['', 'Pending', 'Refunded', 'Not applicable'].includes(b.refund) ? b.refund : r.refund, note = cl2(b.note, 500);
         let restocked = r.restocked;
