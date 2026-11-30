@@ -528,6 +528,7 @@ async function onRequestInner({ request, env, params }) {
         return J({ ok: true }, 200, { 'set-cookie': await admStart(env) });
       } catch (e) { return J({ error: 'Passkey check failed. ' + String(e.message || '').slice(0, 80) }, 401); } }
     }
+    if (p[0] === 'csp-report' && method === 'POST') { try { const db = await getDb(env); const ip = request.headers.get('cf-connecting-ip') || 'x'; if (db && kv && !(await rlHit(kv, 'rl:csp:' + ip, 8, 3600)) && !(await rlHit(kv, 'rl:cspg', 150, 86400))) { const raw = (await request.text()).slice(0, 4000); let j = {}; try { j = JSON.parse(raw); } catch (e) {} const r = j['csp-report'] || j || {}; const d = ['violated-directive', 'blocked-uri', 'document-uri'].map(k => k.split('-')[0] + '=' + String(r[k] || '').replace(/[?#].*$/, '').slice(0, 90)).join(' '); await db.prepare('INSERT INTO audit(ts,ip,action,path,status,detail) VALUES(?1,?2,?3,?4,?5,?6)').bind(nowS(), '', 'CSP report (browser)', '/api/csp-report', 0, d.slice(0, 300)).run(); } } catch (e) {} return new Response(null, { status: 204 }); }
     if (p[0] === 'login' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
       if (kv && await rlHit(kv, 'rl:al:' + (request.headers.get('cf-connecting-ip') || 'x'), 10, 900)) return J({ error: 'Too many tries. Please wait 15 minutes.' }, 429);
