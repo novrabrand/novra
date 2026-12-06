@@ -696,9 +696,9 @@ const iv=setInterval(()=>{if(window.nvCat&&!window.__railWired){window.__railWir
 window.__nvReceipt=function(items,d,addr){
  try{window.__demoOrders.unshift({id:d.id,date:d.date||new Date().toISOString(),total:d.total,status:'Placed',payment:'DEMO (preview)',image:(items[0]&&items[0].p.image)||'',lines:items.map(x=>({product:x.p.name,size:x.sz||'',qty:x.qty||1,price:x.p.price}))})}catch(e){}
  const rows=items.map(x=>{const nm=x.p.name;const src=CUTS[String(nm).toLowerCase()]||x.p.image||'';
-  const svg=window.__nvRailSVG&&window.__nvRailSVG[String(nm).toLowerCase()];
-  const art=src?'<img src="'+src+'" alt="">':(svg?'<span class="svgart">'+svg+'</span>':'');
-  return '<div class="nrrow item">'+art+'<span class="nm">'+esc(nm)+'<small> × '+(x.qty||1)+'</small></span><b>₹'+(Number(x.p.price||0)*(x.qty||1)).toLocaleString('en-IN')+'</b></div>'}).join('');
+  const svg=(window.__nvRailSVG&&window.__nvRailSVG[String(nm).toLowerCase()])||(typeof art==='function'?art(x.p.art||'tee',x.col||x.c||((x.p.colors&&x.p.colors[0])||'#111'),1):'');
+  const artx=src?'<img src="'+src+'" alt="">':(svg?'<span class="svgart">'+svg+'</span>':'');
+  return '<div class="nrrow item">'+artx+'<span class="nm">'+esc(nm)+'<small> × '+(x.qty||1)+'</small></span><b>₹'+(Number(x.p.price||0)*(x.qty||1)).toLocaleString('en-IN')+'</b></div>'}).join('');
  const old=document.getElementById('nvRcp');if(old)old.remove();
  const o=document.createElement('div');o.id='nvRcp';
  o.innerHTML='<div class="printer"><span class="led"></span></div><div class="pclip"><div class="paper">'+
