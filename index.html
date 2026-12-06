@@ -637,6 +637,8 @@ window.dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();wi
 #nvRcp .dash{border-top:2px dashed #c9cacc;margin:13px 0}
 #nvRcp .nrrow{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:8px}
 #nvRcp .nrrow img{width:34px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+#nvRcp .nrrow .svgart{width:34px;display:block}
+#nvRcp .nrrow .svgart svg{width:100%;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
 #nvRcp .nrrow .nm{flex:1}
 #nvRcp .nrrow .nm small{color:#8a8b8e}
 #nvRcp .nrrow.tot{font-weight:700;font-size:15px;margin-top:9px}
@@ -667,6 +669,7 @@ function buildRail(){
    const pr=pc.querySelector('.pr');
    return {name:nm?nm.textContent.trim():'',price:pr?pr.textContent.trim():'',svg:svg?svg.outerHTML:'',el:pc};
  }).filter(x=>x.svg);
+ window.__nvRailSVG={};cards.forEach(c=>window.__nvRailSVG[c.name.toLowerCase()]=c.svg);
  if(cards.length<2){wrap.classList.remove('on');wrap.innerHTML='';return}
  wrap.classList.add('on');
  const n=cards.length;
@@ -693,7 +696,9 @@ const iv=setInterval(()=>{if(window.nvCat&&!window.__railWired){window.__railWir
 window.__nvReceipt=function(items,d,addr){
  try{window.__demoOrders.unshift({id:d.id,date:d.date||new Date().toISOString(),total:d.total,status:'Placed',payment:'DEMO (preview)',image:(items[0]&&items[0].p.image)||'',lines:items.map(x=>({product:x.p.name,size:x.sz||'',qty:x.qty||1,price:x.p.price}))})}catch(e){}
  const rows=items.map(x=>{const nm=x.p.name;const src=CUTS[String(nm).toLowerCase()]||x.p.image||'';
-  return '<div class="nrrow item">'+(src?'<img src="'+src+'" alt="">':'')+'<span class="nm">'+esc(nm)+'<small> × '+(x.qty||1)+'</small></span><b>₹'+(Number(x.p.price||0)*(x.qty||1)).toLocaleString('en-IN')+'</b></div>'}).join('');
+  const svg=window.__nvRailSVG&&window.__nvRailSVG[String(nm).toLowerCase()];
+  const art=src?'<img src="'+src+'" alt="">':(svg?'<span class="svgart">'+svg+'</span>':'');
+  return '<div class="nrrow item">'+art+'<span class="nm">'+esc(nm)+'<small> × '+(x.qty||1)+'</small></span><b>₹'+(Number(x.p.price||0)*(x.qty||1)).toLocaleString('en-IN')+'</b></div>'}).join('');
  const old=document.getElementById('nvRcp');if(old)old.remove();
  const o=document.createElement('div');o.id='nvRcp';
  o.innerHTML='<div class="printer"><span class="led"></span></div><div class="pclip"><div class="paper">'+
