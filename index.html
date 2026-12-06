@@ -614,9 +614,9 @@ window.dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();wi
 .nvrs .bar::before{left:-12px}.nvrs .bar::after{right:-12px}
 .nvrs .nleg{position:absolute;top:104px;bottom:34px;width:12px;border-radius:6px;background:linear-gradient(90deg,#8b8e94,#f4f5f6 45%,#7e8187);box-shadow:0 14px 18px rgba(0,0,0,.2)}
 .nvrs .nleg::after{content:"";position:absolute;bottom:-12px;left:-11px;width:34px;height:15px;border-radius:8px;background:linear-gradient(#fafafa,#a9acb1 60%,#e8e9eb)}
-.nvrs .g{position:absolute;top:84px;width:150px;margin-left:-75px;transform-origin:50% 4%;transform:rotateY(86deg);transition:transform .75s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.nvrs .g{position:absolute;top:84px;width:150px;margin-left:-75px;transform-origin:50% 4%;transition:transform .55s cubic-bezier(.2,.8,.2,1);cursor:pointer}
 .nvrs .g img{width:100%;display:block;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.15));transition:filter .5s}
-.nvrs .g.f{transform:rotateY(0);z-index:5}
+.nvrs .g.f{transform:translateY(-6px) scale(1.04);z-index:5}
 .nvrs .g.f img{filter:drop-shadow(0 20px 18px rgba(0,0,0,.3))}
 .nvrs .cap{position:absolute;top:356px;transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transition:left .75s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .nvrs .cap.on{opacity:1}
@@ -670,10 +670,12 @@ function buildRail(){
  if(cards.length<2){wrap.classList.remove('on');wrap.innerHTML='';return}
  wrap.classList.add('on');
  const n=cards.length;
- const lp=i=>n==1?50:11+(78/(n-1))*i;
+ const W=wrap.offsetWidth||900;
+ const sp=n==1?0:Math.min(118,(W-90)/(n-1));
+ const lp=i=>W/2-((n-1)*sp)/2+sp*i;
  let h='<div class="nvrs"><div class="wm">NØVRA</div><div class="bar"></div><div class="nleg" style="left:calc(8% - 13px)"></div><div class="nleg" style="right:calc(8% - 13px)"></div>';
  cards.forEach((c,i)=>{const src=CUTS[c.name.toLowerCase()]||c.img;
-   h+='<div class="g" data-i="'+i+'" style="left:'+lp(i)+'%"><img src="'+src+'" alt="'+esc(c.name)+'"></div>'});
+   h+='<div class="g" data-i="'+i+'" style="left:'+lp(i)+'px"><img src="'+src+'" alt="'+esc(c.name)+'"></div>'});
  h+='<div class="cap"><b></b><span></span></div><div class="hint">Tap a garment</div></div>';
  wrap.innerHTML=h;
  const rs=wrap.querySelector('.nvrs'),cap=wrap.querySelector('.cap');
