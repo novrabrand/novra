@@ -281,7 +281,7 @@ document.querySelectorAll("#cats button").forEach(b=>b.addEventListener("click",
   document.querySelectorAll("#cats button").forEach(x=>x.classList.remove("on"));b.classList.add("on");buildRack(b.dataset.cat)}));
 rack.addEventListener("mouseleave",()=>{gs.forEach(x=>x.classList.remove("f"));cap.classList.remove("on")});
 let cur=0;const big=$("#big"),big2=$("#big2");
-function show(k,dir){
+function showDet(k,dir){
 if(dir){big2.querySelector("img").src=P[cur][2];big2.style.transition="none";big2.style.opacity=1;big2.style.transform="none";
 requestAnimationFrame(()=>{big2.style.transition="opacity .4s,transform .4s";big2.style.opacity=0;big2.style.transform=`translateX(${-dir*60}px)`})}
 cur=k;big.querySelector("img").src=P[k][2];
@@ -289,10 +289,10 @@ big.style.transition="none";big.style.opacity=0;big.style.transform=dir?`transla
 requestAnimationFrame(()=>requestAnimationFrame(()=>{big.style.transition="opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1)";big.style.opacity=1;big.style.transform="none"}));
 $("#num").textContent=String(k+1).padStart(2,"0")+" / "+String(P.length).padStart(2,"0");
 $("#name").textContent=P[k][0];$("#price").textContent=P[k][1]+" \u00b7 Limited run"}
-function openDet(k){railSec.classList.add("open");show(k,0)}
+function openDet(k){railSec.classList.add("open");showDet(k,0)}
 function closeDet(){railSec.classList.remove("open");big.style.transition="opacity .4s";big.style.opacity=0}
-$("#prev").onclick=()=>show((cur+P.length-1)%P.length,-1);
-$("#next").onclick=()=>show((cur+1)%P.length,1);
+$("#prev").onclick=()=>showDet((cur+P.length-1)%P.length,-1);
+$("#next").onclick=()=>showDet((cur+1)%P.length,1);
 $("#close").onclick=closeDet;$("#rail .hit").onclick=closeDet;
 addEventListener("keydown",e=>{if(!railSec.classList.contains("open"))return;
 if(e.key==="Escape")closeDet();if(e.key==="ArrowLeft")$("#prev").click();if(e.key==="ArrowRight")$("#next").click()});
