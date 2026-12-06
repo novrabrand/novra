@@ -615,9 +615,9 @@ window.dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();wi
 .nvrs .nleg{position:absolute;top:104px;bottom:34px;width:12px;border-radius:6px;background:linear-gradient(90deg,#8b8e94,#f4f5f6 45%,#7e8187);box-shadow:0 14px 18px rgba(0,0,0,.2)}
 .nvrs .nleg::after{content:"";position:absolute;bottom:-12px;left:-11px;width:34px;height:15px;border-radius:8px;background:linear-gradient(#fafafa,#a9acb1 60%,#e8e9eb)}
 .nvrs .g{position:absolute;top:84px;width:150px;margin-left:-75px;transform-origin:50% 4%;transition:transform .55s cubic-bezier(.2,.8,.2,1);cursor:pointer}
-.nvrs .g img{width:100%;display:block;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.15));transition:filter .5s}
+.nvrs .g img,.nvrs .g svg{width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.15));transition:filter .5s}
 .nvrs .g.f{transform:translateY(-6px) scale(1.04);z-index:5}
-.nvrs .g.f img{filter:drop-shadow(0 20px 18px rgba(0,0,0,.3))}
+.nvrs .g.f img,.nvrs .g.f svg{filter:drop-shadow(0 20px 18px rgba(0,0,0,.3))}
 .nvrs .cap{position:absolute;top:356px;transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transition:left .75s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .nvrs .cap.on{opacity:1}
 .nvrs .cap b{display:inline-block;background:#e6ff2e;color:#111;font:700 11px Inter,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
@@ -662,11 +662,11 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function buildRail(){
  const wrap=document.getElementById('nvRailWrap');if(!wrap)return;
  const cards=[...document.querySelectorAll('#cpg .pc')].map(pc=>{
-   const img=pc.querySelector('img.ph');
+   const svg=pc.querySelector('.im svg');
    const nm=pc.querySelector('.row span');
    const pr=pc.querySelector('.pr');
-   return {name:nm?nm.textContent.trim():'',price:pr?pr.textContent.trim():'',img:img?img.getAttribute('src'):'',el:pc};
- }).filter(x=>x.img);
+   return {name:nm?nm.textContent.trim():'',price:pr?pr.textContent.trim():'',svg:svg?svg.outerHTML:'',el:pc};
+ }).filter(x=>x.svg);
  if(cards.length<2){wrap.classList.remove('on');wrap.innerHTML='';return}
  wrap.classList.add('on');
  const n=cards.length;
@@ -674,8 +674,8 @@ function buildRail(){
  const sp=n==1?0:Math.min(118,(W-90)/(n-1));
  const lp=i=>W/2-((n-1)*sp)/2+sp*i;
  let h='<div class="nvrs"><div class="wm">NØVRA</div><div class="bar"></div><div class="nleg" style="left:calc(8% - 13px)"></div><div class="nleg" style="right:calc(8% - 13px)"></div>';
- cards.forEach((c,i)=>{const src=CUTS[c.name.toLowerCase()]||c.img;
-   h+='<div class="g" data-i="'+i+'" style="left:'+lp(i)+'px"><img src="'+src+'" alt="'+esc(c.name)+'"></div>'});
+ cards.forEach((c,i)=>{const cut=CUTS[c.name.toLowerCase()];
+   h+='<div class="g" data-i="'+i+'" style="left:'+lp(i)+'px">'+(cut?'<img src="'+cut+'" alt="'+esc(c.name)+'">':c.svg)+'</div>'});
  h+='<div class="cap"><b></b><span></span></div><div class="hint">Tap a garment</div></div>';
  wrap.innerHTML=h;
  const rs=wrap.querySelector('.nvrs'),cap=wrap.querySelector('.cap');
