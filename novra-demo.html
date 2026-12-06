@@ -97,13 +97,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #rail.open .arr{opacity:1;pointer-events:auto}
 .arr:hover{background:#141414;color:#fff}
 #prev{left:calc(50% - 300px)}#next{left:calc(50% + 254px)}
-#info{left:50%;top:790px;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .5s .25s}
+#info{position:absolute;left:50%;top:790px;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .5s .25s}
 #num{font-size:11px;letter-spacing:.16em;color:#77787b}
 #name{font:italic 400 40px/1.15 Georgia,"Times New Roman",serif;margin:8px 0 6px}
 #price{font-size:13px;letter-spacing:.08em;color:#77787b;margin-bottom:18px}
 .pill{height:34px;padding:0 20px;border:1px solid rgba(20,20,20,.6);border-radius:40px;display:inline-grid;place-items:center;transition:background .25s,color .25s}
 .pill:hover{background:#141414;color:#fff}
-#close{right:46px;top:46px;color:#3c3d3f;opacity:0;transition:opacity .4s .25s}
+#close{position:absolute;right:46px;top:46px;color:#3c3d3f;opacity:0;transition:opacity .4s .25s}
 #rail.open #info,#rail.open #close{opacity:1}
 #rail.open #info button,#rail.open #close{pointer-events:auto}
 /* ============ FLOW (address/payment) ============ */
