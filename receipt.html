@@ -43,12 +43,14 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 .ty{text-align:center;font-size:15px;font-weight:800;letter-spacing:.18em;margin-top:14px}
 .ty2{text-align:center;font-size:10px;color:#8a8b8e;margin-top:5px;letter-spacing:.05em}
 .bts{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;visibility:hidden}
-.brow{display:flex;flex-wrap:nowrap;gap:5px;width:100%;justify-content:center}
+.brow{display:flex;flex-wrap:nowrap;gap:10px;width:100%;justify-content:center}
 .done .bts{visibility:visible}
 .anim .bts{animation:bshow 0s linear 4.15s forwards}
 @keyframes bshow{to{visibility:visible}}
-.bts a,.bts button{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:9px 8px;border-radius:30px;font-size:10px;font-weight:700;text-decoration:none;border:0;cursor:pointer;letter-spacing:0;white-space:nowrap;flex:0 0 auto}
-@media (max-width:350px){.bts a,.bts button{font-size:9px;padding:8px 6px}}
+.anim .printer{animation:vib .12s linear infinite}
+.done .printer{animation:none}
+@keyframes vib{0%,100%{transform:translateX(-.5px)}50%{transform:translateX(.5px)}}
+.bts a,.bts button{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1;padding:8px 10px;border-radius:30px;font-size:9px;font-weight:700;text-decoration:none;border:0;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;flex:0 0 auto}
 .bt-p{background:#fdfdfc;color:#111}
 .bt-y{background:#d9ff3d;color:#111}
 .bt-s{background:none;border:1px solid #3c3d40!important;color:#c9cacc}
@@ -78,7 +80,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b100';
+const BUILD='b101';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -131,9 +133,9 @@ function render(o){
  <div class="dash"></div>${rows.join("")}${pays.join("")}${testb}
   <div class="dash"></div><div class="barcode"></div><div class="bcid">${esc(o.id)}</div>
  <div class="ty">${cancelled?"ORDER "+esc(st).toUpperCase():"THANK YOU!"}</div><div class="ty2">novra.pages.dev</div>`;
+  const trkBtn=cancelled?"":(o.tracking_url&&/^https:\/\//.test(o.tracking_url)?`<a class="bt-s" href="${esc(o.tracking_url)}" target="_blank" rel="noopener">Track order</a>`:`<a class="bt-s" href="/#orders">Track order</a>`);
  const inv=st==="Delivered"?`<a class="bt-s" href="/api/cust/invoice?id=${encodeURIComponent(o.id)}" target="_blank" rel="noopener">Download invoice</a>`:"";
- const trkBtn=cancelled?"":(o.tracking_url&&/^https:\/\//.test(o.tracking_url)?`<a class="bt-p" href="${esc(o.tracking_url)}" target="_blank" rel="noopener">Track order</a>`:`<a class="bt-p" href="/#orders">Track order</a>`);
- bts.innerHTML=`<div class="brow"><a class="bt-y" href="/">Continue shopping</a>${trkBtn}<button class="bt-s" type="button" id="replay">Replay</button><button class="bt-s" type="button" onclick="window.print()">Print receipt</button></div>${inv}`;
+ bts.innerHTML=`<div class="brow"><a class="bt-y" href="/">Continue shopping</a>${trkBtn}<button class="bt-s" type="button" id="replay">Replay</button><button class="bt-s" type="button" onclick="window.print()">Print</button></div>${inv}`;
  document.getElementById("replay").onclick=()=>{stage.classList.remove("done");stage.classList.remove("anim");void stage.offsetWidth;stage.classList.add("anim");printAnim()};
  w.hidden=true;stage.hidden=false;
  if(fresh){stage.classList.remove("done");stage.classList.add("anim");printAnim()}else{document.querySelector(".printer").hidden=true;document.getElementById("replay").hidden=true;clip.style.height="auto";stage.classList.remove("anim");stage.classList.add("done")}
