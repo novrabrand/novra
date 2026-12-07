@@ -98,8 +98,12 @@ function render(o){
  if(o.pay_status&&o.payment==="Prepaid"&&o.pay_status!=="PAID")payRows+=`<tr><td>Payment status</td><td class="r">${esc(o.pay_status)}</td></tr>`;
  if(o.refund_status)payRows+=`<tr><td>Refund</td><td class="r">${esc(o.refund_status)}${o.refund_amount?" ("+money(o.refund_amount)+")":""}</td></tr>`;
  let trk="";
+ const active=["Pending Confirmation","Confirmed","Packing","Shipped","Out for Delivery"];
  if(o.tracking){const link=o.tracking_url&&/^https:\/\//.test(o.tracking_url)?` &middot; <a href="${esc(o.tracking_url)}" target="_blank" rel="noopener">Track</a>`:"";
   trk=`<div class="trk"><h3>SHIPPING</h3>${esc(o.courier||"")}${o.courier?" &middot; ":""}${esc(o.tracking)}${link}</div>`}
+ else if(active.includes(st)){trk=`<div class="trk"><h3>SHIPPING</h3>Tracking will appear here once your order ships. Open this receipt anytime to check.</div>`}
+ const hist=(o.history||[]).slice().reverse();
+ if(hist.length){trk+=`<div class="trk"><h3>STATUS UPDATES</h3>`+hist.map(h=>{const t=h.at||((h.ts||0)*1000);const dt=t?new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";return `<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span>${esc(h.status||"")}</span><span style="color:var(--mut);font-size:12px;white-space:nowrap">${dt}</span></div>`+(h.reason?`<div style="color:var(--mut);font-size:12px;padding:0 0 3px">${esc(h.reason)}</div>`:"")}).join("")+`</div>`}
  const addr=o.address?`<div class="addr"><h3>DELIVER TO</h3><p>${esc(o.address).replace(/\n/g,"<br>")}</p></div>`:"";
  const inv=st==="Delivered"?`<a class="bt-s" href="/api/cust/invoice?id=${encodeURIComponent(o.id)}" target="_blank" rel="noopener">Download invoice</a>`:"";
  const testb=isTest?`<div class="testb">TEST payment - no real money was charged. Online payments are in test mode right now.</div>`:"";
