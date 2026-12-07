@@ -41,9 +41,10 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 .bcid{text-align:center;font-size:10px;letter-spacing:.34em;color:#333}
 .ty{text-align:center;font-size:15px;font-weight:800;letter-spacing:.18em;margin-top:14px}
 .ty2{text-align:center;font-size:10px;color:#8a8b8e;margin-top:5px;letter-spacing:.05em}
-.bts{margin-top:20px;display:grid;gap:9px;width:min(300px,80vw)}
-.bts a,.bts button{display:block;text-align:center;padding:13px;border-radius:30px;font-size:13px;font-weight:600;text-decoration:none;border:0;cursor:pointer;letter-spacing:.04em}
+.bts{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(360px,92vw)}
+.bts a,.bts button{display:inline-block;text-align:center;padding:10px 13px;border-radius:30px;font-size:11.5px;font-weight:700;text-decoration:none;border:0;cursor:pointer;letter-spacing:.03em;white-space:nowrap}
 .bt-p{background:#fdfdfc;color:#111}
+.bt-y{background:#d9ff3d;color:#111}
 .bt-s{background:none;border:1px solid #3c3d40!important;color:#c9cacc}
 .bt-g{background:none;color:#9a9b9e}
 #replay{margin-top:18px;color:#9a9b9e;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:10px 22px;border:1px solid #3c3d40;border-radius:30px;background:none;cursor:pointer}
@@ -64,7 +65,6 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
  <div id="stage" hidden>
   <div class="printer"><span class="led"></span></div>
   <div class="paperclip" id="paperclip"><div class="paper" id="paper"></div></div>
-  <div style="text-align:center"><button id="replay" type="button">Replay</button></div>
   <div class="bts" id="bts"></div>
  </div>
  <div class="center" id="w"><p>Loading your receipt&hellip;</p></div>
@@ -72,7 +72,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b98';
+const BUILD='b99';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -125,10 +125,11 @@ function render(o){
   <div class="dash"></div><div class="barcode"></div><div class="bcid">${esc(o.id)}</div>
  <div class="ty">${cancelled?"ORDER "+esc(st).toUpperCase():"THANK YOU!"}</div><div class="ty2">novra.pages.dev</div>`;
  const inv=st==="Delivered"?`<a class="bt-s" href="/api/cust/invoice?id=${encodeURIComponent(o.id)}" target="_blank" rel="noopener">Download invoice</a>`:"";
- const trkBtn=o.tracking_url&&/^https:\/\//.test(o.tracking_url)?`<a class="bt-s" href="${esc(o.tracking_url)}" target="_blank" rel="noopener">Track order</a>`:"";
- bts.innerHTML=`${trkBtn}${inv}<a class="bt-p" href="/#orders">My Orders</a><button class="bt-s" type="button" onclick="window.print()">Print receipt</button><a class="bt-s" href="/">Continue shopping</a>`;
+ const trkBtn=o.tracking_url&&/^https:\/\//.test(o.tracking_url)?`<a class="bt-p" href="${esc(o.tracking_url)}" target="_blank" rel="noopener">Track order</a>`:`<a class="bt-p" href="/#orders">Track order</a>`;
+ bts.innerHTML=`<a class="bt-y" href="/">Continue shopping</a>${trkBtn}<button class="bt-s" type="button" id="replay">Replay</button><button class="bt-s" type="button" onclick="window.print()">Print receipt</button>${inv}`;
+ document.getElementById("replay").onclick=()=>{bts.style.visibility="hidden";printAnim()};
  w.hidden=true;stage.hidden=false;
- if(fresh){printAnim()}else{document.querySelector(".printer").hidden=true;document.getElementById("replay").hidden=true;clip.style.height="auto"}
+ if(fresh){bts.style.visibility="hidden";printAnim()}else{document.querySelector(".printer").hidden=true;document.getElementById("replay").hidden=true;clip.style.height="auto";bts.style.visibility="visible"}
 }
 function printSound(){
  try{
@@ -154,8 +155,9 @@ function printAnim(){
  printSound();
  const h=paper.offsetHeight;
  clip.style.height="0px";
- clip.animate([{height:"0px"},{height:h+"px"}],{duration:3800,easing:"cubic-bezier(.45,.05,.35,1)",fill:"forwards"});
+ const a=clip.animate([{height:"0px"},{height:h+"px"}],{duration:3800,easing:"cubic-bezier(.45,.05,.35,1)",fill:"forwards"});
+ const showB=()=>{bts.style.visibility="visible"};
+ a.onfinish=showB;setTimeout(showB,4400);
 }
-document.getElementById("replay").onclick=printAnim;
 </script>
 </body></html>
