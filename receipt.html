@@ -74,7 +74,7 @@ const get=async u=>{try{const r=await fetch(u);return[r,await r.json().catch(()=
 const emptyCard=(t,s)=>`<div class="rck" style="border-radius:18px;padding-bottom:22px"><div class="center"><h2>${t}</h2><p>${s}</p></div><div class="bts"><a class="bt-p" href="/#orders">My Orders</a><a class="bt-g" href="/">Continue shopping</a></div></div>`;
 function render(o){
  const st=String(o.status||"");
- const isTest=/^DEMO/i.test(o.payment||"")||/TEST/i.test(o.pay_status||"");
+ const isTest=o.live_payment===false||/^DEMO/i.test(o.payment||"")||/TEST/i.test(o.pay_status||"");
  const paidOnline=o.pay_status==="PAID"||o.payment==="Prepaid";
  const cancelled=/cancel|declin|fail|refund/i.test(st);
  let ck,ttl,sub;
