@@ -131,11 +131,32 @@ function render(o){
  <div class="dash"></div><div class="barcode"></div><div class="bcid">${esc(o.id)}</div>
  <div class="ty">${cancelled?"ORDER "+esc(st).toUpperCase():"THANK YOU!"}</div><div class="ty2">novra.pages.dev</div>`;
  const inv=st==="Delivered"?`<a class="bt-s" href="/api/cust/invoice?id=${encodeURIComponent(o.id)}" target="_blank" rel="noopener">Download invoice</a>`:"";
- bts.innerHTML=`${inv}<a class="bt-p" href="/#orders">My Orders</a><button class="bt-s" type="button" onclick="window.print()">Print receipt</button><a class="bt-g" href="/">Continue shopping</a>`;
+ bts.innerHTML=`${inv}<a class="bt-p" href="/#orders">My Orders</a><button class="bt-s" type="button" onclick="window.print()">Print receipt</button><a class="bt-s" href="/">Continue shopping</a>`;
  w.hidden=true;stage.hidden=false;
  if(fresh){printAnim()}else{document.querySelector(".printer").hidden=true;document.getElementById("replay").hidden=true;clip.style.height="auto"}
 }
+function printSound(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=new AC();
+  const dur=3.6,t=ctx.currentTime;
+  const len=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,len,ctx.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+  const src=ctx.createBufferSource();src.buffer=buf;
+  const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=2100;bp.Q.value=.9;
+  const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.15);g.gain.setValueAtTime(.16,t+dur-.5);g.gain.linearRampToValueAtTime(0,t+dur);
+  const lfo=ctx.createOscillator();lfo.frequency.value=28;const lg=ctx.createGain();lg.gain.value=.06;
+  lfo.connect(lg);lg.connect(g.gain);
+  const hum=ctx.createOscillator();hum.type="sawtooth";hum.frequency.value=110;const hg=ctx.createGain();hg.gain.value=.015;
+  hum.connect(hg);hg.connect(ctx.destination);
+  src.connect(bp);bp.connect(g);g.connect(ctx.destination);
+  src.start(t);lfo.start(t);hum.start(t);src.stop(t+dur);lfo.stop(t+dur);hum.stop(t+dur);
+  ctx.resume().catch(()=>{});
+  setTimeout(()=>{try{ctx.close()}catch(e){}},(dur+0.5)*1000);
+ }catch(e){}
+}
 function printAnim(){
+ printSound();
  const h=paper.offsetHeight;
  clip.style.height="0px";
  clip.animate([{height:"0px"},{height:h+"px"}],{duration:3800,easing:"cubic-bezier(.45,.05,.35,1)",fill:"forwards"});
