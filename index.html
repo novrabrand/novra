@@ -695,7 +695,7 @@ function buildRail(){
 }
 function buildHomeRail(){
  const wrap=document.getElementById('nvRailWrapHome');if(!wrap)return;
- const all=[...document.querySelectorAll('#fp .pc')].map(pc=>{
+ const all=[...document.querySelectorAll('#prod .pc')].map(pc=>{
    const svg=pc.querySelector('.im svg');
    const nm=pc.querySelector('.row span');
    const pr=pc.querySelector('.pr');
@@ -723,7 +723,7 @@ function buildHomeRail(){
  });
  rs.addEventListener('mouseleave',()=>{rs.querySelectorAll('.g').forEach(x=>x.classList.remove('f'));cap.classList.remove('on')});
 }
-const ivh=setInterval(()=>{if(document.querySelectorAll('#fp .pc').length>=2){buildHomeRail();clearInterval(ivh)}},300);
+const ivh=setInterval(()=>{if(document.querySelectorAll('#prod .pc').length>=2){buildHomeRail();clearInterval(ivh)}},300);
 let __nvRz;window.addEventListener('resize',()=>{clearTimeout(__nvRz);__nvRz=setTimeout(buildHomeRail,250)});
 const iv=setInterval(()=>{if(window.nvCat&&!window.__railWired){window.__railWired=1;const _c=window.nvCat;
  window.nvCat=function(t){_c(t);setTimeout(buildRail,60)};clearInterval(iv)}},300);
