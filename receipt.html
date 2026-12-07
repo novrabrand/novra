@@ -82,7 +82,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b106';
+const BUILD='b107';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -90,6 +90,7 @@ const money=n=>"\u20b9 "+Number(n||0).toLocaleString("en-IN",{minimumFractionDig
 const get=async u=>{try{const r=await fetch(u);return[r,await r.json().catch(()=>({}))]}catch(e){return[{ok:false,status:0},{}]}};
 (async()=>{
  let r,d;
+ if(new URLSearchParams(location.search).get("demo")==="1"){render({id:"DEMO9X4K2Q7A",date:"8 Dec 2026, 12:20 AM",status:"Pending Confirmation",lines:[{product:"Oversized Graphic Tee",size:"L",qty:1,price:105,image:"/images/home/c-tee.jpg"}],image:"/images/home/c-tee.jpg",shipping:0,total:105,payment:"Cash on Delivery"});return}
  [r,d]=await get("/api/cust/me");
  if(!d.user){location.href="/login?next="+encodeURIComponent(location.pathname+location.search);return}
  if(!oid){w.innerHTML="<h2>No order selected</h2><p>Open a receipt from <a href=\"/#orders\">My Orders</a>.</p>";return}
@@ -140,7 +141,7 @@ function render(o){
  const icTruck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h13v8H1z"/><path d="M14 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>';
  const icRe='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>';
  const icPr='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
- const trkBtn=cancelled?"":(o.tracking_url&&/^https:\/\//.test(o.tracking_url)?`<a class="bt-w" href="${esc(o.tracking_url)}" target="_blank" rel="noopener">${icTruck}Track order</a>`:`<a class="bt-w" href="/#orders">${icTruck}Track order</a>`);
+ const trkBtn=cancelled?"":(o.tracking_url&&/^https:\/\//.test(o.tracking_url)?`<a class="bt-w" href="${esc(o.tracking_url)}" target="_blank" rel="noopener">${icTruck}Track order</a>`:`<a class="bt-w" href="/#order=${encodeURIComponent(o.id)}">${icTruck}Track order</a>`);
  const inv=st==="Delivered"?`<a class="bt-w" href="/api/cust/invoice?id=${encodeURIComponent(o.id)}" target="_blank" rel="noopener">Download invoice</a>`:"";
  bts.innerHTML=`${trkBtn?`<div class="brow">${trkBtn}</div>`:""}<div class="brow"><a class="bt-y" href="/">${icBag}Continue shopping</a><button class="bt-r" type="button" id="replay">${icRe}Replay</button></div><div class="brow"><button class="bt-p" type="button" onclick="window.print()">${icPr}Print receipt</button></div>${inv?`<div class="brow">${inv}</div>`:""}`;
  document.getElementById("replay").onclick=()=>{stage.classList.remove("done");stage.classList.remove("anim");void stage.offsetWidth;stage.classList.add("anim");printAnim()};
