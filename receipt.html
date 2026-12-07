@@ -94,7 +94,7 @@ function render(o){
  else if(o.payment)payLine=esc(o.payment);
  let payRows="";
  if(payLine)payRows+=`<tr class="payrow"><td>Payment method</td><td class="r">${payLine}</td></tr>`;
- if(o.payment==="COD"&&Number(o.advance)>0)payRows+=`<tr><td>Advance paid</td><td class="r">${money(o.advance)}</td></tr><tr><td>Due on delivery</td><td class="r">${money(o.cod_due)}</td></tr>`;
+ if(Number(o.advance)>0)payRows+=`<tr><td>Advance paid</td><td class="r">${money(o.advance)}</td></tr><tr><td>Due on delivery</td><td class="r">${money(o.cod_due)}</td></tr>`;
  if(o.pay_status&&o.payment==="Prepaid"&&o.pay_status!=="PAID")payRows+=`<tr><td>Payment status</td><td class="r">${esc(o.pay_status)}</td></tr>`;
  if(o.refund_status)payRows+=`<tr><td>Refund</td><td class="r">${esc(o.refund_status)}${o.refund_amount?" ("+money(o.refund_amount)+")":""}</td></tr>`;
  let trk="";
