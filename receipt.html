@@ -58,7 +58,6 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 .bt-r{background:rgba(20,30,50,.35);border:1.5px solid #3d8bff!important;color:#cfe3ff;box-shadow:0 0 22px rgba(61,139,255,.35)}
 .bt-p{background:linear-gradient(180deg,#4aa8ff,#1e6bff);color:#fff;box-shadow:0 0 26px rgba(46,130,255,.5)}
 .bt-g{background:none;color:#9a9b9e}
-#replay{margin-top:18px;color:#9a9b9e;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:10px 22px;border:1px solid #3c3d40;border-radius:30px;background:none;cursor:pointer}
 .center{text-align:center;padding:60px 20px;color:#9a9b9e;width:100%}
 .center h2{color:#fdfdfc;font-size:18px;margin-bottom:10px}
 .center a{color:#22d3ee}
@@ -83,7 +82,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b103';
+const BUILD='b104';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
