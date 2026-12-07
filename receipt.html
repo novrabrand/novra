@@ -82,7 +82,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b110';
+const BUILD='b111';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -130,7 +130,7 @@ function render(o){
  if(o.pay_status&&o.payment==="Prepaid"&&o.pay_status!=="PAID")pays.push(`<div class="rrow"><span>Payment status</span><span class="rs">${esc(o.pay_status)}</span></div>`);
  if(o.refund_status){const rmap={PENDING:"In progress",SUCCESS:"Completed",FAILED:"Failed",CANCELLED:"Cancelled"};const rtxt=rmap[String(o.refund_status).toUpperCase()]||String(o.refund_status);pays.push(`<div class="rrow"><span>Refund</span><span class="rs">${esc(rtxt)}${o.refund_amount?" ("+money(o.refund_amount)+")":""}</span></div>`)}
  const testb=isTest?`<div class="testb">TEST payment - no real money was charged. Online payments are in test mode right now.</div>`:"";
- paper.innerHTML=`<div class="rh"><div class="lg">Nøvra</div><div class="oc"${cancelled?' style="color:#b91c1c':""}>${oc}</div><div class="meta">${esc(o.id)} · ${esc(o.date||"")}</div></div>
+ paper.innerHTML=`<div class="rh"><div class="lg">Nøvra</div><div class="oc"${cancelled?' style="color:#b91c1c"':""}>${oc}</div><div class="meta">${esc(o.id)} · ${esc(o.date||"")}</div></div>
  <div class="dash"></div>${items}
  ${Number(o.shipping)>0?`<div class="rrow mut"><span>Delivery</span><span class="rs">${money(o.shipping)}</span></div>`:`<div class="rrow mut"><span>Delivery</span><span class="rs">FREE</span></div>`}
  <div class="dash"></div><div class="rrow tot"><span>TOTAL</span><span class="rs">${money(o.total)}</span></div>
