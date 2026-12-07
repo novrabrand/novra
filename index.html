@@ -246,7 +246,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <header><div class="l"><svg id="hm" role="button" aria-label="Menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg id="hs" role="button" aria-label="Search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
 <img src="logo-clear.png" alt="Nøvra"><div class="r"><svg id="ha" role="button" aria-label="Account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span class="bgw"><svg id="hb" role="button" aria-label="Bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="bgc"></i></span></div></header>
 <div class="hero"><div class="slides" id="slides"></div><button class="ha l" id="hp" aria-label="Previous">&#8249;</button><button class="ha r" id="hn" aria-label="Next">&#8250;</button><div class="hmeta"><span id="hcount">01 / 01</span><div class="dots" id="dots"></div></div></div>
-<div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"></div></section>
+<div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"></div><div id="nvRailWrapHome"></div></section>
 <section class="hsec"><div class="sh"><h3 id="ft"></h3><button id="fback" hidden style="border:1.5px solid #111;background:#fff;color:#111;border-radius:20px;padding:6px 14px;font:600 13px Arial,sans-serif;cursor:pointer;margin-left:auto;margin-right:12px">&lsaquo; Back</button><a id="va" href="#prod">View All &rarr;</a></div>
 <div id="bchips" style="display:none;gap:8px;overflow-x:auto;padding:2px 14px 12px;white-space:nowrap"></div>
 <div class="tabs"><button class="on" data-g="m">MEN</button></div>
@@ -607,6 +607,9 @@ window.dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();wi
 /* ===== DEMO PREVIEW: rail + receipt (branch only) ===== */
 #nvRailWrap{display:none;margin:6px 0 18px}
 #nvRailWrap.on{display:block}
+#nvRailWrapHome{display:none;margin:14px 0 4px}
+#nvRailWrapHome.on{display:block}
+@media(max-width:560px){.nvrs{height:360px}.nvrs .wm{font-size:56px;top:16px}.nvrs .bar{top:84px}.nvrs .g{top:74px;width:118px;margin-left:-59px}.nvrs .cap{top:300px}}
 .nvrs{position:relative;height:430px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse 90% 65% at 50% 30%,#d3d4d6 0%,#c4c5c8 55%,#b2b3b6 100%);perspective:1200px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
 .nvrs .wm{position:absolute;left:50%;top:22px;transform:translateX(-50%);font:700 80px/1 Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.5px rgba(20,20,20,.13);white-space:nowrap;pointer-events:none}
 .nvrs .bar{position:absolute;left:8%;right:8%;top:96px;height:11px;border-radius:6px;background:linear-gradient(#fafafa 0%,#b9bcc1 28%,#5d6066 55%,#a9adb3 78%,#e6e7e9 100%);box-shadow:0 8px 14px rgba(0,0,0,.3)}
@@ -690,6 +693,33 @@ function buildRail(){
  });
  rs.addEventListener('mouseleave',()=>{rs.querySelectorAll('.g').forEach(x=>x.classList.remove('f'));cap.classList.remove('on')});
 }
+function buildHomeRail(){
+ const wrap=document.getElementById('nvRailWrapHome');if(!wrap)return;
+ if(typeof D==='undefined'||!D.m||!D.m.length)return;
+ const W=wrap.offsetWidth||900;
+ const maxN=Math.max(2,Math.min(6,Math.floor((W-90)/110)+1));
+ const cards=D.m.map((p,i)=>({p:p,i:i})).slice(0,maxN).map(x=>({name:x.p.name,price:'\u20B9'+Number(x.p.price||0).toLocaleString('en-IN'),svg:typeof art==='function'?art(x.p.art||'tee',(x.p.colors&&x.p.colors[0])||'#111',1):'',g:'m',i:x.i})).filter(x=>x.svg);
+ if(cards.length<2){wrap.classList.remove('on');wrap.innerHTML='';return}
+ wrap.classList.add('on');
+ const n=cards.length;
+ const sp=n==1?0:Math.min(118,(W-90)/(n-1));
+ const lp=i=>W/2-((n-1)*sp)/2+sp*i;
+ let h='<div class="nvrs"><div class="wm">N\u00D8VRA</div><div class="bar"></div><div class="nleg" style="left:calc(8% - 13px)"></div><div class="nleg" style="right:calc(8% - 13px)"></div>';
+ cards.forEach((c,i)=>{const cut=CUTS[c.name.toLowerCase()];
+  h+='<div class="g" data-i="'+i+'" style="left:'+lp(i)+'px">'+(cut?'<img src="'+cut+'" alt="'+esc(c.name)+'">':c.svg)+'</div>'});
+ h+='<div class="cap"><b></b><span></span></div><div class="hint">Tap a garment</div></div>';
+ wrap.innerHTML=h;
+ const rs=wrap.querySelector('.nvrs'),cap=wrap.querySelector('.cap');
+ rs.querySelectorAll('.g').forEach(g=>{
+  const c=cards[+g.dataset.i];
+  g.addEventListener('mouseenter',()=>{rs.querySelectorAll('.g').forEach(x=>x.classList.remove('f'));g.classList.add('f');
+   cap.style.left=g.style.left;cap.querySelector('b').textContent=c.name;cap.querySelector('span').textContent=c.price;cap.classList.add('on')});
+  g.addEventListener('click',()=>{if(typeof openP==='function')openP(c.g,c.i)});
+ });
+ rs.addEventListener('mouseleave',()=>{rs.querySelectorAll('.g').forEach(x=>x.classList.remove('f'));cap.classList.remove('on')});
+}
+const ivh=setInterval(()=>{if(typeof D!=='undefined'&&D.m&&D.m.length){buildHomeRail();clearInterval(ivh)}},300);
+let __nvRz;window.addEventListener('resize',()=>{clearTimeout(__nvRz);__nvRz=setTimeout(buildHomeRail,250)});
 const iv=setInterval(()=>{if(window.nvCat&&!window.__railWired){window.__railWired=1;const _c=window.nvCat;
  window.nvCat=function(t){_c(t);setTimeout(buildRail,60)};clearInterval(iv)}},300);
 /* ---- receipt after order ---- */
