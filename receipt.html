@@ -136,7 +136,6 @@ function render(o){
  if(fresh){printAnim()}else{document.querySelector(".printer").hidden=true;document.getElementById("replay").hidden=true;clip.style.height="auto"}
 }
 function printAnim(){
- if(matchMedia("(prefers-reduced-motion: reduce)").matches){clip.style.height="auto";return}
  const h=paper.offsetHeight;
  clip.style.height="0px";
  clip.animate([{height:"0px"},{height:h+"px"}],{duration:3800,easing:"cubic-bezier(.45,.05,.35,1)",fill:"forwards"});
