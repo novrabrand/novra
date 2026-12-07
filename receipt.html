@@ -71,6 +71,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
+const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"\u20b9 "+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const get=async u=>{try{const r=await fetch(u);return[r,await r.json().catch(()=>({}))]}catch(e){return[{ok:false,status:0},{}]}};
@@ -132,7 +133,7 @@ function render(o){
  const inv=st==="Delivered"?`<a class="bt-s" href="/api/cust/invoice?id=${encodeURIComponent(o.id)}" target="_blank" rel="noopener">Download invoice</a>`:"";
  bts.innerHTML=`${inv}<a class="bt-p" href="/#orders">My Orders</a><button class="bt-s" type="button" onclick="window.print()">Print receipt</button><a class="bt-g" href="/">Continue shopping</a>`;
  w.hidden=true;stage.hidden=false;
- printAnim();
+ if(fresh){printAnim()}else{document.querySelector(".printer").hidden=true;document.getElementById("replay").hidden=true;clip.style.height="auto"}
 }
 function printAnim(){
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){clip.style.height="auto";return}
