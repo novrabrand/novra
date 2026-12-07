@@ -82,7 +82,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b109';
+const BUILD='b110';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -108,7 +108,7 @@ function render(o){
  rows.push(`<div class="rrow"><span>Order ID</span><span class="rs">${esc(o.id)}</span></div>`);
  rows.push(`<div class="rrow"><span>Date</span><span class="rs">${esc(o.date||"")}</span></div>`);
  const stLabel=st==="Pending Confirmation"?"Order placed":st;
- rows.push(`<div class="rrow"><span>Status</span><span class="rs"><span class="chip">${esc(stLabel||"-")}${cancelled?" ❌":""}</span></span></div>`);
+ rows.push(`<div class="rrow"><span>Status</span><span class="rs"><span class="chip"${cancelled?' style="background:#fee2e2;color:#991b1b;border-color:#fecaca"':""}>${esc(stLabel||"-")}${cancelled?" ❌":""}</span></span></div>`);
  let items="";
  (o.lines||[]).forEach((l,i)=>{
   const sz=l.size?` (${esc(l.size)})`:"";
@@ -125,12 +125,12 @@ function render(o){
  else if(o.payment==="Prepaid")payLine="Paid online"+(o.pay_status&&o.pay_status!=="PAID"?` (${esc(o.pay_status)})`:"");
  else if(o.payment)payLine=esc(o.payment);
  if(payLine)pays.push(`<div class="rrow"><span>Payment method</span><span class="rs">${payLine}</span></div>`);
- if(Number(o.advance)>0){pays.push(`<div class="rrow"><span>Advance paid</span><span class="rs">${money(o.advance)}</span></div>`);pays.push(`<div class="rrow"><span>Due on delivery</span><span class="rs">${money(o.cod_due)}</span></div>`)}
- if(o.payment==="Cash on Delivery"&&!(Number(o.advance)>0))pays.push(`<div class="rrow"><span>Due on delivery</span><span class="rs">${money(o.total)}</span></div>`);
+ if(Number(o.advance)>0){pays.push(`<div class="rrow"><span>Advance paid</span><span class="rs">${money(o.advance)}</span></div>`);if(!cancelled)pays.push(`<div class="rrow"><span>Due on delivery</span><span class="rs">${money(o.cod_due)}</span></div>`)}
+ if(!cancelled&&o.payment==="Cash on Delivery"&&!(Number(o.advance)>0))pays.push(`<div class="rrow"><span>Due on delivery</span><span class="rs">${money(o.total)}</span></div>`);
  if(o.pay_status&&o.payment==="Prepaid"&&o.pay_status!=="PAID")pays.push(`<div class="rrow"><span>Payment status</span><span class="rs">${esc(o.pay_status)}</span></div>`);
  if(o.refund_status){const rmap={PENDING:"In progress",SUCCESS:"Completed",FAILED:"Failed",CANCELLED:"Cancelled"};const rtxt=rmap[String(o.refund_status).toUpperCase()]||String(o.refund_status);pays.push(`<div class="rrow"><span>Refund</span><span class="rs">${esc(rtxt)}${o.refund_amount?" ("+money(o.refund_amount)+")":""}</span></div>`)}
  const testb=isTest?`<div class="testb">TEST payment - no real money was charged. Online payments are in test mode right now.</div>`:"";
- paper.innerHTML=`<div class="rh"><div class="lg">Nøvra</div><div class="oc">${oc}</div><div class="meta">${esc(o.id)} · ${esc(o.date||"")}</div></div>
+ paper.innerHTML=`<div class="rh"><div class="lg">Nøvra</div><div class="oc"${cancelled?' style="color:#b91c1c':""}>${oc}</div><div class="meta">${esc(o.id)} · ${esc(o.date||"")}</div></div>
  <div class="dash"></div>${items}
  ${Number(o.shipping)>0?`<div class="rrow mut"><span>Delivery</span><span class="rs">${money(o.shipping)}</span></div>`:`<div class="rrow mut"><span>Delivery</span><span class="rs">FREE</span></div>`}
  <div class="dash"></div><div class="rrow tot"><span>TOTAL</span><span class="rs">${money(o.total)}</span></div>
