@@ -82,7 +82,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b108';
+const BUILD='b109';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -103,12 +103,12 @@ function render(o){
  const st=String(o.status||"");
  const isTest=o.live_payment===false||/^DEMO/i.test(o.payment||"")||/TEST/i.test(o.pay_status||"");
  const cancelled=/cancel|declin|fail/i.test(st);
- const oc=cancelled?esc(st).toUpperCase():(st==="Delivered"?"ORDER DELIVERED":"ORDER CONFIRMED");
+ const oc=cancelled?esc(st).toUpperCase()+" ❌":(st==="Delivered"?"ORDER DELIVERED":"ORDER CONFIRMED");
  const rows=[];
  rows.push(`<div class="rrow"><span>Order ID</span><span class="rs">${esc(o.id)}</span></div>`);
  rows.push(`<div class="rrow"><span>Date</span><span class="rs">${esc(o.date||"")}</span></div>`);
  const stLabel=st==="Pending Confirmation"?"Order placed":st;
- rows.push(`<div class="rrow"><span>Status</span><span class="rs"><span class="chip">${esc(stLabel||"-")}</span></span></div>`);
+ rows.push(`<div class="rrow"><span>Status</span><span class="rs"><span class="chip">${esc(stLabel||"-")}${cancelled?" ❌":""}</span></span></div>`);
  let items="";
  (o.lines||[]).forEach((l,i)=>{
   const sz=l.size?` (${esc(l.size)})`:"";
@@ -136,7 +136,7 @@ function render(o){
  <div class="dash"></div><div class="rrow tot"><span>TOTAL</span><span class="rs">${money(o.total)}</span></div>
  <div class="dash"></div>${rows.join("")}${pays.join("")}${testb}
   <div class="dash"></div><div class="barcode"></div><div class="bcid">${esc(o.id)}</div>
- <div class="ty">${cancelled?"ORDER "+esc(st).toUpperCase():"THANK YOU!"}</div><div class="ty2">novra.pages.dev</div>`;
+ <div class="ty">${cancelled?"ORDER "+esc(st).toUpperCase()+" ❌":"THANK YOU!"}</div><div class="ty2">novra.pages.dev</div>`;
   const icBag='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>';
  const icTruck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h13v8H1z"/><path d="M14 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>';
  const icRe='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>';
