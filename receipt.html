@@ -80,7 +80,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b101';
+const BUILD='b102';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -135,7 +135,7 @@ function render(o){
  <div class="ty">${cancelled?"ORDER "+esc(st).toUpperCase():"THANK YOU!"}</div><div class="ty2">novra.pages.dev</div>`;
   const trkBtn=cancelled?"":(o.tracking_url&&/^https:\/\//.test(o.tracking_url)?`<a class="bt-s" href="${esc(o.tracking_url)}" target="_blank" rel="noopener">Track order</a>`:`<a class="bt-s" href="/#orders">Track order</a>`);
  const inv=st==="Delivered"?`<a class="bt-s" href="/api/cust/invoice?id=${encodeURIComponent(o.id)}" target="_blank" rel="noopener">Download invoice</a>`:"";
- bts.innerHTML=`<div class="brow"><a class="bt-y" href="/">Continue shopping</a>${trkBtn}<button class="bt-s" type="button" id="replay">Replay</button><button class="bt-s" type="button" onclick="window.print()">Print</button></div>${inv}`;
+ bts.innerHTML=`<div class="brow"><a class="bt-y" href="/">Continue</a>${trkBtn}<button class="bt-s" type="button" id="replay">Replay</button><button class="bt-s" type="button" onclick="window.print()">Print</button></div>${inv}`;
  document.getElementById("replay").onclick=()=>{stage.classList.remove("done");stage.classList.remove("anim");void stage.offsetWidth;stage.classList.add("anim");printAnim()};
  w.hidden=true;stage.hidden=false;
  if(fresh){stage.classList.remove("done");stage.classList.add("anim");printAnim()}else{document.querySelector(".printer").hidden=true;document.getElementById("replay").hidden=true;clip.style.height="auto";stage.classList.remove("anim");stage.classList.add("done")}
