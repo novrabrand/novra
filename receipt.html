@@ -64,7 +64,7 @@ const get=async u=>{try{const r=await fetch(u);return[r,await r.json().catch(()=
 (async()=>{
  let r,d;
  [r,d]=await get("/api/cust/me");
- if(!d.user){location.href="/login.html?next="+encodeURIComponent(location.pathname+location.search);return}
+ if(!d.user){location.href="/login?next="+encodeURIComponent(location.pathname+location.search);return}
  if(!oid){return w.innerHTML=emptyCard("No order selected","Open a receipt from your order list.")}
  [r,d]=await get("/api/cust/orders");
  const o=(d.orders||[]).find(x=>String(x.id).toUpperCase()===oid);
