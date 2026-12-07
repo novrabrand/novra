@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order receipt - NØVRA</title>
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+:root{--ink:#141414;--mut:#666;--line:#e8e6e1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:#efeee9;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:440px;margin:0 auto;padding:34px 14px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.top a{color:var(--mut);text-decoration:none;font-size:13px}
+.rck{background:#fff;border-radius:18px 18px 0 0;box-shadow:0 10px 30px rgba(0,0,0,.06);padding:26px 22px 6px}
+.rr{border-top:1px dashed #d9d7d1;position:relative}
+.rr:before,.rr:after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:#efeee9;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+.rr:before{left:-33px}.rr:after{right:-33px}
+.rb{background:#fff;border-radius:0 0 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.06);padding:10px 22px 26px}
+.brand{text-align:center;margin-bottom:18px}
+.brand .lg{font-size:22px;font-weight:800;letter-spacing:.24em}
+.brand .st{font-size:10px;letter-spacing:.3em;color:var(--mut);margin-top:3px}
+.ck{width:56px;height:56px;border-radius:50%;background:#0f5132;color:#d1fae5;display:grid;place-items:center;margin:0 auto 10px;font-size:26px}
+.ck.warn{background:#7a4a00;color:#ffedd5}
+.ck.bad{background:#7a1f1f;color:#fee2e2}
+.ttl{text-align:center;font-size:19px;font-weight:700;margin-bottom:4px}
+.tsub{text-align:center;color:var(--mut);font-size:12.5px;margin-bottom:16px}
+.tb{width:100%;font-size:13.5px}
+.tb td{padding:7px 0;vertical-align:top}
+.tb .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb .mut{color:var(--mut)}
+.tb .li{font-size:12px;color:var(--mut);padding-top:0}
+.tb .tot td{font-weight:700;font-size:15px;border-top:1px solid var(--line);padding-top:11px}
+.payrow td{border-top:1px solid var(--line);padding-top:11px}
+.stchip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:99px;background:#f3efe6;border:1px solid var(--line)}
+.testb{margin:12px 0 0;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px;padding:8px 12px;border-radius:10px;text-align:center}
+.addr{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.addr h3,.trk h3{font-size:10px;letter-spacing:.26em;color:var(--mut);margin-bottom:6px}
+.addr p{font-size:13px;line-height:1.55}
+.trk{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+.trk a{color:#0a58ca}
+.bts{margin-top:22px;display:grid;gap:9px}
+.bts a,.bts button{display:block;text-align:center;padding:13px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none;border:0;cursor:pointer}
+.bt-p{background:var(--ink);color:#fff}
+.bt-s{background:#fff;border:1px solid var(--line)!important;color:var(--ink)}
+.bt-g{background:none;color:var(--mut)}
+.foot{text-align:center;color:var(--mut);font-size:11px;margin-top:20px}
+.center{text-align:center;padding:60px 20px;color:var(--mut)}
+.center h2{color:var(--ink);font-size:18px;margin-bottom:10px}
+.center a{color:#0a58ca}
+@media print{
+ body{background:#fff}
+ .wrap{padding:0;max-width:none}
+ .top,.bts,.foot{display:none}
+ .rck,.rb{box-shadow:none;border:1px solid #eee}
+}
+</style></head>
+<body>
+<div class="top wrap" style="padding-bottom:0"><a href="/">&larr; Store</a><a href="/#orders">My Orders</a></div>
+<div class="wrap" id="w"><p class="center">Loading your receipt&hellip;</p></div>
+<script>
+const w=document.getElementById("w");
+const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"\u20b9 "+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const get=async u=>{try{const r=await fetch(u);return[r,await r.json().catch(()=>({}))]}catch(e){return[{ok:false,status:0},{}]}};
+(async()=>{
+ let r,d;
+ [r,d]=await get("/api/cust/me");
+ if(!d.user){location.href="/login.html?next="+encodeURIComponent(location.pathname+location.search);return}
+ if(!oid){return w.innerHTML=emptyCard("No order selected","Open a receipt from your order list.")}
+ [r,d]=await get("/api/cust/orders");
+ const o=(d.orders||[]).find(x=>String(x.id).toUpperCase()===oid);
+ if(!o){return w.innerHTML=emptyCard("Order not found","We could not find this order in your account. It may belong to a different login.")}
+ render(o);
+})();
+const emptyCard=(t,s)=>`<div class="rck" style="border-radius:18px;padding-bottom:22px"><div class="center"><h2>${t}</h2><p>${s}</p></div><div class="bts"><a class="bt-p" href="/#orders">My Orders</a><a class="bt-g" href="/">Continue shopping</a></div></div>`;
+function render(o){
+ const st=String(o.status||"");
+ const isTest=/^DEMO/i.test(o.payment||"")||/TEST/i.test(o.pay_status||"");
+ const paidOnline=o.pay_status==="PAID"||o.payment==="Prepaid";
+ const cancelled=/cancel|declin|fail|refund/i.test(st);
+ let ck,ttl,sub;
+ if(cancelled){ck=`<div class="ck bad">&#10005;</div>`;ttl=st}
+ else if(st==="Delivered"){ck=`<div class="ck">&#10003;</div>`;ttl="Order Delivered";sub="Thank you for shopping with N\u00f8vra"}
+ else if(st){ck=`<div class="ck">&#10003;</div>`;ttl="Order Confirmed";sub=esc(st)}
+ else{ck=`<div class="ck warn">!</div>`;ttl="Order Receipt"}
+ const lines=(o.lines&&o.lines.length?o.lines:[]).map(l=>{
+  const sz=l.size?` (${esc(l.size)})`:"";
+  return `<tr><td>${esc(l.product)}${sz} \u00d7 ${Number(l.qty||1)}</td><td class="r">${money(Number(l.price||0)*Number(l.qty||1))}</td></tr>`
+ }).join("");
+ const itemsFallback=!lines&&o.items?String(o.items).split("\n").filter(Boolean).map(t=>`<tr><td>${esc(t)}</td><td class="r"></td></tr>`).join(""):"";
+ let payLine="";
+ if(/^DEMO/i.test(o.payment||""))payLine="Demo payment (TEST - no real money)";
+ else if(o.payment==="COD")payLine="Cash on Delivery";
+ else if(o.payment==="Prepaid")payLine="Paid online"+(o.pay_status&&o.pay_status!=="PAID"?` (${esc(o.pay_status)})`:"");
+ else if(o.payment)payLine=esc(o.payment);
+ let payRows="";
+ if(payLine)payRows+=`<tr class="payrow"><td>Payment method</td><td class="r">${payLine}</td></tr>`;
+ if(o.payment==="COD"&&Number(o.advance)>0)payRows+=`<tr><td>Advance paid</td><td class="r">${money(o.advance)}</td></tr><tr><td>Due on delivery</td><td class="r">${money(o.cod_due)}</td></tr>`;
+ if(o.pay_status&&o.payment==="Prepaid"&&o.pay_status!=="PAID")payRows+=`<tr><td>Payment status</td><td class="r">${esc(o.pay_status)}</td></tr>`;
+ if(o.refund_status)payRows+=`<tr><td>Refund</td><td class="r">${esc(o.refund_status)}${o.refund_amount?" ("+money(o.refund_amount)+")":""}</td></tr>`;
+ let trk="";
+ if(o.tracking){const link=o.tracking_url&&/^https:\/\//.test(o.tracking_url)?` &middot; <a href="${esc(o.tracking_url)}" target="_blank" rel="noopener">Track</a>`:"";
+  trk=`<div class="trk"><h3>SHIPPING</h3>${esc(o.courier||"")}${o.courier?" &middot; ":""}${esc(o.tracking)}${link}</div>`}
+ const addr=o.address?`<div class="addr"><h3>DELIVER TO</h3><p>${esc(o.address).replace(/\n/g,"<br>")}</p></div>`:"";
+ const inv=st==="Delivered"?`<a class="bt-s" href="/api/cust/invoice?id=${encodeURIComponent(o.id)}" target="_blank" rel="noopener">Download invoice</a>`:"";
+ const testb=isTest?`<div class="testb">TEST payment - no real money was charged. Online payments are in test mode right now.</div>`:"";
+ w.innerHTML=`<div class="rck"><div class="brand"><div class="lg">N\u00d8VRA</div><div class="st">ORDER RECEIPT</div></div>
+  ${ck}<div class="ttl">${esc(ttl)}</div><div class="tsub">${sub||""}</div>
+  <table class="tb"><tr><td>Order ID</td><td class="r">${esc(o.id)}</td></tr>
+  <tr><td>Date</td><td class="r">${esc(o.date||"")}</td></tr>
+  <tr><td>Status</td><td class="r"><span class="stchip">${esc(st||"-")}</span></td></tr>
+  ${lines||itemsFallback}
+  ${Number(o.shipping)>0?`<tr><td class="mut">Delivery fee</td><td class="r mut">${money(o.shipping)}</td></tr>`:""}
+  <tr class="tot"><td>Total</td><td class="r">${money(o.total)}</td></tr>
+  ${payRows}</table>${testb}</div>
+ <div class="rr"></div>
+ <div class="rb">${addr}${trk}
+  <div class="bts">${inv}<a class="bt-p" href="/#orders">My Orders</a><button class="bt-s" type="button" onclick="window.print()">Print receipt</button><a class="bt-g" href="/">Continue shopping</a></div>
+  <div class="foot">This receipt shows the order data saved in your N\u00f8vra account.</div></div>`;
+}
+</script>
+</body></html>
