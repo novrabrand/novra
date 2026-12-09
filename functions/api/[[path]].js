@@ -162,13 +162,13 @@ const ordFinish = async (db, o, before, ref, who, note) => {
   if (o.cid) await cnotify(db, o.cid, o.status === 'Declined' ? 'Order ' + o.id + ' was declined: ' + (o.decline_reason || '') : 'Order ' + o.id + ' is now ' + o.status);
 };
 // Automatic refund of money paid online (full online payment or the 30% advance). Claimed once with compare-and-swap, so it can never be sent twice.
-const autoRefund = async (env, kv, id, force) => {
+const autoRefund = async (env, kv, id, force, manual) => {
   try {
-    const claim = await ordTx(env, kv, id, o => { if (!['Cancelled', 'Declined'].includes(o.status)) return 'Order is not cancelled or declined.'; if (!o.pay_ref || !(o.advance_paid || o.total)) return 'No online payment to refund.'; if (o.refund_claim && !(force && o.refund_status === 'FAILED')) return 'Refund already started.'; o.refund_claim = nowSec(); o.refund_status = 'Starting'; o.refund_error = ''; o.refund_amount = o.advance_paid || o.total; return null; });
+    const claim = await ordTx(env, kv, id, o => { if (!manual && !['Cancelled', 'Declined'].includes(o.status)) return 'Order is not cancelled or declined.'; if (!o.pay_ref || !(o.advance_paid || o.total)) return 'No online payment to refund.'; if (o.refund_claim && !(force && o.refund_status === 'FAILED')) return 'Refund already started.'; o.refund_claim = nowSec(); o.refund_status = 'Starting'; o.refund_error = ''; o.refund_amount = o.advance_paid || o.total; return null; });
     if (claim.error) return { skipped: claim.error };
     const o = claim.order; const c = await cfCfg(env, kv); let st = 'FAILED', rid = 'RF_' + id, err = '', cfid = '';
     if (!c) err = 'Payment keys not available';
-    else try { const r = await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/refunds', { method: 'POST', headers: cfH(c), body: JSON.stringify({ refund_amount: o.refund_amount, refund_id: rid, refund_note: o.status === 'Declined' ? 'Order declined' : 'Order cancelled', refund_speed: 'STANDARD' }) }); const j = await r.json().catch(() => ({})); if (r.ok && (j.refund_status || j.cf_refund_id)) { st = j.refund_status || 'PENDING'; cfid = String(j.cf_refund_id || ''); } else if (j && /already|duplicate|exist/i.test(String(j.message || '') + String(j.code || ''))) { st = 'PENDING'; err = ''; } else err = String(j.message || j.code || ('HTTP ' + r.status)).slice(0, 160); } catch (e) { err = 'Could not reach Cashfree'; }
+    else try { const r = await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/refunds', { method: 'POST', headers: cfH(c), body: JSON.stringify({ refund_amount: o.refund_amount, refund_id: rid, refund_note: o.status === 'Declined' ? 'Order declined' : o.status === 'Cancelled' ? 'Order cancelled' : 'Refund by admin', refund_speed: 'STANDARD' }) }); const j = await r.json().catch(() => ({})); if (r.ok && (j.refund_status || j.cf_refund_id)) { st = j.refund_status || 'PENDING'; cfid = String(j.cf_refund_id || ''); } else if (j && /already|duplicate|exist/i.test(String(j.message || '') + String(j.code || ''))) { st = 'PENDING'; err = ''; } else err = String(j.message || j.code || ('HTTP ' + r.status)).slice(0, 160); } catch (e) { err = 'Could not reach Cashfree'; }
     await ordTx(env, kv, id, x => { x.refund_id = rid; x.cf_refund_id = cfid; x.refund_status = st; x.refund_error = err; x.refund_at = nowSec(); x.history = (x.history || []).concat({ ts: nowSec(), at: Date.now(), status: x.status, by: 'system', reason: st === 'FAILED' ? 'Refund FAILED: ' + err : 'Refund initiated: Rs ' + x.refund_amount }); return null; });
     return { status: st, error: err };
   } catch (e) { return { error: 'refund error' }; }
@@ -596,6 +596,7 @@ async function onRequestInner({ request, env, params }) {
         return J({ ok: true, status: stt, processed_at: j.processed_at || '', cf_refund_id: j.cf_refund_id || '' });
       }
       if (act === 'refund-retry') { const r = await autoRefund(env, kv, id, true); return J({ ok: !r.error && !r.skipped, ...r }, r.skipped || r.error ? 409 : 200); }
+      if (act === 'refund') { const r = await autoRefund(env, kv, id, true, true); return J({ ok: !r.error && !r.skipped, ...r }, r.skipped || r.error ? 409 : 200); }
       let res;
       if (act === 'accept') res = await ordTx(env, kv, id, o => { if (o.status !== 'Pending Confirmation') return 'This order is already ' + o.status + '. Nothing to accept.'; stamp(o, 'Confirmed'); return null; });
       else if (act === 'decline') {
