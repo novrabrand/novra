@@ -412,6 +412,7 @@ V.payments=pg=>{pg.append(...head('Payments','See which orders are Cash on Deliv
  const statsBox=$('div'),bar=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px'}),box=$('div',{className:'panel'});
  const chip2=(t,bg,fg)=>$('span',{textContent:t,style:'display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;color:'+fg+';background:'+bg});
  const modeChip=o=>isCod(o)?chip2('COD','#e5e6ea','#555'):chip2('Online paid','#dcf5e3','#13803a');
+ const stChip=o=>{const s=(o.status||'-')+(o.pay_status?' · '+o.pay_status:'');if(/declined|cancelled/i.test(s))return chip2(s,'#fde4e4','#b00020');if(/pending/i.test(s))return chip2(s,'#fef3c7','#92400e');return chip2(s,'#eef0f2','#555')};
  const rChip=o=>{const s=o.refund_status||'';if(!s)return null;const m={SUCCESS:['Refunded','#dcf5e3','#13803a'],PENDING:['Refund pending','#fef3c7','#92400e'],Starting:['Refund starting','#fef3c7','#92400e'],FAILED:['REFUND FAILED','#fde4e4','#b00020']};const c=m[s]||['Refund: '+s,'#eee','#555'];return chip2(c[0]+' '+fmt(o.refund_amount||0),c[1],c[2])};
  const refundBtn=o=>{const can=(o.pay_ref||o.cf_payment_id)&&(Number(o.advance_paid)||Number(o.total))&&!/SUCCESS|PENDING|Starting/i.test(o.refund_status||'');if(!can)return null;
   return $('button',{className:'btn s'+(o.refund_status=='FAILED'?' r':' g'),type:'button',style:'width:auto;padding:6px 10px;margin:0',textContent:(o.refund_status=='FAILED'?'Retry refund ':'Refund ')+fmt(o.advance_paid||o.total),on:{click:async e=>{if(!confirm('Refund '+fmt(o.advance_paid||o.total)+' to '+(o.customer||'this customer')+'? The money goes back to their payment method automatically.'))return;e.target.disabled=true;try{await api('POST','../api/order-action',JSON.stringify({id:o.id,action:'refund'}));toast('Refund started')}catch(x){toast(x.message,true)}await load('orders');draw()}}})};
@@ -419,14 +420,14 @@ V.payments=pg=>{pg.append(...head('Payments','See which orders are Cash on Deliv
   bar.innerHTML='';const cnts={All:items.length,'Online paid':paid.length,COD:cod.length,'Payment failed':up.length,Refunds:refs.length};
   ['All','Online paid','COD','Payment failed','Refunds'].forEach(t=>bar.append($('button',{type:'button',className:'btn s'+(filt==t?'':' g'),style:'margin:0;width:auto',textContent:t+' ('+cnts[t]+')',on:{click:()=>{filt=t;draw()}}})));
   box.innerHTML='';
-  if(filt=='Payment failed'){if(!up.length)box.append(empty('No failed payments','Failed payment attempts show here.'));else up.forEach(o=>box.append($('div',{style:'padding:10px 0;border-bottom:1px solid #eef0f2'},$('b',{textContent:o.id||'-'}),' ',chip2('Payment failed','#fde4e4','#b00020'),$('div',{className:'hint',textContent:(o.customer||'-')+' · '+fmt(o.total)+' · '+(o.status||'')}))));
+  if(filt=='Payment failed'){if(!up.length)box.append(empty('No failed payments','Failed payment attempts show here.'));else up.forEach(o=>box.append($('div',{style:'padding:10px 0;border-bottom:1px solid #eef0f2'},$('b',{textContent:o.id||'-'}),' ',(/pending/i.test(o.status||'')?chip2('Payment pending','#fef3c7','#92400e'):chip2('Payment failed','#fde4e4','#b00020')),$('div',{className:'hint',textContent:(o.customer||'-')+' · '+fmt(o.total)+' · '+(o.status||'')}))));
    return}
   const L=filt=='All'?items:filt=='Online paid'?paid:filt=='COD'?cod:refs;
   if(!L.length){box.append(empty('Nothing here','Orders show up here after they are placed.'));return}
   const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Mode</th><th>Status</th><th>Refund</th><th></th></tr></thead>';const tb=$('tbody');
   L.forEach(o=>{const tr=$('tr');tr.append($('td',{textContent:o.id}),$('td',{textContent:o.customer||'-'}),$('td',{textContent:fmt(o.total)}));
    const mc=$('td');mc.append(modeChip(o));tr.append(mc);
-   tr.append($('td',{textContent:(o.status||'-')+(o.pay_status?' · '+o.pay_status:'')}));
+   const sc=$('td');sc.append(stChip(o));tr.append(sc);
    const rc=$('td');const r=rChip(o);if(r)rc.append(r);tr.append(rc);
    const ac=$('td');const b=refundBtn(o);if(b)ac.append(b);tr.append(ac);tb.append(tr)});
   t.append(tb);box.append(t)};
