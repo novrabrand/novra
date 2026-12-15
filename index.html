@@ -426,6 +426,13 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 @media(max-width:640px){.hero .ha{top:auto;bottom:8px;transform:none;width:32px;height:32px;font-size:20px;opacity:.85}.hero .ha.l{left:8px}.hero .ha.r{right:8px}.hmeta{position:static!important;left:auto!important;bottom:auto!important}}
 #pd #buyb.ab.bn{background:#fff;color:#ff3f6c;border:1.5px solid #ff3f6c}
 #pd #addb.ab{background:#ff3f6c;color:#fff;border:1.5px solid #ff3f6c}
+#pd .pco{margin:14px 0 4px}
+#pd .pcr{display:flex;gap:8px}
+#pd .pcr input{flex:1;min-width:0;padding:12px;border:1px solid #ddd;border-radius:12px;font-size:14px;font-family:inherit;text-transform:uppercase}
+#pd .pcr button{padding:12px 20px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:700;font-size:14px;font-family:inherit}
+#pd .pcm{margin-top:6px;font-size:12.5px;color:#666}
+#pd .pcm.good{color:#1a7f37;font-weight:700}
+#pd .pcm.bad{color:#b00020}
 #pd .offr{background:#f2fbf4;border-bottom:1px solid #d5efdd;color:#1a7f37}
 #pd .offr svg{stroke:#1a7f37}
 #pd .prb .off{color:#1a7f37;background:#e8f7ec}
@@ -517,7 +524,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b164';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b165';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -648,6 +655,7 @@ inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; '
 +'<div class="sz" id="szs"'+(g=='b'?' hidden':'')+'>'+sizes.map(z=>'<b data-z="'+esc(z)+'">'+esc(z)+'<i></i></b>').join('')+'</div>'
 +'<div class="stk" id="stk">Select colour and size to see stock</div>'
 +'<h5>QUANTITY</h5><div class="sz" id="pq"><b id="pqm">-</b><b id="pqn">1</b><b id="pqp">+</b></div>'
++'<div class="pco"><div class="pcr"><input id="pcin" placeholder="Coupon code" autocomplete="off" value="'+esc(PCOUP||'')+'"><button id="pcap" type="button">Apply</button></div><div class="pcm" id="pcmsg">'+(PCOUP?'Coupon '+esc(PCOUP)+' applied':'' )+'</div></div>'
 +'<div class="br"><button class="ab bn" id="buyb">'+esc(BUY.label||'Buy Now')+'</button><button class="ab" id="addb">Add to Bag</button><button class="hrt" id="hrt" aria-label="Wishlist">\u2661</button><button class="hrt" id="shr" aria-label="Share product"><svg viewBox="0 0 24 24" width="17" height="17" style="display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg></button></div>'
 +'<div class="msg" id="pmsg"></div>'
 +'<div class="dvh">Delivery &amp; Services</div>'
@@ -674,6 +682,7 @@ const pb2=inf.querySelector('#pinb'),pi=inf.querySelector('#pin');if(pb2&&pi){tr
 inf.querySelector('#pqm').onclick=()=>{qty=Math.max(1,qty-1);upd()};inf.querySelector('#pqp').onclick=()=>{if(qty>=mx()){const e=inf.querySelector('#pmsg');e.style.color='#b00020';e.textContent=mx()<10?'Only '+mx()+' in stock.':'Maximum 10 per order.';return}qty++;upd()};
 inf.querySelectorAll('.cl span').forEach(e=>e.onclick=()=>{inf.querySelectorAll('.cl span').forEach(x=>x.classList.remove('on'));e.classList.add('on');col=e.dataset.c;buildGal(cImgs[col]&&cImgs[col].length?cImgs[col]:phAll);inf.querySelector('#pmsg').textContent='';upd()});
 inf.querySelectorAll('#szs b').forEach(e=>e.onclick=()=>{if(e.classList.contains('off'))return;inf.querySelectorAll('#szs b').forEach(x=>x.classList.remove('on'));e.classList.add('on');sz=e.dataset.z;inf.querySelector('#pmsg').textContent='';upd()});
+inf.querySelector('#pcap').onclick=()=>{const i=inf.querySelector('#pcin'),m=inf.querySelector('#pcmsg');const r=coupCheck(i.value,Number(p.price||0)*qty);if(!r.ok){PCOUP='';m.textContent=r.msg||'Enter a code.';m.className='pcm bad';return}PCOUP=r.code;m.textContent='Coupon '+r.code+' applied: '+money(r.off)+' off this item';m.className='pcm good'};
 inf.querySelector('#addb').onclick=()=>{if(!need())return;gate(()=>{try{const b=JSON.parse(localStorage.nvbag||'[]');const ex=b.find(x=>x.n==p.name&&x.c==col&&x.s==sz);if(ex)ex.q=Math.min(10,(ex.q||1)+qty);else b.push({n:p.name,c:col,s:sz,q:qty,p:p.price});localStorage.nvbag=JSON.stringify(b);bagN()}catch(e){}{const e=document.getElementById('pmsg');e.style.color='#1a7f37';e.textContent='Added to bag: '+p.name+' ('+sz+') x'+qty}});};
 const hr=inf.querySelector('#hrt'),hs=()=>{const on=ME&&(ME.wish||[]).includes(p.name);hr.textContent=on?'\u2665':'\u2661';hr.classList.toggle('on',!!on)};hs();const shr=inf.querySelector('#shr');shr.onclick=()=>{const url='https://novra.pages.dev/#product='+encodeURIComponent(p.name);const dt={title:p.name,text:p.name+' - N\u00d8VRA',url};if(navigator.share){navigator.share(dt).catch(()=>{})}else{const done=()=>toast(inf,'Link copied',1);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,done)}else{const ta=document.createElement('textarea');ta.value=url;document.body.append(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}}};hr.onclick=()=>gate(()=>{wish(p.name,!(ME.wish||[]).includes(p.name));hs()});
 inf.querySelector('#buyb').onclick=()=>{if(!need())return;RS({k:'checkout',src:'buy',g,i,col,sz,qty});gate(()=>checkout(inf,[{p,col,sz,qty}],()=>openP(g,i),()=>history.back()))};
@@ -903,8 +912,10 @@ const FEEV=()=>{const fl=Array.isArray(S&&S.fee_lines)?S.fee_lines:String((S&&S.
 const COUPCODE=()=>String((S&&S.flat_code)||'').trim().toUpperCase();
 const COUPAMT=()=>Number(String((S&&S.flat_offer)||'').replace(/[^0-9.]/g,''))||0;
 const COUPMIN=()=>Number(String((S&&S.flat_min)||'').replace(/[^0-9.]/g,''))||0;
+let PCOUP='';
+const coupCheck=(code,amount)=>{const c=String(code||'').trim().toUpperCase();if(!c)return {ok:false,msg:''};if(!COUPCODE()||c!==COUPCODE())return {ok:false,msg:'That code is not valid.'};if(COUPMIN()>0&&Number(amount)<COUPMIN())return {ok:false,msg:'This code needs an order of '+money(COUPMIN())+' or more.'};return {ok:true,msg:'',code:c,off:Math.min(COUPAMT(),Number(amount))}};
 window.__fee=()=>({...FEEV(),code:COUPCODE(),amt:COUPAMT()});
-function checkout0(H,items,back,fin,after){const IDEM=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random();let editK=-1,sel=0,addr=null,pay='cod',form=false,coup='';const $=q=>H.querySelector(q);const rs=()=>(ME&&ME.addresses)||[];const sub=()=>items.reduce((a,x)=>a+Number(x.p.price||0)*x.qty,0);
+function checkout0(H,items,back,fin,after){const IDEM=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random();let editK=-1,sel=0,addr=null,pay='cod',form=false,coup=PCOUP||'';const $=q=>H.querySelector(q);const rs=()=>(ME&&ME.addresses)||[];const sub=()=>items.reduce((a,x)=>a+Number(x.p.price||0)*x.qty,0);
 const feesNow=()=>{const f=FEEV();return f.p+((pay=='cod'||pay=='cod30')?f.c:0)};
 const discNow=()=>{const c=String(coup||'').trim().toUpperCase();if(!(c&&c===COUPCODE()&&COUPAMT()>0))return 0;if(COUPMIN()>0&&sub()<COUPMIN())return 0;return Math.min(COUPAMT(),sub())};
 const tot=()=>Math.max(0,sub()-discNow())+feesNow();
