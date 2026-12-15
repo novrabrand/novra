@@ -116,7 +116,7 @@ const finalizePaid = async (env, kv, id) => {
   if (pp.amt != null && Math.abs(Number(o.order_amount) - Number(pp.amt)) > 0.005) return { paid: false, status: 'AMOUNT_MISMATCH' };
   const db = await getDb(env); await ordMigrate(db, kv);
   const rec = pp.rec; rec.pay_ref = id;
-  if (rec.welcome_offer > 0 && pp.cid) { try { const idx = JSON.parse((await kv.get('idx:cust')) || '[]'); const row = idx.find(x => x.id === pp.cid); const em = row && row.email; if (em) { const ru = await kv.get('u:' + em); if (ru) { const uu = JSON.parse(ru); if (!uu.welcome_used) { uu.welcome_used = id; await kv.put('u:' + em, JSON.stringify(uu)); } } } } catch (e) {} } try { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/payments', { headers: cfH(c) })).json(); const ok = (Array.isArray(pl) ? pl : []).find(x => x.payment_status === 'SUCCESS'); if (ok) rec.cf_payment_id = String(ok.cf_payment_id); } catch (e) {} rec.pay_status = rec.advance_paid ? (c.live ? 'Advance paid' : 'Advance paid (TEST)') : (c.live ? 'Paid online' : 'Paid online (TEST)'); rec.paid_at = nowSec(); rec.history.push({ ts: nowSec(), at: Date.now(), status: 'Pending Confirmation', by: 'payment verified' });
+try { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/payments', { headers: cfH(c) })).json(); const ok = (Array.isArray(pl) ? pl : []).find(x => x.payment_status === 'SUCCESS'); if (ok) rec.cf_payment_id = String(ok.cf_payment_id); } catch (e) {} rec.pay_status = rec.advance_paid ? (c.live ? 'Advance paid' : 'Advance paid (TEST)') : (c.live ? 'Paid online' : 'Paid online (TEST)'); rec.paid_at = nowSec(); rec.history.push({ ts: nowSec(), at: Date.now(), status: 'Pending Confirmation', by: 'payment verified' });
   const r = await db.prepare('INSERT OR IGNORE INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, rec.cid, rec.created_ms, rec.status, JSON.stringify(rec)).run();
   await ppDrop(kv, id);
   if (r && r.meta && r.meta.changes) { try { const cu0 = Number(rec.coins_used) || 0; if (cu0 > 0) await coinAdd(db, rec.cid, -cu0, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, rec.cid, 5, 'earn', id, 'Order placed'); } catch (e) {} }
@@ -268,7 +268,12 @@ const pubU = u => ({ id: u.id, name: u.name, email: u.contact !== undefined ? u.
 // Later: 'sms' / 'email' provider that sends the code and never returns it.
 const OTP_MODE = 'demo'; // 'demo' | 'email' (email needs env.RESEND_API_KEY and env.MAIL_FROM, a sender on a domain verified in Resend)
 const sendMail = async (env, to, code) => { const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: 'Your verification code', text: 'Your code is ' + code + '. It expires in 5 minutes. If you did not ask for it, ignore this email.' }) }); return r.ok; };
-const OTP_DEMO_ACCOUNT_ACCESS = false; // while demo: OTP login / forgot password work for anyone who knows a phone number. Set false before launch if no real OTP provider.
+const OTP_DEMO_ACCOUNT_ACCESS = false;
+// Demo OTP: the code is shown on screen instead of being sent, and it only ever works for these
+// made-up numbers, and only on staging. A real customer's number is refused with a clear message.
+const DEMO_NUMS = ['9000000001', '9000000002', '9000000003', '9000000004', '9000000005'];
+const onStaging = request => { try { return new URL(request.url).hostname.startsWith('staging.'); } catch (e) { return false; } };
+const newDemoCode = () => String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)); // while demo: OTP login / forgot password work for anyone who knows a phone number. Set false before launch if no real OTP provider.
 const otpOk = async (kv, purpose, ph, code) => { const k = 'o:' + purpose + ':' + ph; const raw = await kv.get(k); if (!raw) return false; const o = JSON.parse(raw); if (o.t >= 5) { await kv.delete(k); return false; } if (o.h !== (await sha(String(code || '') + ':' + ph + ':' + purpose))) { o.t++; await kv.put(k, JSON.stringify(o), { expirationTtl: 300 }); return false; } await kv.delete(k); return true; };
 const sha = async s => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))));
 
@@ -363,11 +368,18 @@ async function onRequestInner({ request, env, params }) {
         return J({ user: pubU(u) }, 200, await sess(u));
       }
       if (act === 'otp' && method === 'POST') {
-        if (OTP_MODE === 'demo') return J({ error: 'OTP is not available yet.' }, 503);
         const b = await request.json().catch(() => ({})); const ph = cln(b.phone, 20).replace(/\D/g, '').slice(-10); const purpose = ['signup', 'login', 'reset'].includes(b.purpose) ? b.purpose : 'signup';
         if (ph.length !== 10) return J({ error: 'Please enter a 10 digit mobile number' }, 400);
-        const rk = 'or:' + ph, n = Number((await kv.get(rk)) || 0); if (n >= 5) return J({ error: 'Too many OTP requests. Please wait 15 minutes.' }, 429);
+        const rk = 'or:' + ph, n = Number((await kv.get(rk)) || 0); if (n >= 5) return J({ error: 'Too many requests. Please wait 15 minutes.' }, 429);
         await kv.put(rk, String(n + 1), { expirationTtl: 900 });
+        if (OTP_MODE === 'demo') {
+          if (!onStaging(request)) return J({ error: 'OTP is not active yet.' }, 503);
+          if (purpose !== 'login') return J({ error: 'OTP is not active yet.' }, 503);
+          if (!DEMO_NUMS.includes(ph)) return J({ error: 'OTP is not active yet for this number. Logging in by mobile number starts once SMS is switched on.' }, 403);
+          const code = newDemoCode();
+          await kv.put('o:' + purpose + ':' + ph, JSON.stringify({ h: await sha(code + ':' + ph + ':' + purpose), t: 0 }), { expirationTtl: 300 });
+          return J({ ok: true, demo: true, demo_code: code, phone: ph });
+        }
         if (purpose === 'signup' && (await kv.get('ph:' + ph))) return J({ error: 'This mobile number already has an account. Please log in.' }, 409);
         if (purpose !== 'signup') { if (!OTP_DEMO_ACCOUNT_ACCESS) return J({ error: 'OTP login is not available yet.' }, 503); if (!(await kv.get('ph:' + ph))) return J({ error: 'No account found for this number.' }, 404); }
         const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
@@ -377,6 +389,24 @@ async function onRequestInner({ request, env, params }) {
       }
       if ((act === 'otplogin' || act === 'reset') && method === 'POST') {
         const b = await request.json().catch(() => ({})); const ph = cln(b.phone, 20).replace(/\D/g, '').slice(-10), purpose = act === 'reset' ? 'reset' : 'login';
+        if (OTP_MODE === 'demo') {
+          if (!onStaging(request)) return J({ error: 'OTP is not active yet.' }, 503);
+          if (act === 'reset') return J({ error: 'Password reset is not active yet.' }, 503);
+          if (!DEMO_NUMS.includes(ph)) return J({ error: 'OTP is not active yet for this number. Logging in by mobile number starts once SMS is switched on.' }, 403);
+          if (!(await otpOk(kv, purpose, ph, b.otp))) return J({ error: 'Wrong or expired code. Please request a new one.' }, 400);
+          let em = await kv.get('ph:' + ph);
+          if (!em) {
+            // a demo number with no account yet: make a clearly marked test account, never touching a real one
+            em = ph + NOMAIL;
+            const nu = { id: 'C' + Date.now().toString(36).toUpperCase(), name: 'Test Account', email: em, phone: ph, salt: rnd(16), hash: '', addresses: [], wish: [], otpv: true, test: true, terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+            nu.refcode = 'NV' + String(nu.id).replace(/[^A-Z0-9]/g, '').slice(-5);
+            await kv.put('u:' + em, JSON.stringify(nu)); await kv.put('ph:' + ph, em); await kv.put('rc:' + nu.refcode, em);
+            const ix0 = JSON.parse((await kv.get('idx:cust')) || '[]'); ix0.unshift({ id: nu.id, name: nu.name, email: em, phone: ph, created: nu.created, verified: true, test: true });
+            await kv.put('idx:cust', JSON.stringify(ix0.slice(0, 5000)));
+          }
+          const u0 = JSON.parse(await kv.get('u:' + em));
+          return J({ user: pubU(u0), demo: true }, 200, await sess(u0));
+        }
         if (!OTP_DEMO_ACCOUNT_ACCESS) return J({ error: 'Not available yet.' }, 503);
         const em = await kv.get('ph:' + ph); if (!em || !(await otpOk(kv, purpose, ph, b.otp))) return J({ error: 'Wrong or expired OTP.' }, 400);
         const u = JSON.parse(await kv.get('u:' + em));
@@ -557,15 +587,7 @@ async function onRequestInner({ request, env, params }) {
       const flatMin = Number(String(st0.flat_min || '').replace(/[^0-9.]/g, '')) || 0;
       const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0 && !(flatMin > 0 && total < flatMin));
       const couponOff = couponOk ? Math.min(flatAmt, total) : 0;
-      const woAmt = Math.max(0, Number(String(st0.welcome_offer == null || st0.welcome_offer === '' ? 300 : st0.welcome_offer).replace(/[^0-9.]/g, '')) || 0);
-      const woMin = Math.max(0, Number(String(st0.welcome_min == null || st0.welcome_min === '' ? 500 : st0.welcome_min).replace(/[^0-9.]/g, '')) || 0);
-      let woOff = 0;
-      if (woAmt > 0 && !cu.welcome_used) {
-        const elig = olines.filter(l => Number(l.price) > woMin).reduce((a, l) => a + Number(l.price) * (Number(l.qty) || 1), 0);
-        if (elig > 0) woOff = Math.min(woAmt, elig);
-      }
-      const welcomeUsed = woOff > couponOff ? woOff : 0;
-      const discount = Math.max(couponOff, woOff);
+      const discount = couponOff;
       const subtotal = total;
       const coinCap = await coinCapOf(kv);
       const coinBalance = await coinBal(db, cu.id);
@@ -579,8 +601,7 @@ async function onRequestInner({ request, env, params }) {
         try { await db.batch(st); } catch (e) { return J({ error: 'Sorry, someone just bought the last unit. Please check the stock and try again.' }, 409); }
       }
       if (!db) return J({ error: 'Database not connected' }, 500); await ordMigrate(db, kv);
-      const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, subtotal, discount, welcome_offer: welcomeUsed, coupon: couponOk && couponOff >= welcomeUsed ? code : '', coins_used: useCoins, coins_earned: 5, fees_total: feesTotal, platform_fee: platFee, cod_fee: (pay === 'cod' || pay === 'cod30') ? codFee : 0, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
-      if (welcomeUsed > 0 && !online) { cu.welcome_used = id; try { await kv.put('u:' + cu.email, JSON.stringify(cu)); } catch (e) {} }
+      const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, subtotal, discount, coupon: couponOk ? code : '', coins_used: useCoins, coins_earned: 5, fees_total: feesTotal, platform_fee: platFee, cod_fee: (pay === 'cod' || pay === 'cod30') ? codFee : 0, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
       if (online) {
         const c = await cfCfg(env, kv); if (!c) return J({ error: 'Online payment is not set up yet. Please use Cash on Delivery.' }, 503); rec.payment = adv ? (c.live ? 'COD with 30% advance (Cashfree)' : 'COD with 30% advance - Cashfree TEST mode (no real money)') : (c.live ? 'Online (Cashfree)' : 'Online - Cashfree TEST mode (no real money)'); rec.demo = !c.live; rec.test_payment = !c.live; rec.live_payment = !!c.live; rec.pay_code = pay; const payAmt = adv ? Math.round(total * 30) / 100 : total; if (adv) { rec.advance_paid = payAmt; rec.cod_due = Math.round((total - payAmt) * 100) / 100; rec.policy_accepted = nowSec(); } rec.pay_status = 'Awaiting payment';
         let cf;
