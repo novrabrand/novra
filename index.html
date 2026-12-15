@@ -1,5 +1,40 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){try{if(!/[?&]pay=/.test(location.search))return;var id=new URLSearchParams(location.search).get('pay')||'';
-if(window.top!==window.self){window.stop();document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;font-family:Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;color:#111;text-align:center"><div><b>Checking your payment</b><br><small>Please wait...</small></div></body>';window.__stopPage=1;return}
+if(window.top!==window.self){window.stop();document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;font-family:Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;color:#111;text-align:center"><div><b>Checking your payment</b><br><small>Please wait...</small></div><script>
+/* voice search: the phone's own speech recognition, nothing else is sent anywhere */
+(function(){
+ var pill=document.getElementById('hpill'),mic=document.getElementById('hmic'),ph=document.getElementById('hph');
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR||!pill||!mic||!ph)return;
+ var PH0=ph.textContent,rec=null,busy=false,got=false,t=null;
+ mic.hidden=false;mic.classList.add('show');
+ function say(x,ms){ph.textContent=x;clearTimeout(t);if(ms)t=setTimeout(function(){ph.textContent=PH0},ms)}
+ function idle(){busy=false;mic.classList.remove('on');mic.setAttribute('aria-label','Search by voice')}
+ function typeIn(q){
+   var hs=document.getElementById('hs');if(hs)hs.click();
+   var put=function(){
+     var inp=document.getElementById('sq');
+     if(!inp){setTimeout(put,80);return}
+     inp.value=q;inp.dispatchEvent(new Event('input',{bubbles:true}));
+   };put();
+ }
+ function start(){
+   if(busy)return;
+   try{rec=new SR()}catch(e){return}
+   var lg=(navigator.languages&&navigator.languages[0])||navigator.language||'en-IN';
+   rec.lang=lg;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+   got=false;busy=true;mic.classList.add('on');mic.setAttribute('aria-label','Listening, tap to stop');
+   say('Listening\u2026');
+   rec.onresult=function(e){var s='';for(var i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript;
+     if(s&&s.trim()){got=true;idle();try{rec.stop()}catch(x){}typeIn(s.trim())}};
+   rec.onerror=function(e){var c=e&&e.error;idle();if(c==='not-allowed'||c==='service-not-allowed')say('Microphone is blocked',2600);else if(c==='no-speech')say('Didn\u2019t catch that',2200);else if(c==='audio-capture')say('No microphone found',2400);else say('Didn\u2019t catch that',2200)};
+   rec.onend=function(){if(busy){idle();if(!got)say('Didn\u2019t catch that',2200)}};
+   try{rec.start()}catch(e){idle();say('Didn\u2019t catch that',2200)}
+ }
+ mic.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(busy){try{rec&&rec.abort()}catch(x){}idle();ph.textContent=PH0;return}start()});
+ document.addEventListener('visibilitychange',function(){if(document.hidden&&rec&&busy){try{rec.abort()}catch(e){}idle();ph.textContent=PH0}});
+})();
+</script>
+</body>';window.__stopPage=1;return}
 window.__payRet=1;if(!/^NV[A-Z0-9]+$/.test(id))return;try{localStorage.nvPend=JSON.stringify({id:id,t:Date.now()})}catch(e){}
 var S='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:Helvetica,Arial,sans-serif;overflow:auto';
 var c=document.createElement('div');c.id='nvcov';c.style.cssText=S;c.innerHTML='<h1 style="font-size:22px;margin:0 0 8px">Confirming your payment</h1><p style="margin:0;color:#555">Please wait a moment.</p>';document.documentElement.appendChild(c);
@@ -801,7 +836,13 @@ header .hrow .r{display:flex;align-items:center;gap:11px;margin-left:auto}
 header #hm,header #ha,header #hb{width:23px;height:23px;stroke:#3d1a63;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 header .hpill{margin-top:9px;display:flex;align-items:center;gap:9px;background:#fff;border-radius:12px;padding:10px 13px;box-shadow:0 3px 10px rgba(120,60,160,.10);cursor:pointer}
 header .hpill svg{width:17px;height:17px;stroke:#8a7aa8;fill:none;stroke-width:2.1;stroke-linecap:round;flex:0 0 auto}
-header .hpill span{font-size:13px;color:#8a7aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .hpill span{flex:1 1 auto;min-width:0;font-size:13px;color:#8a7aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .hpill .hmic{display:none;align-items:center;justify-content:center;border:0;background:transparent;padding:3px;margin:-3px -5px -3px 0;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+header .hpill .hmic.show{display:flex}
+header .hpill .hmic.on{background:#fbe4f2}
+header .hpill .hmic.on svg{stroke:#c2185b;animation:micPulse 1.15s ease-in-out infinite}
+@keyframes micPulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){header .hpill .hmic.on svg{animation:none}}
 .catrow{background:#fff!important;border-radius:18px 18px 0 0!important;margin:10px -14px 0!important;padding:10px 14px 8px!important;border:0!important}
 body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,208,255,.98) 42%,rgba(250,219,238,.97) 80%,rgba(255,255,255,0) 100%),linear-gradient(180deg,#e9d8ff 0%,#f1e5ff 34%,#f9f3ff 68%,#fdfbff 100%)!important;background-size:100% var(--washh,190px),100% 100%!important}
 
@@ -818,7 +859,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 <div class="obstage"><div class="obslide" id="obslide"></div></div></div>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
-<header><div class="hrow"><svg id="hm" role="button" aria-label="Menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><img src="logo-clear.png" alt="Nøvra"><div class="r"><svg id="ha" role="button" aria-label="Account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span class="coinw" id="coinw" role="button" aria-label="Coins"><svg class="nvc" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="nvcg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD24D"/><stop offset="1" stop-color="#F09000"/></linearGradient><linearGradient id="nvcg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC42E"/><stop offset="1" stop-color="#E07B00"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="url(#nvcg2)"/><circle cx="20" cy="20" r="15.4" fill="#FFF0BE"/><circle cx="20" cy="20" r="11.9" fill="url(#nvcg1)"/><path d="M9.4 14.2A11.9 11.9 0 0 1 24.6 8.6" stroke="#FFF8DC" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/><path d="M28.6 15.6a11.9 11.9 0 0 1-1.6 12.1" stroke="#FFE39A" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><text x="20" y="25.4" text-anchor="middle" font-size="15" font-weight="700" fill="#FFF7D6" font-family="Arial,Helvetica,sans-serif">&#8377;</text></svg><i id="coinb">0</i></span><span class="bgw"><svg id="hb" role="button" aria-label="Bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="bgc"></i></span></div></div><div class="hpill" id="hpill" role="button" aria-label="Search"><svg id="hs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Search for products, brands and more</span></div></header>
+<header><div class="hrow"><svg id="hm" role="button" aria-label="Menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><img src="logo-clear.png" alt="Nøvra"><div class="r"><svg id="ha" role="button" aria-label="Account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span class="coinw" id="coinw" role="button" aria-label="Coins"><svg class="nvc" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="nvcg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD24D"/><stop offset="1" stop-color="#F09000"/></linearGradient><linearGradient id="nvcg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC42E"/><stop offset="1" stop-color="#E07B00"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="url(#nvcg2)"/><circle cx="20" cy="20" r="15.4" fill="#FFF0BE"/><circle cx="20" cy="20" r="11.9" fill="url(#nvcg1)"/><path d="M9.4 14.2A11.9 11.9 0 0 1 24.6 8.6" stroke="#FFF8DC" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/><path d="M28.6 15.6a11.9 11.9 0 0 1-1.6 12.1" stroke="#FFE39A" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><text x="20" y="25.4" text-anchor="middle" font-size="15" font-weight="700" fill="#FFF7D6" font-family="Arial,Helvetica,sans-serif">&#8377;</text></svg><i id="coinb">0</i></span><span class="bgw"><svg id="hb" role="button" aria-label="Bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="bgc"></i></span></div></div><div class="hpill" id="hpill" role="button" aria-label="Search"><svg id="hs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="hph">Search for products, brands and more</span><button class="hmic" id="hmic" type="button" aria-label="Search by voice" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div></header>
 <div class="dvbar" id="dvbar"><span>Deliver to</span><b id="dvn">Enter pincode</b><span class="dvc">&#9662;</span></div>
 <div class="catrow" id="catrow"><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span></div>
 <div class="feebar" id="feebar" hidden></div>
@@ -855,7 +896,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 <div class="car cats" id="cats" style="display:none"></div>
 <div class="ctl" id="cctl" style="display:none"><span class="n">1 / 4</span><a>‹</a><div class="bar"><span></span></div><a>›</a></div></div>
 <div class="story"><div id="sl" style="letter-spacing:.3em;font-size:12px;color:#777"></div><h3 id="st"></h3><p id="sp"></p></div>
-<footer><div class="fw"><img class="flogo" src="logo.jpg" alt="Nøvra"><div class="fsec" id="fsec"></div><div class="hr"></div><div class="fol"><h4 id="fh"></h4><p id="fp"></p><div class="soc" id="soc"></div></div><div class="hr"></div><div class="fcopy" id="fc"></div><div class="fpay" id="fpay"></div></div><div class="fmark" id="fm"></div></footer>
+<footer><div class="fw"><img class="flogo" src="logo-clear.png" alt="Nøvra"><div class="fsec" id="fsec"></div><div class="hr"></div><div class="fol"><h4 id="fh"></h4><p id="fp"></p><div class="soc" id="soc"></div></div><div class="hr"></div><div class="fcopy" id="fc"></div><div class="fpay" id="fpay"></div></div><div class="fmark" id="fm"></div></footer>
 <div id="pnbg"></div><div id="pn"><div class="pnh"><b id="pnt"></b><button id="pnx" aria-label="Close">&times;</button></div><div id="pnb"></div></div>
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
@@ -902,7 +943,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b223';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b224';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
