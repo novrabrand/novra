@@ -596,6 +596,16 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
 .cp-grid .pc .sw{margin:6px 9px 10px}
 body.catopen #bk{display:none!important}
 
+/* b202 onboarding uses his own artwork */
+#ob .obstage{padding:0;align-items:stretch}
+#ob .obslide{position:relative;width:100%;max-width:none;display:flex;align-items:center;justify-content:center;background:#fff}
+#ob .obslide img{width:100%;height:auto;max-height:100%;object-fit:contain;display:block}
+#ob .obhit{position:absolute;left:4%;right:4%;bottom:6.6%;height:8.4%;background:transparent;border:0;cursor:pointer}
+#ob .obtickhit{position:absolute;left:3.2%;bottom:1.6%;width:30px;height:30px;cursor:pointer}
+#ob .obtickhit input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#ob .obtickhit b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;opacity:0;border-radius:6px;background:#ff2f6d}
+#ob .obtickhit input:checked + b{opacity:1}
+
 /* b198 first-run onboarding */
 #ob{position:fixed;inset:0;z-index:200;background:#fff;display:none;flex-direction:column}
 #ob.on{display:flex}
@@ -771,8 +781,7 @@ body.catopen #bk{display:none!important}
 .skrow{height:50px;margin:9px 0;border-radius:12px}
 </style></head><body>
 <div id="ob"><div class="obbar"><div class="obdots" id="obdots"><i class="on"></i><i></i><i></i></div><button class="obskip" id="obskip">SKIP</button></div>
-<div class="obstage"><div class="obslide" id="obslide"></div></div>
-<div class="obfoot"><button class="obgo" id="obgo">Get Started</button><label class="obtc"><input type="checkbox" id="obtick"> <span>I agree to the <a href="/terms" target="_blank">Terms of Use</a> and <a href="/privacy" target="_blank">Privacy Policy</a></span></label></div></div>
+<div class="obstage"><div class="obslide" id="obslide"></div></div></div>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
 <header><div class="l"><svg id="hm" role="button" aria-label="Menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg id="hs" role="button" aria-label="Search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
@@ -821,20 +830,20 @@ body.catopen #bk{display:none!important}
 (function(){try{if(localStorage.getItem('nvob')==='1')return}catch(e){}
  const ob=document.getElementById('ob'),st=document.getElementById('obslide'),dots=document.getElementById('obdots');
  let i=0,amt='';
- const SL=()=>[
-  '<div class="obticket"><b>'+(amt?'\u20b9'+amt:'Welcome')+'</b><span>WELCOME COUPON</span></div><h2>Your welcome coupon is waiting</h2><p>Use code '+(window.__obcode||'at checkout')+' on your first order.</p>',
-  '<div class="obcollage"><span></span><span></span><span></span></div><h2>Fashion for every occasion</h2><p>Everyday tees, hoodies and bottoms, picked for you.</p>',
-  '<div class="obprom"><div><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><b>Free shipping on every order</b></div><div><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg><b>Cash on Delivery available</b></div><div><svg viewBox="0 0 24 24"><path d="M4 8h12a4 4 0 0 1 0 8H8M4 8l4-4M4 8l4 4"/></svg><b>Easy returns within the refund policy</b></div></div><h2>Prices that stay honest</h2><p>No hidden charges. Platform and COD fees are shown before you pay.</p>'];
+ const IMG=['/images/onboarding/s1.jpg','/images/onboarding/s2.jpg','/images/onboarding/s3.jpg'];
+ const SL=()=>IMG.map((u,k)=>'<img src="'+u+'" alt=""><button class="obhit" aria-label="'+(k===2?'Get Started':'Next')+'"></button><label class="obtickhit" aria-label="I agree to the terms"><input type="checkbox" id="obtick"'+(window.__obtick?' checked':'')+'><b>&#10003;</b></label>');
+ const paint=()=>{st.innerHTML=SL()[i];dots.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i));const hb=st.querySelector('.obhit');if(hb)hb.onclick=adv;const tk=st.querySelector('#obtick');if(tk)tk.onchange=()=>{window.__obtick=tk.checked};};
+ const adv=()=>{if(i<2){i++;paint();return}const tk=st.querySelector('#obtick');if(tk&&!tk.checked){tk.parentElement.style.outline='2px solid #b00020';tk.parentElement.style.borderRadius='6px';tk.focus();return}done()};
  const paint=()=>{st.innerHTML=SL()[i];dots.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i));document.getElementById('obgo').textContent='Get Started'};
  const done=()=>{try{localStorage.setItem('nvob','1')}catch(e){}location.href='/login'};
  ob.classList.add('on');paint();
- document.getElementById('obgo').onclick=()=>{const tk=document.getElementById('obtick');if(i<2){i++;paint();return}if(tk&&!tk.checked){tk.parentElement.style.color='#b00020';tk.focus();return}done()};
+ 
  document.getElementById('obskip').onclick=done;
  fetch('api/c/site',{cache:'no-store'}).then(r=>r.json()).then(s=>{const a=String(s.flat_offer||'').replace(/[^0-9.]/g,'');amt=a?String(Math.round(Number(a))):'';window.__obcode=String(s.flat_code||'').trim().toUpperCase()||'';paint()}).catch(()=>{});
 })();
 </script>
 <script>
-const BUILD='b201';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b202';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
