@@ -532,6 +532,25 @@ footer{background:linear-gradient(180deg,#2a1236,#1b1b1b)!important;border-top:3
 
 .catrow a.on .tile{outline:2px solid #ff2f6d;outline-offset:1px}
 .catrow a.on b{color:#c2185b;font-weight:800}
+
+/* b184 compact wide banner + small purple category tiles */
+.sl{height:clamp(156px,40vw,225px)!important;padding:0 0 0 4vw!important;justify-content:center!important}
+.sl.s3{aspect-ratio:2.45!important;height:auto!important;min-height:0!important}
+.sl h2{font-size:clamp(15px,4.5vw,30px)!important;max-width:58%!important;margin-bottom:5px!important;line-height:1.1!important}
+.sl p{font-size:clamp(9.5px,1.75vw,13px)!important;margin-bottom:7px!important;max-width:54%!important;line-height:1.25!important}
+.sl .eb{font-size:9px!important;letter-spacing:.16em!important;margin-bottom:4px!important}
+.sl .pill{padding:6px 13px!important;font-size:11px!important;border-radius:30px!important}
+.sl .slbdg{top:7px!important;left:7px!important;font-size:9.5px!important;padding:3px 8px!important}
+.sl .ph{width:48%!important}
+.ha{width:24px!important;height:24px!important;font-size:16px!important;background:rgba(60,60,60,.5)!important}
+.ha.l{left:6px!important}.ha.r{right:6px!important}
+.hmeta{padding:5px 0 2px!important;font-size:10px!important;gap:9px!important}
+.hmeta .dots i{width:16px!important;height:2.5px!important}
+.circ{gap:11px!important;padding:2px 2px 6px!important}
+.circ a{width:78px!important;aspect-ratio:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;background:none!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important;padding:0!important}
+.circ a img{width:78px!important;height:78px!important;object-fit:cover!important;object-position:center!important;border-radius:14px!important;border:0!important;padding:5px!important;box-sizing:border-box!important;background:linear-gradient(180deg,#efe4ff 0%,#ddc8ff 60%,#cbb0ff 100%)!important;box-shadow:0 2px 8px rgba(120,70,200,.13)!important}
+.circ a span{position:static!important;width:78px!important;max-width:78px!important;margin:0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#3d2a63!important;font-size:10.5px!important;font-weight:700!important;line-height:1.15!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.circ p.ds{font-size:11px!important;margin:6px 0 0!important}
 </style></head><body>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
@@ -576,7 +595,7 @@ footer{background:linear-gradient(180deg,#2a1236,#1b1b1b)!important;border-top:3
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b183';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b184';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
