@@ -1,3 +1,4 @@
+import { sendPush, newVapidKeys } from '../_lib/push.js';
 // Payment provider switch. 'demo' = simulated online payments (no real money). Later: 'cashfree'.
 const PAYMENT_MODE = 'cashfree'; // 'cashfree' = Cashfree SANDBOX (test) until live keys are added; keys live in KV sec:cf (admin-only write, never returned)
 const CF_BASE = 'https://sandbox.cashfree.com/pg';
@@ -271,11 +272,68 @@ const sendMail = async (env, to, code) => { const r = await fetch('https://api.r
 const OTP_DEMO_ACCOUNT_ACCESS = false;
 // Demo OTP: the code is shown on screen instead of being sent, and it only ever works for these
 // made-up numbers, and only on staging. A real customer's number is refused with a clear message.
-const DEMO_NUMS = ['9000000001', '9000000002', '9000000003', '9000000004', '9000000005'];
+const DEMO_NUMS = ['9000000001', '9000000002', '9000000003', '9000000004', '9000000005', '6003783441']; // 6003783441 is his own number, so he can walk staging while SMS is off
 const onStaging = request => { try { return new URL(request.url).hostname.startsWith('staging.'); } catch (e) { return false; } };
 const newDemoCode = () => String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)); // while demo: OTP login / forgot password work for anyone who knows a phone number. Set false before launch if no real OTP provider.
 const otpOk = async (kv, purpose, ph, code) => { const k = 'o:' + purpose + ':' + ph; const raw = await kv.get(k); if (!raw) return false; const o = JSON.parse(raw); if (o.t >= 5) { await kv.delete(k); return false; } if (o.h !== (await sha(String(code || '') + ':' + ph + ':' + purpose))) { o.t++; await kv.put(k, JSON.stringify(o), { expirationTtl: 300 }); return false; } await kv.delete(k); return true; };
 const sha = async s => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))));
+
+// --- notifications (browser push, free: no paid provider) ---
+const PUSH_SUBJECT = 'mailto:mtechwebstudio@gmail.com';
+const pushKeys = async kv => {
+  let raw = null; try { raw = await kv.get('sec:push'); } catch (e) {}
+  if (raw) { try { return JSON.parse(raw); } catch (e) {} }
+  const k = await newVapidKeys(PUSH_SUBJECT);
+  try { await kv.put('sec:push', JSON.stringify(k)); } catch (e) {}
+  return k;
+};
+const pushSubK = async endpoint => 'ps:' + (await sha(String(endpoint))).slice(0, 40);
+const pushList = async kv => {
+  const out = []; let cur = null;
+  for (let i = 0; i < 40; i++) {
+    const r = await kv.list({ prefix: 'ps:', cursor: cur });
+    for (const k of r.keys) { const v = await kv.get(k.name); if (v) { try { const j = JSON.parse(v); j.k = k.name; out.push(j); } catch (e) {} } }
+    if (r.list_complete) break; cur = r.cursor;
+  }
+  return out;
+};
+const pushSend = async (env, kv, msg) => {
+  const subs = await pushList(kv); if (!subs.length) return { sent: 0, dead: 0, failed: 0, total: 0 };
+  const keys = await pushKeys(kv); const payload = JSON.stringify(msg);
+  let sent = 0, dead = 0, failed = 0;
+  for (let i = 0; i < subs.length; i += 20) {
+    await Promise.all(subs.slice(i, i + 20).map(async s => {
+      try {
+        const r = await sendPush(s, payload, keys, PUSH_SUBJECT);
+        if (r.ok) sent++;
+        else if (r.status === 404 || r.status === 410) { dead++; try { await kv.delete(s.k); } catch (e) {} }
+        else failed++;
+      } catch (e) { failed++; }
+    }));
+  }
+  return { sent, dead, failed, total: subs.length };
+};
+// one push per new product, one per product that just got a discount; capped so a bulk save cannot flood phones
+const pushProductChanges = async (env, kv, next) => {
+  try {
+    const st0 = JSON.parse((await kv.get('c:settings')) || '{}'); if (st0.push_on === false) return;
+    const oldRaw = await kv.get('c:products'); const old = oldRaw ? (JSON.parse(oldRaw).products || []) : null;
+    if (!old) return; // nothing to compare against on the very first save
+    const by = {}; for (const x of old) by[String(x.name || '')] = x;
+    const jobs = [];
+    for (const x of next) {
+      const nm = String(x.name || '').trim(); if (!nm) continue;
+      const price = Number(x.price || 0), mrp = Number(x.mrp || 0);
+      const d = mrp > price && price > 0 ? Math.round((1 - price / mrp) * 100) : 0;
+      const o = by[nm];
+      if (!o) { if (jobs.length < 5) jobs.push({ title: 'New at Nøvra', body: nm + (price > 0 ? ' is here. Have a look.' : ' is here.'), url: '/', tag: 'p-' + nm }); continue; }
+      const op = Number(o.price || 0), omrp = Number(o.mrp || 0);
+      const od = omrp > op && op > 0 ? Math.round((1 - op / omrp) * 100) : 0;
+      if (d > od && d > 0 && jobs.length < 5) jobs.push({ title: 'Now ' + d + '% off', body: nm + ' is down to ₹' + price, url: '/', tag: 'd-' + nm });
+    }
+    for (const j of jobs) await pushSend(env, kv, j);
+  } catch (e) {}
+};
 
 async function onRequestInner({ request, env, params }) {
   const p = (params.path || []);
@@ -333,6 +391,7 @@ async function onRequestInner({ request, env, params }) {
       if (!kv) return J({ error: 'Storage not connected' }, 500);
       const act = p[1];
       if (act === 'me' && method === 'GET') { const u = await custFrom(request, kv); return J({ user: u ? pubU(u) : null }); }
+      if (act === 'pushkey' && method === 'GET') { try { const k = await pushKeys(kv); return J({ key: k.publicKey }); } catch (e) { return J({ error: 'Notifications are not available' }, 503); } }
       if (act === 'coins' && method === 'GET') {
         const u = await custFrom(request, kv); if (!u) return J({ balance: 0, rows: [], cap: 10, logged_in: false });
         const db = await getDb(env); if (!db) return J({ balance: 0, rows: [], logged_in: true });
@@ -425,6 +484,19 @@ async function onRequestInner({ request, env, params }) {
       }
       const u = await custFrom(request, kv);
       if (!u) return J({ error: 'Please log in', login: true }, 401);
+      if (act === 'push' && method === 'POST') {
+        const b = await request.json().catch(() => ({})); const sub = b.sub || {};
+        const endpoint = String(sub.endpoint || '').slice(0, 600);
+        if (!/^https:\/\//.test(endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return J({ error: 'Bad subscription' }, 400);
+        const k = await pushSubK(endpoint);
+        await kv.put(k, JSON.stringify({ cid: u.id, endpoint, keys: { p256dh: String(sub.keys.p256dh).slice(0, 200), auth: String(sub.keys.auth).slice(0, 60) }, created: nowS(), ua: String(request.headers.get('user-agent') || '').slice(0, 100) }));
+        return J({ ok: true });
+      }
+      if (act === 'pushoff' && method === 'POST') {
+        const b = await request.json().catch(() => ({})); const endpoint = String(b.endpoint || '');
+        if (endpoint) { try { await kv.delete(await pushSubK(endpoint)); } catch (e) {} }
+        return J({ ok: true });
+      }
       if (act === 'quote' && method === 'POST') {
         const b = await request.json().catch(() => ({}));
         const pv0 = JSON.parse((await kv.get('c:products')) || '{"products":[]}');
@@ -645,6 +717,22 @@ async function onRequestInner({ request, env, params }) {
     if (p[0] === 'logout') return J({ ok: true }, 200, { 'set-cookie': 'nv=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
     if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
+    if (p[0] === 'push' && kv) {
+      const st0 = JSON.parse((await kv.get('c:settings')) || '{}');
+      if (method === 'GET') { const subs = await pushList(kv); return J({ on: st0.push_on !== false, count: subs.length }); }
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        if (b.action === 'toggle') { st0.push_on = !!b.on; await kv.put('c:settings', JSON.stringify(st0)); return J({ ok: true, on: st0.push_on }); }
+        if (b.action === 'send') {
+          if (st0.push_on === false) return J({ error: 'Notifications are switched off. Turn them on first.' }, 400);
+          const title = cln(b.title, 80) || 'N\u00d8VRA'; const body = cln(b.body, 160); const url = /^\//.test(String(b.url || '')) ? String(b.url).slice(0, 200) : '/';
+          if (body.length < 2) return J({ error: 'Write the message first' }, 400);
+          const r = await pushSend(env, kv, { title, body, url, tag: 'a' + Date.now() });
+          return J(Object.assign({ ok: true }, r));
+        }
+      }
+      return J({ error: 'Bad request' }, 400);
+    }
     if (p[0] === 'webauthn' && kv) {
       const list = JSON.parse((await kv.get('wa:list')) || '[]');
       if (p[1] === 'list' && method === 'GET') return J({ items: list });
@@ -761,6 +849,7 @@ async function onRequestInner({ request, env, params }) {
       const parsed = JSON.parse(t);
       if (p[1] === 'orders') return J({ error: 'Orders are changed with the order actions (Accept, Decline, status). Please refresh the page.' }, 400);
       if (p[1] === 'products') { const db = await getDb(env); if (db) { try { await seedFrom(db, parsed.products); for (const x of parsed.products || []) delete x.stock; } catch (e) {} } }
+      if (p[1] === 'products') { try { await pushProductChanges(env, kv, parsed.products || []); } catch (e) {} }
       await kv.put('c:' + p[1], JSON.stringify(parsed));
       return J({ ok: true });
     }
