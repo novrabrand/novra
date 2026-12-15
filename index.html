@@ -261,7 +261,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 @keyframes rcpPrint{to{transform:translateX(110%)}}
 @keyframes rcpStamp{from{transform:scale(1.9);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion: reduce){.ivw .rcpt.play{animation:none}.ivw .rcpt.play:after{animation:none;display:none}.ivw .rcpt.play .rtk{animation:none}}
-#ovd{position:fixed;inset:0;z-index:420;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:ovin .22s ease-out}
+#ovd{position:fixed;inset:0;z-index:420;background:#fff;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;animation:ovin .22s ease-out}
 @keyframes ovin{from{opacity:.4;transform:translateY(14px)}to{opacity:1;transform:none}}
 .odh{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #eee}
 .odb{border:0;background:none;font-size:26px;line-height:1;padding:0 2px;color:#111;cursor:pointer}
@@ -287,6 +287,8 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .odsec{margin:18px 14px 0}
 .odsec h5{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#888;margin-bottom:8px}
 .odrow{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;color:#333;padding:7px 0;border-bottom:1px solid #f3f3f3}
+.odrow>span:first-child{flex:0 0 auto}
+.odrow>b,.odrow>span:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}
 .odrow b{font-weight:700}
 .odlinks{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:13.5px}
 .odlinks a,.odlinks button{color:#111;text-decoration:underline;background:none;border:0;font:inherit;padding:0;cursor:pointer}
@@ -987,7 +989,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b249';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b250';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
