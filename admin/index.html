@@ -163,7 +163,7 @@ const IC={home:'M3 11l9-8 9 8v10H3z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',
 const ic=n=>`<svg viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
 const ART={tee:'<path d="M60 22L18 44l14 24 16-8v90h104V60l16 8 14-24-42-22q-10 18-40 18T60 22z"/>',hoodie:'<path d="M62 30L16 54l12 30 18-8v86h108V76l18 8 12-30-46-24q-8 14-38 14T62 30z"/><path d="M80 24q20 30 40 0" fill="none" stroke="#fff6" stroke-width="3"/>',jog:'<path d="M58 20h84l10 160h-42l-10-96-10 96H48z"/>',cap:'<path d="M40 120q0-70 70-70t70 70z"/><path d="M110 118h86q4 14-30 16-40 2-56-16z"/>',tote:'<path d="M50 70h100l8 110H42z"/><path d="M78 70q0-40 22-40t22 40" fill="none" stroke="currentColor" stroke-width="8"/>',shoe:'<path d="M20 120q0-40 30-40l30 20 30-10 40 20q30 6 30 30v10H20z"/>'};
 const art=(t,c)=>`<svg viewBox="0 0 200 200" style="color:${c||'#111'}" fill="${c||'#111'}">${ART[t]||''}</svg>`;
-const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['customers','Customers','users'],['offers','Offers & Fees','tag'],['coupons','Coupons','tag'],['coins','Coins','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['analytics','Analytics','chart'],['home','Home Sections','grid'],['marketing','Marketing','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
+const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['customers','Customers','users'],['offers','Offers & Fees','tag'],['notifications','Notifications','tag'],['coupons','Coupons','tag'],['coins','Coins','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['analytics','Analytics','chart'],['home','Home Sections','grid'],['marketing','Marketing','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
 const KEYS=['site','hero','categories','products','brands','marketing','orders','coupons','settings'];
 S.products.fields.push({t:'bool',k:'active',l:'Status'});
 S.brands={fields:[{t:'text',k:'name',l:'Brand name'},{t:'img',k:'logo',l:'Logo (optional)'},{t:'area',k:'tagline',l:'Short description (optional)'}]};
@@ -453,6 +453,31 @@ V.payments=pg=>{pg.append(...head('Payments','See which orders are Cash on Deliv
  api('GET','../api/unpaid').then(d=>{up=d.items||[];window.__up=up;if(page=='payments')draw()}).catch(()=>{});
  pg.append(statsBox,bar,box);draw()};
 V.brands=pg=>{D.brands=D.brands||{};D.brands.brands=D.brands.brands||[];pg.append(...head('Brands','The first brand is your own label - its products show in the homepage collection section. Add unlimited brands here.'));pg.append(listUI('',D.brands.brands,S.brands.fields,'name'),savebar('brands'))};
+V.notifications=pg=>{pg.append(...head('Notifications','Push messages to customers who allowed them. Free: no SMS, no WhatsApp, no paid service.'));
+ const p=$('div',{className:'panel'});pg.append(p);
+ p.innerHTML='<div id="npState" style="font-size:14px;color:#555">Loading...</div>'
+  +'<div style="margin-top:14px;display:flex;align-items:center;gap:10px"><b style="font-size:14px">Send notifications</b><button id="npSw" style="border:1px solid #ddd;background:#fff;border-radius:8px;padding:7px 12px;font:600 13px inherit;cursor:pointer">...</button></div>'
+  +'<div id="npForm" hidden style="margin-top:14px;display:flex;flex-direction:column;gap:9px;max-width:520px">'
+  +'<input id="npT" maxlength="60" placeholder="Title (e.g. New at Nøvra)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
+  +'<input id="npB" maxlength="120" placeholder="Message (e.g. New summer tees just landed)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
+  +'<input id="npU" value="/" placeholder="Link (/)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
+  +'<button id="npGo" style="border:0;border-radius:9px;background:#111;color:#fff;padding:12px;font:700 14px inherit;cursor:pointer">Send now</button>'
+  +'<div id="npMsg" style="font-size:13px;color:#555;min-height:18px"></div>'
+  +'<p style="font-size:12px;color:#888;line-height:1.5">Sends one message to every customer who allowed notifications. Phones that have gone away are removed from the list. One push goes out by itself for each new product and each product that gets a discount, unless you switch this off.</p></div>';
+ const st=document.getElementById('npState'),sw=document.getElementById('npSw'),fm=document.getElementById('npForm'),mg=document.getElementById('npMsg');
+ let on=true;
+ const paint=()=>{st.innerHTML='<b>'+count+'</b> customer'+(count==1?'':'s')+' can get notifications. Sending is <b>'+(on?'on':'off')+'</b>.';sw.textContent=on?'Switch off':'Switch on';fm.hidden=!on};
+ let count=0;
+ api('GET','/api/admin/push').then(r=>{count=Number(r.count||0);on=r.on!==false;paint()}).catch(()=>{st.textContent='Could not load the notification list.'});
+ sw.onclick=async()=>{sw.disabled=true;try{const r=await api('POST','/api/admin/push',{action:'toggle',on:!on});if(r.ok!==false){on=!!r.on;paint()}}catch(e){}sw.disabled=false};
+ document.getElementById('npGo').onclick=async()=>{const b=document.getElementById('npB').value.trim();if(b.length<2){mg.textContent='Write the message first.';return}
+  if(!confirm('Send this to '+count+' customer'+(count==1?'':'s')+' now?'))return;
+  const g=document.getElementById('npGo');g.disabled=true;g.textContent='Sending...';mg.textContent='';
+  try{const r=await api('POST','/api/admin/push',{action:'send',title:document.getElementById('npT').value.trim(),body:b,url:document.getElementById('npU').value.trim()||'/'});
+   if(r.ok===false||r.error){mg.textContent=r.error||'Could not send.'}else{mg.textContent='Sent to '+r.sent+' of '+r.total+'. '+(r.dead?'Removed '+r.dead+' dead subscription(s). ':'')+(r.failed?'Failed: '+r.failed+'.':'');count=Math.max(0,count-(r.dead||0));paint()}}
+  catch(e){mg.textContent='Could not send.'}
+  g.disabled=false;g.textContent='Send now'};
+};
 V.offers=pg=>{pg.append(...head('Offers & Fees','Coupon code, platform fee and COD fee - the same values the website strip and the checkout use'));const w=$('div',{className:'panel'});
 w.append($('h4',{textContent:'Coupon'}));
 [{t:'text',k:'flat_offer',l:'Offer strip text (the number in it is the discount, e.g. FLAT Rs 100 OFF)'},{t:'text',k:'flat_code',l:'Coupon code (e.g. NOVRA100)'},{t:'text',k:'flat_min',l:'Minimum order for the coupon (blank or 0 = no minimum)'}].forEach(f=>w.append(field(f,D.site,()=>{})));

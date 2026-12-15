@@ -870,7 +870,7 @@ body.catopen #bk{display:none!important}
 })();
 </script>
 <script>
-const BUILD='b207';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b208';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1186,6 +1186,7 @@ const rm=$('#prm');if(rm)rm.onclick=async()=>{const r=await fetch('api/cust/phot
 if(SEC)$('#pcp').onclick=async()=>{if($('#pw1').value!=$('#pw2').value)return am('New passwords do not match');const[r,d]=await J('password','POST',{old:$('#po1').value,new:$('#pw1').value});if(r.ok){am('Password changed',1);['#po1','#pw1','#pw2'].forEach(i=>$(i).value='')}else am(d.error||'Could not change password')};
 const ia=$('#ia');if(ia)ia.onclick=()=>installApp(pnb);
 if(SEC)$('#dl').onclick=()=>{$('#dz').innerHTML='<input class="fi" id="dpw" type="password" placeholder="Enter your password to confirm"><button class="ab" id="dgo" style="background:#b00020">Yes, delete my account</button>';$('#dgo').onclick=async()=>{const[r,d]=await J('deleteaccount','POST',{password:$('#dpw').value});if(r.ok){ME=null;closePn()}else am(d.error||'Could not delete')}}}
+if(!SEC&&window.nvPushRow)try{nvPushRow(B)}catch(e){}
 else if(tab=='orders'||tab=='track'){B.innerHTML=(tab=='track'?`<h5>TRACK ORDER</h5><input class="fi" id="tid" placeholder="Order ID (e.g. NVMX...)"><button class="ab" id="tgo">Track</button><div id="tr"></div>`:`<h5>MY ORDERS</h5>`)+`<div id="ods"><p class="ds">Loading...</p></div>`;
 loadOrders().then(od=>{const o=$('#ods');if(tab=='orders'){const reload=async()=>{const[r,d]=await cj('orders');if(r.ok){od=d.orders||[];paint()}};const isF=x=>/^(Cancelled|Declined|Payment Failed)$/.test(x.status||'')||!!x.unpaid;let ft=window.__oft||0;const paint=()=>{const ok=od.filter(x=>!isF(x)),fl=od.filter(isF),ls=ft?fl:ok;const tb=`<div style="display:flex;gap:8px;margin:0 0 14px"><button data-ft="0" style="flex:1;padding:10px 6px;border-radius:10px;font:600 13px inherit;border:1px solid ${ft?'#bbb':'#e6ff2e'};background:${ft?'transparent':'#e6ff2e'};color:${ft?'#555':'#111'}">Successful (${ok.length})</button><button data-ft="1" style="flex:1;padding:10px 6px;border-radius:10px;font:600 13px inherit;border:1px solid ${ft?'#e6ff2e':'#bbb'};background:${ft?'#e6ff2e':'transparent'};color:${ft?'#111':'#555'}">Failed / Cancelled (${fl.length})</button></div>`;o.innerHTML=tb+(ls.length?ls.map(x=>ordCard2(x,1)).join(''):'<p class="ds">'+(ft?'No failed or cancelled orders.':'No successful orders yet.')+'</p>');o.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{ft=+b.dataset.ft;window.__oft=ft;paint()});wireT(o);o.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>retryPay(od.find(y=>y.id==b.dataset.rp),b,reload));o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cancelModal(b.dataset.c,reload));ordWire(o,od);
 o.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r,x=od.find(y=>y.id==id),z=o.querySelector('[data-rf="'+id+'"]');z.innerHTML=`<div style="margin-top:10px">${sel('rk',['Return','Exchange'])}${sel('rr',['Wrong size','Defective or damaged','Not as described','Changed my mind','Other'])}<textarea class="fi" id="rd" placeholder="Tell us more (which item, size you want for exchange...)" rows="3"></textarea><button class="ab" id="rs">Send request</button></div>`;z.querySelector('#rs').onclick=async()=>{const[r,d]=await J('returns','POST',{order_id:id,kind:z.querySelector('#rk').value.toLowerCase(),reason:z.querySelector('#rr').value,details:z.querySelector('#rd').value,items:x.items});if(r.ok){am('Request '+d.id+' sent. Track it in Returns.',1);z.innerHTML=''}else am(d.error||'Could not send')}})};paint();const pt=setInterval(()=>{if(!document.getElementById('ods')){clearInterval(pt);return}if(document.hidden||document.querySelector('.nvm')||o.querySelector('#rs'))return;reload()},15000)}
@@ -1589,4 +1590,59 @@ const ivh=setInterval(()=>{if(document.querySelectorAll('#prod .pc').length>=2){
 <a href="#" data-n="bag"><span class="bb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><i id="bnc"></i></span><span>Bag</span></a>
 <a href="#" data-n="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>Profile</span></a>
 </nav>
+
+<script>
+/* notifications opt-in: only after a customer is signed in, never on first load */
+(function(){
+ var ok='Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+ var b64=s=>{var p='='.repeat((4-s.length%4)%4),t=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));var o=new Uint8Array(t.length);for(var i=0;i<t.length;i++)o[i]=t.charCodeAt(i);return o};
+ var reg=()=>navigator.serviceWorker.ready;
+ var save=async function(sub){var r=await fetch('api/cust/push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON()})});return r.ok};
+ window.nvPushState=async function(){if(!ok)return false;try{var r=await reg();var s=await r.pushManager.getSubscription();return !!(s&&Notification.permission==='granted')}catch(e){return false}};
+ window.nvPushOn=async function(){if(!ok)return {ok:false,msg:'This browser cannot show notifications.'};
+  try{
+   var p=Notification.permission;
+   if(p==='default')p=await Notification.requestPermission();
+   if(p!=='granted')return {ok:false,msg:p==='denied'?'Notifications are blocked for this site in your browser settings.':'Not allowed.'};
+   var r=await reg();var s=await r.pushManager.getSubscription();
+   if(!s){var kr=await fetch('api/cust/pushkey',{cache:'no-store'}).then(function(x){return x.json()});
+    if(!kr||!kr.key)return {ok:false,msg:'Notifications are not available right now.'};
+    s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(kr.key)});}
+   if(!(await save(s)))return {ok:false,msg:'Could not save the setting.'};
+   try{localStorage.setItem('nvpush','1')}catch(e){}
+   return {ok:true};
+  }catch(e){return {ok:false,msg:'Could not turn notifications on.'}};
+ };
+ window.nvPushOff=async function(){
+  try{var r=await reg();var s=await r.pushManager.getSubscription();
+   if(s){try{await fetch('api/cust/pushoff',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})})}catch(e){}try{await s.unsubscribe()}catch(e){}}}catch(e){}
+  try{localStorage.setItem('nvpush','0')}catch(e){}
+  return {ok:true}};
+
+ window.nvPushRow=async function(B){if(!ok)return;var on=await window.nvPushState();
+  var w=document.createElement('div');w.style.marginTop='22px';
+  w.innerHTML='<h5>NOTIFICATIONS</h5><div class="ci" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:13px">'+(on?'On: new arrivals and price cuts':'Off')+'</span><button class="lk2" id="nvpt" style="color:'+(on?'#b00020':'#c2185b')+'">'+(on?'Turn off':'Turn on')+'</button></div>';
+  B.appendChild(w);
+  w.querySelector('#nvpt').onclick=async function(){var b=this;b.textContent='...';
+   if(on){await window.nvPushOff();am('Notifications off',1)}else{var r=await window.nvPushOn();am(r.ok?'Notifications on':(r.msg||'Could not turn them on'),r.ok?1:0)}
+   window.nvPushRow(B);w.remove()};
+ };
+
+ function banner(){
+  if(!ok||document.getElementById('nvpb'))return;
+  var v='';try{v=localStorage.getItem('nvpush')||''}catch(e){}
+  if(v==='1'||v==='0')return;
+  if(v.indexOf('later:')===0&&Date.now()-Number(v.slice(6))<14*86400000)return;
+  if(Notification.permission!=='default')return;
+  var d=document.createElement('div');d.id='nvpb';
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:78px;z-index:60;background:#fff;border:1px solid #f4dcff;border-radius:16px;box-shadow:0 10px 30px rgba(120,60,160,.18);padding:14px 14px 12px';
+  d.innerHTML='<b style="display:block;font:700 14px Arial,Helvetica,sans-serif;color:#3d1a63">Get a ping when new pieces drop</b><p style="margin:5px 0 0;font:400 12px/1.5 Arial,Helvetica,sans-serif;color:#6b5b8a">New arrivals and price cuts, straight to your phone. Nothing else.</p><div style="display:flex;gap:8px;margin-top:11px"><button id="nvpbOn" style="flex:1;border:0;border-radius:10px;background:linear-gradient(135deg,#ff2f6d,#c2185b);color:#fff;font:700 13px Arial,Helvetica,sans-serif;padding:10px;cursor:pointer">Turn on</button><button id="nvpbNo" style="flex:0 0 auto;border:1px solid #ecd9ff;background:#fff;color:#6b5b8a;border-radius:10px;font:600 13px Arial,Helvetica,sans-serif;padding:10px 14px;cursor:pointer">Not now</button></div>';
+  document.body.appendChild(d);
+  d.querySelector('#nvpbNo').onclick=function(){try{localStorage.setItem('nvpush','later:'+Date.now())}catch(e){}d.remove()};
+  d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on...';var r=await window.nvPushOn();d.remove();am(r.ok?'Notifications on. You can turn them off in your profile.':(r.msg||'Could not turn them on'),r.ok?1:0)};
+ }
+ function maybe(){fetch('api/cust/me',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.user)setTimeout(banner,2500)}).catch(function(){})}
+ if(ok)setTimeout(maybe,1500);
+})();
+</script>
 </body></html>
