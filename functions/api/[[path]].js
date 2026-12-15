@@ -300,6 +300,19 @@ async function onRequestInner({ request, env, params }) {
       return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'public, max-age=3600' } });
     }
     if (p[0] === 'pay-mode' && method === 'GET') { const c = await cfCfg(env, kv); return J({ live: !!(c && c.live), configured: !!c }); }
+    if (p[0] === 'geo' && method === 'GET') {
+      const u = new URL(request.url); const lat = Number(u.searchParams.get('lat')), lon = Number(u.searchParams.get('lon'));
+      if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return J({ error: 'Bad location' }, 400);
+      const gk = 'geo:' + lat.toFixed(2) + ',' + lon.toFixed(2);
+      try { const c = await kv.get(gk); if (c) return J(JSON.parse(c)); } catch (e) {}
+      let out = { pin: '', city: '', state: '' };
+      try {
+        const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&lat=' + lat + '&lon=' + lon, { headers: { 'user-agent': 'novra-store/1.0 (novra.care@gmail.com)', accept: 'application/json' } });
+        if (r.ok) { const j = await r.json().catch(() => ({})); const a = (j && j.address) || {}; out = { pin: String(a.postcode || '').replace(/\D/g, '').slice(0, 6), city: a.city || a.town || a.village || a.suburb || '', state: a.state || '' }; }
+      } catch (e) {}
+      try { await kv.put(gk, JSON.stringify(out), { expirationTtl: 2592000 }); } catch (e) {}
+      return J(out);
+    }
     if (p[0] === 'cf-webhook' && method === 'POST') {
       const raw = await request.text(); const c = await cfCfg(env, kv); if (!c) return J({ ok: true });
       const ts = request.headers.get('x-webhook-timestamp') || '', sig = request.headers.get('x-webhook-signature') || '';

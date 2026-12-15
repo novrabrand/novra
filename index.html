@@ -595,22 +595,62 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
 .cp-grid .pc .pr{font-size:15px;margin:0 9px 8px}
 .cp-grid .pc .sw{margin:6px 9px 10px}
 body.catopen #bk{display:none!important}
+
+/* b189 delivery location sheet + loading skeletons */
+#dlsheet{position:fixed;inset:0;z-index:95;display:none}
+#dlsheet.on{display:block}
+#dlsheet .dlbg{position:absolute;inset:0;background:rgba(20,8,32,.45)}
+#dlsheet .dlp{position:absolute;left:0;right:0;bottom:0;max-height:88vh;display:flex;flex-direction:column;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(80,30,140,.25)}
+#dlsheet .dlh{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 10px;border-bottom:1px solid #f0e6ff}
+#dlsheet .dlh b{font:800 15.5px/1.2 Arial,Helvetica,sans-serif;color:#4b2b8a}
+#dlsheet .dlx{border:0;background:#f3e9ff;color:#6a3fb5;width:30px;height:30px;border-radius:50%;font-size:19px;line-height:28px;padding:0;cursor:pointer}
+#dlsheet .dlb{overflow-y:auto;padding:12px 14px calc(18px + env(safe-area-inset-bottom))}
+#dlsheet .dlperm{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#f7f1ff,#fdeef6);border:1px solid #eddcff;border-radius:14px;padding:10px 12px}
+#dlsheet .dlperm .ic{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:#c2185b}
+#dlsheet .dlperm .tx{flex:1;min-width:0}
+#dlsheet .dlperm b{display:block;font:700 13px/1.25 Arial,Helvetica,sans-serif;color:#3d2a63}
+#dlsheet .dlperm span{display:block;font:400 11px/1.3 Arial,Helvetica,sans-serif;color:#6b5b8a;margin-top:2px}
+#dlsheet #dlgrant{border:0;background:linear-gradient(135deg,#ff2f6d,#a06bff);color:#fff;font:700 12px Arial,Helvetica,sans-serif;padding:8px 14px;border-radius:20px;cursor:pointer}
+#dlsheet .dlrow{display:flex;gap:8px;margin-top:12px}
+#dlsheet .dlrow input{flex:1;min-width:0;padding:13px;border:1px solid #e6dcf7;border-radius:12px;font:400 15px Arial,Helvetica,sans-serif;color:#111}
+#dlsheet #dlcheck{border:0;background:#111;color:#fff;font:700 13px Arial,Helvetica,sans-serif;padding:0 16px;border-radius:12px;cursor:pointer}
+#dlsheet .dlmsg{font:600 12px Arial,Helvetica,sans-serif;color:#b00020;margin:7px 2px 0;min-height:15px}
+#dlsheet .dlsearch{display:flex;align-items:center;gap:9px;margin-top:10px;border:1px solid #eee6f9;background:#fbf8ff;border-radius:12px;padding:11px 12px}
+#dlsheet .dlsearch input{flex:1;min-width:0;border:0;background:none;font:400 14px Arial,Helvetica,sans-serif;color:#111;outline:none}
+#dlsheet .dlor{display:flex;align-items:center;gap:10px;margin:14px 2px 12px;color:#8a7aa8;font:600 11px Arial,Helvetica,sans-serif;letter-spacing:.08em}
+#dlsheet .dlor i{flex:1;height:1px;background:#eee6f9}
+#dlsheet .dlt{font:800 12.5px Arial,Helvetica,sans-serif;color:#4b2b8a;letter-spacing:.04em;margin:0 2px 8px;text-transform:uppercase}
+#dlsheet .dlc{display:block;width:100%;text-align:left;position:relative;border:1px solid #efe4ff;background:#fff;border-radius:14px;padding:11px 38px 11px 12px;margin-bottom:9px;cursor:pointer}
+#dlsheet .dlc.on{border-color:#ff2f6d;background:#fff7fb;box-shadow:0 2px 10px rgba(255,47,109,.12)}
+#dlsheet .dlc .dlt2{display:inline-block;font:800 9.5px Arial,Helvetica,sans-serif;letter-spacing:.08em;color:#6a3fb5;background:#f3e9ff;border-radius:4px;padding:2px 6px;margin-bottom:5px}
+#dlsheet .dlc b{display:block;font:700 13.5px Arial,Helvetica,sans-serif;color:#241b3a}
+#dlsheet .dlc small{display:block;font:400 11.5px/1.35 Arial,Helvetica,sans-serif;color:#6b5b8a;margin-top:3px}
+#dlsheet .dltick{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:2px solid #d9c7ff;color:transparent;font:700 12px/18px Arial;text-align:center}
+#dlsheet .dlc.on .dltick{background:#ff2f6d;border-color:#ff2f6d;color:#fff}
+#dlsheet .dlem{font:400 12px Arial,Helvetica,sans-serif;color:#6b5b8a;margin:4px 2px 0}
+.sk{background:linear-gradient(90deg,#f3ecff 0%,#fbf7ff 45%,#f3ecff 90%);background-size:200% 100%;animation:skm 1.15s linear infinite;border-radius:12px}
+@keyframes skm{0%{background-position:130% 0}100%{background-position:-30% 0}}
+.skc{background:#fff;border:1px solid #efe4ff;border-radius:16px;overflow:hidden}
+.skc .a{height:118px;border-radius:0}
+.skc .b{height:10px;margin:10px 11px 0;width:55%}
+.skc .c{height:13px;margin:7px 11px 12px;width:78%}
+.skrow{height:50px;margin:9px 0;border-radius:12px}
 </style></head><body>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
 <header><div class="l"><svg id="hm" role="button" aria-label="Menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg id="hs" role="button" aria-label="Search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
 <img src="logo-clear.png" alt="Nøvra"><div class="r"><svg id="ha" role="button" aria-label="Account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span class="coinw" id="coinw" role="button" aria-label="Coins"><svg class="nvc" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="nvcg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD24D"/><stop offset="1" stop-color="#F09000"/></linearGradient><linearGradient id="nvcg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC42E"/><stop offset="1" stop-color="#E07B00"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="url(#nvcg2)"/><circle cx="20" cy="20" r="15.4" fill="#FFF0BE"/><circle cx="20" cy="20" r="11.9" fill="url(#nvcg1)"/><path d="M9.4 14.2A11.9 11.9 0 0 1 24.6 8.6" stroke="#FFF8DC" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/><path d="M28.6 15.6a11.9 11.9 0 0 1-1.6 12.1" stroke="#FFE39A" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><text x="20" y="25.4" text-anchor="middle" font-size="15" font-weight="700" fill="#FFF7D6" font-family="Arial,Helvetica,sans-serif">&#8377;</text></svg><i id="coinb">0</i></span><span class="bgw"><svg id="hb" role="button" aria-label="Bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="bgc"></i></span></div></header>
 <div class="dvbar" id="dvbar"><span>Deliver to</span><b id="dvn">Enter pincode</b><span class="dvc">&#9662;</span></div>
-<div class="catrow" id="catrow"></div>
+<div class="catrow" id="catrow"><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span></div>
 <div class="feebar" id="feebar" hidden></div>
 <div class="flatbar" id="flatbar" hidden></div>
 
 <div class="hero"><div class="slides" id="slides"></div><button class="ha l" id="hp" aria-label="Previous">&#8249;</button><button class="ha r" id="hn" aria-label="Next">&#8250;</button></div><div class="hmeta"><span id="hcount">01 / 01</span><div class="dots" id="dots"></div></div>
-<div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"></div></section>
+<div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span></div></section>
 <section class="hsec"><div class="sh"><h3 id="ft"></h3><button id="fback" hidden style="border:1.5px solid #111;background:#fff;color:#111;border-radius:20px;padding:6px 14px;font:600 13px Arial,sans-serif;cursor:pointer;margin-left:auto;margin-right:12px">&lsaquo; Back</button><a id="va" href="#prod">View All &rarr;</a></div>
 <div id="bchips" style="display:none;gap:8px;overflow-x:auto;padding:2px 14px 12px;white-space:nowrap"></div>
 <div class="tabs"><button class="on" data-g="m">MEN</button></div>
-<div class="pgrid fsl" id="prod"></div><div class="ctl" id="fctl" style="margin-top:16px"><span class="n">1 / 1</span><a>‹</a><div class="bar"><span></span></div><a>›</a></div></section>
+<div class="pgrid fsl" id="prod"><div class="skc"><div class="sk a"></div><div class="sk b"></div><div class="sk c"></div></div><div class="skc"><div class="sk a"></div><div class="sk b"></div><div class="sk c"></div></div><div class="skc"><div class="sk a"></div><div class="sk b"></div><div class="sk c"></div></div><div class="skc"><div class="sk a"></div><div class="sk b"></div><div class="sk c"></div></div></div><div class="ctl" id="fctl" style="margin-top:16px"><span class="n">1 / 1</span><a>‹</a><div class="bar"><span></span></div><a>›</a></div></section>
 <section class="hsec" id="ownsec" hidden><div class="sh"><h3 id="ownt"></h3><a id="ownva" href="#ownprod">View All &rarr;</a></div><div class="pgrid fsl" id="ownprod"></div></section>
 <section class="hsec" id="beautysec" hidden><div class="sh"><h3 id="bt">Beauty</h3></div><div class="pgrid" id="bprod"></div></section>
 <div class="drop" id="drop"></div>
@@ -639,7 +679,7 @@ body.catopen #bk{display:none!important}
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b188';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b189';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1062,7 +1102,7 @@ let PCOUP='';
 let COINBAL=0,COINCAP=10;
 const coupCheck=(code,amount)=>{const c=String(code||'').trim().toUpperCase();if(!c)return {ok:false,msg:''};if(!COUPCODE()||c!==COUPCODE())return {ok:false,msg:'That code is not valid.'};if(COUPMIN()>0&&Number(amount)<COUPMIN())return {ok:false,msg:'This code needs an order of '+money(COUPMIN())+' or more.'};return {ok:true,msg:'',code:c,off:Math.min(COUPAMT(),Number(amount))}};
 window.__fee=()=>({...FEEV(),code:COUPCODE(),amt:COUPAMT()});
-function checkout0(H,items,back,fin,after){const IDEM=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random();let editK=-1,sel=0,addr=null,pay='cod',form=false,coup=PCOUP||'',coinUse=0;const $=q=>H.querySelector(q);const rs=()=>(ME&&ME.addresses)||[];const sub=()=>items.reduce((a,x)=>a+Number(x.p.price||0)*x.qty,0);
+function checkout0(H,items,back,fin,after){const IDEM=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random();let editK=-1,sel=(function(){try{const k=Number(localStorage.nvsel);const L=(ME&&ME.addresses)||[];return (isFinite(k)&&k>=0&&k<L.length)?k:0}catch(e){return 0}})(),addr=null,pay='cod',form=false,coup=PCOUP||'',coinUse=0;const $=q=>H.querySelector(q);const rs=()=>(ME&&ME.addresses)||[];const sub=()=>items.reduce((a,x)=>a+Number(x.p.price||0)*x.qty,0);
 const feesNow=()=>{const f=FEEV();return f.p+((pay=='cod'||pay=='cod30')?f.c:0)};
 const discNow=()=>{const c=String(coup||'').trim().toUpperCase();if(!(c&&c===COUPCODE()&&COUPAMT()>0))return 0;if(COUPMIN()>0&&sub()<COUPMIN())return 0;return Math.min(COUPAMT(),sub())};
 const tot=()=>Math.max(0,sub()-discNow()-coinUse)+feesNow();
@@ -1158,6 +1198,32 @@ function openCatPage(d){const list=_cpList();if(!list.length)return;_cpg.classLi
 function closeCatPage(){_cpg.classList.remove('on');document.body.classList.remove('catopen');try{window.__navSet('home')}catch(e){}}
 window.openCatPage=openCatPage;window.closeCatPage=closeCatPage;
 _cpg.querySelector('.cp-x').onclick=closeCatPage;
+/* delivery location sheet */
+const _dl=document.getElementById('dlsheet'),_dlList=document.getElementById('dllist');
+const _dlPin=()=>String(localStorage.nvpin||'');const _dlSel=()=>Number(localStorage.nvsel||0);
+function _dlHead(){const e=document.getElementById('dvn');if(!e)return;const L=(ME&&ME.addresses)||[],a=L[_dlSel()],p=_dlPin();
+ if(a&&(a.pin||p))e.textContent=String(a.pin||p)+(a.city?', '+a.city:'');else if(p)e.textContent=p}
+function _dlMsg(t,ok){const m=document.getElementById('dlmsg');if(m){m.textContent=t||'';m.style.color=ok?'#1a7f37':'#b00020'}}
+function _dlPaint(){const L=(ME&&ME.addresses)||[],sel=_dlSel();const pi=document.getElementById('dlpin');if(pi&&!pi.value)pi.value=_dlPin();
+ _dlList.innerHTML=L.length?L.map((x,k)=>`<button type="button" class="dlc${k==sel?' on':''}" data-k="${k}"><span class="dlt2">${esc(String(x.type||'HOME').toUpperCase())}</span><b>${esc(x.name||'')}</b><small>${esc(fmtA(x))}</small><i class="dltick">&#10003;</i></button>`).join(''):'<p class="dlem">'+(ME?'No saved address yet. Add one from Profile, then pick it here.':'Log in to see your saved addresses.')+'</p>';
+ _dlList.querySelectorAll('.dlc').forEach(b=>b.onclick=()=>{const k=Number(b.dataset.k),a=L[k];localStorage.nvsel=k;if(a&&a.pin)localStorage.nvpin=String(a.pin);_dlPaint();_dlHead();_dlMsg('Delivering to '+(a.pin||'')+(a.city?', '+a.city:''),1);setTimeout(closeDL,650)});
+}
+function openDL(){_dl.classList.add('on');document.body.style.overflow='hidden';_dlMsg('');_dlPaint();_dlHead();const pi=document.getElementById('dlpin');if(pi)pi.value=_dlPin()}
+function closeDL(){_dl.classList.remove('on');document.body.style.overflow=''}
+window.openDL=openDL;window.closeDL=closeDL;
+_dl.querySelector('.dlx').onclick=closeDL;_dl.querySelector('.dlbg').onclick=closeDL;
+document.getElementById('dlcheck').onclick=()=>{const el=document.getElementById('dlpin');const v=String(el.value||'').replace(/\D/g,'').slice(0,6);
+ if(v.length!==6){_dlMsg('Enter a 6-digit pincode.');return}localStorage.nvpin=v;localStorage.removeItem('nvsel');_dlPaint();_dlHead();_dlMsg('Delivering to '+v,1);setTimeout(closeDL,650)};
+document.getElementById('dlpin').addEventListener('input',e=>{e.target.value=String(e.target.value||'').replace(/\D/g,'').slice(0,6)});
+document.getElementById('dlgrant').onclick=()=>{const b=document.getElementById('dlgrant');if(!navigator.geolocation){_dlMsg('This browser cannot share location. Type your pincode instead.');return}
+ b.disabled=true;b.textContent='Locating...';_dlMsg('');
+ navigator.geolocation.getCurrentPosition(async pos=>{try{const r=await fetch('api/geo?lat='+pos.coords.latitude.toFixed(4)+'&lon='+pos.coords.longitude.toFixed(4),{cache:'no-store'});const j=await r.json().catch(()=>({}));const pin=String(j.pin||'').replace(/\D/g,'').slice(0,6);
+  if(pin.length==6){document.getElementById('dlpin').value=pin;localStorage.nvpin=pin;localStorage.removeItem('nvsel');_dlPaint();_dlHead();_dlMsg('Pincode '+pin+' from your location'+(j.city?', '+j.city:''),1);setTimeout(closeDL,700)}
+  else{_dlMsg('Location found, but we could not read a pincode from it. Type your pincode above.')}}catch(e){_dlMsg('Location found, but we could not read a pincode from it. Type your pincode above.')}
+  b.disabled=false;b.textContent='Grant'},()=>{b.disabled=false;b.textContent='Grant';_dlMsg('Location permission was not given. Type your pincode instead.')},{timeout:9000,maximumAge:60000})};
+document.getElementById('dlq').addEventListener('input',e=>{const q=String(e.target.value||'').toLowerCase();_dlList.querySelectorAll('.dlc').forEach(b=>{b.style.display=(!q||b.textContent.toLowerCase().indexOf(q)>=0)?'':'none'})});
+{const db=document.getElementById('dvbar');if(db)db.onclick=openDL}
+_dlHead();
 const bchips=document.getElementById('bchips');const drawChips=()=>{const used=BRANDS.filter(b=>D.m.some(p=>String(p.brand||'')==b.name)).map(b=>b.name);const extra=[...new Set(D.m.map(p=>String(p.brand||'')).filter(x=>x&&!used.includes(x)))];const all=used.concat(extra);if(!all.length){bchips.style.display='none';return}bchips.style.display='flex';bchips.innerHTML=[''].concat(all).map(n=>`<button data-b="${esc(n)}" style="border:1.5px solid ${bf==n?'#111':'#ccc'};background:${bf==n?'#111':'#fff'};color:${bf==n?'#fff':'#111'};border-radius:20px;padding:6px 14px;font:600 13px Arial,sans-serif;cursor:pointer;flex:none">${n?esc(n):esc(HM.all_brands||'All brands')}</button>`).join('');bchips.querySelectorAll('button').forEach(b=>b.onclick=()=>window.nvBrand(b.dataset.b))};
 window.nvBrand=n=>{bf=n||'';cf='';showAll=!!bf;ft.textContent=bf||(HM.featured_title||'Featured Products');document.getElementById('fback').hidden=!bf;va.textContent=(HM.view_all||'View All')+' \u2192';cg='m';tb.forEach(x=>x.classList.toggle('on',x.dataset.g=='m'));drawChips();render('m');if(bf)document.getElementById('prod').scrollIntoView({behavior:'smooth',block:'start'})};
 const ownB=BRANDS[0]&&BRANDS[0].name;
@@ -1244,6 +1310,17 @@ const ivh=setInterval(()=>{if(document.querySelectorAll('#prod .pc').length>=2){
 <div class="cp-b"><div class="cp-rail" id="cpRail"></div>
 <div class="cp-pane"><div class="cp-t" id="cpTitle"></div><div class="cp-subs" id="cpSubs"></div><div class="pgrid cp-grid" id="cpGrid"></div></div>
 </div></div>
+<div id="dlsheet" aria-hidden="true"><div class="dlbg"></div><div class="dlp">
+<div class="dlh"><b>Select Delivery Location</b><button class="dlx" aria-label="Close">&times;</button></div>
+<div class="dlb">
+<div class="dlperm"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span class="tx"><b>Use your current location</b><span>To fill your pincode automatically</span></span><button id="dlgrant">Grant</button></div>
+<div class="dlrow"><input id="dlpin" inputmode="numeric" maxlength="6" placeholder="Enter pincode" autocomplete="postal-code"><button id="dlcheck">Check Pincode</button></div>
+<div class="dlmsg" id="dlmsg"></div>
+<div class="dlsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a7aa8" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="dlq" placeholder="Search location or saved address"></div>
+<div class="dlor"><i></i>OR<i></i></div>
+<div class="dlt">Select Saved Address</div>
+<div id="dllist"></div>
+</div></div></div>
 <nav id="bnav" aria-label="Main">
 <a href="#" data-n="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>
 <a href="#" data-n="cat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg><span>Category</span></a>
