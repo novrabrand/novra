@@ -1101,7 +1101,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b268';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b269';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -2122,10 +2122,10 @@ d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on
    mark(id);
    var VEC=/[?&]cfa=vec/.test(location.search);
    var VECSVG='<svg class="cfvec" viewBox="0 0 320 400" fill="none" aria-hidden="true">'
-    +'<ellipse class="vsh" cx="160" cy="304" rx="80" ry="12" fill="rgba(0,0,0,.16)"/>'
-    +'<g class="vbox"><rect x="98" y="196" width="124" height="104" rx="9" fill="#fbf7f1" stroke="#cfc3b4" stroke-width="2.2"/><path d="M98 228h124" stroke="#cfc3b4" stroke-width="2.2"/><rect x="146" y="196" width="28" height="104" fill="#f1e9dd"/><path d="M160 196v104" stroke="#cfc3b4" stroke-width="2.2"/><path d="M98 196l24-14h124l-24 14" fill="#fffdf9" stroke="#cfc3b4" stroke-width="2.2"/></g>'
-    +'<g class="vhand"><rect x="150" y="248" width="74" height="36" rx="17" fill="#f2c9a6"/><rect x="152" y="240" width="14" height="24" rx="7" fill="#f2c9a6"/><rect x="170" y="236" width="14" height="28" rx="7" fill="#f2c9a6"/><rect x="189" y="238" width="14" height="26" rx="7" fill="#f2c9a6"/><rect x="207" y="243" width="13" height="21" rx="6.5" fill="#f2c9a6"/><path d="M220 282c20 3 38 15 50 32v86h-66v-96z" fill="#e8b892"/></g>'
-    +'<g class="vtick"><circle cx="160" cy="152" r="34" fill="#12a05a"/><path class="vtk" d="M145 153l11 11 20-24" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    +'<ellipse class="vsh" cx="160" cy="318" rx="92" ry="13" fill="rgba(0,0,0,.18)"/>'
+    +'<g class="vbox"><path d="M74 200l22-22h150l-22 22z" fill="#f6e3c4" stroke="#c39b63" stroke-width="2.4" stroke-linejoin="round"/><rect x="74" y="200" width="150" height="118" rx="4" fill="#f0d9b2" stroke="#c39b63" stroke-width="2.4"/><rect x="140" y="200" width="20" height="118" fill="#e3c795"/><path d="M150 200v118" stroke="#c39b63" stroke-width="2"/><rect x="246" y="196" width="24" height="122" rx="3" fill="#e8cf9f" stroke="#c39b63" stroke-width="2.4"/></g>'
+    +'<g class="vhand"><path d="M232 296c26 6 48 22 62 46v58h-86v-96z" fill="#e8b389"/><rect x="150" y="258" width="92" height="42" rx="21" fill="#f4c9a0"/><rect x="152" y="248" width="17" height="28" rx="8.5" fill="#f4c9a0"/><rect x="174" y="242" width="17" height="34" rx="8.5" fill="#f4c9a0"/><rect x="196" y="245" width="17" height="31" rx="8.5" fill="#f4c9a0"/><rect x="218" y="251" width="16" height="25" rx="8" fill="#f4c9a0"/><path d="M232 296c10 2 19 6 27 12" stroke="#d99b6c" stroke-width="2" stroke-linecap="round"/></g>'
+    +'<g class="vtick"><circle cx="160" cy="126" r="36" fill="#12a05a"/><path class="vtk" d="M144 127l12 12 21-25" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g>'
     +'</svg><div class="cbar"><span class="ctick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Order confirmed</b></div>';
    var el=document.createElement('div');el.className='cfv';
    el.innerHTML=VEC?('<div class="cwrap vec">'+VECSVG+'</div><p>Thank you for shopping with N\u00d8VRA</p>'):'<div class="cwrap"><video src="/images/cf-bag.mp4" poster="/images/cf-bag.jpg" playsinline preload="auto" disablepictureinpicture></video><div class="cbar"><span class="ctick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Order confirmed</b></div></div><p>Thank you for shopping with N\u00d8VRA</p>';
