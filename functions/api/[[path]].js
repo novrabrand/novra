@@ -115,7 +115,8 @@ const finalizePaid = async (env, kv, id) => {
   if (o.order_currency && o.order_currency !== 'INR') return { paid: false, status: 'CURRENCY_MISMATCH' };
   if (pp.amt != null && Math.abs(Number(o.order_amount) - Number(pp.amt)) > 0.005) return { paid: false, status: 'AMOUNT_MISMATCH' };
   const db = await getDb(env); await ordMigrate(db, kv);
-  const rec = pp.rec; rec.pay_ref = id; try { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/payments', { headers: cfH(c) })).json(); const ok = (Array.isArray(pl) ? pl : []).find(x => x.payment_status === 'SUCCESS'); if (ok) rec.cf_payment_id = String(ok.cf_payment_id); } catch (e) {} rec.pay_status = rec.advance_paid ? (c.live ? 'Advance paid' : 'Advance paid (TEST)') : (c.live ? 'Paid online' : 'Paid online (TEST)'); rec.paid_at = nowSec(); rec.history.push({ ts: nowSec(), at: Date.now(), status: 'Pending Confirmation', by: 'payment verified' });
+  const rec = pp.rec; rec.pay_ref = id;
+  if (rec.welcome_offer > 0 && pp.cid) { try { const idx = JSON.parse((await kv.get('idx:cust')) || '[]'); const row = idx.find(x => x.id === pp.cid); const em = row && row.email; if (em) { const ru = await kv.get('u:' + em); if (ru) { const uu = JSON.parse(ru); if (!uu.welcome_used) { uu.welcome_used = id; await kv.put('u:' + em, JSON.stringify(uu)); } } } } catch (e) {} } try { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/payments', { headers: cfH(c) })).json(); const ok = (Array.isArray(pl) ? pl : []).find(x => x.payment_status === 'SUCCESS'); if (ok) rec.cf_payment_id = String(ok.cf_payment_id); } catch (e) {} rec.pay_status = rec.advance_paid ? (c.live ? 'Advance paid' : 'Advance paid (TEST)') : (c.live ? 'Paid online' : 'Paid online (TEST)'); rec.paid_at = nowSec(); rec.history.push({ ts: nowSec(), at: Date.now(), status: 'Pending Confirmation', by: 'payment verified' });
   const r = await db.prepare('INSERT OR IGNORE INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, rec.cid, rec.created_ms, rec.status, JSON.stringify(rec)).run();
   await ppDrop(kv, id);
   if (r && r.meta && r.meta.changes) { try { const cu0 = Number(rec.coins_used) || 0; if (cu0 > 0) await coinAdd(db, rec.cid, -cu0, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, rec.cid, 5, 'earn', id, 'Order placed'); } catch (e) {} }
@@ -555,7 +556,16 @@ async function onRequestInner({ request, env, params }) {
       const flatAmt = Number(String(st0.flat_offer || '').replace(/[^0-9.]/g, '')) || 0;
       const flatMin = Number(String(st0.flat_min || '').replace(/[^0-9.]/g, '')) || 0;
       const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0 && !(flatMin > 0 && total < flatMin));
-      const discount = couponOk ? Math.min(flatAmt, total) : 0;
+      const couponOff = couponOk ? Math.min(flatAmt, total) : 0;
+      const woAmt = Math.max(0, Number(String(st0.welcome_offer == null || st0.welcome_offer === '' ? 300 : st0.welcome_offer).replace(/[^0-9.]/g, '')) || 0);
+      const woMin = Math.max(0, Number(String(st0.welcome_min == null || st0.welcome_min === '' ? 500 : st0.welcome_min).replace(/[^0-9.]/g, '')) || 0);
+      let woOff = 0;
+      if (woAmt > 0 && !cu.welcome_used) {
+        const elig = olines.filter(l => Number(l.price) > woMin).reduce((a, l) => a + Number(l.price) * (Number(l.qty) || 1), 0);
+        if (elig > 0) woOff = Math.min(woAmt, elig);
+      }
+      const welcomeUsed = woOff > couponOff ? woOff : 0;
+      const discount = Math.max(couponOff, woOff);
       const subtotal = total;
       const coinCap = await coinCapOf(kv);
       const coinBalance = await coinBal(db, cu.id);
@@ -569,7 +579,8 @@ async function onRequestInner({ request, env, params }) {
         try { await db.batch(st); } catch (e) { return J({ error: 'Sorry, someone just bought the last unit. Please check the stock and try again.' }, 409); }
       }
       if (!db) return J({ error: 'Database not connected' }, 500); await ordMigrate(db, kv);
-      const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, subtotal, discount, coupon: couponOk ? code : '', coins_used: useCoins, coins_earned: 5, fees_total: feesTotal, platform_fee: platFee, cod_fee: (pay === 'cod' || pay === 'cod30') ? codFee : 0, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
+      const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, subtotal, discount, welcome_offer: welcomeUsed, coupon: couponOk && couponOff >= welcomeUsed ? code : '', coins_used: useCoins, coins_earned: 5, fees_total: feesTotal, platform_fee: platFee, cod_fee: (pay === 'cod' || pay === 'cod30') ? codFee : 0, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
+      if (welcomeUsed > 0 && !online) { cu.welcome_used = id; try { await kv.put('u:' + cu.email, JSON.stringify(cu)); } catch (e) {} }
       if (online) {
         const c = await cfCfg(env, kv); if (!c) return J({ error: 'Online payment is not set up yet. Please use Cash on Delivery.' }, 503); rec.payment = adv ? (c.live ? 'COD with 30% advance (Cashfree)' : 'COD with 30% advance - Cashfree TEST mode (no real money)') : (c.live ? 'Online (Cashfree)' : 'Online - Cashfree TEST mode (no real money)'); rec.demo = !c.live; rec.test_payment = !c.live; rec.live_payment = !!c.live; rec.pay_code = pay; const payAmt = adv ? Math.round(total * 30) / 100 : total; if (adv) { rec.advance_paid = payAmt; rec.cod_due = Math.round((total - payAmt) * 100) / 100; rec.policy_accepted = nowSec(); } rec.pay_status = 'Awaiting payment';
         let cf;
