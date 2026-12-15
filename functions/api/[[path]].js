@@ -351,6 +351,7 @@ async function onRequestInner({ request, env, params }) {
           if (!v) { const r0 = await env.ASSETS.fetch(new URL('/content/products.json', request.url)); v = await r0.text(); }
           const pr = JSON.parse(v); const rows = (await db.prepare('SELECT product,colour,size,qty FROM inv').all()).results || [];
           let soldMap = {}; try { soldMap = JSON.parse((await kv.get('c:sold')) || '{}'); } catch (e) {}
+          if (!Object.keys(soldMap).length) { try { const sq = (await db.prepare("SELECT json_extract(l.value,'$.product') AS p, SUM(CAST(json_extract(l.value,'$.qty') AS INTEGER)) AS q FROM orders, json_each(json_extract(orders.json,'$.lines')) l WHERE json_extract(l.value,'$.product') IS NOT NULL GROUP BY p").all()).results || []; for (const r of sq) if (r.p) soldMap[String(r.p)] = Number(r.q || 0); if (Object.keys(soldMap).length) await kv.put('c:sold', JSON.stringify(soldMap)); } catch (e) {} }
           for (const x of pr.products || []) { x.stock = x.stock || {}; for (const r of rows) if (r.product === x.name) x.stock[r.colour + '|' + r.size] = r.qty; x.sold = Number(soldMap[x.name] || 0); }
           v = JSON.stringify(pr);
         } catch (e) {} }
