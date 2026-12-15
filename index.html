@@ -598,7 +598,7 @@ body.catopen #bk{display:none!important}
 
 /* b194 cancel order page */
 .nvm.cx{position:fixed;inset:0;z-index:120;background:rgba(20,8,32,.45);display:block;overflow-y:auto}
-.nvm.cx .cxw{background:#fff;min-height:100%;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
+.nvm.cx .cxw{background:#fff;min-height:100%;width:100%;max-width:none;border-radius:0;margin:0;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
 .nvm.cx .cxh{display:flex;align-items:center;gap:10px;padding:12px 0 10px;border-bottom:1px solid #f2e6ff;position:sticky;top:0;background:#fff;z-index:2}
 .nvm.cx .cxh b{font:800 15px Arial,Helvetica,sans-serif;color:#4b2b8a}
 .nvm.cx .cxb{border:0;background:#f3e9ff;color:#6a3fb5;width:30px;height:30px;border-radius:50%;font-size:19px;line-height:1;padding:0;cursor:pointer}
@@ -753,7 +753,7 @@ body.catopen #bk{display:none!important}
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b194';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b195';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
