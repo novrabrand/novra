@@ -264,7 +264,7 @@ async function custFrom(req, kv) {
 const cleanAd = a => ({ name: cln(a.name, 80), phone: cln(a.phone, 20).replace(/[^0-9+]/g, ''), alt: cln(a.alt, 20).replace(/[^0-9+]/g, ''), pin: cln(a.pin, 10).replace(/\D/g, ''), house: cln(a.house, 100), street: cln(a.street, 120), area: cln(a.area, 120), landmark: cln(a.landmark, 100), city: cln(a.city, 60), district: cln(a.district, 60), state: cln(a.state, 60), type: ['Home', 'Work', 'Other'].includes(a.type) ? a.type : 'Home' });
 const fmtAd = a => [a.house, a.street, a.area].filter(Boolean).join(', ') + (a.landmark ? ', Near ' + a.landmark : '') + ', ' + a.city + ', ' + a.state + ' - ' + a.pin;
 const NOMAIL = '@phone.novra';
-const pubU = u => ({ id: u.id, name: u.name, email: u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), photo: u.photo || 0, phone: u.phone, pin: u.pin || '', addresses: u.addresses || [], wish: u.wish || [], created: u.created, verified: !!(u.verified || u.otpv), refcode: u.refcode || '' });
+const pubU = u => ({ id: u.id, name: u.name, email: u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), photo: u.photo || 0, phone: u.phone, addresses: u.addresses || [], wish: u.wish || [], created: u.created, verified: !!(u.verified || u.otpv), refcode: u.refcode || '' });
 // OTP provider switch. 'demo' = code is returned to the browser and shown on screen (NO SMS is sent, NOT secure).
 // Later: 'sms' / 'email' provider that sends the code and never returns it.
 const OTP_MODE = 'demo'; // 'demo' | 'email' (email needs env.RESEND_API_KEY and env.MAIL_FROM, a sender on a domain verified in Resend)
@@ -524,13 +524,6 @@ async function onRequestInner({ request, env, params }) {
         const total = Math.max(0, sub - discount - useCoins) + feesTotal;
         return J({ subtotal: sub, mrpTotal: mrp, discount, couponOk, couponCode: flatCode, couponMin: flatMin, platFee: pf.now, platWas: pf.was, codFee: cf0.now, codWas: cf0.was, feesTotal, coins: useCoins, coinBalance: bal, coinCap, total });
       }
-      if (act === 'pin' && method === 'POST') {
-        const b = await request.json().catch(() => ({}));
-        const pn = String(b.pin == null ? '' : b.pin).replace(/\D/g, '').slice(0, 6);
-        if (pn.length !== 6) return J({ error: 'Enter a 6-digit pincode.' }, 400);
-        u.pin = pn; await kv.put('u:' + u.email, JSON.stringify(u));
-        return J({ user: pubU(u) });
-      }
       if (act === 'addresses' && method === 'PUT') {
         const b = await request.json().catch(() => ({}));
         u.addresses = (Array.isArray(b.addresses) ? b.addresses : []).slice(0, 10).map(cleanAd);
@@ -691,7 +684,6 @@ async function onRequestInner({ request, env, params }) {
         return J({ ok: true, awaiting: true, id, total, pay, demo: !c.live, session: cf.payment_session_id, mode: c.live ? 'production' : 'sandbox', advance: rec.advance_paid || 0, cod_due: rec.cod_due || 0 });
       }
       try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, cu.id, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
-      try { if (ad.pin && cu.pin !== ad.pin) { cu.pin = ad.pin; await kv.put('u:' + cu.email, JSON.stringify(cu)); } } catch (e) {}
       try { if (useCoins > 0) await coinAdd(db, cu.id, -useCoins, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, cu.id, 5, 'earn', id, 'Order placed'); } catch (e) {}
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
