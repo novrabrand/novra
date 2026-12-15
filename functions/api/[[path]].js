@@ -383,6 +383,32 @@ async function onRequestInner({ request, env, params }) {
       try { await kv.put(gk, JSON.stringify(out), { expirationTtl: 2592000 }); } catch (e) {}
       return J(out);
     }
+    // public: PIN -> area / city / district / state (India Post data, cached in KV)
+    if (p[0] === 'pin' && method === 'GET') {
+      const u0 = new URL(request.url);
+      const code = String(u0.searchParams.get('p') || p[1] || '').replace(/\D/g, '').slice(0, 6);
+      if (!/^[1-9][0-9]{5}$/.test(code)) return J({ ok: false, pin: code, error: 'bad pincode' }, 400);
+      const ck = 'pin:' + code;
+      if (kv) { try { const c = await kv.get(ck); if (c) return J(JSON.parse(c)); } catch (e) {} }
+      let out = { ok: false, pin: code };
+      try {
+        const r = await fetch('https://api.postalpincode.in/pincode/' + code, { headers: { accept: 'application/json', 'user-agent': 'novra-store/1.0 (novra.care@gmail.com)' } });
+        if (r.ok) {
+          const j = await r.json().catch(() => null);
+          const row = Array.isArray(j) ? j[0] : null;
+          const po = row && row.Status === 'Success' && row.PostOffice && row.PostOffice[0];
+          if (po) {
+            const cl = v => { const s = String(v == null ? '' : v).trim(); return (!s || s.toUpperCase() === 'NA') ? '' : s; };
+            const district = cl(po.District), state = cl(po.State);
+            const area = cl(po.Block) || cl(po.Taluk) || cl(po.Name) || district;
+            const city = cl(po.Block) || cl(po.Taluk) || district;
+            out = { ok: true, pin: code, area, city, district, state, source: 'indiapost' };
+          }
+        }
+      } catch (e) {}
+      if (kv) { try { await kv.put(ck, JSON.stringify(out), { expirationTtl: out.ok ? 2592000 : 86400 }); } catch (e) {} }
+      return J(out);
+    }
     if (p[0] === 'cf-webhook' && method === 'POST') {
       const raw = await request.text(); const c = await cfCfg(env, kv); if (!c) return J({ ok: true });
       const ts = request.headers.get('x-webhook-timestamp') || '', sig = request.headers.get('x-webhook-signature') || '';
