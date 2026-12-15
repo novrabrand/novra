@@ -596,6 +596,14 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
 .cp-grid .pc .sw{margin:6px 9px 10px}
 body.catopen #bk{display:none!important}
 
+/* b190 editable section below the banner */
+#band{margin:12px 10px 0;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#fbeaff 0%,#fdf1f8 55%,#fdeaf3 100%);border:1px solid #f4dcff;box-shadow:0 3px 14px rgba(150,80,200,.10);display:flex;flex-direction:column}
+#band .bin{padding:14px 15px 16px}
+#band h4{margin:0 0 6px;font-size:15px;color:#4b2b8a;letter-spacing:.01em}
+#band p{margin:0;font-size:12.5px;line-height:1.5;color:#3f3554}
+#band a.bab{display:inline-block;margin-top:10px;background:linear-gradient(135deg,#ff2f6d,#a06bff);color:#fff;text-decoration:none;font-weight:700;font-size:12px;padding:8px 16px;border-radius:22px}
+#band img{width:100%;height:150px;object-fit:cover;display:block}
+
 /* b189 delivery location sheet + loading skeletons */
 #dlsheet{position:fixed;inset:0;z-index:95;display:none}
 #dlsheet.on{display:block}
@@ -628,9 +636,9 @@ body.catopen #bk{display:none!important}
 #dlsheet .dltick{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:2px solid #d9c7ff;color:transparent;font:700 12px/18px Arial;text-align:center}
 #dlsheet .dlc.on .dltick{background:#ff2f6d;border-color:#ff2f6d;color:#fff}
 #dlsheet .dlem{font:400 12px Arial,Helvetica,sans-serif;color:#6b5b8a;margin:4px 2px 0}
-.sk{background:linear-gradient(90deg,#f3ecff 0%,#fbf7ff 45%,#f3ecff 90%);background-size:200% 100%;animation:skm 1.15s linear infinite;border-radius:12px}
+.sk{background:linear-gradient(90deg,#ffe0ef 0%,#fff3fa 45%,#f3e4ff 90%);background-size:200% 100%;animation:skm 1.15s linear infinite;border-radius:12px}
 @keyframes skm{0%{background-position:130% 0}100%{background-position:-30% 0}}
-.skc{background:#fff;border:1px solid #efe4ff;border-radius:16px;overflow:hidden}
+.skc{background:#fff;border:1px solid #ffe0ef;border-radius:16px;overflow:hidden}
 .skc .a{height:118px;border-radius:0}
 .skc .b{height:10px;margin:10px 11px 0;width:55%}
 .skc .c{height:13px;margin:7px 11px 12px;width:78%}
@@ -646,6 +654,7 @@ body.catopen #bk{display:none!important}
 <div class="flatbar" id="flatbar" hidden></div>
 
 <div class="hero"><div class="slides" id="slides"></div><button class="ha l" id="hp" aria-label="Previous">&#8249;</button><button class="ha r" id="hn" aria-label="Next">&#8250;</button></div><div class="hmeta"><span id="hcount">01 / 01</span><div class="dots" id="dots"></div></div>
+<section id="band" hidden><div class="bin"><h4 id="bandt"></h4><p id="bandp"></p><a class="bab" id="banda" hidden></a></div><img id="bandi" alt="" hidden></section>
 <div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span></div></section>
 <section class="hsec"><div class="sh"><h3 id="ft"></h3><button id="fback" hidden style="border:1.5px solid #111;background:#fff;color:#111;border-radius:20px;padding:6px 14px;font:600 13px Arial,sans-serif;cursor:pointer;margin-left:auto;margin-right:12px">&lsaquo; Back</button><a id="va" href="#prod">View All &rarr;</a></div>
 <div id="bchips" style="display:none;gap:8px;overflow-x:auto;padding:2px 14px 12px;white-space:nowrap"></div>
@@ -679,7 +688,7 @@ body.catopen #bk{display:none!important}
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b189';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b190';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -784,6 +793,12 @@ function drawTop(S){try{
   const note='<div class="fbr2"><svg viewBox="0 0 52 40" aria-hidden="true"><rect x="3" y="7" width="44" height="24" rx="3" fill="#1f9d55" stroke="#0f6b38" stroke-width="1.6"/><rect x="6.5" y="10.5" width="37" height="17" rx="2" fill="none" stroke="#8fe0b0" stroke-width="1.2"/><circle cx="25" cy="19" r="6.4" fill="#bff0d2" stroke="#0f6b38" stroke-width="1.2"/><text x="25" y="22.6" text-anchor="middle" font-size="9" font-weight="700" fill="#0f6b38" font-family="Arial,Helvetica,sans-serif">&#8377;</text><path d="M9 14h3M9 24h3M40 14h3M40 24h3" stroke="#8fe0b0" stroke-width="1.2"/></svg><span>Only<br>for you!</span></div>';
   fe.innerHTML=rows.map(r=>{const q=r.split('|').map(y=>String(y).trim());return '<div class="fbr"><span class="fbl">'+esc(q[0]||'')+'</span>'+(q[1]?'<s>\u20b9'+esc(q[1])+'</s>':'')+(q[2]?'<b>\u20b9'+esc(q[2])+'</b>':'')+'</div>'}).join('<span class="fbdiv2"></span>')+(rows.length?note:'');
   fe.hidden=!rows.length}
+ {const bd=document.getElementById('band');if(bd){const sh=(S.band_show===true||String(S.band_show)==='true'),ti=String(S.band_title||'').trim(),tx=String(S.band_text||'').trim(),im=String(S.band_image||'').trim(),bt=String(S.band_btn||'').trim(),bl=String(S.band_link||'').trim();
+  if(sh&&(ti||tx||im)){const T=document.getElementById('bandt'),P=document.getElementById('bandp'),A=document.getElementById('banda'),I=document.getElementById('bandi');
+   T.textContent=ti;T.style.display=ti?'':'none';P.textContent=tx;P.style.display=tx?'':'none';
+   if(bt&&bl){A.textContent=bt;A.href=bl;A.hidden=false}else{A.hidden=true}
+   if(im){I.src=im;I.hidden=false}else{I.hidden=true}
+   bd.hidden=false}else{bd.hidden=true}}}
  const db=document.getElementById('dvbar');
  if(db)db.onclick=()=>{const cur=document.getElementById('dvn').textContent;const v=prompt('Enter your delivery pincode',cur==='Enter pincode'?'':cur);if(v==null)return;const pin=String(v).replace(/\D/g,'').slice(0,6);if(pin.length!==6){alert('Please enter a 6-digit pincode.');return}try{localStorage.nvpin=pin}catch(e){}const dn2=document.getElementById('dvn');if(dn2)dn2.textContent=pin};
 }catch(e){}setAH()}
