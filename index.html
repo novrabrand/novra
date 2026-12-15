@@ -1085,11 +1085,11 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 @media (prefers-reduced-motion:reduce){#hglow .gl{animation:none!important;opacity:.16;transform:none!important}}
 
 /* bag page */
-#bagp{margin:0 -18px;background:#f5f5f5;padding-bottom:96px;color:#111}
+#bagp{margin:0 -18px;background:#f5f5f5;padding-bottom:8px;color:#111}
 #bagp .bga{background:#fff;padding:10px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #ececec}
 #bagp .bga .l{flex:1;min-width:0}
 #bagp .bga b{font-size:13.5px;font-weight:700}
-#bagp .bga .pin{font-weight:600;color:#333}
+#bagp .bga .bpin{font-weight:600;color:#333}
 #bagp .bga .adr{font-size:12px;color:#888;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bagp .bga .hrt{width:32px;height:32px;border:0;background:none;font-size:19px;color:#333;flex:none}
 #bagp .bgt{display:flex;background:#fff;border-bottom:1px solid #ececec;position:sticky;top:-16px;z-index:4;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
@@ -1151,7 +1151,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 #bagp .bgcp .ok{color:#1a7f37}
 #bagp .bgcp .of{margin-top:14px;font-size:12.5px;color:#555;line-height:1.5}
 #bagp .bgcp .of b{color:#111;display:block;font-size:13px;margin-bottom:2px}
-#bagp .bgbar{position:sticky;bottom:-40px;background:#fff;border-top:1px solid #ececec;padding:8px 12px 10px;z-index:5;margin-top:14px}
+#bagp .bgbar{position:sticky;bottom:0;background:#fff;border-top:1px solid #ececec;padding:8px 12px 10px;z-index:5;margin-top:14px}
 #bagp .bgbar .sl{font-size:12px;color:#555;text-align:center;margin-bottom:8px}
 #bagp .bgbar .go{width:100%;border:0;border-radius:6px;background:#ff3f6c;color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:13px 0}
 #bagp .bge{padding:60px 20px;text-align:center}
@@ -1249,7 +1249,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b284';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b285';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1948,6 +1948,8 @@ function bagP(){RS({k:'cart'});showPn('full','My Bag');const B=LS.g('nvbag',[]).
 if(!B.length){pnb.innerHTML='<div id="bagp"><div class="bge"><b>Your bag is empty</b><p>Add something you like from the shop.</p><button class="bgo" id="bgempty">Continue shopping</button></div></div>';document.getElementById('bgempty').onclick=()=>history.back();return}
 let tab='items',SEL=B.map(()=>1),coup='',msg='';
 const P=k=>findP(B[k].n).p,q=k=>B[k].q||1,pr=k=>Number(P(k).price||0),mr=k=>Number(P(k).mrp||0)||pr(k);
+const szOf=p=>{const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';return (p.sizes&&p.sizes.length)?p.sizes:(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size'])};
+B.forEach(x=>{const f=findP(x.n);if(f&&f.p.gender!='beauty'&&!x.s){x.s=szOf(f.p)[0];LS.s('nvbag',B)}});
 const ks=()=>SEL.map((v,k)=>v?k:-1).filter(k=>k>=0);
 const sub=()=>ks().reduce((a,k)=>a+pr(k)*q(k),0),mrpT=()=>ks().reduce((a,k)=>a+mr(k)*q(k),0);
 const nSel=()=>ks().reduce((a,k)=>a+q(k),0);
@@ -1956,16 +1958,16 @@ const fee=()=>FEEV().p,tot=()=>Math.max(0,sub()-disc())+fee();
 const saveAmt=()=>Math.max(0,mrpT()-sub())+disc();
 const DSTR=(function(){const m=String((S&&S.delivery_days)||'3-5').match(/(\d+)\D+(\d+)/);const d=new Date(Date.now()+Number(m?m[2]:5)*86400000);return d.getDate()+' '+DMN[d.getMonth()]+' '+d.getFullYear()})();
 const A=ME&&ME.addresses||[],ad=A[0]||null;
-const head=()=>'<div class="bga"><div class="l"><b>'+esc(ME?ME.name:'Deliver to')+'</b> '+(ME&&ME.pin?'<span class="pin">('+esc(ME.pin)+')</span>':'')+'<div class="adr">'+esc(ad?fmtA(ad):'Add a delivery address at checkout')+'</div></div><button class="hrt" id="bgwish" aria-label="Wishlist">\u2661</button></div>'+
+const head=()=>'<div class="bga"><div class="l"><b>'+esc(ME?ME.name:'Deliver to')+'</b> '+(ME&&ME.pin?'<span class="bpin">('+esc(ME.pin)+')</span>':'')+'<div class="adr">'+esc(ad?fmtA(ad):'Add a delivery address at checkout')+'</div></div><button class="hrt" id="bgwish" aria-label="Wishlist">\u2661</button></div>'+
 '<div class="bgt"><button data-t="items" class="'+(tab=='items'?'on':'')+'">Items ('+B.length+')</button><button data-t="coup" class="'+(tab=='coup'?'on':'')+'">Coupons &amp; Bank Offers</button><button data-t="price" class="'+(tab=='price'?'on':'')+'">Price Details</button></div>';
-const card=k=>{const p=P(k),st=stkOf(p,B[k].c,B[k].s),szs=(p.sizes&&p.sizes.length?p.sizes:['']),m=mr(k),sp=pr(k),off=m>sp&&sp>0?Math.round((1-sp/m)*100):0;
+const card=k=>{const p=P(k),st=stkOf(p,B[k].c,B[k].s),szs=szOf(p),m=mr(k),sp=pr(k),off=m>sp&&sp>0?Math.round((1-sp/m)*100):0;
 return '<div class="bgc"><div class="ph">'+thumb(p)+'</div><button class="x" data-rm="'+k+'" aria-label="Remove">\u00d7</button><div class="inf"><div class="br">N\u00d8VRA</div><div class="nm">'+esc(p.name)+'</div>'+
 '<div class="row">'+(p.gender=='beauty'?'':'<label style="font-size:12px;color:#555">Size <select data-sz="'+k+'">'+szs.map(s=>'<option'+(s==B[k].s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>')+
 '<label style="font-size:12px;color:#555">Qty <select data-q="'+k+'">'+[1,2,3,4,5].map(n=>'<option'+(n==q(k)?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+(st!=null&&st<10?'<span class="left">'+st+' left</span>':'')+'</div>'+
 '<div class="pr">'+money(sp)+(m>sp?'<s>'+money(m)+'</s><em>'+off+'% Off</em>':'')+'</div>'+
 '<div class="rt">\u21ba '+esc(p.returns===undefined?'7 days return':String(p.returns||'7 days return'))+'</div>'+
 '<div class="dv">Delivery by <b>'+DSTR+'</b></div>'+
-'<div class="acts"><button data-chg="'+k+'">Change</button><button data-rm="'+k+'">Remove</button></div></div></div>'};
+'<div class="acts"><label class="ck"><input type="checkbox" data-ck="'+k+'"'+(SEL[k]?' checked':'')+'> Select</label><button data-chg="'+k+'">Change</button><button data-rm="'+k+'">Remove</button></div></div></div>'};
 const itemsTab=()=>{const sv=saveAmt();
 let h=sv>0?'<div class="bgs">\uD83C\uDFF7\uFE0F You\'re saving '+money(sv)+' on this order</div>':'';
 const cc=COUPCODE(),ca=COUPAMT();
@@ -1993,6 +1995,7 @@ const bar=()=>'<div class="bgbar"><div class="sl">'+nSel()+' item'+(nSel()==1?''
 const draw=()=>{document.getElementById('bagp').innerHTML=head()+(tab=='items'?itemsTab():tab=='coup'?coupTab():priceTab())+bar();bind()};
 const bind=()=>{const R=document.getElementById('bagp');
 R.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{tab=e.dataset.t;msg='';draw()});
+R.querySelectorAll('[data-ck]').forEach(e=>e.onchange=()=>{SEL[+e.dataset.ck]=e.checked?1:0;draw()});
 R.querySelectorAll('[data-rm]').forEach(e=>e.onclick=()=>{B.splice(+e.dataset.rm,1);LS.s('nvbag',B);bagN();if(!B.length){bagP();return}SEL=B.map(()=>1);draw()});
 R.querySelectorAll('[data-sz]').forEach(e=>e.onchange=()=>{B[+e.dataset.sz].s=e.value;LS.s('nvbag',B);draw()});
 R.querySelectorAll('[data-q]').forEach(e=>e.onchange=()=>{const k=+e.dataset.q,p=P(k),st=stkOf(p,B[k].c,B[k].s),cap=st==null?10:Math.min(10,st);B[k].q=Math.min(cap,Math.max(1,+e.value));LS.s('nvbag',B);bagN();draw()});
