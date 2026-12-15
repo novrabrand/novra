@@ -146,7 +146,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b305';
+const BUILD='b306';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 let opTxt="";
@@ -267,7 +267,7 @@ function playConfirm(done){
    var bd=document.createElementNS("http://www.w3.org/2000/svg","path");bd.setAttribute("d",d);bd.setAttribute("fill","url(#osealGrad)");
    g.appendChild(rim);g.appendChild(bd);
  })}catch(e){}
- setTimeout(()=>{try{ov.remove()}catch(e){};done&&done()},4560);
+ setTimeout(()=>{try{ov.remove()}catch(e){};done&&done()},3900);
 }
 function opScene(){return `<svg viewBox="0 0 390 844" aria-label="Order placed animation"><defs>
  <linearGradient id="osealGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c886"/><stop offset=".55" stop-color="#12a86c"/><stop offset="1" stop-color="#0a8a52"/></linearGradient>
