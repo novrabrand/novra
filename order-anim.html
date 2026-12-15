@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nøvra · Order Placed</title>
+<style>
+:root{--grn:#0f9d63;--ink:#111;--grey:#6b6b6b;--line:#ececec}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+.wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 28px;gap:14px}
+.stage{width:100%;max-width:390px;position:relative}
+.card{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(17,17,17,.10);padding:18px;transition:opacity .45s ease,transform .45s ease}
+.card svg{display:block;width:100%;height:auto}
+.card.gone{opacity:0;transform:scale(.97);pointer-events:none}
+.screen{display:none;width:100%}
+.screen.on{display:block;animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.badge{display:block;margin:6px auto 0}
+.otitle{text-align:center;color:var(--grn);font-size:21px;font-weight:800;margin:6px 0 16px;letter-spacing:-.01em}
+.oc{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(17,17,17,.05)}
+.olab{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--grey);margin-bottom:6px}
+.olab svg{width:13px;height:13px;stroke:#333;fill:none;stroke-width:1.8}
+.oname{font-size:15px;font-weight:700}
+.oname i{font-style:normal;color:#bbb;font-weight:400;margin:0 4px}
+.oadr{font-size:13px;color:var(--grey);line-height:1.45;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.osum{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.osum span{font-size:13px;font-weight:400;color:var(--grey)}
+.osum a{margin-left:auto;font-size:12.5px;color:#111;font-weight:600;text-decoration:none;border-bottom:1px dashed #bbb;padding-bottom:1px}
+.odel{display:flex;align-items:center;gap:6px;font-size:13px;color:#333;margin-top:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.odel b{font-weight:700}
+.odel .chv{margin-left:auto;color:#999}
+.oitem{display:flex;gap:10px;align-items:center;margin-top:10px}
+.oitem img{width:56px;height:70px;object-fit:cover;border-radius:6px;background:#f1f1f1}
+.oitem .nm{font-size:13px;font-weight:700}
+.oitem .pn{font-size:12.5px;color:var(--grey);margin-top:2px}
+.oitem .sz{font-size:12px;color:var(--grey);margin-top:5px}
+.orow{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;color:#333}
+.orow b{font-weight:700}
+.note{font-size:11.5px;color:#8a8a8a;text-align:center;line-height:1.5;margin-top:2px}
+.replay{border:0;background:#111;color:#fff;font-family:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:11px 22px}
+.replay[hidden]{display:none}
+/* animation beats: 4.6s total */
+@keyframes lift{0%,62%{transform:translateY(0)}66%{transform:translateY(-6px)}90%,100%{transform:translateY(-330px)}}
+@keyframes squash{0%,30%{transform:scaleY(1)}34%{transform:scaleY(.94)}42%,100%{transform:scaleY(1)}}
+@keyframes mouth{0%,6%{transform:scaleY(.35)}20%,31%{transform:scaleY(2.6)}42%,100%{transform:scaleY(.35)}}
+@keyframes parcel{0%,5%{transform:translateY(-170px)}20%{transform:translateY(-24px)}31%{transform:translateY(34px)}40%,100%{transform:translateY(84px) scale(.92)}}
+@keyframes handin{0%,40%{transform:translateX(230px);opacity:0}44%{opacity:1}58%{transform:translateX(0);opacity:1}63%{transform:translateX(-5px)}90%,100%{transform:translateX(0);opacity:1}}
+@keyframes handfade{0%,88%{opacity:1}97%,100%{opacity:0}}
+@keyframes bob{0%,6%{transform:translateY(0)}3%{transform:translateY(-3px)}}
+#lift{animation:lift 4.6s cubic-bezier(.4,0,.2,1) infinite;transform-box:fill-box;transform-origin:50% 100%}
+#bagG{animation:squash 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+#mouth{animation:mouth 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+#parcel{animation:parcel 4.6s cubic-bezier(.5,0,.75,0) infinite;transform-box:fill-box;transform-origin:50% 50%}
+#handRig{animation:handin 4.6s cubic-bezier(.3,0,.2,1) infinite;transform-box:fill-box;transform-origin:50% 50%}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <div class="card" id="card">
+      <svg viewBox="0 0 300 300" aria-label="Order placed animation">
+        <defs>
+          <linearGradient id="bag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1d1f"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient>
+          <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d2b4"/><stop offset="1" stop-color="#e8b893"/></linearGradient>
+        </defs>
+        <g id="scale" transform="translate(150,152) scale(1.26) translate(-150,-152)">
+        <g id="lift">
+          <g id="bagG">
+            <path d="M124 146 C124 104, 176 104, 176 146" fill="none" stroke="#151515" stroke-width="6" stroke-linecap="round"/>
+            <ellipse id="mouth" cx="150" cy="146" rx="48" ry="7" fill="#3a3a3c"/>
+            <g id="parcel">
+              <rect x="126" y="104" width="48" height="38" rx="3" fill="#e9d6b6" stroke="#c9a97a" stroke-width="1.6"/>
+              <rect x="146" y="104" width="8" height="38" fill="#d8c096"/>
+              <path d="M126 116h48" stroke="#c9a97a" stroke-width="1.2"/>
+            </g>
+            <rect x="100" y="144" width="100" height="112" rx="9" fill="url(#bag)"/>
+            <rect x="100" y="144" width="100" height="10" fill="#242426"/>
+            <rect x="121" y="170" width="58" height="48" rx="6" fill="#fff"/>
+            <image href="/logo-n.jpg" x="125" y="176" width="50" height="36" preserveAspectRatio="xMidYMid meet"/>
+          </g>
+          <g id="handRig">
+            <g transform="translate(196,96) rotate(-6)">
+              <rect x="18" y="14" width="64" height="42" rx="16" fill="url(#skin)" stroke="#d9a37e" stroke-width="1.2"/>
+              <rect x="-16" y="16" width="42" height="9" rx="4.5" fill="url(#skin)" stroke="#d9a37e" stroke-width="1.2"/>
+              <rect x="-18" y="27" width="46" height="9" rx="4.5" fill="url(#skin)" stroke="#d9a37e" stroke-width="1.2"/>
+              <rect x="-14" y="38" width="42" height="9" rx="4.5" fill="url(#skin)" stroke="#d9a37e" stroke-width="1.2"/>
+              <rect x="-6" y="48" width="34" height="8" rx="4" fill="url(#skin)" stroke="#d9a37e" stroke-width="1.2"/>
+              <rect x="24" y="2" width="30" height="9" rx="4.5" fill="url(#skin)" stroke="#d9a37e" stroke-width="1.2" transform="rotate(16 24 2)"/>
+            </g>
+          </g>
+        </g>
+        </g>
+      </svg>
+    </div>
+    <div class="screen" id="screen">
+      <svg class="badge" width="96" height="96" viewBox="0 0 100 100" aria-hidden="true">
+        <g id="rosette"></g>
+        <path d="M34 51l10 10 22-24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 22l2.5 6.5L21 31l-6.5 2.5L12 40l-2.5-6.5L3 31l6.5-2.5z" fill="#8fdcb4"/>
+        <path d="M86 30l1.8 4.6 4.6 1.8-4.6 1.8L86 43l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#8fdcb4"/>
+        <path d="M79 74l1.4 3.6 3.6 1.4-3.6 1.4L79 84l-1.4-3.6L74 79l3.6-1.4z" fill="#b7e8cd"/>
+      </svg>
+      <div class="otitle">Order Placed</div>
+      <div class="oc">
+        <div class="olab"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Delivery Address</div>
+        <div class="oname">Test Account <i>|</i> 9000000001</div>
+        <div class="oadr">92 Paschim Kathuri, Pakku Bazar, Near Rajmita, Lakhipur, Assam - 783129</div>
+      </div>
+      <div class="oc">
+        <div class="osum">Order Summary <span>1 Item</span><a href="/?demo=bag">View All</a></div>
+        <div class="odel">Delivery by <b>20 Dec 2026</b><span class="chv">›</span></div>
+        <div class="oitem">
+          <img src="/images/home/c-tee.jpg" alt="">
+          <div><div class="nm">NØVRA</div><div class="pn">Oversized Active Tee</div><div class="sz">Size: M &nbsp; Qty: 1</div></div>
+        </div>
+      </div>
+      <div class="oc">
+        <div class="orow"><span>Payment</span><b>Cash on Delivery</b></div>
+        <div class="orow"><span>Total Amount</span><b>₹ 809.00</b></div>
+        <div class="orow"><span>Delivery by</span><b>20 Dec 2026</b></div>
+      </div>
+      <div class="note">Preview of the new Order Placed screen. Demo data from the test account, no live order screen has been changed.</div>
+    </div>
+  </div>
+  <button class="replay" id="replay" hidden>Replay</button>
+</div>
+<script>
+// scalloped rosette: 16 bumps
+(function(){var n=16,R=34,r=4,cx=50,cy=46,pts=[];
+for(var i=0;i<n*2;i++){var a=Math.PI*i/n-Math.PI/2,rad=i%2?R-r:R;pts.push([cx+Math.cos(a)*rad,cy+Math.sin(a)*rad]);}
+var d='M'+pts.map(function(p){return p[0].toFixed(2)+' '+p[1].toFixed(2)}).join(' L')+' Z';
+var g=document.getElementById('rosette');var p1=document.createElementNS('http://www.w3.org/2000/svg','path');
+p1.setAttribute('d',d);p1.setAttribute('fill','#bfe9d4');p1.setAttribute('transform','translate(0,3)');
+var p2=p1.cloneNode();p2.setAttribute('fill','#0f9d63');p2.removeAttribute('transform');
+g.appendChild(p1);g.appendChild(p2);})();
+var card=document.getElementById('card'),screen=document.getElementById('screen'),btn=document.getElementById('replay');
+var t1,t2;
+function start(){clearTimeout(t1);clearTimeout(t2);screen.classList.remove('on');card.classList.remove('gone');card.style.display='';
+ t1=setTimeout(function(){card.classList.add('gone');t2=setTimeout(function(){card.style.display='none';screen.classList.add('on');btn.hidden=false;},460);},4600*2);}
+btn.onclick=function(){btn.hidden=true;start();};
+start();
+</script>
+</body></html>
