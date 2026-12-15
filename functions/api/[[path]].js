@@ -161,8 +161,13 @@ const ordTx = async (env, kv, id, mutate) => {
 const ordFinish = async (db, o, before, ref, who, note) => {
   if (['Declined', 'Cancelled'].includes(o.status) && !['Declined', 'Cancelled'].includes(before) && Array.isArray(o.lines) && o.lines.length && !o.restocked) {
     try { await restock(db, o.lines, o.id, 'cancel', note || ('Order ' + o.status.toLowerCase())); const x = await ordGet(db, o.id); if (x) { const v = x._v; x.restocked = true; await ordCas(db, x, v); } } catch (e) {} }
+  if (['Declined', 'Cancelled'].includes(o.status) && !['Declined', 'Cancelled'].includes(before)) { try { await coinReverse(db, o); } catch (e) {} }
   if (o.cid) await cnotify(db, o.cid, o.status === 'Declined' ? 'Order ' + o.id + ' was declined: ' + (o.decline_reason || '') : 'Order ' + o.id + ' is now ' + o.status);
 };
+const coinBal = async (db, cid) => { try { const r = await db.prepare('SELECT COALESCE(SUM(delta),0) AS b FROM coins WHERE cid=?1').bind(cid).first(); return Number(r && r.b) || 0; } catch (e) { return 0; } };
+const coinAdd = async (db, cid, delta, kind, ref, note) => { if (!db || !cid || !delta) return; try { await db.prepare('INSERT OR IGNORE INTO coins(ts,cid,delta,kind,ref,note) VALUES(?1,?2,?3,?4,?5,?6)').bind(nowS(), cid, Math.round(delta), kind || '', ref || '', note || '').run(); } catch (e) {} };
+const coinCapOf = async kv => { let n = 10; try { const s = JSON.parse((await kv.get('c:settings')) || '{}'); const v = Number(s.coin_cap); if (v > 0) n = Math.floor(v); } catch (e) {} return n; };
+const coinReverse = async (db, o) => { if (!o || !o.cid) return; const used = Number(o.coins_used || 0), earned = Number(o.coins_earned || 0); if (used > 0) await coinAdd(db, o.cid, used, 'redeem_rev', o.id, 'Coins returned on ' + o.id); if (earned > 0) await coinAdd(db, o.cid, -earned, 'earn_rev', o.id, 'Order coins reversed on ' + o.id); };
 // Automatic refund of money paid online (full online payment or the 30% advance). Claimed once with compare-and-swap, so it can never be sent twice.
 const autoRefund = async (env, kv, id, force, manual) => {
   try {
@@ -334,7 +339,9 @@ async function onRequestInner({ request, env, params }) {
         if (await kv.get('ph:' + ph)) return J({ error: 'This phone number already has an account. Please log in.' }, 409);
         const salt = rnd(16);
         const u = { id: 'C' + Date.now().toString(36).toUpperCase(), name, email, phone: ph, salt, hash: await pbk(pw, salt), addresses: [], wish: [], otpv: OTP_MODE !== 'demo', terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
-        await kv.put('u:' + email, JSON.stringify(u)); await kv.put('ph:' + ph, email);
+        u.refcode = 'NV' + String(u.id).replace(/[^A-Z0-9]/g, '').slice(-5);
+        await kv.put('u:' + email, JSON.stringify(u)); await kv.put('ph:' + ph, email); await kv.put('rc:' + u.refcode, email);
+        try { const refc = String(b.ref || '').trim().toUpperCase(); if (refc && refc !== u.refcode) { const rem = await kv.get('rc:' + refc); if (rem && rem !== email) { const ru = JSON.parse((await kv.get('u:' + rem)) || 'null'); const db0 = await getDb(env); if (ru && db0) { await coinAdd(db0, ru.id, 10, 'referral', u.id, 'Referral ' + refc + ' was used'); u.referred_by = refc; await kv.put('u:' + email, JSON.stringify(u)); } } } } catch (e) {}
         const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); ix.unshift({ id: u.id, name, email, phone: ph, created: u.created, verified: !!u.otpv });
         await kv.put('idx:cust', JSON.stringify(ix.slice(0, 5000)));
         { const db = await getDb(env); if (db) await notify(db, 'customer', 'New customer: ' + name + ' (' + ph + ')', u.id); }
@@ -510,7 +517,11 @@ async function onRequestInner({ request, env, params }) {
       const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0 && !(flatMin > 0 && total < flatMin));
       const discount = couponOk ? Math.min(flatAmt, total) : 0;
       const subtotal = total;
-      total = Math.max(0, subtotal - discount) + feesTotal;
+      const coinCap = await coinCapOf(kv);
+      const coinBalance = await coinBal(db, cu.id);
+      const wantCoins = Math.max(0, Math.floor(Number(b.coins) || 0));
+      const useCoins = Math.min(wantCoins, coinCap, coinBalance, Math.max(0, subtotal - discount));
+      total = Math.max(0, subtotal - discount - useCoins) + feesTotal;
       const id = 'NV' + Date.now().toString(36).toUpperCase() + rnd(1).toUpperCase();
       if (db && dec.length) {
         // reservation: stock is taken atomically at order time. CHECK(qty>=0) aborts the whole batch if anyone else took the last unit.
@@ -518,7 +529,7 @@ async function onRequestInner({ request, env, params }) {
         try { await db.batch(st); } catch (e) { return J({ error: 'Sorry, someone just bought the last unit. Please check the stock and try again.' }, 409); }
       }
       if (!db) return J({ error: 'Database not connected' }, 500); await ordMigrate(db, kv);
-      const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, subtotal, discount, coupon: couponOk ? code : '', fees_total: feesTotal, platform_fee: platFee, cod_fee: (pay === 'cod' || pay === 'cod30') ? codFee : 0, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
+      const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, subtotal, discount, coupon: couponOk ? code : '', coins_used: useCoins, coins_earned: 5, fees_total: feesTotal, platform_fee: platFee, cod_fee: (pay === 'cod' || pay === 'cod30') ? codFee : 0, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
       if (online) {
         const c = await cfCfg(env, kv); if (!c) return J({ error: 'Online payment is not set up yet. Please use Cash on Delivery.' }, 503); rec.payment = adv ? (c.live ? 'COD with 30% advance (Cashfree)' : 'COD with 30% advance - Cashfree TEST mode (no real money)') : (c.live ? 'Online (Cashfree)' : 'Online - Cashfree TEST mode (no real money)'); rec.demo = !c.live; rec.test_payment = !c.live; rec.live_payment = !!c.live; rec.pay_code = pay; const payAmt = adv ? Math.round(total * 30) / 100 : total; if (adv) { rec.advance_paid = payAmt; rec.cod_due = Math.round((total - payAmt) * 100) / 100; rec.policy_accepted = nowSec(); } rec.pay_status = 'Awaiting payment';
         let cf;
@@ -528,6 +539,7 @@ async function onRequestInner({ request, env, params }) {
         return J({ ok: true, awaiting: true, id, total, pay, demo: !c.live, session: cf.payment_session_id, mode: c.live ? 'production' : 'sandbox', advance: rec.advance_paid || 0, cod_due: rec.cod_due || 0 });
       }
       try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, cu.id, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
+      try { if (useCoins > 0) await coinAdd(db, cu.id, -useCoins, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, cu.id, 5, 'earn', id, 'Order placed'); } catch (e) {}
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
       if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'COD' : 'DEMO payment') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
@@ -589,6 +601,23 @@ async function onRequestInner({ request, env, params }) {
       }
     }
     if (p[0] === 'customers' && !p[1] && method === 'GET') return J({ items: JSON.parse((await kv.get('idx:cust')) || '[]') });
+    if (p[0] === 'coins' && p[1] === 'list' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ items: [], cap: 10 });
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]');
+      const rows = (await db.prepare('SELECT cid, SUM(delta) AS bal, COUNT(*) AS n, MAX(ts) AS last FROM coins GROUP BY cid').all()).results || [];
+      const byId = {}; rows.forEach(r => byId[r.cid] = r);
+      const items = ix.map(c => ({ id: c.id, name: c.name, email: c.email, phone: c.phone, balance: Number((byId[c.id] || {}).bal) || 0, entries: Number((byId[c.id] || {}).n) || 0, last: (byId[c.id] || {}).last || '' }));
+      const ledger = (await db.prepare('SELECT ts,cid,delta,kind,ref,note FROM coins ORDER BY id DESC LIMIT 60').all()).results || [];
+      return J({ items, ledger, cap: await coinCapOf(kv) });
+    }
+    if (p[0] === 'coins' && p[1] === 'grant' && method === 'POST') {
+      const b = await request.json().catch(() => ({})); const em = cln(b.email, 120).toLowerCase(); const delta = Math.round(Number(b.delta) || 0);
+      if (!delta) return J({ error: 'Enter a coin amount' }, 400);
+      const raw = await kv.get('u:' + em); if (!raw) return J({ error: 'No such customer' }, 404); const u = JSON.parse(raw);
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      await coinAdd(db, u.id, delta, 'admin', 'adm' + Date.now().toString(36), cln(b.note, 120) || 'Adjusted by admin');
+      return J({ ok: true, balance: await coinBal(db, u.id) });
+    }
     if (p[0] === 'customers' && p[1] === 'delete' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const em = cln(b.email, 120).toLowerCase();
       const raw = await kv.get('u:' + em); if (!raw) return J({ error: 'No such customer' }, 404);
