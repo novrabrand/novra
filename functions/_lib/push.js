@@ -93,3 +93,13 @@ export async function sendPush(subscription, payload, keys, subject, ttl = 86400
   });
   return { ok: res.ok, status: res.status };
 }
+
+// Rich payloads: image + action button where the platform supports them.
+// Every field here is optional and unknown fields are ignored by browsers that
+// do not understand them, so a plain title+body still arrives everywhere.
+export const richPayload = (o) => {
+  const p = { title: String(o.title || '').slice(0, 80), body: String(o.body || '').slice(0, 180), url: String(o.url || '/').slice(0, 300), tag: o.tag };
+  if (o.image) p.image = String(o.image).slice(0, 500);
+  if (o.btn && o.url) p.actions = [{ action: 'open', title: String(o.btn).slice(0, 30) }];
+  return p;
+};

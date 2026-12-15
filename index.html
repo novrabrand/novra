@@ -807,11 +807,10 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 
 /* b219 soft light sweep in the two top corners of the wash; opacity + transform only, so it composites on the GPU */
 #hglow{position:absolute;top:0;left:0;right:0;height:148px;overflow:hidden;pointer-events:none;z-index:0}
-#hglow .gl{position:absolute;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,255,255,.42) 45%,rgba(255,255,255,0) 72%);opacity:0;transform:translateZ(0);will-change:opacity,transform}
-#hglow .gl1{left:-96px;top:-128px;animation:glL 7.5s ease-in-out infinite}
-#hglow .gl2{right:-96px;top:-128px;animation:glR 9.5s ease-in-out infinite;animation-delay:1.4s}
-@keyframes glL{0%,70%,100%{opacity:0;transform:translate3d(0,0,0) scale(.92)}79%{opacity:.62;transform:translate3d(16px,10px,0) scale(1.06)}88%{opacity:.16;transform:translate3d(30px,18px,0) scale(1.12)}}
-@keyframes glR{0%,70%,100%{opacity:0;transform:translate3d(0,0,0) scale(.92)}79%{opacity:.62;transform:translate3d(-16px,10px,0) scale(1.06)}88%{opacity:.16;transform:translate3d(-30px,18px,0) scale(1.12)}}
+#hglow .gl{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.92) 0%,rgba(255,255,255,.36) 46%,rgba(255,255,255,0) 72%);opacity:.3;transform:translate3d(0,0,0);will-change:transform}
+#hglow .gl1{left:-112px;top:-152px;animation:glBeam 6.2s ease-in-out infinite alternate}
+#hglow .gl2{right:-112px;top:-152px;animation:glBeam 7.6s ease-in-out infinite alternate-reverse;animation-delay:-2.4s}
+@keyframes glBeam{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,84px,0)}}
 @media (prefers-reduced-motion:reduce){#hglow .gl{animation:none!important;opacity:.16;transform:none!important}}
 </style></head><body>
 <div id="hglow" aria-hidden="true"><i class="gl gl1"></i><i class="gl gl2"></i></div>
@@ -903,7 +902,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b222';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b223';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',

@@ -1,4 +1,4 @@
-import { sendPush, newVapidKeys } from '../_lib/push.js';
+import { sendPush, newVapidKeys, richPayload } from '../_lib/push.js';
 // Payment provider switch. 'demo' = simulated online payments (no real money). Later: 'cashfree'.
 const PAYMENT_MODE = 'cashfree'; // 'cashfree' = Cashfree SANDBOX (test) until live keys are added; keys live in KV sec:cf (admin-only write, never returned)
 const CF_BASE = 'https://sandbox.cashfree.com/pg';
@@ -287,6 +287,7 @@ const pushKeys = async kv => {
   try { await kv.put('sec:push', JSON.stringify(k)); } catch (e) {}
   return k;
 };
+const pushAbs = (origin, u) => { const s = String(u || '').trim(); if (!s) return ''; if (/^https?:\/\//i.test(s)) return s.slice(0, 500); if (s.charAt(0) === '/') return String(origin || '') + s.slice(0, 400); return ''; };
 const pushSubK = async endpoint => 'ps:' + (await sha(String(endpoint))).slice(0, 40);
 const pushList = async kv => {
   const out = []; let cur = null;
@@ -314,7 +315,7 @@ const pushSend = async (env, kv, msg) => {
   return { sent, dead, failed, total: subs.length };
 };
 // one push per new product, one per product that just got a discount; capped so a bulk save cannot flood phones
-const pushProductChanges = async (env, kv, next) => {
+const pushProductChanges = async (env, kv, next, origin) => {
   try {
     const st0 = JSON.parse((await kv.get('c:settings')) || '{}'); if (st0.push_on === false) return;
     const oldRaw = await kv.get('c:products'); const old = oldRaw ? (JSON.parse(oldRaw).products || []) : null;
@@ -326,12 +327,12 @@ const pushProductChanges = async (env, kv, next) => {
       const price = Number(x.price || 0), mrp = Number(x.mrp || 0);
       const d = mrp > price && price > 0 ? Math.round((1 - price / mrp) * 100) : 0;
       const o = by[nm];
-      if (!o) { if (jobs.length < 5) jobs.push({ title: 'New at Nøvra', body: nm + (price > 0 ? ' is here. Have a look.' : ' is here.'), url: '/', tag: 'p-' + nm }); continue; }
+      if (!o) { if (jobs.length < 5) jobs.push({ title: 'New at Nøvra', body: nm + (price > 0 ? ' is here. Have a look.' : ' is here.'), url: '/#product=' + encodeURIComponent(nm), image: pushAbs(origin, x.image), btn: 'Buy Now', tag: 'p-' + nm }); continue; }
       const op = Number(o.price || 0), omrp = Number(o.mrp || 0);
       const od = omrp > op && op > 0 ? Math.round((1 - op / omrp) * 100) : 0;
-      if (d > od && d > 0 && jobs.length < 5) jobs.push({ title: 'Now ' + d + '% off', body: nm + ' is down to ₹' + price, url: '/', tag: 'd-' + nm });
+      if (d > od && d > 0 && jobs.length < 5) jobs.push({ title: 'Now ' + d + '% off', body: nm + ' is down to ₹' + price, url: '/#product=' + encodeURIComponent(nm), image: pushAbs(origin, x.image), btn: 'Buy Now', tag: 'd-' + nm });
     }
-    for (const j of jobs) await pushSend(env, kv, j);
+    for (const j of jobs) await pushSend(env, kv, richPayload(j));
   } catch (e) {}
 };
 
@@ -727,7 +728,8 @@ async function onRequestInner({ request, env, params }) {
           if (st0.push_on === false) return J({ error: 'Notifications are switched off. Turn them on first.' }, 400);
           const title = cln(b.title, 80) || 'N\u00d8VRA'; const body = cln(b.body, 160); const url = /^\//.test(String(b.url || '')) ? String(b.url).slice(0, 200) : '/';
           if (body.length < 2) return J({ error: 'Write the message first' }, 400);
-          const r = await pushSend(env, kv, { title, body, url, tag: 'a' + Date.now() });
+          const img = pushAbs(new URL(request.url).origin, b.image); const btn = cln(b.btn, 30) || 'Buy Now';
+          const r = await pushSend(env, kv, richPayload({ title, body, url, image: img, btn: (img || url !== '/') ? btn : '', tag: 'a' + Date.now() }));
           return J(Object.assign({ ok: true }, r));
         }
       }
@@ -849,7 +851,7 @@ async function onRequestInner({ request, env, params }) {
       const parsed = JSON.parse(t);
       if (p[1] === 'orders') return J({ error: 'Orders are changed with the order actions (Accept, Decline, status). Please refresh the page.' }, 400);
       if (p[1] === 'products') { const db = await getDb(env); if (db) { try { await seedFrom(db, parsed.products); for (const x of parsed.products || []) delete x.stock; } catch (e) {} } }
-      if (p[1] === 'products') { try { await pushProductChanges(env, kv, parsed.products || []); } catch (e) {} }
+      if (p[1] === 'products') { try { await pushProductChanges(env, kv, parsed.products || [], new URL(request.url).origin); } catch (e) {} }
       await kv.put('c:' + p[1], JSON.stringify(parsed));
       return J({ ok: true });
     }

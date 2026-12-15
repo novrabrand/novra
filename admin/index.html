@@ -460,7 +460,10 @@ V.push=pg=>{pg.append(...head('Push Alerts','Push messages to customers who allo
   +'<div id="npForm" hidden style="margin-top:14px;display:flex;flex-direction:column;gap:9px;max-width:520px">'
   +'<input id="npT" maxlength="60" placeholder="Title (e.g. New at Nøvra)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
   +'<input id="npB" maxlength="120" placeholder="Message (e.g. New summer tees just landed)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
-  +'<input id="npU" value="/" placeholder="Link (/)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
+  +'<input id="npU" value="/" placeholder="Link (/ or /#product=Name)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
+  +'<input id="npI" placeholder="Image link (optional, https://...)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
+  +'<input id="npBtn" value="Buy Now" placeholder="Button label (e.g. Buy Now)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
+  +'<p style="font-size:12px;color:#888;line-height:1.5;margin:0">The picture and the button show on Android phones. iPhones show the title and message only, so write the message so it reads fine on its own.</p>'
   +'<button id="npGo" style="border:0;border-radius:9px;background:#111;color:#fff;padding:12px;font:700 14px inherit;cursor:pointer">Send now</button>'
   +'<div id="npMsg" style="font-size:13px;color:#555;min-height:18px"></div>'
   +'<p style="font-size:12px;color:#888;line-height:1.5">Sends one message to every customer who allowed notifications. Phones that have gone away are removed from the list. One push goes out by itself for each new product and each product that gets a discount, unless you switch this off.</p></div>';
@@ -473,7 +476,7 @@ V.push=pg=>{pg.append(...head('Push Alerts','Push messages to customers who allo
  document.getElementById('npGo').onclick=async()=>{const b=document.getElementById('npB').value.trim();if(b.length<2){mg.textContent='Write the message first.';return}
   if(!confirm('Send this to '+count+' customer'+(count==1?'':'s')+' now?'))return;
   const g=document.getElementById('npGo');g.disabled=true;g.textContent='Sending...';mg.textContent='';
-  try{const r=await api('POST','../api/push',{action:'send',title:document.getElementById('npT').value.trim(),body:b,url:document.getElementById('npU').value.trim()||'/'});
+  try{const r=await api('POST','../api/push',{action:'send',title:document.getElementById('npT').value.trim(),body:b,url:document.getElementById('npU').value.trim()||'/',image:document.getElementById('npI').value.trim(),btn:document.getElementById('npBtn').value.trim()});
    if(r.ok===false||r.error){mg.textContent=r.error||'Could not send.'}else{mg.textContent='Sent to '+r.sent+' of '+r.total+'. '+(r.dead?'Removed '+r.dead+' dead subscription(s). ':'')+(r.failed?'Failed: '+r.failed+'.':'');count=Math.max(0,count-(r.dead||0));paint()}}
   catch(e){mg.textContent='Could not send.'}
   g.disabled=false;g.textContent='Send now'};
