@@ -136,7 +136,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b300';
+const BUILD='b301';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 let opTxt="";
@@ -202,7 +202,8 @@ function render(o){
  const _rp=document.getElementById("replay");if(_rp)_rp.onclick=()=>{stage.classList.remove("done");stage.classList.remove("anim");void stage.offsetWidth;stage.classList.add("anim");printAnim()};
  w.hidden=true;stage.hidden=false;
  const opb=document.getElementById("opb");
- if(opb){ if(cancelled){opb.hidden=true}else{opb.innerHTML=opBlock(o);opb.hidden=false;opRosette();
+ const showOP=(fresh&&!cancelled);
+ if(opb){ if(!showOP){opb.hidden=true}else{opb.innerHTML=opBlock(o);opb.hidden=false;opRosette();
   const mb=document.getElementById("opmute");
   if(mb){const isM=()=>{try{return localStorage.nvmute==="1"}catch(e){return false}};
    const paint=()=>{mb.textContent=isM()?"\uD83D\uDD07":"\uD83D\uDD0A";mb.setAttribute("aria-label",isM()?"Unmute sound":"Mute sound")};
@@ -210,7 +211,7 @@ function render(o){
  document.querySelector(".printer").hidden=true;
  clip.style.height="auto";stage.classList.remove("anim");stage.classList.add("done");
  try{const ad0=String(o.address||"").split("\n");const hp=(ad0[0]||"");const rest=(ad0.slice(1).join(", ")||"").replace(/\s*\[(Home|Work|Other)\]\s*$/i,"");const pn=(rest.match(/\b(\d{6})\b/)||[])[1]||"";opTxt=(hp.split(",")[0]||"").trim()+(rest?", "+rest.slice(0,30):"")+(pn?"… "+pn:"")}catch(e){opTxt=""}
- if(fresh&&!cancelled){stage.hidden=true;playConfirm(()=>{stage.hidden=false;window.scrollTo(0,0)})}
+ if(showOP){clip.style.display="none";const _bs=document.getElementById("bts");if(_bs)_bs.style.display="none";stage.hidden=true;playConfirm(()=>{stage.hidden=false;window.scrollTo(0,0)})}
 }
 
 function opBlock(o){
