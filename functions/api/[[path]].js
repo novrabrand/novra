@@ -388,7 +388,7 @@ async function onRequestInner({ request, env, params }) {
       const u0 = new URL(request.url);
       const code = String(u0.searchParams.get('p') || p[1] || '').replace(/\D/g, '').slice(0, 6);
       if (!/^[1-9][0-9]{5}$/.test(code)) return J({ ok: false, pin: code, error: 'bad pincode' }, 400);
-      const ck = 'pin:' + code;
+      const ck = 'pin2:' + code;
       if (kv) { try { const c = await kv.get(ck); if (c) return J(JSON.parse(c)); } catch (e) {} }
       let out = { ok: false, pin: code };
       try {
@@ -400,8 +400,8 @@ async function onRequestInner({ request, env, params }) {
           if (po) {
             const cl = v => { const s = String(v == null ? '' : v).trim(); return (!s || s.toUpperCase() === 'NA') ? '' : s; };
             const district = cl(po.District), state = cl(po.State);
-            const area = cl(po.Block) || cl(po.Taluk) || cl(po.Name) || district;
-            const city = cl(po.Block) || cl(po.Taluk) || district;
+            const area = cl(po.Name).replace(/\s+(g\.?p\.?o|s\.?o|b\.?o|h\.?o)\.?$/i, '').trim() || cl(po.Block) || cl(po.Taluk) || district;
+            const city = cl(po.Taluk) || district;
             out = { ok: true, pin: code, area, city, district, state, source: 'indiapost' };
           }
         }
