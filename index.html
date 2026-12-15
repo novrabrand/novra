@@ -1091,10 +1091,6 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 #bagp .bga b{font-size:13.5px;font-weight:700}
 #bagp .bga .bpin{font-weight:600;color:#333}
 #pn{max-width:100vw}
-#pn .pnh .pnlg{display:flex;align-items:center;gap:9px;min-width:0}
-#pn .pnh .pnlg img{display:none;height:30px;width:auto}
-#pn .pnh .pnlg.on img{display:block}
-#pn .pnh .pnlg b{font-size:17px;font-weight:700;white-space:nowrap}
 
 #bagp .bga .adr{font-size:12px;color:#888;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bagp .bga .hrt{width:32px;height:32px;border:0;background:none;font-size:19px;color:#333;flex:none}
@@ -1256,7 +1252,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b292';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b293';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1478,7 +1474,7 @@ window.nvCardAdd=(g,i,btn)=>{try{const p=D[g]&&D[g][i];if(!p)return;const col=(p
 function bagN(){const n=LS.g('nvbag',[]).reduce((a,x)=>a+(x.q||1),0),e=document.getElementById('bgc');e.textContent=n;e.style.display=n?'block':'none';const b=document.getElementById('bnc');if(b){b.textContent=n;b.style.display=n?'block':'none'}}bagN();
 const pn=document.getElementById('pn'),pnb=document.getElementById('pnb'),pnt=document.getElementById('pnt'),pnbg=document.getElementById('pnbg');let pnOpen=false;
 function closePn(){RS(pdOpen?RG()&&RG().k=='prod'?RG():null:null);pn.classList.remove('on','menu','top');pnbg.classList.remove('on');pnOpen=false;if(!pdOpen)document.body.style.overflow=''}
-function showPn(kind,title){try{var _lg=document.getElementById('pnlg');if(_lg)_lg.classList.remove('on')}catch(e){}pn.classList.remove('dk');pnt.textContent=title;pn.classList.toggle('menu',kind=='menu');pn.classList.add('on');pnbg.classList.toggle('on',kind=='menu');pnb.scrollTop=0;document.body.style.overflow='hidden';pn.classList.toggle('top',pdOpen);if(!pnOpen){history.pushState({pn:1},'','#panel');pnOpen=true;stk2.push('pn')}}
+function showPn(kind,title){pn.classList.remove('dk');pnt.textContent=title;pn.classList.toggle('menu',kind=='menu');pn.classList.add('on');pnbg.classList.toggle('on',kind=='menu');pnb.scrollTop=0;document.body.style.overflow='hidden';pn.classList.toggle('top',pdOpen);if(!pnOpen){history.pushState({pn:1},'','#panel');pnOpen=true;stk2.push('pn')}}
 document.getElementById('pnx').onclick=()=>{if(pnOpen)history.back()};pnbg.onclick=()=>{if(pnOpen)history.back()};
 const thumb=p=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);return p.image?`<img src="${esc(p.image)}" alt="">`:art(p.art||'tee',cols[0])};
 const toast=(h,t,ok)=>{let e=h.querySelector('.msg');if(!e){e=document.createElement('div');e.className='msg';h.append(e)}e.style.color=ok?'#1a7f37':'#b00020';e.textContent=t};
@@ -1952,9 +1948,9 @@ meP.then(()=>setTimeout(()=>window.nvResume&&window.nvResume(),4000));setTimeout
  const cont=document.querySelector('#ckpg #cont');if(cont)cont.click();if(dm==='pay'){await W(900);const go=document.querySelector('#ckpg #rvgo');if(go)go.click()}
 }catch(e){}},0);
 function bagP(){RS({k:'cart'});showPn('full','My Bag');
-try{var _ph=document.querySelector('#pn .pnh');if(_ph){var _lg=document.getElementById('pnlg');if(!_lg){_lg=document.createElement('span');_lg.id='pnlg';_lg.className='pnlg';var _im=document.createElement('img');_im.src='/logo-n.png';_im.alt='N\u00d8VRA';_lg.appendChild(_im);_lg.appendChild(document.getElementById('pnt'));_ph.insertBefore(_lg,_ph.firstChild)}_lg.classList.add('on')}}catch(e){}const B=LS.g('nvbag',[]).filter(x=>findP(x.n));LS.s('nvbag',B);bagN();
+const B=LS.g('nvbag',[]).filter(x=>findP(x.n));LS.s('nvbag',B);bagN();
 if(!B.length){pnb.innerHTML='<div id="bagp"><div class="bge"><b>Your bag is empty</b><p>Add something you like from the shop.</p><button class="bgo" id="bgempty">Continue shopping</button></div></div>';document.getElementById('bgempty').onclick=()=>history.back();return}
-let tab='items',SEL=B.map(()=>1),coup='',msg='';
+let SEL=B.map(()=>1),coup='',msg='';
 const P=k=>findP(B[k].n).p,q=k=>B[k].q||1,pr=k=>Number(P(k).price||0),mr=k=>Number(P(k).mrp||0)||pr(k);
 const szOf=p=>{const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';return (p.sizes&&p.sizes.length)?p.sizes:(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size'])};
 B.forEach(x=>{const f=findP(x.n);if(f&&f.p.gender!='beauty'&&!x.s){x.s=szOf(f.p)[0];LS.s('nvbag',B)}});
@@ -1966,8 +1962,7 @@ const fee=()=>FEEV().p,tot=()=>Math.max(0,sub()-disc())+fee();
 const saveAmt=()=>Math.max(0,mrpT()-sub())+disc();
 const DSTR=(function(){const m=String((S&&S.delivery_days)||'3-5').match(/(\d+)\D+(\d+)/);const d=new Date(Date.now()+Number(m?m[2]:5)*86400000);return d.getDate()+' '+DMN[d.getMonth()]+' '+d.getFullYear()})();
 const A=ME&&ME.addresses||[],ad=A[0]||null;
-const head=()=>'<div class="bga"><div class="l"><b>'+esc(ME?ME.name:'Deliver to')+'</b> '+(ME&&ME.pin?'<span class="bpin">('+esc(ME.pin)+')</span>':'')+'<div class="adr">'+esc(ad?fmtA(ad):'Add a delivery address at checkout')+'</div></div><button class="hrt" id="bgwish" aria-label="Wishlist">\u2661</button></div>'+
-'<div class="bgt"><button data-t="items" class="'+(tab=='items'?'on':'')+'">Items ('+B.length+')</button><button data-t="coup" class="'+(tab=='coup'?'on':'')+'">Coupons &amp; Bank Offers</button><button data-t="price" class="'+(tab=='price'?'on':'')+'">Price Details</button></div>';
+const head=()=>'<div class="bga"><div class="l"><b>'+esc(ME?ME.name:'Deliver to')+'</b> '+(ME&&ME.pin?'<span class="bpin">('+esc(ME.pin)+')</span>':'')+'<div class="adr">'+esc(ad?fmtA(ad):'Add a delivery address at checkout')+'</div></div><button class="hrt" id="bgwish" aria-label="Wishlist">\u2661</button></div>';
 const card=k=>{const p=P(k),st=stkOf(p,B[k].c,B[k].s),szs=szOf(p),m=mr(k),sp=pr(k),off=m>sp&&sp>0?Math.round((1-sp/m)*100):0;
 return '<div class="bgc"><div class="ph">'+thumb(p)+'</div><button class="x" data-rm="'+k+'" aria-label="Remove">\u00d7</button><div class="inf"><div class="br">N\u00d8VRA</div><div class="nm">'+esc(p.name)+'</div>'+
 '<div class="row">'+(p.gender=='beauty'?'':'<label style="font-size:12px;color:#555">Size <select data-sz="'+k+'">'+szs.map(s=>'<option'+(s==B[k].s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>')+
@@ -1978,15 +1973,13 @@ return '<div class="bgc"><div class="ph">'+thumb(p)+'</div><button class="x" dat
 '<div class="acts"><label class="ck"><input type="checkbox" data-ck="'+k+'"'+(SEL[k]?' checked':'')+'> Select</label><button data-chg="'+k+'">Change</button><button data-rm="'+k+'">Remove</button></div></div></div>'};
 const itemsTab=()=>{const sv=saveAmt();
 let h=sv>0?'<div class="bgs">\uD83C\uDFF7\uFE0F You\'re saving '+money(sv)+' on this order</div>':'';
-const cc=COUPCODE(),ca=COUPAMT();
-h+='<div class="bgn">'+(cc&&ca>0?'<b>Use code '+esc(cc)+'</b> and save '+money(ca)+(COUPMIN()>0?' on orders above '+money(COUPMIN()):'')+'. Apply it in Coupons &amp; Bank Offers.':'<b>No coupon is running right now.</b> Watch this space for offers.')+'</div>';
 h+='<div class="bgh"><b>Your Bag</b><span class="cnt">'+nSel()+'/'+B.reduce((a,x)=>a+q(B.indexOf(x)),0)+' item'+(B.length>1?'s':'')+' selected ('+money(sub())+')</span><button id="bgshare" aria-label="Share">\u27a4</button><button id="bgclr" aria-label="Remove all">\uD83D\uDDD1</button></div>';
 h+=B.map((x,k)=>card(k)).join('');
 const also=[...D.m,...D.b,...D.w].filter(p=>!B.some(x=>x.n==p.name)).slice(0,6);
 if(also.length)h+='<div class="bgy"><div class="t">You May Also Like</div><div class="lst">'+also.map((p,i)=>'<div class="it"><div class="ph">'+thumb(p)+'</div><div class="tx"><div class="nm">'+esc(p.name)+'</div><div class="pr">'+money(p.price)+'</div><button class="ad" data-add="'+esc(p.name)+'">Add</button></div></div>').join('')+'</div></div>';
 return h};
 const coupTab=()=>{const cc=COUPCODE(),ca=COUPAMT(),d=disc();
-let h='<div class="bgcp"><div class="box"><div class="inp"><input id="bgcin" placeholder="Enter coupon code" value="'+esc(coup||'')+'" autocomplete="off"><button class="ap" id="bgcapp">Apply</button></div><div class="msg'+(d?' ok':'')+'" id="bgcmsg">'+(msg||(d?'Coupon '+esc(coup)+' applied: - '+money(d):''))+'</div></div>';
+let h='<div class="bgcp"><div class="t">Coupons &amp; Bank Offers</div><div class="box"><div class="inp"><input id="bgcin" placeholder="Enter coupon code" value="'+esc(coup||'')+'" autocomplete="off"><button class="ap" id="bgcapp">Apply</button></div><div class="msg'+(d?' ok':'')+'" id="bgcmsg">'+(msg||(d?'Coupon '+esc(coup)+' applied: - '+money(d):''))+'</div></div>';
 h+='<div class="of" style="margin:14px 12px 0"><b>Available offers</b>'+(cc&&ca>0?'Coupon '+esc(cc)+': '+money(ca)+' off'+(COUPMIN()>0?' on orders above '+money(COUPMIN()):'')+'.':'No coupons are running right now.')+'<br>No bank offers are running right now.</div>';
 return h+'</div>'};
 const priceTab=()=>{const m=mrpT(),s=sub(),d=disc(),f=fee(),sv=saveAmt();
@@ -2000,9 +1993,8 @@ h+='<div class="trm">Any Cash on Delivery fee is added on the payment step, befo
 h+='<div class="trust"><div>\u2714<br>Genuine Products</div><div>\u21c4<br>Easy 7 day returns</div><div>\u26e8<br>Secure Payments</div></div>';
 return h+'</div>'};
 const bar=()=>'<div class="bgbar"><div class="bsl">'+nSel()+' item'+(nSel()==1?'':'s')+' selected for order</div><button class="go" id="bggo">Place Order</button></div>';
-const draw=()=>{document.getElementById('bagp').innerHTML=head()+(tab=='items'?itemsTab():tab=='coup'?coupTab():priceTab())+bar();bind()};
+const draw=()=>{const sc=pnb.scrollTop;document.getElementById('bagp').innerHTML=head()+itemsTab()+coupTab()+priceTab()+bar();bind();pnb.scrollTop=sc};
 const bind=()=>{const R=document.getElementById('bagp');
-R.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{tab=e.dataset.t;msg='';draw()});
 R.querySelectorAll('[data-ck]').forEach(e=>e.onchange=()=>{SEL[+e.dataset.ck]=e.checked?1:0;draw()});
 R.querySelectorAll('[data-rm]').forEach(e=>e.onclick=()=>{B.splice(+e.dataset.rm,1);LS.s('nvbag',B);bagN();if(!B.length){bagP();return}SEL=B.map(()=>1);draw()});
 R.querySelectorAll('[data-sz]').forEach(e=>e.onchange=()=>{B[+e.dataset.sz].s=e.value;LS.s('nvbag',B);draw()});
