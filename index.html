@@ -679,6 +679,13 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 #pd .tile3 .tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #pd .tile3 .hrt.on{color:#ff3f6c}
 #pd .tile3 .hrt.on svg{fill:currentColor}
+.paybrands{display:flex;align-items:center;gap:10px;margin-top:8px}
+.paybrands .pb1{font:800 11px/1 Arial;letter-spacing:.4px;color:#5a4b8a}
+.paybrands .pb2{font:800 12px/1 Arial;letter-spacing:.5px;color:#1a1f71}
+.paybrands .pb3{display:flex;align-items:center;width:30px;position:relative;height:16px}
+.paybrands .pb3 i{width:14px;height:14px;border-radius:50%;display:block}
+.paybrands .pb3 .mc1{background:#eb001b}.paybrands .pb3 .mc2{background:#f79e1b;margin-left:-6px;opacity:.95}
+.paybrands .pb4{width:18px;height:18px}
 #pd #buyb.ab.bn{background:#fff;color:#ff3f6c;border:1.5px solid #ff3f6c}
 #pd #addb.ab{background:#ff3f6c;color:#fff;border:1.5px solid #ff3f6c}
 #pd #addb.ab{background:#ff3f6c;color:#fff;border:1.5px solid #ff3f6c}
@@ -1285,7 +1292,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b317';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b318';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1946,15 +1953,7 @@ const payOnline=pay==='online';
 H.innerHTML=`<div class="payh"><button class="payx" type="button" id="pc">&#10005;</button><b>PAYMENT</b><span>STEP 1/1</span></div>
 <div class="paysec" style="margin-top:2px"><div style="background:#fff;border:1px solid #ececec;border-radius:10px;padding:12px 14px;display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><b style="font-size:13.5px;color:#111;display:block">${esc((addr||{}).name||"")}${(addr&&addr.phone)?" \u00b7 "+esc(addr.phone):""}</b><div style="font-size:13px;color:#555;margin-top:3px;line-height:1.45">${esc(addr?fmtA(addr):"")}</div></div><button type="button" id="pachg" style="border:0;background:none;color:#ff3f6c;font-weight:700;font-size:13px;padding:2px 0;flex:none;font-family:inherit">CHANGE</button></div></div><div class="paysec"><h4>Recommended Payment Options</h4><div class="paycard">
 ${row('cod','Cash on Delivery (Cash/UPI)','Pay the full amount when your order arrives.',icCash,!payOnline)}
-${row('upi','UPI','Pay from any UPI app.',icUpi,payOnline&&pm==='upi')}
-</div></div>
-<div class="paysec"><h4>Other Payment Options</h4><div class="paycard">
-${grp('upi2','UPI (Pay via any App)',icUpi,true,row('upi','Any UPI app','You will pick your app on the payment page.',icUpi,payOnline&&pm==='upi')+'<div class="paynote">The app list opens on the secure payment page.</div>')}
-${grp('card','Credit/Debit Card',icCard,false,row('card','Credit or Debit Card','Visa, Mastercard, RuPay and more.',icCard,payOnline&&pm==='card')+'<div class="paynote">Card details are entered on the secure payment page, never here.</div>')}
-${grp('wallet','Wallets',icWallet,false,row('wallet','Wallets','Shown only if your wallet is available for this order.',icWallet,payOnline&&pm==='wallet')+'<div class="paynote">Wallet options depend on what the payment provider returns for your account.</div>')}
-${grp('later','Pay Later',icLater,false,row('later','Pay Later','Shown only if your Pay Later account is available.',icLater,payOnline&&pm==='later')+'<div class="paynote">Pay Later availability depends on the provider and your account.</div>')}
-${grp('emi','EMI',icEmi,false,row('emi','EMI','Shown only if your card or bank supports EMI.',icEmi,payOnline&&pm==='emi')+'<div class="paynote">EMI plans are offered by your bank, not by N\u00d8VRA. No plan is promised here.</div>')}
-${grp('nb','Net Banking',icBank,false,row('nb','Net Banking','All major banks.',icBank,payOnline&&pm==='nb')+'<div class="paynote">You will pick your bank on the secure payment page.</div>')}
+<div class="payr${payOnline?' on':''}" data-pm="online"><span class="pi">${icCard}</span><div class="pt"><b>Pay Online</b><small>Pay securely via UPI, Card, or Net Banking</small><div class="paybrands"><span class="pb1">UPI</span><span class="pb2">VISA</span><span class="pb3"><i class="mc1"></i><i class="mc2"></i></span><svg class="pb4" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 12 4l8.5 5.5M5.5 9.5v8M9.5 9.5v8M14.5 9.5v8M18.5 9.5v8M3.5 18h17"/></svg></div></div><span class="pr"></span></div>
 </div></div>
 <div class="paybar" id="paybar"><div class="paytot" id="paytot"><b>Price Details (${nq} item${nq>1?'s':''})</b><span class="amt">Total Amount: ${money(tot())}<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span></div><div class="paybrk"><div class="br2"><span>Total MRP</span><b>${money(items.reduce((a,x)=>a+(Number(x.p.mrp||0)||Number(x.p.price||0))*x.qty,0))}</b></div>${discNow()?`<div class="br2 gr"><span>Coupon</span><b>- ${money(discNow())}</b></div>`:''}${FEEV().p?`<div class="br2"><span>Platform Fee</span><b>${money(FEEV().p)}</b></div>`:''}<div class="br2"><span>Total Amount</span><b>${money(tot())}</b></div></div><button class="paygo" type="button" id="po" style="background:#ff3f6c;background-image:none;color:#fff;border:0;border-radius:8px">${payOnline?('Pay '+money(tot())+' Online'+TM()):('Place order \u00b7 Pay '+money(tot())+' on delivery'+TM())}</button><div class="msg" id="pmsg"></div></div>`;top();
 H.querySelectorAll('[data-pm]').forEach(el=>el.onclick=()=>{const m=el.dataset.pm;if(m==='cod'){pay='cod';pm='cod'}else{pay='online';pm=m}stepB()});
