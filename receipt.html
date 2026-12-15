@@ -141,27 +141,31 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:#ffffff;co
   <div class="paperclip" id="paperclip"><div class="paper" id="paper"></div></div>
   <div class="bts" id="bts"></div>
  </div>
- <div class="center" id="w"><p>Loading your receipt&hellip;</p></div>
+ <div class="center" id="w"></div>
 </div>
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b312';
+const BUILD='b313';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 let opTxt="";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"\u20b9 "+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const get=async u=>{try{const r=await fetch(u);return[r,await r.json().catch(()=>({}))]}catch(e){return[{ok:false,status:0},{}]}};
+let CACHED=null,RENDERED=false;
+try{const _c=JSON.parse(sessionStorage.nvOrd||"null");sessionStorage.removeItem("nvOrd");if(_c&&String(_c.id).toUpperCase()===oid)CACHED=_c}catch(e){}
 (async()=>{
  let r,d;
  if(new URLSearchParams(location.search).get("demo")==="1"){render({id:"DEMO9X4K2Q7A",date:"8 Dec 2026, 12:20 AM",status:"Pending Confirmation",lines:[{product:"Oversized Graphic Tee",size:"L",qty:1,price:105,image:"/images/home/c-tee.jpg"}],image:"/images/home/c-tee.jpg",shipping:0,total:105,payment:"Cash on Delivery"});return}
+ if(CACHED){render(CACHED);RENDERED=true}
  [r,d]=await get("/api/cust/me");
- if(!d.user){location.href="/login?next="+encodeURIComponent(location.pathname+location.search);return}
- if(!oid){w.innerHTML="<h2>No order selected</h2><p>Open a receipt from <a href=\"/#orders\">My Orders</a>.</p>";return}
+ if(!d.user){if(RENDERED)return;location.href="/login?next="+encodeURIComponent(location.pathname+location.search);return}
+ if(!oid){if(RENDERED)return;w.innerHTML="<h2>No order selected</h2><p>Open a receipt from <a href=\"/#orders\">My Orders</a>.</p>";return}
  [r,d]=await get("/api/cust/orders");
  const o=(d.orders||[]).find(x=>String(x.id).toUpperCase()===oid);
- if(!o){w.innerHTML="<h2>Order not found</h2><p>We could not find this order in your account. It may belong to a different login.</p><p style=\"margin-top:14px\"><a href=\"/#orders\">My Orders</a></p>";return}
+ if(!o){if(RENDERED)return;w.innerHTML="<h2>Order not found</h2><p>We could not find this order in your account. It may belong to a different login.</p><p style=\"margin-top:14px\"><a href=\"/#orders\">My Orders</a></p>";return}
+ if(RENDERED){try{if(!o.image&&CACHED&&CACHED.image)o.image=CACHED.image}catch(e){}return}
  render(o);
 })();
 function render(o){
