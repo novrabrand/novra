@@ -596,6 +596,37 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
 .cp-grid .pc .sw{margin:6px 9px 10px}
 body.catopen #bk{display:none!important}
 
+/* b198 first-run onboarding */
+#ob{position:fixed;inset:0;z-index:200;background:#fff;display:none;flex-direction:column}
+#ob.on{display:flex}
+#ob .obbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+#ob .obdots{display:flex;gap:6px}
+#ob .obdots i{width:22px;height:3px;border-radius:2px;background:#f0d9ff}
+#ob .obdots i.on{background:linear-gradient(90deg,#ff2f6d,#a06bff)}
+#ob .obskip{border:0;background:none;color:#6a3fb5;font:700 12.5px Arial,Helvetica,sans-serif;cursor:pointer}
+#ob .obstage{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 20px 0;overflow:hidden}
+#ob .obslide{width:100%;max-width:420px;text-align:center}
+#ob .obslide h2{font:800 20px/1.25 Arial,Helvetica,sans-serif;color:#3d1a63;margin:0 0 8px}
+#ob .obslide p{font:400 12.5px/1.5 Arial,Helvetica,sans-serif;color:#6b5b8a;margin:0}
+#ob .obticket{width:210px;height:120px;margin:0 auto 16px;border-radius:14px;background:linear-gradient(135deg,#ff2f6d,#a06bff);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 26px rgba(160,60,200,.28)}
+#ob .obticket::before,#ob .obticket::after{content:"";position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;transform:translateY(-50%)}
+#ob .obticket::before{left:-8px}#ob .obticket::after{right:-8px}
+#ob .obticket b{font:800 30px/1 Arial,Helvetica,sans-serif}
+#ob .obticket span{font:600 10.5px/1.3 Arial,Helvetica,sans-serif;letter-spacing:.12em;margin-top:5px;opacity:.95}
+#ob .obcollage{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto 16px;max-width:300px}
+#ob .obcollage span{aspect-ratio:3/4;border-radius:12px;background:linear-gradient(160deg,#ffe3f1,#e6d4ff)}
+#ob .obcollage span:nth-child(2){background:linear-gradient(160deg,#e9dcff,#ffd9ec)}
+#ob .obcollage span:nth-child(3){background:linear-gradient(160deg,#ffd9ec,#d9c6ff)}
+#ob .obprom{display:flex;flex-direction:column;gap:10px;max-width:300px;margin:0 auto 16px}
+#ob .obprom div{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#fdf1ff,#fff3f8);border:1px solid #f4dcff;border-radius:14px;padding:11px 13px;text-align:left}
+#ob .obprom svg{width:20px;height:20px;stroke:#c2185b;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+#ob .obprom b{font:700 12.5px Arial,Helvetica,sans-serif;color:#3d2a63}
+#ob .obfoot{padding:10px 18px calc(18px + env(safe-area-inset-bottom))}
+#ob .obgo{width:100%;border:0;border-radius:14px;background:linear-gradient(135deg,#ff2f6d,#c2185b);color:#fff;font:800 14px Arial,Helvetica,sans-serif;padding:15px;cursor:pointer;box-shadow:0 8px 20px rgba(255,47,109,.26)}
+#ob .obtc{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font:400 10.5px/1.4 Arial,Helvetica,sans-serif;color:#6b5b8a}
+#ob .obtc input{margin-top:1px;accent-color:#ff2f6d}
+#ob .obtc a{color:#c2185b}
+
 /* b196 profile page */
 .hubtop{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
 .hubpill{display:inline-flex;align-items:center;gap:5px;border:1px solid #f0dcff;background:#fbf5ff;color:#6a3fb5;font:700 11.5px Arial,Helvetica,sans-serif;padding:6px 11px;border-radius:20px;cursor:pointer}
@@ -739,6 +770,9 @@ body.catopen #bk{display:none!important}
 .skc .c{height:13px;margin:7px 11px 12px;width:78%}
 .skrow{height:50px;margin:9px 0;border-radius:12px}
 </style></head><body>
+<div id="ob"><div class="obbar"><div class="obdots" id="obdots"><i class="on"></i><i></i><i></i></div><button class="obskip" id="obskip">SKIP</button></div>
+<div class="obstage"><div class="obslide" id="obslide"></div></div>
+<div class="obfoot"><button class="obgo" id="obgo">Get Started</button><label class="obtc"><input type="checkbox" id="obtick"> <span>I agree to the <a href="/terms" target="_blank">Terms of Use</a> and <a href="/privacy" target="_blank">Privacy Policy</a></span></label></div></div>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
 <header><div class="l"><svg id="hm" role="button" aria-label="Menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg id="hs" role="button" aria-label="Search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
@@ -784,7 +818,23 @@ body.catopen #bk{display:none!important}
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b197';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+(function(){try{if(localStorage.getItem('nvob')==='1')return}catch(e){}
+ const ob=document.getElementById('ob'),st=document.getElementById('obslide'),dots=document.getElementById('obdots');
+ let i=0,amt='';
+ const SL=()=>[
+  '<div class="obticket"><b>'+(amt?'\u20b9'+amt:'Welcome')+'</b><span>WELCOME COUPON</span></div><h2>Your welcome coupon is waiting</h2><p>Use code '+(window.__obcode||'at checkout')+' on your first order.</p>',
+  '<div class="obcollage"><span></span><span></span><span></span></div><h2>Fashion for every occasion</h2><p>Everyday tees, hoodies and bottoms, picked for you.</p>',
+  '<div class="obprom"><div><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><b>Free shipping on every order</b></div><div><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg><b>Cash on Delivery available</b></div><div><svg viewBox="0 0 24 24"><path d="M4 8h12a4 4 0 0 1 0 8H8M4 8l4-4M4 8l4 4"/></svg><b>Easy returns within the refund policy</b></div></div><h2>Prices that stay honest</h2><p>No hidden charges. Platform and COD fees are shown before you pay.</p>'];
+ const paint=()=>{st.innerHTML=SL()[i];dots.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i));document.getElementById('obgo').textContent=i===2?'Get Started':'Next'};
+ const done=()=>{try{localStorage.setItem('nvob','1')}catch(e){}location.href='/login'};
+ ob.classList.add('on');paint();
+ document.getElementById('obgo').onclick=()=>{const tk=document.getElementById('obtick');if(tk&&!tk.checked){tk.parentElement.style.color='#b00020';tk.focus();return}if(i<2){i++;paint();return}done()};
+ document.getElementById('obskip').onclick=done;
+ fetch('api/c/site',{cache:'no-store'}).then(r=>r.json()).then(s=>{const a=String(s.flat_offer||'').replace(/[^0-9.]/g,'');amt=a?String(Math.round(Number(a))):'';window.__obcode=String(s.flat_code||'').trim().toUpperCase()||'';paint()}).catch(()=>{});
+})();
+</script>
+<script>
+const BUILD='b198';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
