@@ -780,6 +780,12 @@ body.catopen #bk{display:none!important}
 .skc .b{height:10px;margin:10px 11px 0;width:55%}
 .skc .c{height:13px;margin:7px 11px 12px;width:78%}
 .skrow{height:50px;margin:9px 0;border-radius:12px}
+
+/* b209 soft pink-purple wash behind the header block and category row, fading into the feed */
+header{background:transparent!important;border-bottom:0!important}
+.dvbar{background:transparent!important;border-bottom:0!important}
+.catrow{background:transparent!important;border-top:0!important;border-bottom:0!important}
+body{background-image:linear-gradient(180deg,rgba(255,233,246,.95) 0%,rgba(243,232,255,.95) 38%,rgba(250,245,255,.88) 72%,rgba(255,255,255,0) 100%),linear-gradient(180deg,#e9d8ff 0%,#f1e5ff 34%,#f9f3ff 68%,#fdfbff 100%)!important;background-size:100% var(--washh,190px),100% 100%!important;background-repeat:no-repeat,no-repeat!important;background-position:top center,top center!important;background-attachment:scroll,fixed!important}
 </style></head><body>
 <div id="ob"><div class="obbar"><div class="obdots" id="obdots"><i class="on"></i><i></i><i></i></div><button class="obskip" id="obskip">SKIP</button></div>
 <div class="obstage"><div class="obslide" id="obslide"></div></div></div>
@@ -870,7 +876,7 @@ body.catopen #bk{display:none!important}
 })();
 </script>
 <script>
-const BUILD='b208';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b209';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1644,5 +1650,11 @@ const ivh=setInterval(()=>{if(document.querySelectorAll('#prod .pc').length>=2){
  function maybe(){fetch('api/cust/me',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.user)setTimeout(banner,2500)}).catch(function(){})}
  if(ok)setTimeout(maybe,1500);
 })();
+</script>
+
+<script>
+/* the wash ends exactly where the category row ends, so it never bleeds into the feed */
+(function(){var set=function(){var c=document.getElementById('catrow');if(!c)return;var b=c.getBoundingClientRect();if(b.height>0)document.documentElement.style.setProperty('--washh',Math.round(b.bottom+scrollY)+'px')};
+ set();addEventListener('resize',set);setTimeout(set,700);setTimeout(set,2200);})();
 </script>
 </body></html>
