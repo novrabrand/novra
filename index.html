@@ -99,7 +99,7 @@ header{mix-blend-mode:normal;position:relative;top:auto;background:#000 radial-g
 .sl{height:clamp(280px,40vw,420px);padding:0 0 0 5vw;justify-content:center;background:linear-gradient(105deg,#f4f4f5 0,#e9eaec 55%,#dcdde0 100%)!important;color:#0b0c0f!important;display:flex;flex-direction:column}
 .sl.s2{background:#000!important;color:#fff!important}
 .sl.s3{aspect-ratio:1.9;height:auto!important;min-height:0!important;background:#fff!important;color:#0b0c0f!important;padding:0 0 0 5vw;justify-content:center;display:flex;flex-direction:column}
-.sl.s3 .ph{object-fit:contain;object-position:right center;width:54%;background:transparent;-webkit-mask-image:none;mask-image:none}
+.sl.s3 .ph{object-fit:contain;object-position:right center;width:56%;background:transparent;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%);mask-image:linear-gradient(90deg,transparent 0,#000 9%)}
 .sl.s3 h2{font-size:clamp(19px,4.6vw,40px);max-width:46%;margin-bottom:1.2vw}
 .sl.s3 p{font-size:clamp(11px,1.7vw,16px);max-width:44%;margin-bottom:2.4vw}
 .sl.s3 .pill{padding:clamp(8px,1.5vw,13px) clamp(14px,2.4vw,24px);font-size:clamp(12px,1.7vw,15px)}
@@ -506,7 +506,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b152';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b153';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
