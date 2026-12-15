@@ -600,6 +600,11 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .spec .spc b{display:block;font-size:13.5px;font-weight:700;color:#111}
 .spec .spc span{display:block;font-size:13.5px;color:#666;margin-top:2px;overflow-wrap:anywhere}
 @media(max-width:640px){.hero .ha{top:auto;bottom:8px;transform:none;width:32px;height:32px;font-size:20px;opacity:.85}.hero .ha.l{left:8px}.hero .ha.r{right:8px}.hmeta{position:static!important;left:auto!important;bottom:auto!important}}
+#pd .pw{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;overflow-x:clip}
+#pd .pg,#pd .pm{width:100%;max-width:100%;min-width:0}
+#pd .pm img{width:100%;height:100%;max-width:100%}
+#pd .pcr,#pd .pcr input{min-width:0;max-width:100%;box-sizing:border-box}
+#pd #szs,#pd #pq{max-width:100%;flex-wrap:wrap}
 #pd .br{display:flex;align-items:center;gap:8px}
 #pd .br .ab{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;min-height:0;padding:0 12px;border-radius:6px;font:700 14px Arial,Helvetica,sans-serif;letter-spacing:0;flex:1;box-shadow:none}
 #pd .br .ab svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1106,7 +1111,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b270';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b271';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
