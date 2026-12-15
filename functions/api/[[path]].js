@@ -353,8 +353,8 @@ async function onRequestInner({ request, env, params }) {
           await ensureSeed(db, kv); v = await kv.get('c:products');
           if (!v) { const r0 = await env.ASSETS.fetch(new URL('/content/products.json', request.url)); v = await r0.text(); }
           const pr = JSON.parse(v); const rows = (await db.prepare('SELECT product,colour,size,qty FROM inv').all()).results || [];
-          let soldMap = {}; try { soldMap = JSON.parse((await kv.get('c:sold2')) || '{}'); } catch (e) {}
-          if (!Object.keys(soldMap).length) { try { const tset = await testCustIds(kv); const sq = (await db.prepare("SELECT orders.cid AS cid, json_extract(l.value,'$.product') AS p, SUM(CAST(json_extract(l.value,'$.qty') AS INTEGER)) AS q FROM orders, json_each(json_extract(orders.json,'$.lines')) l WHERE json_extract(l.value,'$.product') IS NOT NULL GROUP BY cid, p").all()).results || []; for (const r of sq) { if (!r.p || tset.has(r.cid)) continue; soldMap[String(r.p)] = Number(soldMap[String(r.p)] || 0) + Number(r.q || 0); } await kv.put('c:sold2', JSON.stringify(soldMap)); } catch (e) {} }
+          let soldMap = {}; try { soldMap = JSON.parse((await kv.get('c:sold3')) || '{}'); } catch (e) {}
+          // counts start from real orders only; test orders are excluded, so history is not backfilled
           for (const x of pr.products || []) { x.stock = x.stock || {}; for (const r of rows) if (r.product === x.name) x.stock[r.colour + '|' + r.size] = r.qty; x.sold = Number(soldMap[x.name] || 0); }
           v = JSON.stringify(pr);
         } catch (e) {} }
@@ -698,7 +698,7 @@ async function onRequestInner({ request, env, params }) {
       try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, cu.id, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
       try { if (ad.pin && cu.pin !== ad.pin) { cu.pin = ad.pin; await kv.put('u:' + cu.email, JSON.stringify(cu)); } } catch (e) {}
       try { if (useCoins > 0) await coinAdd(db, cu.id, -useCoins, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, cu.id, 5, 'earn', id, 'Order placed'); } catch (e) {}
-      try { const sm0 = JSON.parse((await kv.get('c:sold2')) || '{}'); if (!isTestCust(cu)) for (const l of olines) { const k = String(l.product || ''); if (k) sm0[k] = Number(sm0[k] || 0) + Number(l.qty || 1); } await kv.put('c:sold2', JSON.stringify(sm0)); } catch (e) {}
+      try { const sm0 = JSON.parse((await kv.get('c:sold3')) || '{}'); if (!isTestCust(cu)) for (const l of olines) { const k = String(l.product || ''); if (k) sm0[k] = Number(sm0[k] || 0) + Number(l.qty || 1); } await kv.put('c:sold3', JSON.stringify(sm0)); } catch (e) {}
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
       if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'COD' : 'DEMO payment') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
@@ -802,6 +802,16 @@ async function onRequestInner({ request, env, params }) {
       const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
       await coinAdd(db, u.id, delta, 'admin', 'adm' + Date.now().toString(36), cln(b.note, 120) || 'Adjusted by admin');
       return J({ ok: true, balance: await coinBal(db, u.id) });
+    }
+    if (p[0] === 'custtest' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const id = String(b.id || '').slice(0, 40); if (!id) return J({ error: 'Missing customer' }, 400);
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const at = ix.find(x => x.id === id);
+      if (!at) return J({ error: 'Customer not found' }, 404);
+      const key = 'u:' + at.email; const raw = await kv.get(key); if (!raw) return J({ error: 'Customer record not found' }, 404);
+      const u = JSON.parse(raw); u.test = !!b.test; await kv.put(key, JSON.stringify(u));
+      at.test = !!b.test; await kv.put('idx:cust', JSON.stringify(ix));
+      return J({ ok: true, id, test: !!b.test });
     }
     if (p[0] === 'customers' && p[1] === 'delete' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const em = cln(b.email, 120).toLowerCase();
