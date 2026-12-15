@@ -734,6 +734,32 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .tb2 .bd svg{width:24px;height:24px;flex:0 0 auto}
 .tb2 .bd b{display:block;font-size:11.5px;font-weight:700;letter-spacing:.2px;line-height:1.2}
 .tb2 .bd small{display:block;font-size:10px;color:#777;line-height:1.2}
+.tb2 .bd.tap{cursor:pointer}
+.tb2 .bd.tap:active{background:#f4f4f4}
+#bdsheet{position:fixed;inset:0;z-index:97;display:none}
+#bdsheet.on{display:block}
+#bdsheet .bsbg{position:absolute;inset:0;background:rgba(17,17,17,.45);animation:bsfade .22s ease both}
+#bdsheet .bsp{position:absolute;left:0;right:0;bottom:0;max-height:88vh;display:flex;flex-direction:column;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.22);animation:bsup .28s cubic-bezier(.22,.9,.3,1) both}
+#bdsheet .bsg{width:38px;height:4px;border-radius:3px;background:#e4e4e4;margin:9px auto 0}
+#bdsheet .bsh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 12px 16px}
+#bdsheet .bsh b{font:700 17px/1.25 Arial,Helvetica,sans-serif;color:#111}
+#bdsheet .bsx{border:0;background:none;padding:5px;margin:-5px -5px -5px 0;width:34px;height:34px;cursor:pointer;color:#111;display:flex;align-items:center;justify-content:center}
+#bdsheet .bsb{overflow-y:auto;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+#bdsheet .bgen{display:flex;gap:14px;align-items:center;padding:6px 0 4px}
+#bdsheet .bseal{width:58px;height:58px;flex:0 0 auto}
+#bdsheet .bgen p{margin:0;font:400 13.5px/1.5 Arial,Helvetica,sans-serif;color:#333}
+#bdsheet .bstep{display:grid;grid-template-columns:18px 84px 1fr;gap:12px;align-items:start;padding:14px 0;position:relative}
+#bdsheet .bstep+.bstep{border-top:1px solid #f2f2f2}
+#bdsheet .bn{width:18px;height:18px;border-radius:50%;background:#111;color:#fff;font:700 10px/18px Arial,Helvetica,sans-serif;text-align:center;margin-top:26px}
+#bdsheet .bt{width:84px;height:78px;border-radius:12px;background:#f6f8fb;display:flex;align-items:center;justify-content:center}
+#bdsheet .bt svg{width:44px;height:44px}
+#bdsheet .bstep b{display:block;font:700 13.5px/1.35 Arial,Helvetica,sans-serif;color:#111;margin-bottom:3px}
+#bdsheet .bstep p{margin:0;font:400 12.5px/1.5 Arial,Helvetica,sans-serif;color:#444}
+#bdsheet .bfn{margin:14px 0 0;font:italic 400 11.5px/1.5 Arial,Helvetica,sans-serif;color:#777}
+@keyframes bsup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes bsfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#bdsheet .bsp,#bdsheet .bsbg{animation:none}}
+
 .ret7{font-size:13px;color:#111;margin:0 0 14px;display:flex;gap:7px;align-items:center}
 .ret7 svg{width:17px;height:17px;flex:0 0 auto}
 .spec{margin:6px 0 10px;border-top:1px solid #eee;padding-top:16px}
@@ -1252,7 +1278,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b307';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b308';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1408,6 +1434,26 @@ document.getElementById('relva').onclick=()=>{if(pdOpen)history.back();setTimeou
 const oOffers=p=>{const v=p.offers;if(!v)return[];const a=Array.isArray(v)?v:String(v).split('\n');return a.map(s=>String(s||'').trim()).filter(Boolean).slice(0,4)};
 const oSpecs=p=>{const v=p.specs;if(!v)return[];const a=Array.isArray(v)?v:String(v).split('\n');return a.map(s=>{const x=String(s||'');const i=x.indexOf(':');return i>0?{k:x.slice(0,i).trim(),v:x.slice(i+1).trim()}:null}).filter(x=>x&&x.k&&x.v).slice(0,20)};
 const oBadges=p=>{const def=['Genuine Product','Quality Checked'];const v=p.trust;const a=Array.isArray(v)?v:(v?String(v).split('\n'):def);return a.map(s=>String(s||'').trim()).filter(Boolean).slice(0,4)};
+const nvBSeal='<svg class="bseal" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3l6.5 5 8.2-1 3 7.6 7.3 4.2-2.2 8 2.2 8-7.3 4.2-3 7.6-8.2-1-6.5 5-6.5-5-8.2 1-3-7.6-7.3-4.2 2.2-8-2.2-8 7.3-4.2 3-7.6 8.2 1z" fill="#eef7f1" stroke="#0f9d63" stroke-width="2" stroke-linejoin="round"/><path d="M21.5 32.5l7.5 7.5L43 25.5" fill="none" stroke="#0f9d63" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const nvBSteps=[
+ ['Order check','Your size, colour and quantity are matched against the order before it is packed.','<svg viewBox="0 0 48 48" fill="none" stroke="#3d7bd6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="8" width="26" height="32" rx="3"/><path d="M18 16h12M18 23h12M18 30h7"/><path d="M27 34l3 3 6-7" stroke="#0f9d63"/></svg>'],
+ ['Measurement check','The piece is measured against the size chart shown on the product page.','<svg viewBox="0 0 48 48" fill="none" stroke="#d06a2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="18" width="36" height="12" rx="2"/><path d="M12 18v6M18 18v4M24 18v6M30 18v4M36 18v6"/></svg>'],
+ ['Product check','Fabric, stitching, print and tags are looked over. A piece with a fault is not packed.','<svg viewBox="0 0 48 48" fill="none" stroke="#7a52c8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M25 8h13v13L24 35 13 24z"/><circle cx="31.5" cy="16.5" r="2.4"/></svg>'],
+ ['Sealed pack','Packed and sealed in N\u00f8vra packing and shipped by N\u00f8vra.','<svg viewBox="0 0 48 48" fill="none" stroke="#0f9d63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17l16-8 16 8v16l-16 8-16-8z"/><path d="M8 17l16 8 16-8M24 25v16"/></svg>']
+];
+function nvBSheet(k){let el=document.getElementById('bdsheet');
+ if(!el){el=document.createElement('div');el.id='bdsheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  el.innerHTML='<div class="bsbg"></div><div class="bsp"><div class="bsg"></div><div class="bsh"><b id="bst"></b><button class="bsx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="bsb" id="bsb"></div></div>';
+  document.body.appendChild(el);
+  el.querySelector('.bsbg').onclick=nvBSheetClose;el.querySelector('.bsx').onclick=nvBSheetClose;}
+ const t=el.querySelector('#bst'),b=el.querySelector('#bsb');
+ if(k=='gen'){t.textContent='Genuine Product';b.innerHTML='<div class="bgen">'+nvBSeal+'<p>This is a genuine N\u00f8vra product, shipped directly by N\u00f8vra. It is not a resold or third-party item.</p></div>';}
+ else{t.textContent='Quality Check Process';b.innerHTML='<div>'+nvBSteps.map((s,i)=>'<div class="bstep"><span class="bn">'+(i+1)+'</span><span class="bt">'+s[2]+'</span><div><b>'+s[0]+'</b><p>'+s[1]+'</p></div></div>').join('')+'</div><p class="bfn">This describes the check N\u00f8vra does before an order is packed. It is not a third-party certification.</p>';}
+ el.querySelector('.bsb').scrollTop=0;el.classList.add('on');document.body.style.overflow='hidden';}
+function nvBSheetClose(){const el=document.getElementById('bdsheet');if(!el)return;el.classList.remove('on');document.body.style.overflow=pdOpen?'hidden':'';}
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-bs]');if(d){e.preventDefault();e.stopPropagation();nvBSheet(d.getAttribute('data-bs'))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')nvBSheetClose()});
+
 const icTag='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.2 13.2 20.6a2 2 0 0 1-2.8 0l-7-7A2 2 0 0 1 2.8 12V4.8A2 2 0 0 1 4.8 2.8H12a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.6Z"/><circle cx="7.6" cy="7.6" r="1.3"/></svg>';
 const icShield='<svg viewBox="0 0 24 24" fill="none" stroke="#0b6b4f" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.2 19 6v5.2c0 4.3-2.9 7.8-7 9.6-4.1-1.8-7-5.3-7-9.6V6Z"/><path d="M8.9 12.1l2.2 2.2 4.1-4.4" stroke-linecap="round"/></svg>';
 const icRose='<svg viewBox="0 0 24 24" fill="none" stroke="#0b6b4f" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="9.4" r="5.6"/><path d="M9.1 14.7 8 21l4-1.8L16 21l-1.1-6.3"/><path d="M9.9 9.4l1.5 1.5 3-3.2" stroke-linecap="round"/></svg>';
@@ -1444,7 +1490,7 @@ inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; '
  const sp=oSpecs(p),bd=oBadges(p);
  let x='';
  if(sp.length)x+='<div class="spec"><h4>Product Details</h4><div class="spg">'+sp.map(r=>'<div class="spc"><b>'+esc(r.k)+'</b><span>'+esc(r.v)+'</span></div>').join('')+'</div></div>';
- if(bd.length)x+='<div class="tb2">'+bd.map((b,i)=>'<div class="bd">'+(i%2?icRose:icShield)+'<div><b>'+esc(b)+'</b><small>'+(i%2?'Checked before dispatch':'Direct from N\u00f8vra')+'</small></div></div>').join('')+'</div>';
+ if(bd.length)x+='<div class="tb2">'+bd.map((b,i)=>{const bk=/genuine/i.test(b)?'gen':(/quality/i.test(b)?'qual':'');return '<div class="bd'+(bk?' tap':'')+'"'+(bk?' data-bs="'+bk+'" role="button" tabindex="0"':'')+'>'+(i%2?icRose:icShield)+'<div><b>'+esc(b)+'</b><small>'+(i%2?'Checked before dispatch':'Direct from N\u00f8vra')+'</small></div></div>'}).join('')+'</div>';
  if(x)host.insertAdjacentHTML('beforeend','<div class="pdx">'+x+'</div>')}}
 const upd=()=>{inf.querySelectorAll('#szs b').forEach(b=>{const n=col?stk(col,b.dataset.z):null;b.querySelector('i').textContent=col&&n!=null?(n<=0?'sold out':n+' left'):'';b.querySelector('i').style.color=col&&n!=null&&n<=0?'#c1121f':'';b.classList.toggle('off',col&&n===0);if(b.classList.contains('off')&&sz==b.dataset.z){sz=null;b.classList.remove('on')}});
 const n=col&&sz?stk(col,sz):null,e=inf.querySelector('#stk');e.style.color='';e.textContent=!col||!sz?'Select a size to see stock':n==null?'In stock':n<=0?'Out of stock':n<=5?'Only '+n+' left':n+' in stock';if(n===0)e.style.color='#b00020';qty=Math.min(qty,mx());inf.querySelector('#pqn').textContent=qty;const sl=inf.querySelector('#szl');if(sl)sl.textContent=sz||'Select';const sn=inf.querySelector('#szn');if(sn)sn.hidden=!sz};
