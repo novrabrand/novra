@@ -882,7 +882,7 @@ body{background-image:linear-gradient(180deg,rgba(255,233,246,.95) 0%,rgba(243,2
 })();
 </script>
 <script>
-const BUILD='b215';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b216';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1653,11 +1653,11 @@ const ivh=setInterval(()=>{if(document.querySelectorAll('#prod .pc').length>=2){
   if(v.indexOf('later:')===0&&Date.now()-Number(v.slice(6))<14*86400000)return;
   if(Notification.permission!=='default')return;
   var d=document.createElement('div');d.id='nvpb';
-  d.style.cssText='position:fixed;left:12px;right:12px;bottom:78px;z-index:60;background:#fff;border:1px solid #f4dcff;border-radius:16px;box-shadow:0 10px 30px rgba(120,60,160,.18);padding:14px 14px 12px';
-  d.innerHTML='<b style="display:block;font:700 14px Arial,Helvetica,sans-serif;color:#3d1a63">Get a ping when new pieces drop</b><p style="margin:5px 0 0;font:400 12px/1.5 Arial,Helvetica,sans-serif;color:#6b5b8a">New arrivals and price cuts, straight to your phone. Nothing else.</p><div style="display:flex;gap:8px;margin-top:11px"><button id="nvpbOn" style="flex:1;border:0;border-radius:10px;background:linear-gradient(135deg,#ff2f6d,#c2185b);color:#fff;font:700 13px Arial,Helvetica,sans-serif;padding:10px;cursor:pointer">Turn on</button><button id="nvpbNo" style="flex:0 0 auto;border:1px solid #ecd9ff;background:#fff;color:#6b5b8a;border-radius:10px;font:600 13px Arial,Helvetica,sans-serif;padding:10px 14px;cursor:pointer">Not now</button></div>';
-  document.body.appendChild(d);
-  d.querySelector('#nvpbNo').onclick=function(){try{localStorage.setItem('nvpush','later:'+Date.now())}catch(e){}d.remove()};
-  d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on...';var r=await window.nvPushOn();d.remove();am(r.ok?'Notifications on. You can turn them off in your profile.':(r.msg||'Could not turn them on'),r.ok?1:0)};
+  d.style.cssText='display:flex;align-items:center;gap:10px;padding:9px 14px;background:linear-gradient(90deg,#fff1f8,#f6efff);border-bottom:1px solid #f3ddf0';
+  d.innerHTML='<span style="flex:1;font:600 12px/1.35 Arial,Helvetica,sans-serif;color:#3d1a63">Get a ping when new pieces drop</span><button id="nvpbOn" style="flex:0 0 auto;border:0;border-radius:9px;background:linear-gradient(135deg,#ff2f6d,#c2185b);color:#fff;font:700 12px Arial,Helvetica,sans-serif;padding:8px 12px;cursor:pointer">Turn on</button><button id="nvpbNo" aria-label="Dismiss" style="flex:0 0 auto;border:0;background:none;color:#8a7aa8;font:700 17px Arial,Helvetica,sans-serif;line-height:1;padding:2px 3px;cursor:pointer">&times;</button>';
+  var crow=document.getElementById('catrow');
+  if(crow&&crow.parentNode)crow.parentNode.insertBefore(d,crow.nextSibling);else document.body.appendChild(d);
+d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on...';var r=await window.nvPushOn();d.remove();am(r.ok?'Notifications on. You can turn them off in your profile.':(r.msg||'Could not turn them on'),r.ok?1:0)};
  }
  function maybe(){fetch('api/cust/me',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.user)setTimeout(banner,2500)}).catch(function(){})}
  if(ok)setTimeout(maybe,1500);
