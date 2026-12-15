@@ -20,7 +20,9 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, customer TEXT, phone TEXT, email TEXT, subject TEXT, message TEXT, status TEXT, reply TEXT, updated TEXT)',
   'CREATE TABLE IF NOT EXISTS cnotif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, text TEXT, seen INTEGER DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS notif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, type TEXT, text TEXT, ref TEXT, seen INTEGER DEFAULT 0)',
-  'CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, cid TEXT, created INTEGER, status TEXT, ver INTEGER NOT NULL DEFAULT 0, json TEXT NOT NULL)'
+  'CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, cid TEXT, created INTEGER, status TEXT, ver INTEGER NOT NULL DEFAULT 0, json TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS coins(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, delta INTEGER NOT NULL, kind TEXT, ref TEXT, note TEXT)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS coins_ev ON coins(cid,kind,ref) WHERE ref IS NOT NULL AND ref <> \'\''
 ];
 let dbReady = false;
 const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); dbReady = true; } return env.DB; };
@@ -306,6 +308,13 @@ async function onRequestInner({ request, env, params }) {
       if (!kv) return J({ error: 'Storage not connected' }, 500);
       const act = p[1];
       if (act === 'me' && method === 'GET') { const u = await custFrom(request, kv); return J({ user: u ? pubU(u) : null }); }
+      if (act === 'coins' && method === 'GET') {
+        const u = await custFrom(request, kv); if (!u) return J({ balance: 0, rows: [], logged_in: false });
+        const db = await getDb(env); if (!db) return J({ balance: 0, rows: [], logged_in: true });
+        const r = await db.prepare('SELECT COALESCE(SUM(delta),0) AS bal FROM coins WHERE cid=?1').bind(u.id).first();
+        const rows = (await db.prepare('SELECT ts,delta,kind,note FROM coins WHERE cid=?1 ORDER BY id DESC LIMIT 30').bind(u.id).all()).results || [];
+        return J({ balance: Number(r && r.bal) || 0, rows, logged_in: true });
+      }
       if (act === 'logout') {
         const m = /(?:^|;\s*)nvc=([a-f0-9]{48})/.exec(request.headers.get('cookie') || ''); if (m) await kv.delete('s:' + m[1]);
         return J({ ok: true }, 200, { 'set-cookie': 'nvc=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' });
