@@ -273,7 +273,10 @@ const OTP_DEMO_ACCOUNT_ACCESS = false;
 // Demo OTP: the code is shown on screen instead of being sent, and it only ever works for these
 // made-up numbers, and only on staging. A real customer's number is refused with a clear message.
 const DEMO_NUMS = ['9000000001', '9000000002', '9000000003', '9000000004', '9000000005', '6003783441']; // 6003783441 is his own number, so he can walk staging while SMS is off
-const onStaging = request => { try { return new URL(request.url).hostname.startsWith('staging.'); } catch (e) { return false; } };
+
+// test customers: flagged accounts, demo numbers and QA accounts. Their orders must never inflate public counts.
+const isTestCust = u => { if (!u) return true; if (u.test) return true; const ph = String(u.phone || '').replace(/\D/g, '').slice(-10); if (DEMO_NUMS.includes(ph)) return true; if (/^qa\b|^qa /i.test(String(u.name || '').trim())) return true; return false; };
+const testCustIds = async kv => { const out = new Set(); let cur = null; for (let i2 = 0; i2 < 20; i2++) { let r; try { r = await kv.list({ prefix: 'u:', cursor: cur }); } catch (e) { break; } for (const k of r.keys) { try { const u = JSON.parse(await kv.get(k.name)); if (isTestCust(u)) out.add(u.id); } catch (e) {} } if (r.list_complete) break; cur = r.cursor; } return out; };const onStaging = request => { try { return new URL(request.url).hostname.startsWith('staging.'); } catch (e) { return false; } };
 const newDemoCode = () => String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)); // while demo: OTP login / forgot password work for anyone who knows a phone number. Set false before launch if no real OTP provider.
 const otpOk = async (kv, purpose, ph, code) => { const k = 'o:' + purpose + ':' + ph; const raw = await kv.get(k); if (!raw) return false; const o = JSON.parse(raw); if (o.t >= 5) { await kv.delete(k); return false; } if (o.h !== (await sha(String(code || '') + ':' + ph + ':' + purpose))) { o.t++; await kv.put(k, JSON.stringify(o), { expirationTtl: 300 }); return false; } await kv.delete(k); return true; };
 const sha = async s => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))));
@@ -350,8 +353,8 @@ async function onRequestInner({ request, env, params }) {
           await ensureSeed(db, kv); v = await kv.get('c:products');
           if (!v) { const r0 = await env.ASSETS.fetch(new URL('/content/products.json', request.url)); v = await r0.text(); }
           const pr = JSON.parse(v); const rows = (await db.prepare('SELECT product,colour,size,qty FROM inv').all()).results || [];
-          let soldMap = {}; try { soldMap = JSON.parse((await kv.get('c:sold')) || '{}'); } catch (e) {}
-          if (!Object.keys(soldMap).length) { try { const sq = (await db.prepare("SELECT json_extract(l.value,'$.product') AS p, SUM(CAST(json_extract(l.value,'$.qty') AS INTEGER)) AS q FROM orders, json_each(json_extract(orders.json,'$.lines')) l WHERE json_extract(l.value,'$.product') IS NOT NULL GROUP BY p").all()).results || []; for (const r of sq) if (r.p) soldMap[String(r.p)] = Number(r.q || 0); if (Object.keys(soldMap).length) await kv.put('c:sold', JSON.stringify(soldMap)); } catch (e) {} }
+          let soldMap = {}; try { soldMap = JSON.parse((await kv.get('c:sold2')) || '{}'); } catch (e) {}
+          if (!Object.keys(soldMap).length) { try { const tset = await testCustIds(kv); const sq = (await db.prepare("SELECT orders.cid AS cid, json_extract(l.value,'$.product') AS p, SUM(CAST(json_extract(l.value,'$.qty') AS INTEGER)) AS q FROM orders, json_each(json_extract(orders.json,'$.lines')) l WHERE json_extract(l.value,'$.product') IS NOT NULL GROUP BY cid, p").all()).results || []; for (const r of sq) { if (!r.p || tset.has(r.cid)) continue; soldMap[String(r.p)] = Number(soldMap[String(r.p)] || 0) + Number(r.q || 0); } await kv.put('c:sold2', JSON.stringify(soldMap)); } catch (e) {} }
           for (const x of pr.products || []) { x.stock = x.stock || {}; for (const r of rows) if (r.product === x.name) x.stock[r.colour + '|' + r.size] = r.qty; x.sold = Number(soldMap[x.name] || 0); }
           v = JSON.stringify(pr);
         } catch (e) {} }
@@ -695,7 +698,7 @@ async function onRequestInner({ request, env, params }) {
       try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, cu.id, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
       try { if (ad.pin && cu.pin !== ad.pin) { cu.pin = ad.pin; await kv.put('u:' + cu.email, JSON.stringify(cu)); } } catch (e) {}
       try { if (useCoins > 0) await coinAdd(db, cu.id, -useCoins, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, cu.id, 5, 'earn', id, 'Order placed'); } catch (e) {}
-      try { const sm0 = JSON.parse((await kv.get('c:sold')) || '{}'); for (const l of olines) { const k = String(l.product || ''); if (k) sm0[k] = Number(sm0[k] || 0) + Number(l.qty || 1); } await kv.put('c:sold', JSON.stringify(sm0)); } catch (e) {}
+      try { const sm0 = JSON.parse((await kv.get('c:sold2')) || '{}'); if (!isTestCust(cu)) for (const l of olines) { const k = String(l.product || ''); if (k) sm0[k] = Number(sm0[k] || 0) + Number(l.qty || 1); } await kv.put('c:sold2', JSON.stringify(sm0)); } catch (e) {}
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
       if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'COD' : 'DEMO payment') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
