@@ -423,6 +423,20 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 #pd .offr{background:#f2fbf4;border-bottom:1px solid #d5efdd;color:#1a7f37}
 #pd .offr svg{stroke:#1a7f37}
 #pd .prb .off{color:#1a7f37;background:#e8f7ec}
+.dvbar{display:flex;align-items:center;gap:7px;background:#fff;border-bottom:1px solid #eee;padding:8px 14px;font-size:13px;color:#555;cursor:pointer}
+.dvbar b{color:#111;font-weight:700}
+.dvbar .dvc{color:#999;font-size:11px}
+.coinw{display:inline-flex;align-items:center;gap:3px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:20px;padding:3px 8px 3px 5px;color:#8a5b00;font-size:12px;font-weight:700}
+.coinw svg{width:15px;height:15px}
+.coinw i{font-style:normal}
+.flatbar{display:flex;align-items:center;justify-content:center;gap:8px;background:#ff3f6c;color:#fff;font-size:13px;font-weight:700;padding:9px 12px;letter-spacing:.2px}
+.flatbar b{font-weight:800}
+.flatbar span{font-weight:600;opacity:.95}
+.flatbar i{font-style:normal;background:#fff;color:#ff3f6c;border-radius:4px;padding:1px 6px;font-weight:800}
+.feebar{display:flex;align-items:center;justify-content:center;gap:18px;background:#f6f6f6;border-bottom:1px solid #eee;padding:8px 12px;font-size:12.5px;color:#444;flex-wrap:wrap}
+.feebar span{color:#666}
+.feebar s{color:#999;margin:0 4px}
+.feebar b{color:#1a7f37}
 </style>
 <style>
 .offr{background:#fff6e8;border-bottom:1px solid #f2dfc6;color:#7a3d00;padding:10px 16px 10px 56px;font-size:13px;line-height:1.45;display:flex;gap:8px;align-items:flex-start}
@@ -447,7 +461,10 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
 <header><div class="l"><svg id="hm" role="button" aria-label="Menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg id="hs" role="button" aria-label="Search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
-<img src="logo-clear.png" alt="Nøvra"><div class="r"><svg id="ha" role="button" aria-label="Account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span class="bgw"><svg id="hb" role="button" aria-label="Bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="bgc"></i></span></div></header>
+<img src="logo-clear.png" alt="Nøvra"><div class="r"><svg id="ha" role="button" aria-label="Account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span class="coinw" id="coinw" role="button" aria-label="Coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.4h4.8M9.6 12h4.8M12 9.4v6.2" stroke-linecap="round"/></svg><i id="coinb">0</i></span><span class="bgw"><svg id="hb" role="button" aria-label="Bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="bgc"></i></span></div></header>
+<div class="dvbar" id="dvbar"><span>Deliver to</span><b id="dvn">Enter pincode</b><span class="dvc">&#9662;</span></div>
+<div class="flatbar" id="flatbar" hidden></div>
+<div class="feebar" id="feebar" hidden></div>
 <div class="hero"><div class="slides" id="slides"></div><button class="ha l" id="hp" aria-label="Previous">&#8249;</button><button class="ha r" id="hn" aria-label="Next">&#8250;</button><div class="hmeta"><span id="hcount">01 / 01</span><div class="dots" id="dots"></div></div></div>
 <div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"></div></section>
 <section class="hsec"><div class="sh"><h3 id="ft"></h3><button id="fback" hidden style="border:1.5px solid #111;background:#fff;color:#111;border-radius:20px;padding:6px 14px;font:600 13px Arial,sans-serif;cursor:pointer;margin-left:auto;margin-right:12px">&lsaquo; Back</button><a id="va" href="#prod">View All &rarr;</a></div>
@@ -509,7 +526,7 @@ fsec.innerHTML=(S.footer_sections||[]).map(s=>`<details><summary>${esc(s.title)}
 if(innerWidth>=900)fsec.querySelectorAll('details').forEach(d=>d.open=true);
 fh.textContent=S.follow_title||'';fp.textContent=S.follow_text||'';
 soc.innerHTML=(S.socials||[]).map(s=>`<a href="${esc(s.link||'#')}" aria-label="${esc(s.network)}"><svg viewBox="0 0 24 24">${IC[s.network]||''}</svg></a>`).join('');
-fc.textContent=S.copyright||'';(function(){const m=String(S.support_email||'').trim();const o=document.getElementById('fse');if(o)o.remove();if(/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(m)){const d=document.createElement('div');d.id='fse';d.style.cssText='text-align:center;font-size:14px;padding:18px 0 4px;color:#bbb';const x=document.createElement('a');x.href='mailto:'+m;x.textContent=m;x.style.cssText='color:#fff;text-decoration:underline';d.append('Support: ',x);fc.parentNode.insertBefore(d,fc)}})();const PI={mastercard:1,rupay:1,visa:1,upi:1};fpay.innerHTML=(S.payment_methods||[]).map(p=>{const k=String(p).toLowerCase().replace(/[^a-z]/g,'');return PI[k]?`<span class="pl"><img src="/pay/${k=='mastercard'?'mc':k}.svg" alt="${esc(p)}"></span>`:`<span>${esc(p)}</span>`}).join('');fm.textContent=S.wordmark||'NØVRA';
+fc.textContent=S.copyright||'';(function(){const m=String(S.support_email||'').trim();const o=document.getElementById('fse');if(o)o.remove();if(/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(m)){const d=document.createElement('div');d.id='fse';d.style.cssText='text-align:center;font-size:14px;padding:18px 0 4px;color:#bbb';const x=document.createElement('a');x.href='mailto:'+m;x.textContent=m;x.style.cssText='color:#fff;text-decoration:underline';d.append('Support: ',x);fc.parentNode.insertBefore(d,fc)}})();const PI={mastercard:1,rupay:1,visa:1,upi:1};fpay.innerHTML=(S.payment_methods||[]).map(p=>{const k=String(p).toLowerCase().replace(/[^a-z]/g,'');return PI[k]?`<span class="pl"><img src="/pay/${k=='mastercard'?'mc':k}.svg" alt="${esc(p)}"></span>`:`<span>${esc(p)}</span>`}).join('');fm.textContent=S.wordmark||'NØVRA';drawTop(S);
 const tb=document.querySelectorAll('.tabs button');tb[0].textContent=S.men_label||'MEN';
 const slides=document.getElementById('slides'),dots=document.getElementById('dots');
 let HD={dd:[],sls:[],N:0};const pad=n=>String(n).padStart(2,'0');
@@ -551,6 +568,20 @@ prod.addEventListener('pointerup',()=>{mqPause=Date.now()+2500},{passive:true});
 prod.addEventListener('wheel',()=>{mqPause=Date.now()+2500},{passive:true});
 requestAnimationFrame(mq);
 const cHex=c=>typeof c=='string'?c:(c&&c.hex)||'#111';
+function drawTop(S){try{
+ const dn=document.getElementById('dvn');if(dn){let pv='';try{pv=localStorage.nvpin||''}catch(e){}dn.textContent=pv||(String(S.deliver_to||'').trim()||'Enter pincode')}
+ const cv=document.getElementById('coinb');if(cv){let n=0;try{n=Number(localStorage.nvcoins||0)||0}catch(e){}cv.textContent=n}
+ const fo=document.getElementById('flatbar');
+ if(fo){const a=String(S.flat_offer||'').trim(),b=String(S.flat_code||'').trim();
+  if(a||b){fo.innerHTML=(a?'<b>'+esc(a)+'</b>':'')+(b?'<span>USE CODE <i>'+esc(b)+'</i></span>':'');fo.hidden=false}else{fo.hidden=true}}
+ const fe=document.getElementById('feebar');
+ if(fe){const raw=Array.isArray(S.fee_lines)?S.fee_lines:String(S.fee_lines||'').split('\n');
+  const rows=raw.map(x=>String(x||'').trim()).filter(Boolean).slice(0,3);
+  fe.innerHTML=rows.map(r=>{const q=r.split('|').map(y=>String(y).trim());return '<div><span>'+esc(q[0]||'')+'</span>'+(q[1]?' <s>\u20b9'+esc(q[1])+'</s>':'')+(q[2]?' <b>\u20b9'+esc(q[2])+'</b>':'')+'</div>'}).join('');
+  fe.hidden=!rows.length}
+ const db=document.getElementById('dvbar');
+ if(db)db.onclick=()=>{const cur=document.getElementById('dvn').textContent;const v=prompt('Enter your delivery pincode',cur==='Enter pincode'?'':cur);if(v==null)return;const pin=String(v).replace(/\D/g,'').slice(0,6);if(pin.length!==6){alert('Please enter a 6-digit pincode.');return}try{localStorage.nvpin=pin}catch(e){}const dn2=document.getElementById('dvn');if(dn2)dn2.textContent=pin};
+}catch(e){}}
 const cardH=(g,p,i)=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);
 return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}<i>♡</i>${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}</div><small>${p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':''}${esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span>${p.rating?`<span>★ ${esc(p.rating)}</span>`:''}</div><div class="pr">₹ ${Number(p.price||0).toLocaleString('en-IN')}.00</div><div class="sw"></div></div>`};
 const relH=(g,p,i)=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);const mrp=Number(p.mrp||0),pr2=Number(p.price||0);const disc=mrp>pr2?Math.round((1-pr2/mrp)*100):0;
@@ -668,7 +699,7 @@ pnb.querySelectorAll('.rm').forEach(e=>e.onclick=()=>{b.splice(+e.dataset.k,1);s
 pnb.querySelector('#cb').onclick=()=>{const items=b.map(x=>({p:findP(x.n).p,col:x.c,sz:x.s,qty:x.q||1}));const bad=items.find(x=>stkOf(x.p,x.col,x.sz)===0);if(bad){pnb.querySelector('#cmsg').textContent=bad.p.name+' is out of stock. Remove it to continue.';return}RS({k:'checkout',src:'cart'});gate(()=>checkout(pnb,items,cartP,()=>closePn(),()=>{LS.s('nvbag',[]);bagN()}))}}
 function nvLite(on){try{document.querySelectorAll('.sl video').forEach(v=>{if(on){if(!v.dataset.s){v.dataset.s=v.getAttribute('src')||'';v.pause();v.removeAttribute('src');v.load()}}else if(v.dataset.s){v.setAttribute('src',v.dataset.s);delete v.dataset.s;try{v.play()}catch(e){}}})}catch(e){}}
 async function nvResume(){if(window.__payRet||window.__payDone)return;let p;try{p=JSON.parse(localStorage.nvPend||'null')}catch(e){}if(!p||!p.id)return;if(Date.now()-p.t>3600000){try{localStorage.removeItem('nvPend')}catch(e){}return}if(document.getElementById('ckpg')||document.getElementById('nvok'))return;let v=null;try{const r=await fetch('api/cust/pay-verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:p.id})});v=await r.json().catch(()=>null)}catch(e){}if(!v)return;if(v.paid||v.status=='EXPIRED'){try{localStorage.removeItem('nvPend');if(/[?&]pay=/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}}if(!v.paid||document.getElementById('ckpg'))return;location.href='/receipt?order='+encodeURIComponent(v.id)+'&fresh=1';return;const o=document.createElement('div');o.id='nvok';o.style.cssText='position:fixed;inset:0;z-index:500;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit';o.innerHTML='<div style="width:72px;height:72px;border-radius:50%;background:#16a34a;display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1 style="font-size:24px;margin:0 0 6px">Payment received</h1><p style="margin:0 0 4px;color:#555">Order ID</p><b style="font-size:18px">'+esc(v.id)+'</b><p style="margin:10px 0 18px;color:#555">Your order is placed. You can track it in My Orders.</p><button id="nvokb" style="background:#111;color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:16px;font-weight:700">View my orders</button>';document.body.appendChild(o);document.getElementById('nvokb').onclick=()=>{o.remove();try{accP('orders')}catch(e){}}}
-window.nvLite=nvLite;window.nvResume=nvResume;window.nvOrders=()=>{try{accP('orders')}catch(e){}};if(/^staging\./.test(location.hostname))window.__pp=o=>{const g=(o&&o.g)||'m';D[g]=D[g]||[];const i=D[g].length;D[g].push(Object.assign({name:'Preview product',price:999,category:'Hoodie',sizes:['S','M','L','XL'],colors:['#111111'],art:'hoodie'},o||{}));openP(g,i)};
+window.nvLite=nvLite;window.nvResume=nvResume;window.nvOrders=()=>{try{accP('orders')}catch(e){}};if(/^staging\./.test(location.hostname))window.__top=o=>{try{drawTop(Object.assign({},S||{},o||{}))}catch(e){}};if(/^staging\./.test(location.hostname))window.__pp=o=>{const g=(o&&o.g)||'m';D[g]=D[g]||[];const i=D[g].length;D[g].push(Object.assign({name:'Preview product',price:999,category:'Hoodie',sizes:['S','M','L','XL'],colors:['#111111'],art:'hoodie'},o||{}));openP(g,i)};
 function authP(after){const OTPUI=false;let mode='login',otpSent=false,demo='';const T={login:['Welcome back','Log in with your mobile number.'],otp:['Login with OTP','We will send a one time code to your mobile.'],signup:['Create account','Join Nøvra. Your orders, addresses and wishlist stay saved.'],forgot:['Forgot password','Verify your mobile with an OTP and set a new password.']};
 const draw=()=>{showPn('full',T[mode][0]);const so=OTPUI&&mode!='login';
 pnb.innerHTML=`<div class="au"><h1>${T[mode][0]}</h1><p class="ds">${T[mode][1]}</p>`+
