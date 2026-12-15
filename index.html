@@ -476,7 +476,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b137';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b138';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -578,7 +578,7 @@ const icRet='<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.
 const dsc=p.description||'Heavy fabric, clean fit and a small N mark. Made in small batches by N\u00f8vra.';
 const mrpN=Number(p.mrp||0),prN=Number(p.price||0),mrpF=mrpN.toLocaleString('en-IN'),priceF=prN.toLocaleString('en-IN')+'.00',offPct=mrpN>prN?Math.round((1-prN/mrpN)*100):0;
 const szChart=String(p.sizechart||'').trim(),seller=(typeof S!=='undefined'&&S&&S.wordmark)?String(S.wordmark):'N\u00d8VRA';
-const codOK=!(typeof S!=='undefined'&&S&&S.payment_methods)||(Array.isArray(S.payment_methods)?S.payment_methods.indexOf('cod')>=0:String(S.payment_methods).indexOf('cod')>=0);
+const codOK=(()=>{try{return Array.isArray(MET)&&MET.some(m=>m[0]=='cod')}catch(e){return false}})();
 const retLine=p.returns===undefined?'Easy 7 days returns and exchanges':String(p.returns||'').trim();
 const promo=String(p.promo||'').trim();
 inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':'')+esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())+'</small>'
