@@ -611,6 +611,15 @@ async function onRequestInner({ request, env, params }) {
       const ledger = (await db.prepare('SELECT ts,cid,delta,kind,ref,note FROM coins ORDER BY id DESC LIMIT 60').all()).results || [];
       return J({ items, ledger, cap: await coinCapOf(kv) });
     }
+    if (p[0] === 'coins' && p[1] === 'purge' && method === 'POST') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const ids = ix.map(c => c.id).filter(Boolean);
+      const b0 = await db.prepare('SELECT COUNT(*) AS n FROM coins').first(); const before = Number((b0 || {}).n) || 0;
+      if (ids.length) { const ph = ids.map((_, i) => '?' + (i + 1)).join(','); await db.prepare('DELETE FROM coins WHERE cid NOT IN (' + ph + ')').bind(...ids).run(); }
+      else await db.prepare('DELETE FROM coins').run();
+      const b1 = await db.prepare('SELECT COUNT(*) AS n FROM coins').first(); const left = Number((b1 || {}).n) || 0;
+      return J({ ok: true, removed: before - left, left });
+    }
     if (p[0] === 'coins' && p[1] === 'grant' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const em = cln(b.email, 120).toLowerCase(); const delta = Math.round(Number(b.delta) || 0);
       if (!delta) return J({ error: 'Enter a coin amount' }, 400);
