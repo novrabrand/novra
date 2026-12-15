@@ -936,7 +936,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b233';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b234';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1063,7 +1063,7 @@ function drawTop(S){try{
 const cardH=(g,p,i)=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);
 const _mrp=Number(p.mrp||0),_pr=Number(p.price||0),_disc=_mrp>_pr?Math.round((1-_pr/_mrp)*100):0;
 const _rc=Number(p.rating_count||p.reviews||p.review_count||0);
-const _bt=Number(p.bought||0);
+const _bt=Number(p.sold||0)||Number(p.bought||0);
 const _rt=p.rating?`<em class="rt">${esc(String(p.rating))} \u2605${_rc?` <span>| ${esc(_rc>999?(_rc/1000).toFixed(1).replace(/\.0$/,'')+'k':String(_rc))}</span>`:''}</em>`:'';
 const _of=(function(){try{const c=String(S&&S.flat_code||'').trim().toUpperCase();const a=Number(String((S&&S.flat_offer)||'').replace(/[^0-9.]/g,''))||0;if(!c||!a)return '';const mn=Number(String((S&&S.flat_min)||'').replace(/[^0-9.]/g,''))||0;return '<div class="poff">Best price with '+esc(c)+(mn?' over \u20b9'+mn:'')+'</div>'}catch(e){return ''}})();
 return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}${_rt}<i>\u2661</i><button type="button" class="cadd" data-cadd="1" aria-label="Add to bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span>Add</span></button>${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}</div><small>${p.brand?esc(String(p.brand).toUpperCase()):esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span class="nm">${esc(p.name)}</span></div><div class="pr">${_disc?`<s>\u20b9 ${_mrp.toLocaleString('en-IN')}</s>`:''}<b>\u20b9 ${_pr.toLocaleString('en-IN')}</b>${_disc?`<em>${_disc}% off</em>`:''}</div>${_bt?`<div class="bgt">${_bt>999?(_bt/1000).toFixed(1).replace(/\.0$/,'')+'k':_bt} bought</div>`:''}</div>`};
