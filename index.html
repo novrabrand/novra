@@ -1153,7 +1153,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 #bagp .bgcp .of{margin-top:14px;font-size:12.5px;color:#555;line-height:1.5}
 #bagp .bgcp .of b{color:#111;display:block;font-size:13px;margin-bottom:2px}
 #bagp .bgbar{position:sticky;bottom:0;background:#fff;border-top:1px solid #ececec;padding:8px 12px 10px;z-index:5;margin-top:14px}
-#bagp .bgbar .sl{font-size:12px;color:#555;text-align:center;margin-bottom:8px}
+#bagp .bgbar .bsl{font-size:12px;color:#555;text-align:center;margin-bottom:8px}
 #bagp .bgbar .go{width:100%;border:0;border-radius:6px;background:#ff3f6c;color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:13px 0}
 #bagp .bge{padding:60px 20px;text-align:center}
 #bagp .bge p{color:#777;font-size:13px;margin:6px 0 18px}
@@ -1250,7 +1250,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b287';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b288';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1992,7 +1992,7 @@ if(sv>0)h+='<div class="sv">You\'re saving '+money(sv)+' on this order</div>';
 h+='<div class="trm">Any Cash on Delivery fee is added on the payment step, before you place the order.</div>';
 h+='<div class="trust"><div>\u2714<br>Genuine Products</div><div>\u21c4<br>Easy 7 day returns</div><div>\u26e8<br>Secure Payments</div></div>';
 return h+'</div>'};
-const bar=()=>'<div class="bgbar"><div class="sl">'+nSel()+' item'+(nSel()==1?'':'s')+' selected for order</div><button class="go" id="bggo">Place Order</button></div>';
+const bar=()=>'<div class="bgbar"><div class="bsl">'+nSel()+' item'+(nSel()==1?'':'s')+' selected for order</div><button class="go" id="bggo">Place Order</button></div>';
 const draw=()=>{document.getElementById('bagp').innerHTML=head()+(tab=='items'?itemsTab():tab=='coup'?coupTab():priceTab())+bar();bind()};
 const bind=()=>{const R=document.getElementById('bagp');
 R.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{tab=e.dataset.t;msg='';draw()});
