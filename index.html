@@ -98,12 +98,12 @@ header{mix-blend-mode:normal;position:relative;top:auto;background:#000 radial-g
 .slides{height:auto}
 .sl{height:clamp(280px,40vw,420px);padding:0 0 0 5vw;justify-content:center;background:linear-gradient(105deg,#f4f4f5 0,#e9eaec 55%,#dcdde0 100%)!important;color:#0b0c0f!important;display:flex;flex-direction:column}
 .sl.s2{background:#000!important;color:#fff!important}
-.sl.s3{background:#f4f4f5!important;color:#0b0c0f!important}
-.sl.s3 .ph{object-fit:contain;object-position:right center;width:56%;-webkit-mask-image:none;mask-image:none}
-.sl.s3 h2{max-width:46%}
-.sl.s3 p{max-width:44%}
-.sl.s3 .pill{background:#0b0c0f;color:#fff}
-.sl.s3 .slbdg{top:16px}
+.sl.s3{aspect-ratio:1.9;height:auto!important;min-height:0!important;background:#fff!important;color:#0b0c0f!important;padding:0 0 0 5vw;justify-content:center;display:flex;flex-direction:column}
+.sl.s3 .ph{object-fit:contain;object-position:right center;width:54%;background:transparent;-webkit-mask-image:none;mask-image:none}
+.sl.s3 h2{font-size:clamp(19px,4.6vw,40px);max-width:46%;margin-bottom:1.2vw}
+.sl.s3 p{font-size:clamp(11px,1.7vw,16px);max-width:44%;margin-bottom:2.4vw}
+.sl.s3 .pill{padding:clamp(8px,1.5vw,13px) clamp(14px,2.4vw,24px);font-size:clamp(12px,1.7vw,15px)}
+.sl.s3 .slbdg{top:12px;left:12px;font-size:11px;padding:4px 9px}
 .sl .slbdg{position:absolute;top:86px;left:16px;z-index:2;background:#fff;color:#0b0c0f;font-weight:800;font-size:13px;padding:6px 12px;border-radius:20px;letter-spacing:.03em;box-shadow:0 2px 8px #0003}
 .sl .eb{font-size:clamp(9px,1.5vw,14px);letter-spacing:.22em;margin-bottom:2.4vw;position:relative;z-index:1}
 .sl h2{font-size:clamp(26px,6.6vw,70px);line-height:1.05;max-width:58%;margin-bottom:1.4vw;position:relative;z-index:1}
@@ -112,8 +112,8 @@ header{mix-blend-mode:normal;position:relative;top:auto;background:#000 radial-g
 .sl.s2 .pill{background:#fff;color:#000}
 .sl .ph{position:absolute;right:0;top:0;height:100%;width:50%;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
 .ha{position:absolute;top:50%;transform:translateY(-50%);width:clamp(32px,5vw,46px);height:clamp(32px,5vw,46px);border-radius:50%;border:0;background:rgba(60,60,60,.8);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:3}.ha.l{left:10px}.ha.r{right:10px}
-.hmeta{position:absolute;left:5vw;bottom:14px;display:flex;align-items:center;gap:14px;z-index:3;font-size:clamp(11px,1.6vw,15px);color:#111}
-.hero .dots{position:static;display:flex;gap:6px}.hero .dots i{width:30px;height:3px;border-radius:2px;background:#bbb}.hero .dots i.on{background:#111}
+.hmeta{position:static;background:#fff;display:flex;align-items:center;justify-content:center;gap:14px;padding:9px 0 3px;font-size:12px;color:#111;z-index:3}
+.hmeta .dots{position:static;display:flex;gap:6px}.hmeta .dots i{width:26px;height:3px;border-radius:2px;background:#ccc}.hmeta .dots i.on{background:#111}
 .hero:has(.s2.cur) .hmeta{color:#fff}.hero:has(.s2.cur) .dots i{background:#666}.hero:has(.s2.cur) .dots i.on{background:#fff}
 .hsec{margin-top:34px}.hsec h3{margin:0;font-size:clamp(22px,3.4vw,32px)}
 .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}.sh a{font-size:14px;font-weight:600;color:#111;text-decoration:none}
@@ -423,7 +423,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .spec .spg{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;border:1px solid #eee;border-radius:12px;padding:15px 16px}
 .spec .spc b{display:block;font-size:13.5px;font-weight:700;color:#111}
 .spec .spc span{display:block;font-size:13.5px;color:#666;margin-top:2px;overflow-wrap:anywhere}
-@media(max-width:640px){.hero .ha{top:auto;bottom:10px;transform:none;width:34px;height:34px;font-size:22px}.hero .ha.l{left:auto;right:54px}.hero .ha.r{right:12px}.hero .hmeta{left:16px;bottom:14px}}
+@media(max-width:640px){.hero .ha{top:50%;bottom:auto;transform:translateY(-50%);width:32px;height:32px;font-size:20px;opacity:.85}.hero .ha.l{left:8px}.hero .ha.r{right:8px}.hmeta{position:static!important;left:auto!important;bottom:auto!important}}
 #pd #buyb.ab.bn{background:#fff;color:#ff3f6c;border:1.5px solid #ff3f6c}
 #pd #addb.ab{background:#ff3f6c;color:#fff;border:1.5px solid #ff3f6c}
 #pd .offr{background:#f2fbf4;border-bottom:1px solid #d5efdd;color:#1a7f37}
@@ -472,7 +472,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div class="flatbar" id="flatbar" hidden></div>
 <div class="feebar" id="feebar" hidden></div>
 
-<div class="hero"><div class="slides" id="slides"></div><button class="ha l" id="hp" aria-label="Previous">&#8249;</button><button class="ha r" id="hn" aria-label="Next">&#8250;</button><div class="hmeta"><span id="hcount">01 / 01</span><div class="dots" id="dots"></div></div></div>
+<div class="hero"><div class="slides" id="slides"></div><button class="ha l" id="hp" aria-label="Previous">&#8249;</button><button class="ha r" id="hn" aria-label="Next">&#8250;</button></div><div class="hmeta"><span id="hcount">01 / 01</span><div class="dots" id="dots"></div></div>
 <div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"></div></section>
 <section class="hsec"><div class="sh"><h3 id="ft"></h3><button id="fback" hidden style="border:1.5px solid #111;background:#fff;color:#111;border-radius:20px;padding:6px 14px;font:600 13px Arial,sans-serif;cursor:pointer;margin-left:auto;margin-right:12px">&lsaquo; Back</button><a id="va" href="#prod">View All &rarr;</a></div>
 <div id="bchips" style="display:none;gap:8px;overflow-x:auto;padding:2px 14px 12px;white-space:nowrap"></div>
@@ -506,7 +506,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b151';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b152';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
