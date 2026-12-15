@@ -8,7 +8,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{min-height:100%}
-body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;background:#0d0f1a;color:#f4f5fb;overflow-x:hidden}
+body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;background:linear-gradient(180deg,#fbeaff 0%,#f6ecff 40%,#fff3f9 100%);color:#241b3a;overflow-x:hidden}
 .lscene{position:fixed;inset:0;perspective:1000px;overflow:hidden;pointer-events:none}
 .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
 .o1{width:380px;height:380px;background:#7c5cff;left:-80px;top:-60px;animation:ldrift 14s ease-in-out infinite alternate}
@@ -28,7 +28,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothin
 @keyframes lenter{from{opacity:0;transform:rotateX(25deg) translateY(60px) scale(.92)}}
 @keyframes lspin360{to{transform:rotateY(360deg)}}
 .lcard.go{animation:lspin360 .8s cubic-bezier(.4,0,.2,1)}
-.lphoto{position:relative;min-height:460px;background:linear-gradient(160deg,#4c2fd6,#0aa3c2);display:grid;place-items:center;overflow:hidden;transform:translateZ(30px)}
+.lphoto{position:relative;min-height:460px;background:linear-gradient(160deg,#ff2f6d,#a06bff);display:grid;place-items:center;overflow:hidden;transform:translateZ(30px)}
 .lphoto .lscene2{perspective:700px;display:grid;place-items:center;transform:translateZ(40px)}
 .lphoto .n3d{font:400 88px/1 "UnifrakturMaguntia",serif;color:#fff;letter-spacing:.01em;transform-style:preserve-3d;animation:rock 6.5s ease-in-out infinite alternate;position:relative;text-shadow:1px 1px 0 rgba(24,12,70,.45),2px 2px 0 rgba(24,12,70,.44),3px 3px 0 rgba(24,12,70,.42),4px 4px 0 rgba(24,12,70,.4),5px 5px 0 rgba(24,12,70,.38),6px 6px 0 rgba(24,12,70,.36),7px 7px 0 rgba(24,12,70,.34),8px 8px 0 rgba(24,12,70,.32),9px 9px 0 rgba(24,12,70,.3),10px 10px 0 rgba(24,12,70,.28),12px 14px 20px rgba(0,0,0,.35)}
 @keyframes rock{from{transform:rotateY(-26deg) rotateX(7deg)}to{transform:rotateY(26deg) rotateX(-5deg)}}
@@ -47,7 +47,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothin
 .ltc{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#9aa0b8;line-height:1.5}
 .ltc input{margin-top:3px}
 .ltc a{color:#22d3ee;text-decoration:none}
-.lbtn{height:50px;border-radius:12px;background:linear-gradient(90deg,#7c5cff,#22d3ee);color:#fff;font-weight:600;font-size:15px;border:0;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 12px 28px rgba(124,92,255,.4)}
+.lbtn{height:50px;border-radius:12px;background:linear-gradient(135deg,#ff2f6d,#c2185b);color:#fff;font-weight:700;font-size:15px;border:0;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 12px 28px rgba(124,92,255,.4)}
 .lbtn:hover{transform:translateY(-2px)}.lbtn:active{transform:scale(.98)}
 .lbtn:disabled{opacity:.6;cursor:default;transform:none}
 .lbtn2{height:46px;border-radius:12px;background:rgba(255,255,255,.08);color:#f4f5fb;font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.2);cursor:pointer}
@@ -65,6 +65,18 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothin
 @media (prefers-reduced-motion:reduce){
  .cube,.lring,.orb,.lphoto .n3d,.lcard{animation:none}
 }
+
+/* light pink/purple login theme */
+.lcard{background:#fff!important;border:1px solid #f4dcff!important;box-shadow:0 18px 50px rgba(150,80,200,.16)!important}
+.lcard h1,.lcard h2,.lcard .lt{color:#3d1a63!important}
+.lcard p,.lcard small,.lcard label,.lf label{color:#6b5b8a!important}
+.lf input,.lcard input{background:#fdfaff!important;border:1px solid #ecd9ff!important;color:#241b3a!important}
+.lf input::placeholder{color:#a99bc0!important}
+.leye{color:#8a7aa8!important}
+.lrow,.lrow a{color:#c2185b!important}
+.lbtn{box-shadow:0 8px 20px rgba(255,47,109,.28)!important}
+.lalt,.lsec{background:#fff!important;border:1.5px solid #ffd0e3!important;color:#c2185b!important}
+.lphoto{background:linear-gradient(160deg,#ff2f6d,#a06bff)!important}
 </style></head>
 <body>
 <div class="lscene"><div class="orb o1"></div><div class="orb o2"></div>
