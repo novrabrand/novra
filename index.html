@@ -229,26 +229,27 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .oca2{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:10px 4px;font:inherit;font-size:12px;font-weight:600;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .oca2 svg{width:19px;height:19px}
 .oca2:active{background:#f6f6f6}
-.rcp{max-height:0;opacity:0;overflow:hidden;transition:max-height .6s cubic-bezier(.2,.8,.25,1),opacity .45s ease}
-.rcp.on{max-height:420px;opacity:1}
-.rcpt{position:relative;margin:0 12px 10px;padding:12px 12px 10px;background:#f6fbf7;border-top:1px dashed #9ec9ad;border-bottom:1px dashed #9ec9ad;color:#14532d;font:500 11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2px;overflow:hidden}
-.rcpt:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.94),transparent);transform:translateX(-110%);pointer-events:none}
-.rcp.play .rcpt:after{animation:rcpPrint .8s .1s ease-out forwards}
-.rch{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:0 0 8px;border-bottom:1px dashed #bcdcc7}
-.rtk{flex:none;width:20px;height:20px;border-radius:50%;background:#15803d;display:flex;align-items:center;justify-content:center}
-.rcp.play .rtk{animation:rcpStamp .5s .26s both cubic-bezier(.2,1.6,.4,1)}
-.rtk svg{width:12px;height:12px;stroke:#fff;stroke-width:2.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.rch b{font-size:11px;letter-spacing:1.4px;color:#15803d}
-.rch i{font-style:normal;margin-left:auto;color:#4b7a5c;font-size:10.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rl{display:flex;justify-content:space-between;gap:12px;padding:1px 0;color:#14532d}
-.rl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivw{padding:16px 14px 30px}
+.ivw .rcpt{position:relative;margin:0;padding:16px 14px 14px;background:#f6fbf7;border-top:1px dashed #9ec9ad;border-bottom:1px dashed #9ec9ad;color:#14532d;font:500 12px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2px;overflow:hidden}
+.ivw .rcpt.play{animation:ivprint .85s cubic-bezier(.2,.8,.25,1) both}
+@keyframes ivprint{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.ivw .rcpt:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);transform:translateX(-110%);pointer-events:none}
+.ivw .rcpt.play:after{animation:rcpPrint .9s .15s ease-out forwards}
+.rch{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 0 10px;border-bottom:1px dashed #bcdcc7}
+.rtk{flex:none;width:22px;height:22px;border-radius:50%;background:#15803d;display:flex;align-items:center;justify-content:center}
+.ivw .rcpt.play .rtk{animation:rcpStamp .5s .3s both cubic-bezier(.2,1.6,.4,1)}
+.rtk svg{width:13px;height:13px;stroke:#fff;stroke-width:2.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rch b{font-size:11.5px;letter-spacing:1.4px;color:#15803d}
+.rch i{font-style:normal;margin-left:auto;color:#4b7a5c;font-size:11px;text-align:right;line-height:1.4}
+.rl{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.rl span{min-width:0}
 .rl b{flex:none;font-weight:700}
-.rl.rt{margin-top:6px;padding-top:6px;border-top:1px dashed #bcdcc7;font-size:12.5px}
-.rf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed #bcdcc7;font-size:10.5px;color:#4b7a5c}
-.rf a{color:#15803d;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(21,128,61,.35)}
+.rl.rt{margin-top:8px;padding-top:8px;border-top:1px dashed #bcdcc7;font-size:13px}
+.rf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed #bcdcc7;font-size:11px;color:#4b7a5c}
+.ivpdf{display:block;margin:18px auto 0;max-width:320px;text-align:center;background:#111;color:#fff;border-radius:999px;padding:14px 18px;font:700 15px Arial,Helvetica,sans-serif;text-decoration:none}
 @keyframes rcpPrint{to{transform:translateX(110%)}}
 @keyframes rcpStamp{from{transform:scale(1.9);opacity:0}to{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion: reduce){.rcp{transition:none}.rcp.on{max-height:420px;opacity:1}.rcp.play .rcpt:after{animation:none;display:none}.rcp.play .rtk{animation:none}}
+@media (prefers-reduced-motion: reduce){.ivw .rcpt.play{animation:none}.ivw .rcpt.play:after{animation:none;display:none}.ivw .rcpt.play .rtk{animation:none}}
 #ovd{position:fixed;inset:0;z-index:420;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:ovin .22s ease-out}
 @keyframes ovin{from{opacity:.4;transform:translateY(14px)}to{opacity:1;transform:none}}
 .odh{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #eee}
@@ -975,7 +976,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b246';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b247';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1402,31 +1403,29 @@ const ordCard2=(x,act)=>{const f=oFirst(x);return `<div class="oc oc2" data-o="$
 const ovRm=id=>{const e=document.getElementById(id);if(e)e.remove();if(!document.getElementById('ovd')&&!document.getElementById('ovt'))document.body.style.overflow=''};
 function invWire(root,od){
  root.querySelectorAll('[data-inv]').forEach(b=>{try{
-  b.onclick=e=>{e.stopPropagation();try{
-   const id=b.dataset.inv,x=(od||[]).find(y=>y.id==id);if(!x)return;
-   const c=b.closest('.oc2');if(!c)return;
-   let box=c.querySelector('.rcp');
-   if(box&&box.classList.contains('on')){box.classList.remove('on','play');return}
-   if(!box){
-    const dt=x.date||'';const L=(x.lines||[]).map(l=>'<div class="rl"><span>'+esc(String(l.product||'')+(l.size?' \u00b7 '+l.size:'')+' \u00d7 '+(Number(l.qty)||1))+'</span><b>'+esc(money(Number(l.price||0)*(Number(l.qty)||1)))+'</b></div>').join('');
-    const sub=Number(x.subtotal)||0,sh=Number(x.shipping)||0,dc=Number(x.discount)||0,cn=Number(x.coins_used)||0;
-    box=document.createElement('div');box.className='rcp';
-    box.innerHTML='<div class="rcpt"><div class="rch"><span class="rtk"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><b>INVOICE</b><i>'+esc(String(id))+(dt?'<br>'+esc(String(dt).slice(0,16)):'')+'</i></div>'
-     +(L||'')
-     +(sub&&sub!=Number(x.total)?'<div class="rl"><span>Subtotal</span><b>'+esc(money(sub))+'</b></div>':'')
-     +(sh?'<div class="rl"><span>Shipping</span><b>'+esc(money(sh))+'</b></div>':'')
-     +(dc?'<div class="rl"><span>Discount</span><b>-'+esc(money(dc))+'</b></div>':'')
-     +(cn?'<div class="rl"><span>Coins used</span><b>-'+esc(money(cn))+'</b></div>':'')
-     +'<div class="rl rt"><span>Total paid</span><b>'+esc(money(Number(x.total)||0))+'</b></div>'
-     +'<div class="rf"><span>'+esc(String(x.payment||''))+'</span><a href="api/cust/invoice?id='+encodeURIComponent(id)+'" target="_blank" rel="noopener">Open invoice PDF</a></div></div>';
-    const ac=c.querySelector('.ocacts');if(ac)c.insertBefore(box,ac);else c.appendChild(box);
-   }
-   const k='inv:'+id;let seen=false;try{seen=!!sessionStorage.getItem(k)}catch(e){}
-   requestAnimationFrame(()=>{box.classList.add('on');if(!seen)box.classList.add('play')});
-   if(!seen)setTimeout(()=>{try{sessionStorage.setItem(k,'1')}catch(e){}},1900);
-  }catch(e){}};
+  b.onclick=e=>{e.stopPropagation();const x=(od||[]).find(y=>y.id==b.dataset.inv);if(x)openInv(x)};
  }catch(e){}});
 }
+const openInv=x=>{ovRm('ovd');
+ const id=esc(x.id),dt=x.date||'';
+ const L=(x.lines||[]).map(l=>'<div class="rl"><span>'+esc(String(l.product||'')+(l.size?' \u00b7 '+l.size:'')+' \u00d7 '+(Number(l.qty)||1))+'</span><b>'+esc(money(Number(l.price||0)*(Number(l.qty)||1)))+'</b></div>').join('');
+ const sub=Number(x.subtotal)||0,sh=Number(x.shipping)||0,dc=Number(x.discount)||0,cn=Number(x.coins_used)||0,tt=Number(x.total)||0;
+ const el=document.createElement('div');el.id='ovd';
+ el.innerHTML='<div class="odh"><button class="odb" type="button" data-bk>\u2039</button><b style="font-size:16px">Invoice</b></div>'
+  +'<div class="ivw"><div class="rcpt" id="ivp"><div class="rch"><span class="rtk"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><b>INVOICE</b><i>'+id+(dt?'<br>'+esc(String(dt).slice(0,16)):'')+'</i></div>'
+  +(L||'')
+  +(sub&&sub!=tt?'<div class="rl"><span>Subtotal</span><b>'+esc(money(sub))+'</b></div>':'')
+  +(sh?'<div class="rl"><span>Shipping</span><b>'+esc(money(sh))+'</b></div>':'')
+  +(dc?'<div class="rl"><span>Discount</span><b>-'+esc(money(dc))+'</b></div>':'')
+  +(cn?'<div class="rl"><span>Coins used</span><b>-'+esc(money(cn))+'</b></div>':'')
+  +'<div class="rl rt"><span>Total paid</span><b>'+esc(money(tt))+'</b></div>'
+  +'<div class="rf"><span>'+esc(String(x.payment||''))+'</span><span>'+esc(String(x.status||''))+'</span></div></div>'
+  +'<a class="ivpdf" href="api/cust/invoice?id='+encodeURIComponent(x.id)+'" target="_blank" rel="noopener">Open invoice PDF</a></div>';
+ document.body.appendChild(el);document.body.style.overflow='hidden';
+ const bk=el.querySelector('[data-bk]');if(bk)bk.onclick=()=>{el.remove();document.body.style.overflow=''};
+ let seen=false;try{seen=!!sessionStorage.getItem('inv:'+x.id)}catch(e){}
+ if(!seen){const pp=el.querySelector('#ivp');if(pp)pp.classList.add('play');setTimeout(()=>{try{sessionStorage.setItem('inv:'+x.id,'1')}catch(e){}},2000)}
+};
 const ordWire=(root,od)=>{try{invWire(root,od)}catch(e){}const f=id=>(od||[]).find(y=>y.id==id);
  root.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{const x=f(b.dataset.op);if(x)openOrd(x)});
  root.querySelectorAll('[data-trk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=f(b.dataset.trk);if(x)openTrack(x)});
