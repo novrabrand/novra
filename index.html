@@ -596,6 +596,37 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
 .cp-grid .pc .sw{margin:6px 9px 10px}
 body.catopen #bk{display:none!important}
 
+/* b196 profile page */
+.hubtop{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
+.hubpill{display:inline-flex;align-items:center;gap:5px;border:1px solid #f0dcff;background:#fbf5ff;color:#6a3fb5;font:700 11.5px Arial,Helvetica,sans-serif;padding:6px 11px;border-radius:20px;cursor:pointer}
+.hubhelp{border:0;background:none;color:#c2185b;font:700 12.5px Arial,Helvetica,sans-serif;cursor:pointer;padding:6px 2px}
+.hubh2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:6px 0 14px}
+.hubh2 .avt{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#ff2f6d,#a06bff);display:flex;align-items:center;justify-content:center;color:#fff;font:800 24px Arial,Helvetica,sans-serif;overflow:hidden}
+.hubh2 .avt img{width:100%;height:100%;object-fit:cover}
+.hubh2 b{font:800 16px Arial,Helvetica,sans-serif;color:#241b3a;margin-top:6px}
+.hubh2 small{font:400 11.5px Arial,Helvetica,sans-serif;color:#6b5b8a}
+.hubcard{background:#fff;border:1px solid #f2e6ff;border-radius:16px;padding:4px 0;margin-bottom:12px;box-shadow:0 2px 10px rgba(150,80,200,.06)}
+.hubrow{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px}
+.hubrow b{font:800 11.5px Arial,Helvetica,sans-serif;color:#4b2b8a;letter-spacing:.03em;text-transform:uppercase}
+.hubadd{border:0;background:none;color:#c2185b;font:700 12px Arial,Helvetica,sans-serif;cursor:pointer}
+.hubl{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:none;padding:13px 14px;font:600 13.5px Arial,Helvetica,sans-serif;color:#241b3a;text-decoration:none;cursor:pointer;border-top:1px solid #f8f2ff}
+.hubl svg{width:19px;height:19px;stroke:#a06bff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.hubl span{flex:1}
+.hubl i{color:#c3b0dd;font-style:normal;font-size:18px}
+.hubval{color:#4b2b8a;font-weight:800;font-size:13px}
+.hubd{border-top:1px solid #f8f2ff}
+.hubd summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:13px 14px;font:600 13.5px Arial,Helvetica,sans-serif;color:#241b3a;cursor:pointer}
+.hubd summary::-webkit-details-marker{display:none}
+.hubd .chv{width:16px;height:16px;stroke:#c3b0dd;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hubd[open] .chv{transform:rotate(180deg)}
+.hubaddr{padding:0 0 6px}
+.had{padding:8px 14px;border-top:1px solid #f8f2ff}
+.had b{display:block;font:700 12.5px Arial,Helvetica,sans-serif;color:#241b3a}
+.had small{display:block;font:400 11.5px/1.4 Arial,Helvetica,sans-serif;color:#6b5b8a;margin-top:2px}
+.htg{display:inline-block;font:800 9px Arial,Helvetica,sans-serif;color:#6a3fb5;background:#f3e9ff;border-radius:4px;padding:2px 5px;margin-left:4px}
+.hublo{justify-content:center;border:1.5px solid #ff2f6d!important;border-radius:14px;color:#c2185b!important;font-weight:800!important;margin:4px 0 10px;background:#fff!important}
+.hubver{text-align:center;font:400 10.5px Arial,Helvetica,sans-serif;color:#a08cc0;margin:0 0 18px}
+
 /* b194 cancel order page */
 .nvm.cx{position:fixed;inset:0;z-index:120;background:rgba(20,8,32,.45);display:block;overflow-y:auto}
 .nvm.cx .cxw{background:#fff;min-height:100%;width:100%;max-width:none;border-radius:0;margin:0;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
@@ -753,7 +784,7 @@ body.catopen #bk{display:none!important}
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b195';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b196';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1045,7 +1076,19 @@ if(tab=='coins'){B.innerHTML='<p class="ds">Loading your coins...</p>';fetch('ap
    const sh=B.querySelector('#cshare');if(sh)sh.onclick=async()=>{const txt='Shop at Nøvra. Use my referral code '+rc+' when you create your account and I get 10 coins.';try{if(navigator.share){await navigator.share({title:'Nøvra',text:txt})}else{await navigator.clipboard.writeText(rc);sh.textContent='Copied'}}catch(e){}};
   }).catch(()=>{B.innerHTML='<p class="ds">Could not load your coins. Please try again.</p>'});return}
 if(tab=='hub'){const IC={"profile": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-5 15-5 16 0\"/>", "coins": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 8v8M9.5 10.2h3.2a1.8 1.8 0 0 1 0 3.6H9.5\"/>", "addr": "<path d=\"M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "orders": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/>", "wish": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "security": "<path d=\"M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>", "support": "<path d=\"M4 14v-2a8 8 0 0 1 16 0v2\"/><rect x=\"3\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"17\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/>", "track": "<path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"1.6\"/><circle cx=\"17\" cy=\"18\" r=\"1.6\"/>", "returns": "<path d=\"M4 8h12a4 4 0 0 1 0 8H8M4 8l4-4M4 8l4 4\"/>", "alerts": "<path d=\"M6 17V11a6 6 0 0 1 12 0v6l2 2H4z\"/><path d=\"M10 21h4\"/>", "logout": "<path d=\"M10 4H5v16h5M15 8l4 4-4 4M19 12H9\"/>"};const av=ME.photo?`<img class="avt" src="api/cust/photo?v=${ME.photo}" alt="">`:`<div class="avt"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round">${IC.profile}</svg></div>`;const L1=[['profile','Personal Information'],['coins','My Coins'],['addr','Saved Addresses'],['orders','My Orders'],['wish','Wishlist'],['security','Security & Password'],['support','Help & Support']],L2=[['returns','Returns & Exchanges'],['alerts','Notifications']];const li=l=>l.map(x=>`<button class="hl" data-g="${x[0]}"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${IC[x[0]]}</svg>${x[1]}</button>`).join('');
-pnb.innerHTML=`<div class="hubc"><div class="hubh">${av}<div class="hubi"><b>${esc(ME.name)}</b><small>${esc(ME.email||ME.phone)}</small>${ME.verified?'<span class="vbd">Verified Account</span>':''}</div><button id="hed" aria-label="Edit profile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button></div><hr><h2>My Account</h2>${li(L1)}<hr><h2>More</h2>${li(L2)}<hr><button class="hl lg" id="hlo"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${IC.logout}</svg>Logout</button></div>`;
+pnb.innerHTML=`<div class="hubc">
+<div class="hubtop"><button class="hubpill" data-g="coins"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.2h3.2a1.8 1.8 0 0 1 0 3.6H9.5"/></svg>${(ME.coins||0)} coins</button><button class="hubhelp" data-g="support">Help</button></div>
+<div class="hubh2">${av}<b>${esc(ME.name)}</b><small>${esc(ME.email||ME.phone||'')}</small>${ME.verified?'<span class="vbd">Verified Account</span>':''}</div>
+<div class="hubcard"><div class="hubrow"><b>Preferences</b><button class="hubadd" data-g="profile">Add</button></div><button class="hubl" data-g="profile"><span>Basic Details, Size, Photo</span><i>&rsaquo;</i></button></div>
+<div class="hubcard"><button class="hubl" data-g="orders"><svg viewBox="0 0 24 24">${IC.orders}</svg><span>My Orders</span><i>&rsaquo;</i></button><button class="hubl" data-g="wish"><svg viewBox="0 0 24 24">${IC.wish}</svg><span>Wishlist</span><i>&rsaquo;</i></button></div>
+<div class="hubcard"><div class="hubrow"><b>Rewards &amp; Coupons</b></div><button class="hubl" data-g="coins"><svg viewBox="0 0 24 24">${IC.coins}</svg><span>My Coins</span><b class="hubval">${(ME.coins||0)}</b><i>&rsaquo;</i></button><button class="hubl" data-g="coins"><svg viewBox="0 0 24 24">${IC.track}</svg><span>Coupons</span><i>&rsaquo;</i></button></div>
+<div class="hubcard"><details class="hubd"><summary>Manage Account &amp; Address<svg viewBox="0 0 24 24" class="chv"><path d="M6 9l6 6 6-6"/></svg></summary><div class="hubaddr">${((ME.addresses||[]).length?(ME.addresses||[]).slice(0,3).map(x=>`<div class="had"><b>${esc(x.name||'')}${x.type?` <span class="htg">${esc(String(x.type).toUpperCase())}</span>`:''}</b><small>${esc(fmtA(x))}</small></div>`).join(''):'<p class="ds" style="font-size:12px;padding:8px 14px">No saved address yet.</p>')}<button class="hubl" data-g="addr"><span>${(ME.addresses||[]).length?'Manage addresses':'Add an address'}</span><i>&rsaquo;</i></button></div></details>
+<details class="hubd"><summary>Settings &amp; Security<svg viewBox="0 0 24 24" class="chv"><path d="M6 9l6 6 6-6"/></svg></summary><div class="hubaddr"><button class="hubl" data-g="security"><span>Password and security</span><i>&rsaquo;</i></button><button class="hubl" data-g="alerts"><span>Notifications</span><i>&rsaquo;</i></button><button class="hubl" data-g="returns"><span>Returns and exchanges</span><i>&rsaquo;</i></button></div></details>
+<details class="hubd"><summary>Legal &amp; Policies<svg viewBox="0 0 24 24" class="chv"><path d="M6 9l6 6 6-6"/></svg></summary><div class="hubaddr"><a class="hubl" href="/terms" target="_blank"><span>Terms of Service</span><i>&rsaquo;</i></a><a class="hubl" href="/privacy" target="_blank"><span>Privacy Policy</span><i>&rsaquo;</i></a><a class="hubl" href="/refund-policy" target="_blank"><span>Refund Policy</span><i>&rsaquo;</i></a><a class="hubl" href="/access-policy" target="_blank"><span>Access Policy</span><i>&rsaquo;</i></a></div></details>
+<div class="hubcard"><button class="hubl" data-g="support"><svg viewBox="0 0 24 24">${IC.support}</svg><span>Help Centre</span><i>&rsaquo;</i></button></div>
+<button class="hubl lg hublo" id="hlo">LOG OUT</button>
+<p class="hubver">N\u00d8VRA \u00b7 ${BUILD}</p>
+</div>`;
 pnb.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>accP(b.dataset.g));pnb.querySelector('#hed').onclick=()=>accP('profile');pnb.querySelector('#hlo').onclick=()=>{fetch('api/cust/logout',{method:'POST'}).finally(()=>{ME=null;closePn()})};return}
 const loadOrders=()=>J('orders').then(([r,d])=>d.orders||[]);
 if(tab=='profile'||tab=='security'){const SEC=tab=='security';const av=ME.photo?`<img class="avt" src="api/cust/photo?v=${ME.photo}" alt="">`:`<div class="avt">${esc((ME.name||'N')[0].toUpperCase())}</div>`;
