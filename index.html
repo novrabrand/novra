@@ -600,7 +600,12 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .spec .spc b{display:block;font-size:13.5px;font-weight:700;color:#111}
 .spec .spc span{display:block;font-size:13.5px;color:#666;margin-top:2px;overflow-wrap:anywhere}
 @media(max-width:640px){.hero .ha{top:auto;bottom:8px;transform:none;width:32px;height:32px;font-size:20px;opacity:.85}.hero .ha.l{left:8px}.hero .ha.r{right:8px}.hmeta{position:static!important;left:auto!important;bottom:auto!important}}
+#pd .br{display:flex;align-items:center;gap:8px}
+#pd .br .ab{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;min-height:0;padding:0 12px;border-radius:6px;font:700 14px Arial,Helvetica,sans-serif;letter-spacing:0;flex:1;box-shadow:none}
+#pd .br .ab svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pd .br .hrt{flex:none;width:40px;height:40px}
 #pd #buyb.ab.bn{background:#fff;color:#ff3f6c;border:1.5px solid #ff3f6c}
+#pd #addb.ab{background:#ff3f6c;color:#fff;border:1.5px solid #ff3f6c}
 #pd #addb.ab{background:#ff3f6c;color:#fff;border:1.5px solid #ff3f6c}
 #pd .pco{margin:14px 0 4px}
 #pd .pcr{display:flex;gap:8px}
@@ -1101,7 +1106,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b269';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b270';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1278,7 +1283,7 @@ inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; '
 +'<div class="stk" id="stk">Select colour and size to see stock</div>'
 +'<h5>QUANTITY</h5><div class="sz" id="pq"><b id="pqm">-</b><b id="pqn">1</b><b id="pqp">+</b></div>'
 +'<div class="pco"><div class="pcr"><input id="pcin" placeholder="Coupon code" autocomplete="off" value="'+esc(PCOUP||'')+'"><button id="pcap" type="button">Apply</button></div><div class="pcm" id="pcmsg">'+(PCOUP?'Coupon '+esc(PCOUP)+' applied':'' )+'</div></div>'
-+'<div class="br"><button class="ab bn" id="buyb">'+esc(BUY.label||'Buy Now')+'</button><button class="ab" id="addb">Add to Bag</button><button class="hrt" id="hrt" aria-label="Wishlist">\u2661</button><button class="hrt" id="shr" aria-label="Share product"><svg viewBox="0 0 24 24" width="17" height="17" style="display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg></button></div>'
++'<div class="br"><button class="ab bn" id="buyb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.2a3 3 0 016 0V8"/></svg>'+esc(BUY.label||'Buy Now')+'</button><button class="ab" id="addb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.2a3 3 0 016 0V8"/></svg>Add to Bag</button><button class="hrt" id="hrt" aria-label="Wishlist">\u2661</button><button class="hrt" id="shr" aria-label="Share product"><svg viewBox="0 0 24 24" width="17" height="17" style="display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg></button></div>'
 +'<div class="msg" id="pmsg"></div>'
 +'<div class="dvh">Delivery &amp; Services</div>'
 +'<div class="pin"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><input id="pin" inputmode="numeric" maxlength="6" placeholder="Enter pincode to check delivery"><button type="button" id="pinb">Check</button></div>'
