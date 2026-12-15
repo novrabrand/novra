@@ -664,7 +664,8 @@ async function onRequestInner({ request, env, params }) {
       let st0 = {}; try { st0 = JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) {}
       const fl0 = Array.isArray(st0.fee_lines) ? st0.fee_lines : String(st0.fee_lines || '').split('\n');
       const feeN = re => { for (const ln of fl0) { const m = String(ln).split('|'); if (m.length >= 3 && re.test(m[0])) { const n = Number(String(m[2]).replace(/[^0-9.]/g, '')); if (isFinite(n) && n >= 0) return n; } } return 0; };
-      const platFee = feeN(/platform/i), codFee = feeN(/cod|cash on delivery/i);
+      const FEE_SCHED = { platform: 10, cod: 10 }; // must match FEE_SCHED in index.html
+      const platFee = FEE_SCHED.platform, codFee = FEE_SCHED.cod;
       const feesTotal = platFee + ((pay === 'cod' || pay === 'cod30') ? codFee : 0);
       const code = String(b.coupon || '').trim().toUpperCase();
       const flatCode = String(st0.flat_code || '').trim().toUpperCase();
