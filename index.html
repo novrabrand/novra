@@ -529,6 +529,9 @@ footer{background:linear-gradient(180deg,#2a1236,#1b1b1b)!important;border-top:3
 
 .hsec{background:transparent!important}
 #beautysec{background:linear-gradient(135deg,#fdf1ff,#f6f0ff 55%,#fff2f7)!important}
+
+.catrow a.on .tile{outline:2px solid #ff2f6d;outline-offset:1px}
+.catrow a.on b{color:#c2185b;font-weight:800}
 </style></head><body>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
@@ -573,7 +576,7 @@ footer{background:linear-gradient(180deg,#2a1236,#1b1b1b)!important;border-top:3
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b180';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b181';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -627,15 +630,30 @@ let pz=false;const AP=H.autoplay!==false,SEC=Math.max(2,Number(H.seconds)||5),hr
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)slides.querySelectorAll('video').forEach(v=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})})});
 heroR(H.slides||[]);
 const cir=(HM.circles||[{title:'Tee',image:'/images/home/c-tee.jpg'},{title:'Hoodie',image:'/images/home/c-hoodie.jpg'},{title:'Bottoms',image:'/images/home/c-bottoms.jpg'},{title:'Accessory',image:'/images/home/c-cap.jpg'}]).slice();
-circles.innerHTML=cir.map(c=>`<a href="${esc(c.link||'#prod')}">${c.image?`<img src="${esc(c.image)}" alt="${esc(c.title)}">`:''}<span>${esc(c.title)}</span></a>`).join('');
-function drawCatRow(){const crow=document.getElementById('catrow');if(!crow)return;crow.innerHTML=cir.slice(0,8).map(c=>`<a href="${esc(c.link||'#prod')}"><span class="tile">${c.image?`<img src="${esc(c.image)}" alt="${esc(c.title)}">`:''}</span><b>${esc(c.title)}</b></a>`).join('')+(HM.promo_tile&&HM.promo_tile!==''?`<a href="${esc(HM.promo_link||'#prod')}" class="promo"><span class="tile">${esc(HM.promo_tile)}</span><b>${esc(HM.promo_label||'Offer')}</b></a>`:'')}
+const DEPTS=(Array.isArray(HM.depts)&&HM.depts.length?HM.depts:[{title:'Fashion'},{title:'Beauty'},{title:'Footwear'},{title:'Accessories'}]).filter(d=>d&&d.title);
+const deptOf=c=>{const p=String(c.parent||'').trim();if(p)return p;const s=String(c.title||'').toLowerCase();
+ if(s.indexOf('beauty')>=0)return 'Beauty';
+ if(s.indexOf('foot')>=0||s.indexOf('shoe')>=0)return 'Footwear';
+ if(s.indexOf('access')>=0||s.indexOf('cap')>=0||s.indexOf('tote')>=0||s.indexOf('bag')>=0)return 'Accessories';
+ return 'Fashion';};
+let CURDEPT=DEPTS.length?DEPTS[0].title:'';
+function showDept(n,scroll){CURDEPT=n;let list=cir.filter(c=>deptOf(c)===n);
+ if(!list.length&&typeof D!=='undefined'){const seen={};[...D.m,...D.b,...D.w].forEach(p=>{const ct=String(p.category||'').trim();if(!ct||seen[ct])return;if(deptOf({title:ct})!==n)return;seen[ct]=1;list.push({title:ct,image:p.image,link:'#prod'})})}
+ circles.innerHTML=list.map(c=>`<a href="${esc(c.link||'#prod')}">${c.image?`<img src="${esc(c.image)}" alt="${esc(c.title)}">`:''}<span>${esc(c.title)}</span></a>`).join('')||'<p class="ds" style="color:#666">Nothing in '+esc(n)+' yet.</p>';
+ const h=document.getElementById('cth');if(h)h.textContent=n;
+ document.querySelectorAll('#catrow a[data-dept]').forEach(a=>a.classList.toggle('on',a.dataset.dept===n));
+ if(scroll){const s=document.getElementById('circles');if(s)window.scrollTo({top:s.getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'})}}
+function drawCatRow(){const crow=document.getElementById('catrow');if(!crow)return;
+ crow.innerHTML=DEPTS.slice(0,8).map(d=>`<a href="#prod" data-dept="${esc(d.title)}"${d.title===CURDEPT?' class="on"':''}><span class="tile">${d.image?`<img src="${esc(d.image)}" alt="${esc(d.title)}">`:''}</span><b>${esc(d.title)}</b></a>`).join('')+(HM.promo_tile&&HM.promo_tile!==''?`<a href="${esc(HM.promo_link||'#prod')}" class="promo"><span class="tile">${esc(HM.promo_tile)}</span><b>${esc(HM.promo_label||'Offer')}</b></a>`:'');
+ crow.querySelectorAll('a[data-dept]').forEach(a=>a.onclick=e=>{e.preventDefault();showDept(a.dataset.dept,true)});}
 drawCatRow();
+if(DEPTS.length)showDept(DEPTS[0].title,false);
 const dr=HM.drop||{eyebrow:'NØVRA DROP 001',text:'Be the first to own the new collection.',button:'Shop the Drop',link:'#prod',image:'/images/home/drop.jpg'};
 if(dr.show===false)drop.style.display='none';else drop.innerHTML=`<div class="dt"><div class="de">${esc(dr.eyebrow)}</div><p>${esc(dr.text)}</p><a href="${esc(dr.link||'#')}">${esc(dr.button||'Shop')} &rarr;</a></div>${dr.image?`<img src="${esc(dr.image)}" alt="">`:''}`;
 const cats=document.getElementById('cats');
 cats.innerHTML=(C.categories||[]).map(c=>`<div class="pc"><div class="cat ${BG[c.background]||'c1'}" style="${c.image?`background:url('${esc(c.image)}') center/cover`:''}"><span class="N"></span>${esc(c.title)}<a class="pill" href="${esc(c.link||'#')}">${esc(c.button_text||'Shop Now')}</a></div></div>`).join('');
 cats.querySelectorAll('.cat').forEach((el,i)=>{const c=C.categories[i];if(c.image||!c.art||c.art=='none')return;const n=el.querySelector('.N');n.style.cssText='opacity:1;font-size:0;';n.innerHTML=art(c.art,c.art_color||'#f2f2f2',1).replace('max-height:100%','max-height:60%')});
-const D={m:[],w:[],b:[]};(PR.products||[]).filter(p=>p.active!==false&&p.gender!='women'&&p.status!='draft').forEach(p=>D[p.gender=='women'?'w':p.gender=='beauty'?'b':'m'].push(p));['m','b','w'].forEach(g=>D[g].sort((a,b)=>(b.featured?1:0)-(a.featured?1:0)));if(D.b.length&&!cir.some(c=>/beauty/i.test(c.title))){cir.push({title:HM.beauty_title||'Beauty',image:D.b[0].image,link:'#beautysec'});circles.innerHTML=cir.map(c=>`<a href="${esc(c.link||'#prod')}">${c.image?`<img src="${esc(c.image)}" alt="${esc(c.title)}">`:''}<span>${esc(c.title)}</span></a>`).join('');drawCatRow()}
+const D={m:[],w:[],b:[]};(PR.products||[]).filter(p=>p.active!==false&&p.gender!='women'&&p.status!='draft').forEach(p=>D[p.gender=='women'?'w':p.gender=='beauty'?'b':'m'].push(p));['m','b','w'].forEach(g=>D[g].sort((a,b)=>(b.featured?1:0)-(a.featured?1:0)));if(D.b.length&&!cir.some(c=>/beauty/i.test(c.title))){cir.push({title:HM.beauty_title||'Beauty',image:D.b[0].image,link:'#beautysec'});showDept(CURDEPT||(DEPTS[0]&&DEPTS[0].title)||'',false);drawCatRow()}
 function wire(car,ctl){const n=ctl.querySelector('.n'),b=ctl.querySelector('.bar span'),a=ctl.querySelectorAll('a');
 const upd=()=>{const k=car.children;if(!k.length)return;const w=k[0].offsetWidth+14,i=Math.min(k.length,Math.round(car.scrollLeft/w)+1);n.textContent=i+' / '+k.length;const mx=car.scrollWidth-car.clientWidth||1;b.style.left=(car.scrollLeft/mx)*(ctl.querySelector('.bar').offsetWidth-26)+'px'};
 car.addEventListener('scroll',upd);a[0].onclick=()=>car.scrollBy({left:-car.children[0].offsetWidth-14,behavior:'smooth'});a[1].onclick=()=>car.scrollBy({left:car.children[0].offsetWidth+14,behavior:'smooth'});upd();return upd}
