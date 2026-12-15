@@ -343,7 +343,10 @@ function editProd(p,isNew){normCols(p);p.photos=Array.isArray(p.photos)?p.photos
  const spIn=$('textarea',{rows:7,value:(p.specs||[]).join('\n'),placeholder:'One row per line, Label: Value\nLength: Regular\nHood: Hooded',on:{input:e=>{p.specs=ln(e.target.value);dirty=true}}});
  const retIn=$('input',{type:'text',value:p.returns===undefined?'Easy 7 days returns and exchanges':(p.returns||''),placeholder:'Easy 7 days returns and exchanges',on:{input:e=>{p.returns=e.target.value;dirty=true}}});
  const trIn=$('textarea',{rows:2,value:(p.trust||[]).join('\n'),placeholder:'One badge per line. Leave empty for Genuine Product and Quality Checked.',on:{input:e=>{p.trust=ln(e.target.value);dirty=true}}});
- b9.append($('div',{className:'frm'},rowF('Offer strip (above the product)',offIn,1),rowF('Product details table',spIn,1),rowF('Returns line',retIn,1),rowF('Trust badges',trIn,1)));
+ const prIn=$('input',{type:'text',value:p.promo||'',placeholder:'Optional yellow promo strip text, e.g. Free gift wrap this week',on:{input:e=>{p.promo=e.target.value;dirty=true}}});
+ const snIn=$('input',{type:'text',value:p.sizenote||'',placeholder:'Optional, e.g. GARMENT: Chest 42.0in',on:{input:e=>{p.sizenote=e.target.value;dirty=true}}});
+ const scIn=$('textarea',{rows:4,value:p.sizechart||'',placeholder:'Optional size chart shown when the customer taps Size Chart. One size per line, e.g. M - Chest 42in - Length 27in',on:{input:e=>{p.sizechart=e.target.value;dirty=true}}});
+ b9.append($('div',{className:'frm'},rowF('Offer strip (above the product)',offIn,1),rowF('Product details table',spIn,1),rowF('Returns line',retIn,1),rowF('Trust badges',trIn,1),rowF('Promo banner (yellow strip)',prIn,1),rowF('Size note (next to the selected size)',snIn,1),rowF('Size chart',scIn,1)));
  box.append(s1,s2,s3,s4,s5,s6,s7,s8,s9);
  // footer
  const valid=()=>{if(!(p.name||'').trim()){toast('Name is required',true);s1.open=true;nameIn.focus();return false}
@@ -362,7 +365,7 @@ function editProd(p,isNew){normCols(p);p.photos=Array.isArray(p.photos)?p.photos
   foot.append(delB)}
  box.append(foot,$('p',{className:'hint',textContent:'Nothing goes live until you press "Save changes" at the bottom of the Products page.'}));
  document.body.append(m)}
-const newProd=()=>({gender:'men',category:'Tee',name:'',brand:'',rating:'',price:'',mrp:'',colors:[{hex:'#111111',name:'',images:[]}],photos:[],sizes:[],shipping:{weight:'',delivery_info:'',eta:''},art:'tee',badge:'',active:true,status:'draft',offers:[],specs:[],trust:[],returns:''});
+const newProd=()=>({gender:'men',category:'Tee',name:'',brand:'',rating:'',price:'',mrp:'',colors:[{hex:'#111111',name:'',images:[]}],photos:[],sizes:[],shipping:{weight:'',delivery_info:'',eta:''},art:'tee',badge:'',active:true,status:'draft',offers:[],specs:[],trust:[],returns:'',promo:'',sizenote:'',sizechart:''});
 const V={};
 V.dashboard=pg=>{const p=P(),sl=D.hero.slides,cats=D.categories.categories,O=D.orders.items.filter(o=>!/^(Cancelled|Declined)$/.test(o.status)&&!/^DEMO/.test(o.payment||''));
  pg.append(...head('Dashboard','Welcome back, Admin!'));
