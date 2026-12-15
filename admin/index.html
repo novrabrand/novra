@@ -468,12 +468,12 @@ V.push=pg=>{pg.append(...head('Push Alerts','Push messages to customers who allo
  let on=true;
  const paint=()=>{st.innerHTML='<b>'+count+'</b> customer'+(count==1?'':'s')+' can get notifications. Sending is <b>'+(on?'on':'off')+'</b>.';sw.textContent=on?'Switch off':'Switch on';fm.hidden=!on};
  let count=0;
- api('GET','/api/admin/push').then(r=>{count=Number(r.count||0);on=r.on!==false;paint()}).catch(()=>{st.textContent='Could not load the notification list.'});
- sw.onclick=async()=>{sw.disabled=true;try{const r=await api('POST','/api/admin/push',{action:'toggle',on:!on});if(r.ok!==false){on=!!r.on;paint()}}catch(e){}sw.disabled=false};
+ api('GET','../api/push').then(r=>{count=Number(r.count||0);on=r.on!==false;paint()}).catch(()=>{st.textContent='Could not load the notification list.'});
+ sw.onclick=async()=>{sw.disabled=true;try{const r=await api('POST','../api/push',{action:'toggle',on:!on});if(r.ok!==false){on=!!r.on;paint()}}catch(e){}sw.disabled=false};
  document.getElementById('npGo').onclick=async()=>{const b=document.getElementById('npB').value.trim();if(b.length<2){mg.textContent='Write the message first.';return}
   if(!confirm('Send this to '+count+' customer'+(count==1?'':'s')+' now?'))return;
   const g=document.getElementById('npGo');g.disabled=true;g.textContent='Sending...';mg.textContent='';
-  try{const r=await api('POST','/api/admin/push',{action:'send',title:document.getElementById('npT').value.trim(),body:b,url:document.getElementById('npU').value.trim()||'/'});
+  try{const r=await api('POST','../api/push',{action:'send',title:document.getElementById('npT').value.trim(),body:b,url:document.getElementById('npU').value.trim()||'/'});
    if(r.ok===false||r.error){mg.textContent=r.error||'Could not send.'}else{mg.textContent='Sent to '+r.sent+' of '+r.total+'. '+(r.dead?'Removed '+r.dead+' dead subscription(s). ':'')+(r.failed?'Failed: '+r.failed+'.':'');count=Math.max(0,count-(r.dead||0));paint()}}
   catch(e){mg.textContent='Could not send.'}
   g.disabled=false;g.textContent='Send now'};
