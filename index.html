@@ -1,20 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){try{if(!/[?&]pay=/.test(location.search))return;var id=new URLSearchParams(location.search).get('pay')||'';
-if(window.top!==window.self){window.stop();document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;font-family:Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;color:#111;text-align:center">
-<div id="nvSplash" aria-hidden="true"><img src="/logo-mark.png" alt=""></div>
-<style>
-#nvSplash{position:fixed;inset:0;z-index:2147483001;background:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none}
-#nvSplash img{width:132px;height:auto;opacity:0;transform:scale(.62);animation:nvspIn .55s cubic-bezier(.2,.7,.3,1) forwards,nvspOut .3s ease .9s forwards}
-@keyframes nvspIn{from{opacity:0;transform:scale(.62)}to{opacity:1;transform:scale(1)}}
-@keyframes nvspOut{from{opacity:1}to{opacity:0}}
-@media (prefers-reduced-motion:reduce){#nvSplash{display:none}}
-</style>
-<script>(function(){try{var el=document.getElementById('nvSplash');
-if(sessionStorage.getItem('nvSplashSeen')){if(el)el.remove();return}
-sessionStorage.setItem('nvSplashSeen','1');
-if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(el)el.remove();return}
-setTimeout(function(){if(!el)return;el.style.transition='opacity .25s ease';el.style.opacity='0';setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el)},280)},1180);
-}catch(e){}})();</script>
-<div><b>Checking your payment</b><br><small>Please wait...</small></div></body>';window.__stopPage=1;return}
+if(window.top!==window.self){window.stop();document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;font-family:Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;color:#111;text-align:center"><div><b>Checking your payment</b><br><small>Please wait...</small></div></body>';window.__stopPage=1;return}
 window.__payRet=1;if(!/^NV[A-Z0-9]+$/.test(id))return;try{localStorage.nvPend=JSON.stringify({id:id,t:Date.now()})}catch(e){}
 var S='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:Helvetica,Arial,sans-serif;overflow:auto';
 var c=document.createElement('div');c.id='nvcov';c.style.cssText=S;c.innerHTML='<h1 style="font-size:22px;margin:0 0 8px">Confirming your payment</h1><p style="margin:0;color:#555">Please wait a moment.</p>';document.documentElement.appendChild(c);
@@ -1218,6 +1203,21 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 #bagp .bgo{background:#111;color:#fff;border:0;border-radius:99px;padding:13px 26px;font-family:inherit;font-weight:700;font-size:14px}
 
 </style></head><body>
+<div id="nvSplash" aria-hidden="true"><img src="/logo-mark.png" alt=""></div>
+<style>
+#nvSplash{position:fixed;inset:0;z-index:2147483001;background:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#nvSplash img{width:132px;height:auto;opacity:0;transform:scale(.62);animation:nvspIn .55s cubic-bezier(.2,.7,.3,1) forwards,nvspOut .3s ease .9s forwards}
+@keyframes nvspIn{from{opacity:0;transform:scale(.62)}to{opacity:1;transform:scale(1)}}
+@keyframes nvspOut{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#nvSplash{display:none}}
+</style>
+<script>(function(){try{var el=document.getElementById('nvSplash');
+if(sessionStorage.getItem('nvSplashSeen')){if(el)el.remove();return}
+sessionStorage.setItem('nvSplashSeen','1');
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){if(el)el.remove();return}
+setTimeout(function(){if(!el)return;el.style.transition='opacity .25s ease';el.style.opacity='0';setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el)},280)},1180);
+}catch(e){}})();</script>
+
 <div id="hglow" aria-hidden="true"><i class="gl gl1"></i><i class="gl gl2"></i></div>
 <div id="ob"><div class="obbar"><div class="obdots" id="obdots"><i class="on"></i><i></i><i></i></div><button class="obskip" id="obskip">SKIP</button></div>
 <div class="obstage"><div class="obslide" id="obslide"></div></div></div>
@@ -1309,7 +1309,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b325';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b326';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
