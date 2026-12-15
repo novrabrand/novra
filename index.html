@@ -596,6 +596,29 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
 .cp-grid .pc .sw{margin:6px 9px 10px}
 body.catopen #bk{display:none!important}
 
+/* b194 cancel order page */
+.nvm.cx{position:fixed;inset:0;z-index:120;background:rgba(20,8,32,.45);display:block;overflow-y:auto}
+.nvm.cx .cxw{background:#fff;min-height:100%;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
+.nvm.cx .cxh{display:flex;align-items:center;gap:10px;padding:12px 0 10px;border-bottom:1px solid #f2e6ff;position:sticky;top:0;background:#fff;z-index:2}
+.nvm.cx .cxh b{font:800 15px Arial,Helvetica,sans-serif;color:#4b2b8a}
+.nvm.cx .cxb{border:0;background:#f3e9ff;color:#6a3fb5;width:30px;height:30px;border-radius:50%;font-size:19px;line-height:1;padding:0;cursor:pointer}
+.nvm.cx .cxp{display:flex;gap:10px;align-items:center;background:#fdf8ff;border:1px solid #f4e8ff;border-radius:14px;padding:10px;margin:12px 0;position:relative}
+.nvm.cx .cxp img,.nvm.cx .cxp .noim{width:56px;height:56px;border-radius:10px;object-fit:cover;background:linear-gradient(160deg,#ffe3f1,#e6d4ff)}
+.nvm.cx .cxp b{display:block;font:700 13px Arial,Helvetica,sans-serif;color:#241b3a}
+.nvm.cx .cxp span{display:block;font:400 11.5px Arial,Helvetica,sans-serif;color:#6b5b8a;margin-top:2px}
+.nvm.cx .cxp .cxpr{color:#4b2b8a;font-weight:700;font-size:12.5px}
+.nvm.cx .cxp .cxoid{position:absolute;right:10px;top:8px;font:600 10px Arial,Helvetica,sans-serif;color:#a08cc0}
+.nvm.cx h4{font:800 13px Arial,Helvetica,sans-serif;color:#4b2b8a;margin:16px 0 4px}
+.nvm.cx .cxsub{font:400 11.5px Arial,Helvetica,sans-serif;color:#6b5b8a;margin:0 0 8px}
+.nvm.cx .cxo{display:flex;align-items:center;gap:10px;border:1px solid #efe4ff;border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer;font:400 12.5px Arial,Helvetica,sans-serif;color:#241b3a}
+.nvm.cx .cxo.on{border-color:#ff2f6d;background:#fff7fb}
+.nvm.cx .cxo input{accent-color:#ff2f6d;width:16px;height:16px}
+.nvm.cx textarea{width:100%;min-height:76px;border:1px solid #e6dcf7;border-radius:12px;padding:11px;font:400 13px Arial,Helvetica,sans-serif;resize:vertical;box-sizing:border-box}
+.nvm.cx .cxref{font:400 11.5px/1.45 Arial,Helvetica,sans-serif;color:#6b5b8a;background:#fbf6ff;border-radius:12px;padding:10px 12px;margin:14px 0}
+.nvm.cx .cxref b{color:#4b2b8a}
+.nvm.cx .cxgo{width:100%;border:0;border-radius:14px;background:linear-gradient(135deg,#ff2f6d,#c2185b);color:#fff;font:800 13.5px Arial,Helvetica,sans-serif;padding:15px;cursor:pointer}
+.nvm.cx .cxmsg{font:600 12px Arial,Helvetica,sans-serif;color:#b00020;margin-top:8px;min-height:15px}
+
 /* b193 review order page */
 .rvc{background:#fff;border:1px solid #f2e6ff;border-radius:16px;padding:12px 13px;margin:10px 0}
 .rvh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -730,7 +753,7 @@ body.catopen #bk{display:none!important}
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b193';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b194';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1083,7 +1106,26 @@ const fHMS=ms=>{const t=Math.max(0,Math.floor(ms/1000)),p=n=>String(n).padStart(
 const cxHTML=o=>o.can_cancel?`<div class="cx" data-dl="${Math.round(performance.now()+o.cancel_left_ms)}"><span>You can cancel within 1 hour of placing it. Time left <b class="hms">${fHMS(o.cancel_left_ms)}</b></span><button class="cxb" data-c="${esc(o.id)}">Cancel Order</button></div>`:(o.status=='Pending Confirmation'||o.status=='Confirmed')?'<div class="cx" style="background:#f3f4f6;color:#555"><span>The 1 hour cancellation window is over. Contact support for help.</span></div>':'';
 if(!window.__cxt)window.__cxt=setInterval(()=>{document.querySelectorAll('.cx[data-dl]').forEach(e=>{const l=+e.dataset.dl-performance.now();if(l<=0){e.removeAttribute('data-dl');e.style.cssText='background:#f3f4f6;color:#555';e.innerHTML='<span>The 1 hour cancellation window is over. Contact support for help.</span>'}else{const b=e.querySelector('.hms');if(b)b.textContent=fHMS(l)}})},1000);
 const cj=async(u,m,b)=>{try{const r=await fetch('api/cust/'+u,{method:m||'GET',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});return[r,await r.json().catch(()=>({}))]}catch(e){return[{ok:false,status:0},{error:'No connection. Please try again.'}]}};
-const cancelModal=(id,done)=>{if(document.querySelector('.nvm'))return;const m=document.createElement('div');m.className='nvm';m.innerHTML=`<div><h3>Cancel this order?</h3><p style="margin:0 0 10px;color:#555;font-size:14px">Order ${esc(id)}. Once cancelled it cannot be undone.</p><textarea placeholder="Reason (optional)" maxlength="200"></textarea><div class="er"></div><div class="r"><button class="k">Keep order</button><button class="d">Yes, cancel</button></div></div>`;document.body.append(m);const er=m.querySelector('.er'),yb=m.querySelector('.d');m.querySelector('.k').onclick=()=>m.remove();yb.onclick=async()=>{if(yb.disabled)return;yb.disabled=true;er.textContent='';const[r,d]=await cj('cancel','POST',{id,reason:m.querySelector('textarea').value});if(r.ok){m.remove();done&&done()}else{er.textContent=d.error||'Could not cancel.';yb.disabled=false;done&&done(1)}}};
+const CX_R=['Incorrect size ordered','Product not required anymore','Cash Issue','Ordered By Mistake','Wants to change style/color','Delayed Delivery Cancellation','Duplicate Order'];
+const cancelModal=(id,done)=>{if(document.querySelector('.nvm'))return;
+ const R=(function(){try{const a=Array.isArray(S&&S.cancel_reasons)?S.cancel_reasons.filter(x=>String(x||'').trim()):[];return a.length?a:CX_R}catch(e){return CX_R}})();
+ const m=document.createElement('div');m.className='nvm cx';
+ m.innerHTML='<div class="cxw"><div class="cxh"><button type="button" class="cxb" id="cxb" aria-label="Back">&#8249;</button><b>Cancel Order</b></div><div id="cxprev"><div class="sk" style="height:74px"></div></div><h4>Reason for cancellation</h4><p class="cxsub">Please tell us why you want to cancel this order. A reason is required.</p><div id="cxr">'+R.map((r,i)=>'<label class="cxo"><input type="radio" name="cxr" value="'+esc(String(r))+'" data-i="'+i+'"><span>'+esc(String(r))+'</span></label>').join('')+'</div><h4>Additional Comments</h4><textarea id="cxcm" maxlength="300" placeholder="Optional"></textarea><div class="cxref" id="cxref"></div><button type="button" class="cxgo" id="cxgo" disabled>CANCEL ORDER</button><div class="cxmsg" id="cxmsg"></div></div>';
+ document.body.append(m);
+ const close=()=>m.remove();
+ m.querySelector('#cxb').onclick=close;
+ let picked='';
+ m.querySelectorAll('#cxr input').forEach(inp=>inp.onchange=()=>{picked=inp.value;m.querySelectorAll('.cxo').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));const g=m.querySelector('#cxgo');g.disabled=false;g.style.opacity='1';m.querySelector('#cxmsg').textContent=''});
+ const g=m.querySelector('#cxgo');g.style.opacity='.45';
+ (async()=>{try{const[r,d]=await cj('orders');if(!r.ok)return;const o=((d&&d.orders)||[]).find(x=>x.id==id)||{};const it=(o.lines&&o.lines[0])||{};const pr=(D&&[...D.m,...D.b,...D.w]||[]).find(x=>x.name==it.product)||{};
+  m.querySelector('#cxprev').innerHTML='<div class="cxp">'+(pr.image?'<img src="'+esc(pr.image)+'" alt="">':'<span class="noim"></span>')+'<div><b>'+esc(it.product||o.items||'')+'</b><span>'+[it.size?('Size: '+esc(it.size)):'',(it.qty||1)+' item'].filter(Boolean).join(' &middot; ')+'</span><span class="cxpr">'+money(it.price||o.total||0)+'</span></div><div class="cxoid">#'+esc(o.id||id)+'</div></div>';
+  const amt=Number(o.refund_amount||o.total||0);m.querySelector('#cxref').innerHTML='Refund details: <b>'+money(amt)+'</b> will be refunded to your original payment method after cancellation.';
+ }catch(e){}})();
+ g.onclick=async()=>{if(!picked){m.querySelector('#cxmsg').textContent='Please choose a reason first.';return}
+  g.disabled=true;g.textContent='Cancelling...';const msg=m.querySelector('#cxmsg');msg.style.color='#b00020';msg.textContent='';
+  const[r,d]=await cj('cancel','POST',{id,reason:picked,comments:String(m.querySelector('#cxcm').value||'').slice(0,300)});
+  if(r.ok){msg.style.color='#1a7f37';msg.textContent='Order cancelled.';setTimeout(()=>{close();done&&done()},600)}else{msg.textContent=(d&&d.error)||'Could not cancel.';g.disabled=false;g.textContent='CANCEL ORDER'}};
+};
 const OPENT=new Set();
 const retryPay=async(x,b,done)=>{const r=x&&x.retry;if(!r||b.disabled)return;b.disabled=true;const t=b.textContent;b.textContent='Opening payment...';try{if(!window.Cashfree)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://sdk.cashfree.com/js/v3/cashfree.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});await Cashfree({mode:r.mode}).checkout({paymentSessionId:r.session,redirectTarget:'_self'})}catch(e){}b.textContent='Checking your payment...';for(let i=0;i<4;i++){const[rs,v]=await cj('pay-verify','POST',{id:x.id});if(v&&v.paid)break;await new Promise(k=>setTimeout(k,1500))}done&&done()};
 const chipC=st=>({'Pending Confirmation':'s1','Confirmed':'s2','Packing':'s3','Shipped':'s4','Out for Delivery':'s5','Delivered':'s6','Declined':'sx','Cancelled':'sx'}[st]||'');

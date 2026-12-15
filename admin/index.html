@@ -458,6 +458,8 @@ w.append($('h4',{textContent:'Coupon'}));
 [{t:'text',k:'flat_offer',l:'Offer strip text (the number in it is the discount, e.g. FLAT Rs 100 OFF)'},{t:'text',k:'flat_code',l:'Coupon code (e.g. NOVRA100)'},{t:'text',k:'flat_min',l:'Minimum order for the coupon (blank or 0 = no minimum)'}].forEach(f=>w.append(field(f,D.site,()=>{})));
 w.append($('h4',{textContent:'Fees'}),$('p',{className:'hint',textContent:'One line per fee: Label|old price|new price. The new price is what the customer is charged. The Rs sign is added automatically, so type plain numbers.'}));
 [{t:'strlist',k:'fee_lines',l:'Fee lines (Platform Fee|23|10 and COD Fee|10|0)'}].forEach(f=>w.append(field(f,D.site,()=>{})));
+w.append($('h4',{textContent:'Cancellation reasons'}),$('p',{className:'hint',textContent:'One reason per line. These appear on the customer cancel page. Leave empty for the default list.'}));
+[{t:'strlist',k:'cancel_reasons',l:'Reasons'}].forEach(f=>w.append(field(f,D.site,()=>{})));
 pg.append(w,savebar('site'))};
 
 V.site=pg=>{pg.append(...head('Texts & Footer','Headings, story, footer links, social links, copyright'));const w=$('div',{className:'panel'});S.site.fields.forEach(f=>w.append(field(f,D.site,view)));pg.append(w,savebar('site'))};
@@ -484,7 +486,7 @@ const card=o=>{const d=$('details',{className:'item'});if(open.has(o.id))d.open=
 d.append($('summary',{},$('span',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap'},$('b',{textContent:(/^DEMO/.test(o.payment||'')?'[DEMO] ':'')+o.id}),chip(o),$('span',{textContent:(o.customer||'')+' · '+fmt(o.total),style:'font-weight:400'})),$('i',{textContent:'›'})));
 const b=$('div',{className:'body'});
 b.append($('p',{style:'white-space:pre-line;margin:0 0 8px',textContent:(o.items||'')}),$('p',{className:'hint',style:'white-space:pre-line',textContent:(o.address||'')+'\nPhone: '+(o.phone||'')+'\nPayment: '+(o.payment||'')+(o.advance_paid?'\nTotal: Rs '+o.total+' | Advance paid: Rs '+o.advance_paid+' | Collect on delivery: Rs '+o.cod_due+' | Status: '+(o.pay_status||'')+(o.cf_payment_id?' | Cashfree txn '+o.cf_payment_id:''):'')+(o.refund_status?'\nRefund: Rs '+o.refund_amount+' '+o.refund_status+(o.refund_error?' ('+o.refund_error+')':'')+(o.cf_refund_id?' | id '+o.cf_refund_id:''):'')+'\nPlaced: '+(o.date||'')}));
-if(o.decline_reason)b.append($('p',{style:'color:#b91c1c',textContent:'Declined: '+o.decline_reason}));if(o.cancel_reason&&o.status=='Cancelled')b.append($('p',{style:'color:#6b7280',textContent:'Cancelled: '+o.cancel_reason}));
+if(o.decline_reason)b.append($('p',{style:'color:#b91c1c',textContent:'Declined: '+o.decline_reason}));if(o.cancel_reason&&o.status=='Cancelled')b.append($('p',{style:'color:#6b7280',textContent:('Cancelled: '+o.cancel_reason+(o.cancel_note?' - '+o.cancel_note:''))||'Cancelled: '+o.cancel_reason}));
 const row=$('div',{className:'row',style:'gap:8px;flex-wrap:wrap;margin:10px 0'});
 if(o.status=='Pending Confirmation'){row.append($('button',{className:'btn',type:'button',textContent:'Accept order',on:{click:()=>act(o,{action:'accept'},'Order accepted')}}),$('button',{className:'btn r',type:'button',textContent:'Decline',on:{click:()=>declineM(o)}}))}
 else if(NX[o.status]){row.append($('button',{className:'btn',type:'button',textContent:NXL[NX[o.status]],on:{click:()=>act(o,{action:'status',status:NX[o.status]},o.id+' is now '+NX[o.status])}}));if(['Confirmed','Packing'].includes(o.status))row.append($('button',{className:'btn s r',type:'button',textContent:'Cancel order',on:{click:()=>cancelM(o)}}))}

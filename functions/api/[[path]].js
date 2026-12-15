@@ -454,9 +454,9 @@ async function onRequestInner({ request, env, params }) {
       if (act === 'cancel' && method === 'POST') {
         const b = await request.json().catch(() => ({})); const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
         const mine = await ordGet(db, String(b.id || '')); if (!mine || !(mine.cid === u.id || (mine.email && mine.email === u.email))) return J({ error: 'Order not found' }, 404);
-        const reason = cln(b.reason, 200); const now = Date.now();
+        const reason = cln(b.reason, 200); if (!reason) return J({ error: 'Please choose a reason for cancelling.' }, 400); const note = cln(b.comments, 300); const now = Date.now();
         const res = await ordTx(env, kv, mine.id, o => { if (['Cancelled', 'Declined'].includes(o.status)) return 'This order is already ' + o.status.toLowerCase() + '.'; if (!['Pending Confirmation', 'Confirmed'].includes(o.status)) return 'This order is already ' + o.status + ' and can no longer be cancelled here. Please contact support.'; if (Date.now() - oMs(o) > CANCEL_MS) return 'The 1 hour cancellation window is over. Please contact support.';
-          o.status = 'Cancelled'; o.cancel_reason = reason; o.history = (o.history || []).concat({ ts: nowSec(), at: Date.now(), status: 'Cancelled', by: 'customer', reason }); return null; });
+          o.status = 'Cancelled'; o.cancel_reason = reason; o.cancel_note = note; o.history = (o.history || []).concat({ ts: nowSec(), at: Date.now(), status: 'Cancelled', by: 'customer', reason: reason + (note ? ' - ' + note : '') }); return null; });
         if (res.error) return J({ error: res.error }, res.code);
         await ordFinish(db, res.order, res.before, res.order.id, 'customer', 'Cancelled by customer'); await notify(db, 'order', 'Customer cancelled order ' + res.order.id + (reason ? ' (' + reason + ')' : ''), res.order.id);
         if (res.order.pay_ref && ['Cancelled', 'Declined'].includes(res.order.status)) await autoRefund(env, kv, res.order.id);
