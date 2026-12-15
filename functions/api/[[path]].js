@@ -394,6 +394,32 @@ async function onRequestInner({ request, env, params }) {
       }
       const u = await custFrom(request, kv);
       if (!u) return J({ error: 'Please log in', login: true }, 401);
+      if (act === 'quote' && method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const pv0 = JSON.parse((await kv.get('c:products')) || '{"products":[]}');
+        const list0 = (Array.isArray(b.items) ? b.items : []).slice(0, 10);
+        let sub = 0, mrp = 0;
+        for (const it of list0) { const pr0 = (pv0.products || []).find(x => x.name === it.product && x.active !== false); if (!pr0) continue; const q = Math.max(1, Math.min(10, parseInt(it.qty) || 1)); sub += Number(pr0.price || 0) * q; mrp += Number(pr0.mrp || 0) * q; }
+        let st0 = {}; try { st0 = JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) {}
+        const fl0 = Array.isArray(st0.fee_lines) ? st0.fee_lines : String(st0.fee_lines || '').split('\n');
+        const feeRow = re => { for (const ln of fl0) { const m = String(ln).split('|'); if (m.length >= 3 && re.test(m[0])) { const now = Number(String(m[2]).replace(/[^0-9.]/g, '')); const was = Number(String(m[1]).replace(/[^0-9.]/g, '')); if (isFinite(now) && now >= 0) return { now, was: isFinite(was) ? was : 0 }; } } return { now: 0, was: 0 }; };
+        const pay = String(b.pay || 'cod');
+        const pf = feeRow(/platform/i), cf0 = feeRow(/cod|cash on delivery/i);
+        const feesTotal = pf.now + ((pay === 'cod' || pay === 'cod30') ? cf0.now : 0);
+        const code = String(b.coupon || '').trim().toUpperCase();
+        const flatCode = String(st0.flat_code || '').trim().toUpperCase();
+        const flatAmt = Number(String(st0.flat_offer || '').replace(/[^0-9.]/g, '')) || 0;
+        const flatMin = Number(String(st0.flat_min || '').replace(/[^0-9.]/g, '')) || 0;
+        const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0 && !(flatMin > 0 && sub < flatMin));
+        const discount = couponOk ? Math.min(flatAmt, sub) : 0;
+        const db = await getDb(env);
+        const coinCap = await coinCapOf(kv);
+        const bal = db ? await coinBal(db, cu.id) : 0;
+        const want = Math.max(0, Math.floor(Number(b.coins) || 0));
+        const useCoins = Math.min(want, coinCap, bal, Math.max(0, sub - discount));
+        const total = Math.max(0, sub - discount - useCoins) + feesTotal;
+        return J({ subtotal: sub, mrpTotal: mrp, discount, couponOk, couponCode: flatCode, couponMin: flatMin, platFee: pf.now, platWas: pf.was, codFee: cf0.now, codWas: cf0.was, feesTotal, coins: useCoins, coinBalance: bal, coinCap, total });
+      }
       if (act === 'addresses' && method === 'PUT') {
         const b = await request.json().catch(() => ({}));
         u.addresses = (Array.isArray(b.addresses) ? b.addresses : []).slice(0, 10).map(cleanAd);
