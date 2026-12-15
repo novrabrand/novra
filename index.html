@@ -975,7 +975,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b244';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b245';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1934,14 +1934,17 @@ d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on
    if(!id||seen(id))return;
    mark(id);
    var el=document.createElement('div');el.className='cfv';
-   el.innerHTML='<div class="cwrap"><video src="/images/cf-bag.mp4" poster="/images/cf-bag.jpg" muted playsinline preload="auto" disablepictureinpicture></video><div class="cbar"><span class="ctick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Order confirmed</b></div></div><p>Thank you for shopping with N\u00d8VRA</p>';
+   el.innerHTML='<div class="cwrap"><video src="/images/cf-bag.mp4" poster="/images/cf-bag.jpg" playsinline preload="auto" disablepictureinpicture></video><div class="cbar"><span class="ctick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Order confirmed</b></div></div><p>Thank you for shopping with N\u00d8VRA</p>';
    document.body.appendChild(el);
    var v=el.querySelector('video'),fin=false;
    var end=function(){if(fin)return;fin=true;el.classList.remove('in');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},400)};
-   try{v.muted=true;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}
+   var started=false;
+   var go=function(m){try{v.muted=m;v.volume=1;var pr=v.play();started=true;if(pr&&pr.catch)pr.catch(function(){if(!m)go(true)})}catch(e){if(!m)go(true)}};
+   go(false);
    v.addEventListener('ended',function(){setTimeout(end,320)});
    v.addEventListener('error',function(){setTimeout(end,700)});
-   setTimeout(end,7500);
+   setTimeout(function(){if(!started||v.readyState<2)end()},1200);
+   setTimeout(end,6500);
    requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('in')})});
  }
  new MutationObserver(function(){if(pd.classList.contains('cfm'))setTimeout(play,40)}).observe(pd,{attributes:true,attributeFilter:['class']});
