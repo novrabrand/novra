@@ -598,7 +598,9 @@ const d=$('div',{className:'panel'});d.append($('h4',{textContent:'Drop banner'}
 const bnd=$('div',{className:'panel'});bnd.append($('h4',{textContent:'Section below the banner'}));
 [{t:'bool',k:'band_show',l:'Show this section',yes:'Shown',no:'Hidden'},{t:'text',k:'band_title',l:'Heading'},{t:'area',k:'band_text',l:'Text'},{t:'img',k:'band_image',l:'Photo (optional)'},{t:'text',k:'band_btn',l:'Button text (optional)'},{t:'text',k:'band_link',l:'Button link (optional)'}].forEach(f=>bnd.append(field(f,D.site,()=>{})));
 bnd.append($('p',{className:'hint',textContent:'Leave it hidden or empty and nothing appears on the site.'}));
-pg.append(w,bnd,savebar('site','Save section'));
+const tls=$('div',{className:'panel'});tls.append($('h4',{textContent:'Offer tiles row (above the products)'}),$('p',{className:'hint',textContent:'Small square tiles that scroll sideways. Link can be #prod, #cat:Tee, #under:499 or #p:Product name. No tiles = row hidden.'}));
+tls.append(field({t:'list',k:'offer_tiles',l:'Tiles',name:'label',f:[{t:'text',k:'label',l:'Label (e.g. UNDER Rs 499)'},{t:'img',k:'image',l:'Photo'},{t:'text',k:'link',l:'Link'}]},D.site,()=>{}));
+pg.append(w,bnd,tls,savebar('site','Save section'));
  pg.append($('h4',{textContent:'Departments (the row at the top of the home page)'}),listUI('',h.depts,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo (optional)'}],'title'));
  const depOpts=h.depts.map(d=>[d.title,d.title]);
  pg.append($('h4',{textContent:'Categories inside each department'}),listUI('',h.circles,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo'},{t:'select',k:'parent',l:'Department it belongs to',o:depOpts},{t:'text',k:'link',l:'Link (optional)'}],'title',null,(it)=>{

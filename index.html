@@ -596,6 +596,27 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
 .cp-grid .pc .sw{margin:6px 9px 10px}
 body.catopen #bk{display:none!important}
 
+/* b191 offer tiles row */
+#tilesec{margin-top:14px}
+.tilerow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.tilerow::-webkit-scrollbar{display:none}
+.tilerow a{flex:0 0 auto;width:74px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
+.tilerow a .tt{width:74px;height:74px;border-radius:16px;overflow:hidden;padding:4px;box-sizing:border-box;background:linear-gradient(160deg,#ffe3f1 0%,#f3e4ff 55%,#e6d4ff 100%);box-shadow:0 2px 9px rgba(150,80,200,.14);display:block}
+.tilerow a .tt img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.tilerow a b{font:700 10px/1.15 Arial,Helvetica,sans-serif;color:#3d2a63;text-align:center;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* b191 product card: rating badge, add button, MRP line */
+.pc .im{position:relative}
+.pc .rt{position:absolute;left:8px;bottom:8px;background:#fff;color:#241b3a;font:700 10.5px/1 Arial,Helvetica,sans-serif;padding:4px 7px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);display:flex;align-items:center;gap:3px}
+.pc .rt s{color:#6b5b8a;font-weight:600;text-decoration:none;font-size:9.5px}
+.pc .cadd{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;color:#c2185b;cursor:pointer;padding:0}
+.pc .cadd svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pc .cadd.ok{background:#1a7f37;color:#fff}
+.pc .pr{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pc .pr s{color:#8a7aa8;font-weight:400;font-size:12px;text-decoration:line-through}
+.pc .pr em{color:#1a7f37;font-style:normal;font-weight:700;font-size:11.5px}
+.pc .poff{font:600 10.5px/1.25 Arial,Helvetica,sans-serif;color:#6a3fb5;margin:0 12px 10px}
+
 /* b190 editable section below the banner */
 #band{margin:12px 10px 0;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#fbeaff 0%,#fdf1f8 55%,#fdeaf3 100%);border:1px solid #f4dcff;box-shadow:0 3px 14px rgba(150,80,200,.10);display:flex;flex-direction:column}
 #band .bin{padding:14px 15px 16px}
@@ -655,6 +676,7 @@ body.catopen #bk{display:none!important}
 
 <div class="hero"><div class="slides" id="slides"></div><button class="ha l" id="hp" aria-label="Previous">&#8249;</button><button class="ha r" id="hn" aria-label="Next">&#8250;</button></div><div class="hmeta"><span id="hcount">01 / 01</span><div class="dots" id="dots"></div></div>
 <section id="band" hidden><div class="bin"><h4 id="bandt"></h4><p id="bandp"></p><a class="bab" id="banda" hidden></a></div><img id="bandi" alt="" hidden></section>
+<section class="hsec" id="tilesec" hidden><div class="tilerow" id="tilerow"></div></section>
 <div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span></div></section>
 <section class="hsec"><div class="sh"><h3 id="ft"></h3><button id="fback" hidden style="border:1.5px solid #111;background:#fff;color:#111;border-radius:20px;padding:6px 14px;font:600 13px Arial,sans-serif;cursor:pointer;margin-left:auto;margin-right:12px">&lsaquo; Back</button><a id="va" href="#prod">View All &rarr;</a></div>
 <div id="bchips" style="display:none;gap:8px;overflow-x:auto;padding:2px 14px 12px;white-space:nowrap"></div>
@@ -688,7 +710,7 @@ body.catopen #bk{display:none!important}
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b190';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b191';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -793,6 +815,10 @@ function drawTop(S){try{
   const note='<div class="fbr2"><svg viewBox="0 0 52 40" aria-hidden="true"><rect x="3" y="7" width="44" height="24" rx="3" fill="#1f9d55" stroke="#0f6b38" stroke-width="1.6"/><rect x="6.5" y="10.5" width="37" height="17" rx="2" fill="none" stroke="#8fe0b0" stroke-width="1.2"/><circle cx="25" cy="19" r="6.4" fill="#bff0d2" stroke="#0f6b38" stroke-width="1.2"/><text x="25" y="22.6" text-anchor="middle" font-size="9" font-weight="700" fill="#0f6b38" font-family="Arial,Helvetica,sans-serif">&#8377;</text><path d="M9 14h3M9 24h3M40 14h3M40 24h3" stroke="#8fe0b0" stroke-width="1.2"/></svg><span>Only<br>for you!</span></div>';
   fe.innerHTML=rows.map(r=>{const q=r.split('|').map(y=>String(y).trim());return '<div class="fbr"><span class="fbl">'+esc(q[0]||'')+'</span>'+(q[1]?'<s>\u20b9'+esc(q[1])+'</s>':'')+(q[2]?'<b>\u20b9'+esc(q[2])+'</b>':'')+'</div>'}).join('<span class="fbdiv2"></span>')+(rows.length?note:'');
   fe.hidden=!rows.length}
+ {const ts=document.getElementById('tilesec'),tr=document.getElementById('tilerow');
+  if(ts&&tr){const L=Array.isArray(S.offer_tiles)?S.offer_tiles:[];const use=L.filter(x=>x&&String(x.label||'').trim());
+   if(use.length){tr.innerHTML=use.map(x=>`<a href="${esc(String(x.link||'#prod'))}" data-tl="${esc(String(x.link||''))}"><span class="tt">${x.image?`<img src="${esc(x.image)}" alt="">`:''}</span><b>${esc(String(x.label||''))}</b></a>`).join('');
+    tr.querySelectorAll('a[data-tl]').forEach(a=>a.onclick=e=>{const l=a.dataset.tl||'';if(/^#/.test(l)||!l){e.preventDefault();try{window.nvTile(l)}catch(_){}}});ts.hidden=false}else{ts.hidden=true}}}
  {const bd=document.getElementById('band');if(bd){const sh=(S.band_show===true||String(S.band_show)==='true'),ti=String(S.band_title||'').trim(),tx=String(S.band_text||'').trim(),im=String(S.band_image||'').trim(),bt=String(S.band_btn||'').trim(),bl=String(S.band_link||'').trim();
   if(sh&&(ti||tx||im)){const T=document.getElementById('bandt'),P=document.getElementById('bandp'),A=document.getElementById('banda'),I=document.getElementById('bandi');
    T.textContent=ti;T.style.display=ti?'':'none';P.textContent=tx;P.style.display=tx?'':'none';
@@ -803,7 +829,13 @@ function drawTop(S){try{
  if(db)db.onclick=()=>{const cur=document.getElementById('dvn').textContent;const v=prompt('Enter your delivery pincode',cur==='Enter pincode'?'':cur);if(v==null)return;const pin=String(v).replace(/\D/g,'').slice(0,6);if(pin.length!==6){alert('Please enter a 6-digit pincode.');return}try{localStorage.nvpin=pin}catch(e){}const dn2=document.getElementById('dvn');if(dn2)dn2.textContent=pin};
 }catch(e){}setAH()}
 const cardH=(g,p,i)=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);
-return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}<i>♡</i>${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}</div><small>${p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':''}${esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span>${p.rating?`<span>★ ${esc(p.rating)}</span>`:''}</div><div class="pr">₹ ${Number(p.price||0).toLocaleString('en-IN')}.00</div><div class="sw"></div></div>`};
+const _mrp=Number(p.mrp||0),_pr=Number(p.price||0),_disc=_mrp>_pr?Math.round((1-_pr/_mrp)*100):0;
+const _rc=p.reviews||p.rating_count||p.review_count||0;
+const _rt=p.rating?`<em class="rt">\u2605 ${esc(String(p.rating))}${_rc?` <s>(${esc(String(_rc))})</s>`:''}</em>`:'';
+const _of=(function(){try{const c=String(S&&S.flat_code||'').trim().toUpperCase();const a=Number(String((S&&S.flat_offer)||'').replace(/[^0-9.]/g,''))||0;if(!c||!a)return '';const mn=Number(String((S&&S.flat_min)||'').replace(/[^0-9.]/g,''))||0;return '<div class="poff">Best price with code '+esc(c)+(mn?' on orders above \u20b9'+mn:'')+'</div>'}catch(e){return ''}})();
+return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}${_rt}<i>\u2661</i><button type="button" class="cadd" data-cadd="1" aria-label="Add to bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg></button>${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}</div><small>${p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':''}${esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(
+p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span></div><div class="pr">\u20b9 ${_pr.toLocaleString('en-IN')}.00${_disc?`<s>\u20b9 ${_mrp.toLocaleString('en-IN')}</s><em>${_disc}% off</em>`:''}</div>${_of}</div>`};
+
 const relH=(g,p,i)=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);const mrp=Number(p.mrp||0),pr2=Number(p.price||0);const disc=mrp>pr2?Math.round((1-pr2/mrp)*100):0;
 return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}</div><small>${p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':''}${esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span>${p.rating?`<span>★ ${esc(p.rating)}</span>`:''}</div><div class="pr">₹ ${pr2.toLocaleString('en-IN')}.00 ${disc?`<s style="color:#999;font-weight:400;font-size:13px">₹ ${mrp.toLocaleString('en-IN')}</s> <b style="color:#16a34a;font-size:12px">${disc}% off</b>`:''}</div>${g=='b'?'':`<div class="sw"></div>`}</div>`};
 function render(g){const T=g=='b'?bprod:prod;const LST=D[g].map((p,i)=>[p,i]).filter(x=>g=='b'||(!cf||String(x[0].category||'').toLowerCase()==cf.toLowerCase())&&(!bf||String(x[0].brand||'')==bf));T.innerHTML=(LST.length?LST.map(([p,i])=>cardH(g,p,i)).join(''):'<p style="grid-column:1/-1;padding:24px 4px;color:#777">No products here yet.</p>');
@@ -883,7 +915,7 @@ if(g=='b')upd();pd.scrollTop=0;pd.classList.add('on');document.body.style.overfl
 function closeP(){if(!pnOpen)RS(null);pd.classList.remove('on');document.body.style.overflow='';pdOpen=false}
 const stk2=[];addEventListener('popstate',()=>{const t=stk2.pop();if(t=='pn')closePn();else if(t=='pd')closeP();else if(t=='cp')closeCat();else if(pdOpen)closeP();else if(cpOpen)closeCat();else if(pnOpen)closePn()});
 document.getElementById('pdb').onclick=()=>{if(pdOpen)history.back()};
-[prod,bprod,document.getElementById('ownprod'),document.getElementById('cpg')].forEach(T=>T.addEventListener('click',e=>{if(e.target.closest('.sw span'))return;const c=e.target.closest('.pc');if(c)openP(c.dataset.g,+c.dataset.i)}));
+[prod,bprod,document.getElementById('ownprod'),document.getElementById('cpg'),document.getElementById('cpGrid')].forEach(T=>T.addEventListener('click',e=>{if(e.target.closest('.sw span'))return;const ab=e.target.closest('.cadd');if(ab){e.preventDefault();e.stopPropagation();const c0=ab.closest('.pc');window.nvCardAdd(c0.dataset.g,+c0.dataset.i,ab);return}const c=e.target.closest('.pc');if(c)openP(c.dataset.g,+c.dataset.i)}));
 
 let ME=null;const meP=fetch('api/cust/me',{cache:'no-store'}).then(r=>r.json()).then(d=>{ME=d.user||null}).catch(()=>{});const RS=v=>{try{if(v)sessionStorage.setItem('nvR',JSON.stringify(v));else sessionStorage.removeItem('nvR')}catch(e){}};const RG=()=>{try{return JSON.parse(sessionStorage.getItem('nvR')||'null')}catch(e){return null}};
 const gate=fn=>{if(ME)fn();else authP(fn)};
@@ -891,6 +923,7 @@ const LS={g:(k,d)=>{try{const v=JSON.parse(localStorage[k]||'');return v==null?d
 const money=n=>'\u20b9 '+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const stkOf=(p,c,z)=>{const k=c+'|'+z;return p.stock&&p.stock[k]!==undefined&&p.stock[k]!==''&&p.stock[k]!==null?Number(p.stock[k]):null};
 const findP=n=>{for(const g of ['m','b','w']){const i=D[g].findIndex(x=>x.name==n);if(i>=0)return {p:D[g][i],g,i}}return null};
+window.nvCardAdd=(g,i,btn)=>{try{const p=D[g]&&D[g][i];if(!p)return;const col=(p.colors&&p.colors[0])||'#111';const sz=(p.sizes&&p.sizes[0])||'';const b=JSON.parse(localStorage.nvbag||'[]');const ex=b.find(x=>x.n==p.name&&x.c==col&&x.s==sz);if(ex)ex.q=Math.min(10,(ex.q||1)+1);else b.push({n:p.name,c:col,s:sz,q:1});localStorage.nvbag=JSON.stringify(b);bagN();if(btn){btn.classList.add('ok');setTimeout(()=>btn.classList.remove('ok'),900)}}catch(e){}};
 function bagN(){const n=LS.g('nvbag',[]).reduce((a,x)=>a+(x.q||1),0),e=document.getElementById('bgc');e.textContent=n;e.style.display=n?'block':'none';const b=document.getElementById('bnc');if(b){b.textContent=n;b.style.display=n?'block':'none'}}bagN();
 const pn=document.getElementById('pn'),pnb=document.getElementById('pnb'),pnt=document.getElementById('pnt'),pnbg=document.getElementById('pnbg');let pnOpen=false;
 function closePn(){RS(pdOpen?RG()&&RG().k=='prod'?RG():null:null);pn.classList.remove('on','menu','top');pnbg.classList.remove('on');pnOpen=false;if(!pdOpen)document.body.style.overflow=''}
@@ -1213,6 +1246,16 @@ function openCatPage(d){const list=_cpList();if(!list.length)return;_cpg.classLi
 function closeCatPage(){_cpg.classList.remove('on');document.body.classList.remove('catopen');try{window.__navSet('home')}catch(e){}}
 window.openCatPage=openCatPage;window.closeCatPage=closeCatPage;
 _cpg.querySelector('.cp-x').onclick=closeCatPage;
+
+window.nvTile=link=>{const L=String(link||'').trim();if(!L)return;
+ if(L.indexOf('#cat:')==0){window.nvCat(L.slice(5));return}
+ if(L.indexOf('#p:')==0){const f=findP(L.slice(3));if(f)openP(f.g,f.i);return}
+ if(L.indexOf('#under:')==0){const n=Number(L.slice(7))||0;const out=[];['m','b','w'].forEach(g=>(D[g]||[]).forEach((p,i)=>{if(Number(p.price||0)<=n)out.push([g,p,i])}));
+  document.getElementById('cpt').textContent='Under \u20b9'+n;
+  document.getElementById('cpg').innerHTML=out.length?out.map(x=>cardH(x[0],x[1],x[2])).join(''):'<p style="grid-column:1/-1;padding:24px 4px;color:#777">No products here yet.</p>';
+  const cp=document.getElementById('catp');cp.scrollTop=0;cp.classList.add('on');document.body.style.overflow='hidden';if(!cpOpen){try{history.pushState({cp:1},'','#category')}catch(e){}cpOpen=true;stk2.push('cp')}return}
+ if(L=='#prod'){const s=document.getElementById('prod');if(s)s.scrollIntoView({behavior:'smooth'});return}
+ location.href=L};
 /* delivery location sheet */
 const _dl=document.getElementById('dlsheet'),_dlList=document.getElementById('dllist');
 const _dlPin=()=>String(localStorage.nvpin||'');const _dlSel=()=>Number(localStorage.nvsel||0);
