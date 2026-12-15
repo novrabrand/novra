@@ -435,14 +435,25 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .coinw{display:inline-flex;align-items:center;gap:3px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:20px;padding:3px 8px 3px 5px;color:#8a5b00;font-size:12px;font-weight:700}
 .coinw svg{width:17px;height:17px;display:block}.coinw .nvc{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .coinw i{font-style:normal}
-.flatbar{display:flex;align-items:center;justify-content:center;gap:8px;background:#ff3f6c;color:#fff;font-size:13px;font-weight:700;padding:9px 12px;letter-spacing:.2px}
-.flatbar b{font-weight:800}
-.flatbar span{font-weight:600;opacity:.95}
-.flatbar i{font-style:normal;background:#fff;color:#ff3f6c;border-radius:4px;padding:1px 6px;font-weight:800}
-.feebar{display:flex;align-items:center;justify-content:center;gap:18px;background:#f6f6f6;border-bottom:1px solid #eee;padding:8px 12px;font-size:12.5px;color:#444;flex-wrap:wrap}
-.feebar span{color:#666}
-.feebar s{color:#999;margin:0 4px}
-.feebar b{color:#1a7f37}
+.flatbar{position:relative;display:flex;align-items:center;gap:10px;margin:8px 10px 6px;padding:9px 12px 10px;border-radius:12px;overflow:hidden;background:linear-gradient(96deg,#6a1cb0 0%,#8a2bd6 38%,#a52bd0 68%,#c22ec4 100%);box-shadow:0 3px 12px rgba(214,20,180,.45),inset 0 1px 0 rgba(255,255,255,.22);color:#fff}
+.flatbar::before{content:"";position:absolute;left:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 65%);pointer-events:none}
+.flatbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,rgba(255,0,214,0),#ff35d0 30%,#ff7ae6 55%,rgba(255,0,214,0));pointer-events:none}
+.fb1{position:relative;z-index:1;flex:0 0 auto;font-weight:900;font-size:16px;letter-spacing:.2px;line-height:1;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.75),0 2px 0 rgba(80,0,90,.45),0 3px 6px rgba(0,0,0,.28)}
+.fbdiv{flex:0 0 1px;align-self:stretch;background:rgba(255,255,255,.85);border-radius:2px;z-index:1}
+.fb2{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.fb2 small{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;opacity:.95;font-weight:700;line-height:1}
+.fb2 i{font-style:normal;display:inline-block;background:#fff;color:#20122b;font-weight:900;font-size:12.5px;letter-spacing:.04em;padding:4px 12px;border-radius:20px;box-shadow:0 1px 0 rgba(0,0,0,.15),inset 0 0 0 1px rgba(255,255,255,.9);white-space:nowrap}
+.fbtc{position:absolute;right:8px;bottom:3px;font-size:8.5px;opacity:.85;z-index:1}
+.feebar{position:relative;display:flex;align-items:center;gap:8px;margin:0 10px 8px;padding:9px 10px;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#fff7ef 0%,#fff1ea 45%,#ffeaf1 100%);border:1px solid #f6e2d8;color:#7a2b8f}
+.fbr{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;white-space:nowrap;min-width:0}
+.fbr .fbl{color:#7a2b8f;font-weight:700}
+.fbr s{color:#b07fb8;font-weight:600}
+.fbr b{color:#1a7f37;font-weight:800;font-size:13.5px}
+.fbdiv2{flex:0 0 1px;align-self:stretch;background:#ecd8dd}
+.fbr2{margin-left:auto;display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.fbr2 svg{width:26px;height:20px;display:block;flex:0 0 auto}
+.fbr2 span{font-size:9.5px;line-height:1.05;font-weight:900;color:#6a1f8c;text-transform:uppercase;text-align:left}
+
 </style>
 <style>
 .offr{background:#fff6e8;border-bottom:1px solid #f2dfc6;color:#7a3d00;padding:10px 16px 10px 56px;font-size:13px;line-height:1.45;display:flex;gap:8px;align-items:flex-start}
@@ -506,7 +517,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><b class="ptn" id="ptn"></b></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b157';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b158';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -581,11 +592,12 @@ function drawTop(S){try{
  const cv=document.getElementById('coinb');if(cv){let n=0;try{n=Number(localStorage.nvcoins||0)||0}catch(e){}cv.textContent=n}
  const fo=document.getElementById('flatbar');
  if(fo){const a=String(S.flat_offer||'').trim(),b=String(S.flat_code||'').trim();
-  if(a||b){fo.innerHTML=(a?'<b>'+esc(a)+'</b>':'')+(b?'<span>USE CODE <i>'+esc(b)+'</i></span>':'');fo.hidden=false}else{fo.hidden=true}}
+  if(a||b){fo.innerHTML='<div class="fb1"><b>'+esc(a||'')+'</b></div>'+(b?'<span class="fbdiv"></span><div class="fb2"><small>Use code</small><i>'+esc(b)+'</i></div>':'')+'<span class="fbtc">T&amp;C Apply</span>';fo.hidden=false}else{fo.hidden=true}}
  const fe=document.getElementById('feebar');
  if(fe){const raw=Array.isArray(S.fee_lines)?S.fee_lines:String(S.fee_lines||'').split('\n');
-  const rows=raw.map(x=>String(x||'').trim()).filter(Boolean).slice(0,3);
-  fe.innerHTML=rows.map(r=>{const q=r.split('|').map(y=>String(y).trim());return '<div><span>'+esc(q[0]||'')+'</span>'+(q[1]?' <s>\u20b9'+esc(q[1])+'</s>':'')+(q[2]?' <b>\u20b9'+esc(q[2])+'</b>':'')+'</div>'}).join('');
+  const rows=raw.map(x=>String(x||'').trim()).filter(Boolean).slice(0,2);
+  const note='<div class="fbr2"><svg viewBox="0 0 52 40" aria-hidden="true"><rect x="3" y="7" width="44" height="24" rx="3" fill="#1f9d55" stroke="#0f6b38" stroke-width="1.6"/><rect x="6.5" y="10.5" width="37" height="17" rx="2" fill="none" stroke="#8fe0b0" stroke-width="1.2"/><circle cx="25" cy="19" r="6.4" fill="#bff0d2" stroke="#0f6b38" stroke-width="1.2"/><text x="25" y="22.6" text-anchor="middle" font-size="9" font-weight="700" fill="#0f6b38" font-family="Arial,Helvetica,sans-serif">&#8377;</text><path d="M9 14h3M9 24h3M40 14h3M40 24h3" stroke="#8fe0b0" stroke-width="1.2"/></svg><span>Only<br>for you!</span></div>';
+  fe.innerHTML=rows.map(r=>{const q=r.split('|').map(y=>String(y).trim());return '<div class="fbr"><span class="fbl">'+esc(q[0]||'')+'</span>'+(q[1]?'<s>\u20b9'+esc(q[1])+'</s>':'')+(q[2]?'<b>\u20b9'+esc(q[2])+'</b>':'')+'</div>'}).join('<span class="fbdiv2"></span>')+(rows.length?note:'');
   fe.hidden=!rows.length}
  const db=document.getElementById('dvbar');
  if(db)db.onclick=()=>{const cur=document.getElementById('dvn').textContent;const v=prompt('Enter your delivery pincode',cur==='Enter pincode'?'':cur);if(v==null)return;const pin=String(v).replace(/\D/g,'').slice(0,6);if(pin.length!==6){alert('Please enter a 6-digit pincode.');return}try{localStorage.nvpin=pin}catch(e){}const dn2=document.getElementById('dvn');if(dn2)dn2.textContent=pin};
