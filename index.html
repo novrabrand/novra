@@ -417,6 +417,12 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .szch{margin:6px 0 4px;border:1px solid #eee;border-radius:10px;padding:10px 12px;font-size:13px;color:#444;white-space:pre-line;line-height:1.6}
 #pd .sz b{border-radius:12px;min-width:52px;padding:13px 6px;font-size:15px;font-weight:600}
 .dvh{font-size:19px;font-weight:700;margin:24px 0 12px}
+#fchips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 2px;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#fchips::-webkit-scrollbar{display:none}
+.fch{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid #e2d9ea;background:#fff;border-radius:20px;padding:7px 12px;font:600 12.5px Arial,Helvetica,sans-serif;color:#3d1a63;cursor:pointer}
+.fch.on{background:#fbe4f2;border-color:#f0bcd8;color:#c2185b}
+.fch .cv{font-size:9px;color:#8a7aa8}
+#dvsave{margin-left:auto;background:#e8f7ec;color:#1a7f37;border-radius:20px;padding:3px 9px;font:700 11.5px Arial,Helvetica,sans-serif}
 .pin{display:flex;align-items:center;gap:8px;border:1px solid #ddd;border-radius:12px;padding:9px 12px;margin-bottom:10px}
 .pin input{border:0;outline:0;flex:1;font-size:14px;font-family:inherit;min-width:0;background:transparent}
 .pin button{border:0;background:#111;color:#fff;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer}
@@ -853,7 +859,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
 <svg id="bk" viewBox="0 0 24 24" style="display:none;cursor:pointer;position:fixed;bottom:20px;left:12px;z-index:60;width:40px;height:40px;padding:8px;border-radius:50%;background:#111;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;box-shadow:0 2px 10px #0006" aria-label="Back"><path d="M15 5l-7 7 7 7"/></svg>
 <header><div class="hrow"><svg id="hm" role="button" aria-label="Menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><img src="logo-clear.png" alt="Nøvra"><div class="r"><svg id="ha" role="button" aria-label="Account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span class="coinw" id="coinw" role="button" aria-label="Coins"><svg class="nvc" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="nvcg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD24D"/><stop offset="1" stop-color="#F09000"/></linearGradient><linearGradient id="nvcg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC42E"/><stop offset="1" stop-color="#E07B00"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="url(#nvcg2)"/><circle cx="20" cy="20" r="15.4" fill="#FFF0BE"/><circle cx="20" cy="20" r="11.9" fill="url(#nvcg1)"/><path d="M9.4 14.2A11.9 11.9 0 0 1 24.6 8.6" stroke="#FFF8DC" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/><path d="M28.6 15.6a11.9 11.9 0 0 1-1.6 12.1" stroke="#FFE39A" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><text x="20" y="25.4" text-anchor="middle" font-size="15" font-weight="700" fill="#FFF7D6" font-family="Arial,Helvetica,sans-serif">&#8377;</text></svg><i id="coinb">0</i></span><span class="bgw"><svg id="hb" role="button" aria-label="Bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="bgc"></i></span></div></div><div class="hpill" id="hpill" data-voice role="button" aria-label="Search"><svg id="hs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="hph" class="vph">Search for products, brands and more</span><button class="hmic" id="hmic" type="button" aria-label="Search by voice" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div></header>
-<div class="dvbar" id="dvbar"><span>Deliver to</span><b id="dvn">Enter pincode</b><span class="dvc">&#9662;</span></div>
+<div class="dvbar" id="dvbar"><span>Deliver to</span><b id="dvn">Enter pincode</b><span class="dvc">&#9662;</span><span id="dvsave" hidden></span></div>
 <div class="catrow" id="catrow"><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span><span class="sk" style="flex:0 0 auto;width:62px;height:62px;border-radius:10px;margin:2px 3px"></span></div>
 <div class="feebar" id="feebar" hidden></div>
 <div class="flatbar" id="flatbar" hidden></div>
@@ -864,6 +870,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 <div class="wrap"><section class="hsec"><div class="sh"><h3 id="cth">Shop by Category</h3></div><div class="circ" id="circles"><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span><span class="sk" style="flex:0 0 auto;width:78px;height:78px;border-radius:14px;display:block"></span></div></section>
 <section class="hsec"><div class="sh"><h3 id="ft"></h3><button id="fback" hidden style="border:1.5px solid #111;background:#fff;color:#111;border-radius:20px;padding:6px 14px;font:600 13px Arial,sans-serif;cursor:pointer;margin-left:auto;margin-right:12px">&lsaquo; Back</button><a id="va" href="#prod">View All &rarr;</a></div>
 <div id="bchips" style="display:none;gap:8px;overflow-x:auto;padding:2px 14px 12px;white-space:nowrap"></div>
+<div id="fchips"><button class="fch" data-f="gen">Gender <span class="cv">&#9662;</span></button><button class="fch" data-f="cat">Categories <span class="cv">&#9662;</span></button><button class="fch" data-f="sort">Sort <span class="cv">&#9662;</span></button><button class="fch" data-f="u299">Under &#8377;299</button></div>
 <div class="tabs"><button class="on" data-g="m">MEN</button></div>
 <div class="pgrid fsl" id="prod"><div class="skc"><div class="sk a"></div><div class="sk b"></div><div class="sk c"></div></div><div class="skc"><div class="sk a"></div><div class="sk b"></div><div class="sk c"></div></div><div class="skc"><div class="sk a"></div><div class="sk b"></div><div class="sk c"></div></div><div class="skc"><div class="sk a"></div><div class="sk b"></div><div class="sk c"></div></div></div><div class="ctl" id="fctl" style="margin-top:16px"><span class="n">1 / 1</span><a>‹</a><div class="bar"><span></span></div><a>›</a></div></section>
 <section class="hsec" id="ownsec" hidden><div class="sh"><h3 id="ownt"></h3><a id="ownva" href="#ownprod">View All &rarr;</a></div><div class="pgrid fsl" id="ownprod"></div></section>
@@ -936,7 +943,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b237';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b238';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1785,6 +1792,69 @@ d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on
  var bg=document.getElementById('bgc');
  if(bg)try{new MutationObserver(syncBag).observe(bg,{childList:true,characterData:true,subtree:true})}catch(e){}
  syncHeart();syncBag();
+})();
+</script>
+<script>
+/* listing filter chips: they drive the shop's own controls, so nothing is duplicated */
+(function(){
+ var chips=document.getElementById('fchips');if(!chips)return;
+ var grid=document.getElementById('prod');if(!grid)return;
+ var u299=false,sortMode='';
+ function cards(){return [].slice.call(grid.querySelectorAll('.pc'))}
+ function price(c){var t=(c.querySelector('.pr b')||c.querySelector('.pr')||{}).textContent||'';var n=Number(String(t).replace(/[^0-9]/g,''));return n||0}
+ function apply(){
+   var cs=cards();
+   cs.forEach(function(c){c.style.display=(!u299||price(c)<299)?'':'none'});
+   if(sortMode){cs.sort(function(a,b){return sortMode=='lo'?price(a)-price(b):price(b)-price(a)});cs.forEach(function(c){grid.appendChild(c)})}
+ }
+ function chip(f){return chips.querySelector('[data-f="'+f+'"]')}
+ chip('u299').onclick=function(){u299=!u299;this.classList.toggle('on',u299);apply()};
+ chip('gen').onclick=function(){
+   var tabs=[].slice.call(document.querySelectorAll('.tabs button[data-g]'));
+   if(!tabs.length)return;
+   var at=tabs.findIndex(function(b){return b.classList.contains('on')});
+   var nx=tabs[(at+1)%tabs.length];if(nx){nx.click();this.classList.toggle('on',nx.dataset.g!=='m')}
+ };
+ chip('sort').onclick=function(){
+   var self=this,box=document.getElementById('fsort');
+   if(box){box.remove();return}
+   box=document.createElement('div');box.id='fsort';
+   box.style.cssText='position:absolute;z-index:60;background:#fff;border:1px solid #e6ddef;border-radius:12px;box-shadow:0 8px 24px #0002;padding:6px;font:600 13px Arial,Helvetica,sans-serif;margin-top:6px';
+   [['','Recommended'],['lo','Price: low to high'],['hi','Price: high to low']].forEach(function(o){
+     var b=document.createElement('button');b.type='button';b.textContent=o[1];
+     b.style.cssText='display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit;color:#3d1a63';
+     b.onclick=function(){sortMode=o[0];self.classList.toggle('on',!!o[0]);box.remove();apply()};
+     box.appendChild(b);
+   });
+   document.body.appendChild(box);
+   var r=self.getBoundingClientRect();
+   box.style.left=(r.left+window.scrollX)+'px';box.style.top=(r.bottom+window.scrollY+6)+'px';
+ };
+ chip('cat').onclick=function(){
+   var menu=document.getElementById('fcatmenu');
+   if(menu){menu.remove();return}
+   menu=document.createElement('div');menu.id='fcatmenu';
+   menu.style.cssText='position:absolute;z-index:60;background:#fff;border:1px solid #e6ddef;border-radius:12px;box-shadow:0 8px 24px #0002;padding:6px;font:600 13px Arial,Helvetica,sans-serif;max-height:60vh;overflow:auto';
+   var names=[].slice.call(document.querySelectorAll('#circles .circ span.N')).map(function(e){return e.textContent.trim()}).filter(Boolean);
+   names.forEach(function(n){
+     var b=document.createElement('button');b.type='button';b.textContent=n;
+     b.style.cssText='display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit;color:#3d1a63';
+     b.onclick=function(){if(window.nvCat)window.nvCat(n);menu.remove()};
+     menu.appendChild(b);
+   });
+   document.body.appendChild(menu);
+   var r=this.getBoundingClientRect();
+   menu.style.left=(r.left+window.scrollX)+'px';menu.style.top=(r.bottom+window.scrollY+6)+'px';
+ };
+ document.addEventListener('click',function(e){if(!e.target.closest('#fchips')){var a=document.getElementById('fsort');if(a)a.remove();var b=document.getElementById('fcatmenu');if(b)b.remove()}},true);
+ new MutationObserver(function(){apply()}).observe(grid,{childList:true});
+ // green savings chip next to Deliver to: only when a real flat offer is running
+ try{
+   var strip=[].slice.call(document.querySelectorAll('body *')).filter(function(e){return e.children.length===0&&/FLAT\s*\u20b9\s*\d+/i.test(e.textContent||'')})[0];
+   var m=strip&&(strip.textContent.match(/FLAT\s*\u20b9\s*(\d+)/i));
+   var chipEl=document.getElementById('dvsave');
+   if(m&&chipEl){chipEl.hidden=false;chipEl.textContent='Save \u20b9'+m[1]}
+ }catch(e){}
 })();
 </script>
 </body></html>
