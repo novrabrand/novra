@@ -6,12 +6,12 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
 .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 26px;gap:12px}
-.stage{width:100%;max-width:390px;position:relative;background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(17,17,17,.10);overflow:hidden}
+.stage{width:100%;max-width:390px;position:relative;background:#fff;background-image:radial-gradient(78% 62% at 50% 58%,#dcfaee 0%,#eefdf7 55%,#ffffff 100%);border-radius:24px;box-shadow:0 10px 30px rgba(17,17,17,.10);overflow:hidden}
 .stage.gone{display:none}
-.scene{position:relative;z-index:1;display:block;line-height:0}
+.scene{position:relative;z-index:2;display:block;line-height:0}
 .scene svg{display:block;width:100%;height:100%}
 /* ---- text beat ---- */
-.txt{position:absolute;left:0;right:0;top:33.5%;z-index:3;text-align:center;padding:0 18px}
+.txt{position:absolute;left:0;right:0;top:33.5%;z-index:1;text-align:center;padding:0 18px}
 .txt div{opacity:0;animation:txtin 4.8s ease-out infinite}
 .t1{color:var(--grn);font-size:27px;font-weight:800;letter-spacing:-.01em}
 .t2{color:#3a3a3a;font-size:15.5px;margin-top:10px;animation-delay:.12s!important}
@@ -23,8 +23,9 @@ html,body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFo
 @keyframes bagrise{0%,26%{transform:translateY(420px)}44%{transform:translateY(-8px)}48%{transform:translateY(0)}61%{transform:translateY(6px)}66%,100%{transform:translateY(0)}}
 @keyframes baglift{0%,64%{transform:translateY(0)}86%,100%{transform:translateY(-830px)}}
 @keyframes handmove{0%,36%{transform:translateY(-650px)}56%{transform:translateY(0)}61%{transform:translateY(5px)}64%{transform:translateY(0)}86%,100%{transform:translateY(-830px)}}
+@keyframes sealfade{0%,62%{opacity:1}82%,100%{opacity:0}}
 @keyframes spark{0%,20%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1)}46%{opacity:1;transform:scale(1)}58%,100%{opacity:0;transform:scale(.9)}}
-#sealG{animation:sealrise 4.8s cubic-bezier(.22,.9,.3,1) infinite;transform-box:fill-box;transform-origin:50% 100%}
+#sealG{animation:sealrise 4.8s cubic-bezier(.22,.9,.3,1) infinite,sealfade 4.8s linear infinite;transform-box:fill-box;transform-origin:50% 100%}
 #bagG{animation:bagrise 4.8s cubic-bezier(.3,.9,.35,1) infinite;transform-box:fill-box;transform-origin:50% 100%}
 #bagLift{animation:baglift 4.8s cubic-bezier(.45,0,.55,1) infinite;transform-box:fill-box;transform-origin:50% 100%}
 #handRig{animation:handmove 4.8s cubic-bezier(.45,0,.55,1) infinite;transform-box:fill-box;transform-origin:50% 100%}
@@ -85,7 +86,6 @@ html,body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFo
           <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6b8cf"/><stop offset=".5" stop-color="#f9cade"/><stop offset="1" stop-color="#e79cbb"/></linearGradient>
           <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d0b0"/><stop offset="1" stop-color="#e6b48d"/></linearGradient>
         </defs>
-        <rect width="390" height="844" fill="url(#glow)"/>
 
         <g id="sealG">
           <g id="sealPath"></g>
@@ -113,7 +113,7 @@ html,body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFo
             <rect x="75" y="505" width="15" height="245" fill="#e996ba" opacity=".55"/>
             <circle cx="120" cy="516" r="7" fill="#c9a24a"/><circle cx="120" cy="516" r="3.4" fill="#8d6c22"/>
             <circle cx="270" cy="516" r="7" fill="#c9a24a"/><circle cx="270" cy="516" r="3.4" fill="#8d6c22"/>
-            <image href="logo-n.png" x="129" y="600" width="132" height="106" preserveAspectRatio="xMidYMid meet"/>
+            <image href="logo-n.png" x="140" y="606" width="110" height="88.4" preserveAspectRatio="xMidYMid meet"/>
           </g>
         </g>
 
