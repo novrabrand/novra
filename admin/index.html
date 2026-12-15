@@ -150,12 +150,12 @@ else if(f.t=='brand'){const cur=o[f.k]||'';const opts=[['','(no brand)']].concat
 else if(f.t=='bool'){const s=$('select',{on:{change:e=>set(e.target.value=='1')}},$('option',{value:'1',textContent:f.yes||'Active',selected:o[f.k]!==false&&!!(o[f.k]!==undefined?o[f.k]:true)}),$('option',{value:'0',textContent:f.no||'Hidden',selected:o[f.k]===false}));w.append(mk(f.l),s)}
 else if(f.t=='list'){const arr=o[f.k]=o[f.k]||[];w.append(listUI(f.l,arr,f.f,f.name,true))}
 return w}
-function listUI(title,arr,fields,name,sub){const box=$('div',{className:sub?'sub':''});const nm=x=>typeof name=='function'?name(x):(x[name]||'(new)');
+function listUI(title,arr,fields,name,sub,guard){const box=$('div',{className:sub?'sub':''});const nm=x=>typeof name=='function'?name(x):(x[name]||'(new)');
 const draw=()=>{box.innerHTML='';if(title)box.append($('h4',{textContent:title}));
  arr.forEach((it,i)=>{const d=$('details',{className:'item'});const sm=$('span',{textContent:nm(it)});d.append($('summary',{},sm,$('i',{textContent:'›'})));
   const b=$('div',{className:'body'});fields.forEach(f=>b.append(field(f,it,draw)));
   b.addEventListener('input',()=>sm.textContent=nm(it));
-  b.append($('div',{className:'row'},$('button',{className:'btn s g',type:'button',textContent:'↑ Up',on:{click:()=>{if(i){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];dirty=true;draw()}}}}),$('button',{className:'btn s g',type:'button',textContent:'↓ Down',on:{click:()=>{if(i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];dirty=true;draw()}}}}),$('button',{className:'btn s g',type:'button',textContent:'Copy',on:{click:()=>{arr.splice(i+1,0,JSON.parse(JSON.stringify(it)));dirty=true;draw()}}}),$('button',{className:'btn s r',type:'button',textContent:'Delete',on:{click:()=>{if(confirm('Delete this?')){arr.splice(i,1);dirty=true;draw()}}}})));
+  b.append($('div',{className:'row'},$('button',{className:'btn s g',type:'button',textContent:'↑ Up',on:{click:()=>{if(i){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];dirty=true;draw()}}}}),$('button',{className:'btn s g',type:'button',textContent:'↓ Down',on:{click:()=>{if(i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];dirty=true;draw()}}}}),$('button',{className:'btn s g',type:'button',textContent:'Copy',on:{click:()=>{arr.splice(i+1,0,JSON.parse(JSON.stringify(it)));dirty=true;draw()}}}),$('button',{className:'btn s r',type:'button',textContent:'Delete',on:{click:()=>{if(guard){const g=guard(it,arr,i);if(g){toast(g,true);return}}if(confirm('Delete this?')){arr.splice(i,1);dirty=true;draw()}}}})));
   d.append(b);box.append(d)});
  box.append($('button',{className:'btn s',type:'button',style:'margin-top:8px',textContent:'+ Add new',on:{click:()=>{const n={};fields.forEach(f=>{n[f.k]=f.t=='stock'?{}:f.t=='list'||f.t=='colors'||f.t=='strlist'?[]:f.t=='num'?0:f.o?(f.o[0][0]||f.o[0]):''});arr.push(n);dirty=true;draw();box.querySelectorAll('details.item')[arr.length-1].open=true}}}))};
 draw();return box}
@@ -587,7 +587,11 @@ h.circles_title=h.circles_title||'Shop by Category';h.featured_title=h.featured_
 h.drop=h.drop||{show:true,eyebrow:'N\u00d8VRA DROP 001',text:'Be the first to own the new collection.',button:'Shop the Drop',link:'#prod',image:'/images/home/drop.jpg'};
 const w=$('div',{className:'panel'});[{t:'text',k:'circles_title',l:'Heading above the circles (Shop by Category)'},{t:'text',k:'featured_title',l:'Featured heading (Featured Products)'},{t:'text',k:'view_all',l:'View All link text'}].forEach(f=>w.append(field(f,h,()=>{})));
 const d=$('div',{className:'panel'});d.append($('h4',{textContent:'Drop banner'}));[{t:'bool',k:'show',l:'Show the banner',yes:'Shown',no:'Hidden'},{t:'text',k:'eyebrow',l:'Title (like NØVRA DROP 001)'},{t:'text',k:'text',l:'Text'},{t:'text',k:'button',l:'Button text'},{t:'text',k:'link',l:'Button link'},{t:'img',k:'image',l:'Banner photo (right side)'}].forEach(f=>d.append(field(f,h.drop,()=>{})));
-pg.append(w,$('h4',{textContent:'Shop by Category circles'}),listUI('',h.circles,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo'},{t:'text',k:'link',l:'Link (optional)'}],'title'),d,savebar('marketing'))};
+pg.append(w,$('h4',{textContent:'Shop by Category circles'}),listUI('',h.circles,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo'},{t:'text',k:'link',l:'Link (optional)'}],'title',null,(it)=>{
+  const nm=String(it.title||'').trim().toLowerCase();if(!nm)return '';
+  let n=0;try{n=(D.products.products||[]).filter(p=>String(p.category||'').trim().toLowerCase()==nm).length}catch(e){}
+  if(n>0)return 'Cannot delete "'+it.title+'": '+n+(n==1?' product is':' products are')+' in it. Open Products, change each one\'s Category to another category, then come back and delete this one.';
+  return '';}),d,savebar('marketing'))};
 V.marketing=pg=>{pg.append(...head('Marketing','Announcement bar at the very top of the website'));const a=D.marketing.announcement=D.marketing.announcement||{};const w=$('div',{className:'panel'});
  [{t:'bool',k:'enabled',l:'Show announcement bar',yes:'On',no:'Off'},{t:'text',k:'text',l:'Message (e.g. Free shipping on orders above Rs 1999)'},{t:'text',k:'link',l:'Link when tapped (optional)'}].forEach(f=>w.append(field(f,a,()=>{})));pg.append(w,savebar('marketing'))};
 const pkb=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
