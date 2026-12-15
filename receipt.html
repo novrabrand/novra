@@ -68,11 +68,64 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
  .paperclip{width:100%;height:auto!important;overflow:visible}
  .paper{box-shadow:none}
 }
+
+/* ---- order placed: confirmation animation + screen ---- */
+#ovl{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#ovl .stg{width:100%;max-width:390px;position:relative;height:100%;background:#fff;background-image:radial-gradient(78% 62% at 50% 58%,#dcfaee 0%,#eefdf7 55%,#ffffff 100%);overflow:hidden}
+#ovl .scene{position:absolute;inset:0;z-index:2}
+#ovl .scene svg{display:block;width:100%;height:100%}
+#ovl .txt{position:absolute;left:0;right:0;top:31%;z-index:1;text-align:center;padding:0 18px}
+#ovl .txt div{opacity:0;animation:otxtin 4.8s ease-out 1 both}
+#ovl .t1{color:#0f9d63;font-size:27px;font-weight:800;letter-spacing:-.01em}
+#ovl .t2{color:#3a3a3a;font-size:15.5px;margin-top:10px;animation-delay:.12s}
+#ovl .t3{color:#6b6b6b;font-size:14px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:5px;animation-delay:.24s}
+#ovl .t3 svg{width:14px;height:14px;stroke:#555;fill:none;stroke-width:1.7;flex:none}
+@keyframes otxtin{0%{opacity:0;transform:translateY(9px)}11%{opacity:1;transform:none}64%{opacity:1}74%,100%{opacity:0}}
+@keyframes oseal{0%,12%{transform:translateY(440px)}30%{transform:translateY(-10px)}34%,100%{transform:translateY(0)}}
+@keyframes obag{0%,26%{transform:translateY(420px)}44%{transform:translateY(-8px)}48%{transform:translateY(0)}61%{transform:translateY(6px)}66%,100%{transform:translateY(0)}}
+@keyframes olift{0%,64%{transform:translateY(0)}86%,100%{transform:translateY(-830px)}}
+@keyframes ohand{0%,36%{transform:translateY(-650px)}56%{transform:translateY(0)}61%{transform:translateY(5px)}64%{transform:translateY(0)}86%,100%{transform:translateY(-830px)}}
+@keyframes osealfade{0%,58%{opacity:1}74%,100%{opacity:0}}
+@keyframes ospark{0%,20%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1)}46%{opacity:1;transform:scale(1)}58%,100%{opacity:0;transform:scale(.9)}}
+#ovl #osealG{animation:oseal 4.8s cubic-bezier(.22,.9,.3,1) 1 both,osealfade 4.8s linear 1 both;transform-box:fill-box;transform-origin:50% 100%}
+#ovl #obagG{animation:obag 4.8s cubic-bezier(.3,.9,.35,1) 1 both;transform-box:fill-box;transform-origin:50% 100%}
+#ovl #obagLift{animation:olift 4.8s cubic-bezier(.45,0,.55,1) 1 both;transform-box:fill-box;transform-origin:50% 100%}
+#ovl #ohandRig{animation:ohand 4.8s cubic-bezier(.45,0,.55,1) 1 both;transform-box:fill-box;transform-origin:50% 100%}
+#ovl #ospk,#ovl #ospk g{animation:ospark 4.8s ease-out 1 both;transform-box:fill-box;transform-origin:50% 50%}
+#ovl #ospk g:nth-child(2){animation-delay:.06s}#ovl #ospk g:nth-child(3){animation-delay:.12s}#ovl #ospk g:nth-child(4){animation-delay:.18s}#ovl #ospk g:nth-child(5){animation-delay:.24s}#ovl #ospk g:nth-child(6){animation-delay:.3s}#ovl #ospk g:nth-child(7){animation-delay:.36s}#ovl #ospk g:nth-child(8){animation-delay:.42s}#ovl #ospk g:nth-child(9){animation-delay:.48s}
+.opb{width:min(390px,94vw);margin:0 auto 6px}
+.opb .opbg{display:block;margin:6px auto 0;animation:opbadge .62s cubic-bezier(.2,.85,.3,1.05) both;transform-origin:50% 50%}
+@keyframes opbadge{0%{opacity:0;transform:scale(.5) rotate(-150deg)}62%{opacity:1;transform:scale(1.07) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes opfade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+.opb .opt{animation:opfade .42s ease .26s both}
+.opb .opc{animation:opfade .5s ease .34s both}
+.opb .opc+.opc{animation-delay:.44s}
+.opb .opc+.opc+.opc{animation-delay:.54s}
+.opb .opt{text-align:center;color:#0f9d63;font-size:20px;font-weight:800;margin:4px 0 14px;letter-spacing:-.01em}
+.opb .opc{background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(17,17,17,.06);border:1px solid #f0f0f0}
+.opb .opl{display:flex;align-items:center;gap:6px;font-size:12px;color:#6b6b6b;margin-bottom:6px}
+.opb .opl svg{width:13px;height:13px;stroke:#333;fill:none;stroke-width:1.8}
+.opb .opn{font-size:15px;font-weight:700;color:#111}
+.opb .opn i{font-style:normal;color:#bbb;font-weight:400;margin:0 4px}
+.opb .opa{font-size:13px;color:#6b6b6b;line-height:1.45;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opb .ops{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#111}
+.opb .ops span{font-size:13px;font-weight:400;color:#6b6b6b}
+.opb .ops a{margin-left:auto;font-size:12.5px;color:#111;font-weight:600;text-decoration:none;border-bottom:1px dashed #bbb;padding-bottom:1px}
+.opb .opd{display:flex;align-items:center;gap:6px;font-size:13px;color:#333;margin-top:9px;padding-bottom:9px;border-bottom:1px dashed #ececec}
+.opb .opd b{font-weight:700}
+.opb .opi{display:flex;gap:10px;align-items:center;margin-top:10px}
+.opb .opi img,.opb .opi .noim{width:54px;height:66px;object-fit:cover;border-radius:6px;background:#f1f1f1;flex:none}
+.opb .opi .nm{font-size:13px;font-weight:700;color:#111}
+.opb .opi .pn{font-size:12.5px;color:#6b6b6b;margin-top:2px}
+.opb .opi .sz{font-size:12px;color:#6b6b6b;margin-top:5px}
+.opb .opr{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:#333}
+.opb .opr b{font-weight:700}
 </style></head>
 <body>
 <div class="wrap">
  <div class="top"><a href="/">&larr; Store</a><a href="/#orders">My Orders</a></div>
  <div id="stage" hidden>
+  <div class="opb" id="opb" hidden></div>
   <div class="printer"><span class="led"></span></div>
   <div class="paperclip" id="paperclip"><div class="paper" id="paper"></div></div>
   <div class="bts" id="bts"></div>
@@ -82,9 +135,10 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b297';
+const BUILD='b298';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
+let opTxt="";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"\u20b9 "+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const get=async u=>{try{const r=await fetch(u);return[r,await r.json().catch(()=>({}))]}catch(e){return[{ok:false,status:0},{}]}};
@@ -143,11 +197,125 @@ function render(o){
  const icPr='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
  const trkBtn=cancelled?"":(o.tracking_url&&/^https:\/\//.test(o.tracking_url)?`<a class="bt-w" href="${esc(o.tracking_url)}" target="_blank" rel="noopener">${icTruck}Track order</a>`:`<a class="bt-w" href="/#order=${encodeURIComponent(o.id)}">${icTruck}Track order</a>`);
  const inv=st==="Delivered"?`<a class="bt-w" href="/api/cust/invoice?id=${encodeURIComponent(o.id)}" target="_blank" rel="noopener">Download invoice</a>`:"";
- bts.innerHTML=`${trkBtn?`<div class="brow">${trkBtn}</div>`:""}<div class="brow"><a class="bt-y" href="/">${icBag}Continue shopping</a><button class="bt-r" type="button" id="replay">${icRe}Replay</button></div><div class="brow"><button class="bt-p" type="button" onclick="window.print()">${icPr}Print receipt</button></div>${inv?`<div class="brow">${inv}</div>`:""}`;
- document.getElementById("replay").onclick=()=>{stage.classList.remove("done");stage.classList.remove("anim");void stage.offsetWidth;stage.classList.add("anim");printAnim()};
+ bts.innerHTML=`${trkBtn?`<div class="brow">${trkBtn}</div>`:""}<div class="brow"><a class="bt-y" href="/">${icBag}Continue shopping</a></div><div class="brow"><button class="bt-p" type="button" onclick="window.print()">${icPr}Print receipt</button></div>${inv?`<div class="brow">${inv}</div>`:""}`;
+ const _rp=document.getElementById("replay");if(_rp)_rp.onclick=()=>{stage.classList.remove("done");stage.classList.remove("anim");void stage.offsetWidth;stage.classList.add("anim");printAnim()};
  w.hidden=true;stage.hidden=false;
- if(fresh){stage.classList.remove("done");stage.classList.add("anim");printAnim()}else{document.querySelector(".printer").hidden=true;document.getElementById("replay").hidden=true;clip.style.height="auto";stage.classList.remove("anim");stage.classList.add("done")}
+ const opb=document.getElementById("opb");
+ if(opb){ if(cancelled){opb.hidden=true}else{opb.innerHTML=opBlock(o);opb.hidden=false} }
+ document.querySelector(".printer").hidden=true;
+ clip.style.height="auto";stage.classList.remove("anim");stage.classList.add("done");
+ try{const ad0=String(o.address||"").split("\n");const hp=(ad0[0]||"");const rest=(ad0.slice(1).join(", ")||"").replace(/\s*\[(Home|Work|Other)\]\s*$/i,"");const pn=(rest.match(/\b(\d{6})\b/)||[])[1]||"";opTxt=(hp.split(",")[0]||"").trim()+(rest?", "+rest.slice(0,30):"")+(pn?"… "+pn:"")}catch(e){opTxt=""}
+ if(fresh&&!cancelled){stage.hidden=true;playConfirm(()=>{stage.hidden=false;window.scrollTo(0,0)})}
 }
+
+function opBlock(o){
+ const L=o.lines||[];
+ const q=L.reduce((a,x)=>a+Number(x.qty||1),0);
+ const ad=String(o.address||"").split("\n");
+ const head=ad[0]||"";const parts=head.split(",");
+ const nm=(parts[0]||"").trim();const ph=(parts.slice(1).join(",")||"").trim();
+ const line=(ad.slice(1).join(", ")||"").replace(/\s*\[(Home|Work|Other)\]\s*$/i,"");
+ const dd=new URLSearchParams(location.search).get("dd")||"";
+ const pay=/cod/i.test(o.payment||"")?"Cash on Delivery":(/prepaid|online/i.test(o.payment||"")?"Paid online":"");
+ const rows=L.map(l=>`<div class="opi">${l.image?`<img src="${esc(l.image)}" alt="">`:'<span class="noim"></span>'}<div><div class="nm">${esc(l.brand||"NØVRA")}</div><div class="pn">${esc(l.product)}</div><div class="sz">${l.size?"Size: "+esc(l.size):""}${l.size?" &nbsp; ":""}Qty: ${Number(l.qty||1)}</div></div></div>`).join("");
+ const icPin='<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+ return `<svg class="opbg" width="88" height="88" viewBox="0 0 100 100" aria-hidden="true"><g id="oprose"></g><path d="M34 51l10 10 22-24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22l2.5 6.5L21 31l-6.5 2.5L12 40l-2.5-6.5L3 31l6.5-2.5z" fill="#8fdcb4"/><path d="M86 30l1.8 4.6 4.6 1.8-4.6 1.8L86 43l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#8fdcb4"/></svg>
+ <div class="opt">Order Placed</div>
+ <div class="opc"><div class="opl">${icPin}Delivery Address</div><div class="opn">${esc(nm)}${ph?' <i>|</i> '+esc(ph):''}</div>${line?`<div class="opa">${esc(line)}</div>`:''}</div>
+ <div class="opc"><div class="ops">Order Summary <span>${q} Item${q==1?'':'s'}</span><a href="/#orders">View All</a></div>${dd?`<div class="opd">Delivery by <b>${esc(dd)}</b></div>`:''}${rows}</div>
+ <div class="opc"><div class="opr"><span>Order ID</span><b>${esc(o.id)}</b></div>${pay?`<div class="opr"><span>Payment</span><b>${esc(pay)}</b></div>`:''}<div class="opr"><span>Total Amount</span><b>${money(o.total)}</b></div></div>`;
+}
+function opRosette(){
+ const g=document.getElementById("oprose");if(!g||g.childNodes.length)return;
+ var n=16,R=34,r=4,cx=50,cy=46,pts=[];
+ for(var i=0;i<n*2;i++){var a=Math.PI*i/n-Math.PI/2,rad=i%2?R-r:R;pts.push([cx+Math.cos(a)*rad,cy+Math.sin(a)*rad]);}
+ var d="M"+pts.map(function(p){return p[0].toFixed(2)+" "+p[1].toFixed(2)}).join(" L")+" Z";
+ var p1=document.createElementNS("http://www.w3.org/2000/svg","path");p1.setAttribute("d",d);p1.setAttribute("fill","#bfe9d4");p1.setAttribute("transform","translate(0,3)");
+ var p2=p1.cloneNode();p2.setAttribute("fill","#0f9d63");p2.removeAttribute("transform");
+ g.appendChild(p1);g.appendChild(p2);
+}
+function playConfirm(done){
+ const ov=document.createElement("div");ov.id="ovl";
+ ov.innerHTML=`<div class="stg"><div class="txt"><div class="t1">Order Successful</div><div class="t2">Yay! Your Order Has Been Received</div><div class="t3"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>${esc(opTxt)}</span></div></div><div class="scene">${opScene()}</div></div>`;
+ document.body.appendChild(ov);
+ opRosette();
+ try{ov.querySelectorAll("#osealPath").forEach(g=>{
+   var n=14,R=202,r=11,cx=195,cy=700,pts=[],ctr=[],i,a,a2,m;
+   for(i=0;i<n;i++){a=Math.PI*2*i/n-Math.PI/2;pts.push([cx+Math.cos(a)*(R-r),cy+Math.sin(a)*(R-r)]);}
+   for(i=0;i<n;i++){a=Math.PI*2*i/n-Math.PI/2;a2=Math.PI*2*(i+1)/n-Math.PI/2;m=(a+a2)/2;ctr.push([cx+Math.cos(m)*(R+r*1.12),cy+Math.sin(m)*(R+r*1.12)]);}
+   var d="M"+pts[0][0].toFixed(1)+" "+pts[0][1].toFixed(1);
+   for(i=0;i<n;i++){var p2=pts[(i+1)%n],c=ctr[i];d+=" Q"+c[0].toFixed(1)+" "+c[1].toFixed(1)+" "+p2[0].toFixed(1)+" "+p2[1].toFixed(1);}
+   d+=" Z";
+   var sh=document.createElementNS("http://www.w3.org/2000/svg","path");sh.setAttribute("d",d);sh.setAttribute("fill","#0f9d63");sh.setAttribute("opacity",".2");sh.setAttribute("transform","translate(0,14)");sh.setAttribute("filter","url(#osoft2)");
+   var sd=document.getElementById("osealShadow");if(sd)sd.appendChild(sh);
+   var rim=document.createElementNS("http://www.w3.org/2000/svg","path");rim.setAttribute("d",d);rim.setAttribute("fill","#3ec48f");rim.setAttribute("transform","translate(0,8)");
+   var bd=document.createElementNS("http://www.w3.org/2000/svg","path");bd.setAttribute("d",d);bd.setAttribute("fill","url(#osealGrad)");
+   g.appendChild(rim);g.appendChild(bd);
+ })}catch(e){}
+ setTimeout(()=>{try{ov.remove()}catch(e){};done&&done()},4800);
+}
+function opScene(){return `<svg viewBox="0 0 390 844" aria-label="Order placed animation"><defs>
+ <linearGradient id="osealGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c886"/><stop offset=".55" stop-color="#12a86c"/><stop offset="1" stop-color="#0a8a52"/></linearGradient>
+ <linearGradient id="obagBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9c3da"/><stop offset=".45" stop-color="#f2a8c8"/><stop offset="1" stop-color="#e88cb4"/></linearGradient>
+ <linearGradient id="obagPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd3e4"/><stop offset="1" stop-color="#f3aacb"/></linearGradient>
+ <linearGradient id="obagSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e281a9"/><stop offset="1" stop-color="#ef9dc1"/></linearGradient>
+ <linearGradient id="oropeHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9dc4"/><stop offset="1" stop-color="#d6337a"/></linearGradient>
+ <linearGradient id="osleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e78faf"/><stop offset=".22" stop-color="#f8c4d9"/><stop offset=".55" stop-color="#fdd7e6"/><stop offset=".82" stop-color="#f0a6c5"/><stop offset="1" stop-color="#dd7f9f"/></linearGradient>
+ <linearGradient id="oskin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbdcbe"/><stop offset=".5" stop-color="#f3c9a4"/><stop offset="1" stop-color="#e3ae86"/></linearGradient>
+ <linearGradient id="obrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d391"/><stop offset=".5" stop-color="#c9a24a"/><stop offset="1" stop-color="#8d6c22"/></linearGradient>
+ <filter id="osoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+ <filter id="osoft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+ <filter id="osoft3" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+ <g id="osealG"><g id="osealShadow"></g><g id="osealPath"></g>
+  <path d="M150 690l32 32 62-74" fill="none" stroke="#c9b389" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" opacity=".45" transform="translate(0,5)"/>
+  <path d="M150 690l32 32 62-74" fill="none" stroke="#f6e6bb" stroke-width="35" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M156 682l26 26 54-64" fill="none" stroke="#fffaea" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></g>
+ <g id="ospk"><g><path d="M58 470l3.5 10 10 3.5-10 3.5-3.5 10-3.5-10-10-3.5 10-3.5z" fill="#7fd6ab"/></g>
+  <g><path d="M330 452l3.5 10 10 3.5-10 3.5-3.5 10-3.5-10-10-3.5 10-3.5z" fill="#a7e5c5"/></g>
+  <g><rect x="36" y="556" width="7" height="14" rx="3.5" fill="#bfe9d4" transform="rotate(-24 39 563)"/></g>
+  <g><circle cx="352" cy="600" r="5" fill="#9fe0c0"/></g>
+  <g><rect x="92" y="618" width="6" height="12" rx="3" fill="#cdeedf" transform="rotate(18 95 624)"/></g>
+  <g><path d="M300 528l2.6 7.4 7.4 2.6-7.4 2.6-2.6 7.4-2.6-7.4-7.4-2.6 7.4-2.6z" fill="#bfe9d4"/></g>
+  <g><circle cx="72" cy="510" r="3.2" fill="#cdeedf"/></g><g><circle cx="320" cy="498" r="3.6" fill="#b7e8cd"/></g>
+  <g><rect x="252" y="470" width="6" height="12" rx="3" fill="#bfe9d4" transform="rotate(28 255 476)"/></g></g>
+ <g id="obagLift"><g id="obagG">
+  <ellipse cx="196" cy="752" rx="112" ry="13" fill="#0f9d63" opacity=".16" filter="url(#osoft)"/>
+  <path d="M120 514 C120 424, 270 424, 270 514" fill="none" stroke="#b82765" stroke-width="12" stroke-linecap="round"/>
+  <path d="M120 514 C120 424, 270 424, 270 514" fill="none" stroke="url(#oropeHi)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M120 508 C120 428, 270 428, 270 508" fill="none" stroke="#ffd0e2" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
+  <path d="M146 514 C146 446, 244 446, 244 514" fill="none" stroke="#b82765" stroke-width="10" stroke-linecap="round"/>
+  <path d="M146 514 C146 446, 244 446, 244 514" fill="none" stroke="url(#oropeHi)" stroke-width="5.5" stroke-linecap="round"/>
+  <rect x="75" y="505" width="240" height="245" rx="10" fill="url(#obagBody)"/>
+  <rect x="75" y="505" width="18" height="245" fill="url(#obagSide)" opacity=".85"/>
+  <rect x="297" y="505" width="18" height="245" fill="url(#obagSide)" opacity=".7"/>
+  <rect x="93" y="521" width="204" height="219" rx="7" fill="url(#obagPanel)"/>
+  <rect x="93" y="521" width="204" height="219" rx="7" fill="none" stroke="#f7bcd4" stroke-width="1.2"/>
+  <rect x="75" y="505" width="240" height="17" rx="8" fill="#e88fb4"/>
+  <rect x="75" y="505" width="240" height="245" rx="10" fill="none" stroke="#dd8ab0" stroke-width="1.4"/>
+  <ellipse cx="195" cy="524" rx="86" ry="16" fill="#c76f95" opacity=".22" filter="url(#osoft3)"/>
+  <circle cx="120" cy="516" r="9" fill="#8d6c22" opacity=".35" filter="url(#osoft3)"/><circle cx="270" cy="516" r="9" fill="#8d6c22" opacity=".35" filter="url(#osoft3)"/>
+  <circle cx="120" cy="515" r="8" fill="url(#obrass)"/><circle cx="120" cy="515" r="4.6" fill="#7d5f1d"/>
+  <circle cx="270" cy="515" r="8" fill="url(#obrass)"/><circle cx="270" cy="515" r="4.6" fill="#7d5f1d"/>
+  <circle cx="118" cy="512" r="2.4" fill="#ffeec2" opacity=".9"/><circle cx="268" cy="512" r="2.4" fill="#ffeec2" opacity=".9"/>
+  <image href="/logo-n.png" x="140" y="606" width="110" height="88.4" preserveAspectRatio="xMidYMid meet"/>
+  <rect x="75" y="505" width="240" height="245" rx="10" fill="#0b0b0c" opacity=".05"/></g></g>
+ <g id="ohandRig"><ellipse cx="196" cy="530" rx="58" ry="14" fill="#a8537a" opacity=".22" filter="url(#osoft3)"/>
+  <rect x="137" y="-90" width="118" height="440" rx="26" fill="url(#osleeve)"/>
+  <rect x="137" y="-90" width="16" height="440" fill="#d97b9c" opacity=".45"/>
+  <rect x="233" y="-90" width="22" height="440" fill="#d9799b" opacity=".3"/>
+  <rect x="131" y="344" width="130" height="48" rx="21" fill="#e07ba0"/>
+  <rect x="131" y="344" width="130" height="10" rx="5" fill="#f7b6cf"/>
+  <rect x="131" y="382" width="130" height="10" rx="5" fill="#b95f80" opacity=".55"/>
+  <rect x="168" y="386" width="56" height="46" fill="url(#oskin)"/>
+  <ellipse cx="195" cy="436" rx="47" ry="41" fill="url(#oskin)"/>
+  <ellipse cx="176" cy="424" rx="20" ry="16" fill="#ffeedd" opacity=".45"/>
+  <g stroke="#cf956f" stroke-width="1.2"><rect x="158" y="426" width="21" height="60" rx="10.5" fill="url(#oskin)"/>
+   <rect x="181" y="430" width="21" height="64" rx="10.5" fill="url(#oskin)"/><rect x="204" y="430" width="21" height="62" rx="10.5" fill="url(#oskin)"/>
+   <rect x="227" y="426" width="20" height="54" rx="10" fill="url(#oskin)"/><rect x="139" y="438" width="19" height="52" rx="9.5" fill="url(#oskin)" transform="rotate(-14 148 464)"/></g>
+  <g fill="#d8a07a" opacity=".5"><ellipse cx="168" cy="448" rx="9" ry="3.5"/><ellipse cx="191" cy="452" rx="9" ry="3.5"/><ellipse cx="214" cy="452" rx="9" ry="3.5"/><ellipse cx="237" cy="448" rx="8.5" ry="3.4"/></g>
+  <g stroke="#e9bb98" stroke-width="1" opacity=".8" fill="none"><path d="M166 466v14"/><path d="M189 470v14"/><path d="M212 470v14"/><path d="M235 466v12"/></g>
+  <ellipse cx="195" cy="414" rx="44" ry="12" fill="#ffeedd" opacity=".35"/></g></svg>`;}
+
 function printSound(){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
