@@ -380,7 +380,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 #hrRail .hrscene{cursor:pointer}
 </style>
 <style>
-.offr{background:#fff6e8;border-bottom:1px solid #f2dfc6;color:#7a3d00;padding:10px 16px;font-size:13px;line-height:1.45;display:flex;gap:8px;align-items:flex-start}
+.offr{background:#fff6e8;border-bottom:1px solid #f2dfc6;color:#7a3d00;padding:10px 16px 10px 56px;font-size:13px;line-height:1.45;display:flex;gap:8px;align-items:flex-start}
 .offr .oi{flex:0 0 auto;margin-top:2px}
 .offr .ol{flex:1}
 .offr .ol div+div{margin-top:3px}
@@ -437,7 +437,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
 <div id="pd"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
-const BUILD='b133';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b134';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -545,7 +545,7 @@ const icRet='<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.
  let x='';
  if(ret)x+='<div class="ret7">'+icRet+'<span>'+esc(ret)+'</span></div>';
  if(sp.length)x+='<div class="spec"><h4>Product Details</h4><table>'+sp.map(r=>'<tr><td>'+esc(r.k)+'</td><td>'+esc(r.v)+'</td></tr>').join('')+'</table></div>';
- if(bd.length)x+='<div class="tb2">'+bd.map((b,i)=>'<div class="bd">'+(i%2?icRose:icShield)+'<div><b>'+esc(b)+'</b><small>'+(i%2?'Checked before dispatch':'100% authentic')+'</small></div></div>').join('')+'</div>';
+ if(bd.length)x+='<div class="tb2">'+bd.map((b,i)=>'<div class="bd">'+(i%2?icRose:icShield)+'<div><b>'+esc(b)+'</b><small>'+(i%2?'Checked before dispatch':'Direct from N\u00f8vra')+'</small></div></div>').join('')+'</div>';
  if(x)host.insertAdjacentHTML('beforeend','<div class="pdx">'+x+'</div>')}}
 const upd=()=>{inf.querySelectorAll('#szs b').forEach(b=>{const n=col?stk(col,b.dataset.z):null;b.querySelector('i').textContent=col&&n!=null?(n<=0?'sold out':n+' left'):'';b.querySelector('i').style.color=col&&n!=null&&n<=0?'#c1121f':'';b.classList.toggle('off',col&&n===0);if(b.classList.contains('off')&&sz==b.dataset.z){sz=null;b.classList.remove('on')}});
 const n=col&&sz?stk(col,sz):null,e=inf.querySelector('#stk');e.style.color='';e.textContent=!col||!sz?'Select colour and size to see stock':n==null?'In stock':n<=0?'Out of stock':n<=5?'Only '+n+' left':n+' in stock';if(n===0)e.style.color='#b00020';qty=Math.min(qty,mx());inf.querySelector('#pqn').textContent=qty};
