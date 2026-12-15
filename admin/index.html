@@ -165,7 +165,6 @@ const art=(t,c)=>`<svg viewBox="0 0 200 200" style="color:${c||'#111'}" fill="${
 const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['customers','Customers','users'],['coupons','Coupons','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['analytics','Analytics','chart'],['home','Home Sections','grid'],['marketing','Marketing','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
 const KEYS=['site','hero','categories','products','brands','marketing','orders','coupons','settings'];
 S.products.fields.push({t:'bool',k:'active',l:'Status'});
-S.products.fields.push({t:'strlist',k:'offers',l:'Offer strip above the product (one offer per line, leave empty to hide it)'},{t:'strlist',k:'specs',l:'Product details rows (Label: Value, one per line)'},{t:'text',k:'returns',l:'Returns line (blank = Easy 7 days returns and exchanges)'},{t:'strlist',k:'trust',l:'Trust badges (one per line, blank = Genuine Product / Quality Checked)'});
 S.brands={fields:[{t:'text',k:'name',l:'Brand name'},{t:'img',k:'logo',l:'Logo (optional)'},{t:'area',k:'tagline',l:'Short description (optional)'}]};
 S.coupons={fields:[{t:'text',k:'code',l:'Coupon code (e.g. NOVRA10)'},{t:'select',k:'type',l:'Type',o:[['percent','Percent off'],['flat','Flat Rs off']]},{t:'num',k:'value',l:'Value'},{t:'num',k:'min_order',l:'Minimum order (Rs, 0 for none)'},{t:'text',k:'expires',l:'Expiry date (optional, YYYY-MM-DD)'},{t:'bool',k:'active',l:'Status'}]};
 S.orders={fields:[{t:'text',k:'customer',l:'Customer name'},{t:'text',k:'phone',l:'Phone'},{t:'text',k:'email',l:'Email'},{t:'area',k:'items',l:'Items'},{t:'num',k:'total',l:'Total (Rs)'},{t:'text',k:'payment',l:'Payment (COD, DEMO..., Cashfree later)'},{t:'select',k:'status',l:'Status',o:['New','Paid','Shipped','Delivered','Cancelled'].map(x=>[x,x])},{t:'text',k:'date',l:'Date'},{t:'text',k:'id',l:'Order ID'},{t:'area',k:'address',l:'Customer address (name, phone, full address)'}]};
@@ -337,7 +336,15 @@ function editProd(p,isNew){normCols(p);p.photos=Array.isArray(p.photos)?p.photos
   const act=$('label',{style:'display:flex;gap:8px;align-items:center;margin:10px 0'},$('input',{type:'checkbox',checked:p.active!==false,on:{change:e=>{p.active=e.target.checked;dirty=true;setHdr()}}}),'Active (inactive products stay saved but hidden from the site)');
   pubBox.append(chips,feat,act)};
  drawPub();b8.append(pubBox);
- box.append(s1,s2,s3,s4,s5,s6,s7,s8);
+ // 9 product page extras
+ const [s9,b9]=mkSec('9','Product page extras','Offer strip, details table, trust badges, returns line');
+ const ln=a=>String(a||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const offIn=$('textarea',{rows:3,value:(p.offers||[]).join('\n'),placeholder:'One offer per line. Leave empty and the strip stays hidden. Write your own wording - no discount is shown unless you type one.',on:{input:e=>{p.offers=ln(e.target.value);dirty=true}}});
+ const spIn=$('textarea',{rows:7,value:(p.specs||[]).join('\n'),placeholder:'One row per line, Label: Value\nLength: Regular\nHood: Hooded',on:{input:e=>{p.specs=ln(e.target.value);dirty=true}}});
+ const retIn=$('input',{type:'text',value:p.returns===undefined?'Easy 7 days returns and exchanges':(p.returns||''),placeholder:'Easy 7 days returns and exchanges',on:{input:e=>{p.returns=e.target.value;dirty=true}}});
+ const trIn=$('textarea',{rows:2,value:(p.trust||[]).join('\n'),placeholder:'One badge per line. Leave empty for Genuine Product and Quality Checked.',on:{input:e=>{p.trust=ln(e.target.value);dirty=true}}});
+ b9.append($('div',{className:'frm'},rowF('Offer strip (above the product)',offIn,1),rowF('Product details table',spIn,1),rowF('Returns line',retIn,1),rowF('Trust badges',trIn,1)));
+ box.append(s1,s2,s3,s4,s5,s6,s7,s8,s9);
  // footer
  const valid=()=>{if(!(p.name||'').trim()){toast('Name is required',true);s1.open=true;nameIn.focus();return false}
   if(!(Number(p.price)>0)){toast('Selling price must be more than 0',true);s3.open=true;prIn.focus();return false}
@@ -355,7 +362,7 @@ function editProd(p,isNew){normCols(p);p.photos=Array.isArray(p.photos)?p.photos
   foot.append(delB)}
  box.append(foot,$('p',{className:'hint',textContent:'Nothing goes live until you press "Save changes" at the bottom of the Products page.'}));
  document.body.append(m)}
-const newProd=()=>({gender:'men',category:'Tee',name:'',brand:'',rating:'',price:'',mrp:'',colors:[{hex:'#111111',name:'',images:[]}],photos:[],sizes:[],shipping:{weight:'',delivery_info:'',eta:''},art:'tee',badge:'',active:true,status:'draft'});
+const newProd=()=>({gender:'men',category:'Tee',name:'',brand:'',rating:'',price:'',mrp:'',colors:[{hex:'#111111',name:'',images:[]}],photos:[],sizes:[],shipping:{weight:'',delivery_info:'',eta:''},art:'tee',badge:'',active:true,status:'draft',offers:[],specs:[],trust:[],returns:''});
 const V={};
 V.dashboard=pg=>{const p=P(),sl=D.hero.slides,cats=D.categories.categories,O=D.orders.items.filter(o=>!/^(Cancelled|Declined)$/.test(o.status)&&!/^DEMO/.test(o.payment||''));
  pg.append(...head('Dashboard','Welcome back, Admin!'));
