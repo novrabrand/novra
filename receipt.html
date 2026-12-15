@@ -93,7 +93,8 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 #ovl #ohandRig{animation:ohand 4.8s cubic-bezier(.45,0,.55,1) 1 both;transform-box:fill-box;transform-origin:50% 100%}
 #ovl #ospk,#ovl #ospk g{animation:ospark 4.8s ease-out 1 both;transform-box:fill-box;transform-origin:50% 50%}
 #ovl #ospk g:nth-child(2){animation-delay:.06s}#ovl #ospk g:nth-child(3){animation-delay:.12s}#ovl #ospk g:nth-child(4){animation-delay:.18s}#ovl #ospk g:nth-child(5){animation-delay:.24s}#ovl #ospk g:nth-child(6){animation-delay:.3s}#ovl #ospk g:nth-child(7){animation-delay:.36s}#ovl #ospk g:nth-child(8){animation-delay:.42s}#ovl #ospk g:nth-child(9){animation-delay:.48s}
-.opb{width:min(390px,94vw);margin:0 auto 6px}
+.opb{width:min(390px,94vw);margin:0 auto 6px;position:relative}
+.opmu{position:absolute;right:0;top:0;border:0;background:transparent;font-size:15px;line-height:1;padding:7px;cursor:pointer;z-index:3}
 .opb .opbg{display:block;margin:6px auto 0;animation:opbadge .62s cubic-bezier(.2,.85,.3,1.05) both;transform-origin:50% 50%}
 @keyframes opbadge{0%{opacity:0;transform:scale(.5) rotate(-150deg)}62%{opacity:1;transform:scale(1.07) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes opfade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
@@ -135,7 +136,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gra
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b298';
+const BUILD='b299';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 let opTxt="";
@@ -201,7 +202,11 @@ function render(o){
  const _rp=document.getElementById("replay");if(_rp)_rp.onclick=()=>{stage.classList.remove("done");stage.classList.remove("anim");void stage.offsetWidth;stage.classList.add("anim");printAnim()};
  w.hidden=true;stage.hidden=false;
  const opb=document.getElementById("opb");
- if(opb){ if(cancelled){opb.hidden=true}else{opb.innerHTML=opBlock(o);opb.hidden=false} }
+ if(opb){ if(cancelled){opb.hidden=true}else{opb.innerHTML=opBlock(o);opb.hidden=false;
+  const mb=document.getElementById("opmute");
+  if(mb){const isM=()=>{try{return localStorage.nvmute==="1"}catch(e){return false}};
+   const paint=()=>{mb.textContent=isM()?"\uD83D\uDD07":"\uD83D\uDD0A";mb.setAttribute("aria-label",isM()?"Unmute sound":"Mute sound")};
+   paint();mb.onclick=()=>{try{localStorage.nvmute=isM()?"0":"1"}catch(e){};paint()};} } }
  document.querySelector(".printer").hidden=true;
  clip.style.height="auto";stage.classList.remove("anim");stage.classList.add("done");
  try{const ad0=String(o.address||"").split("\n");const hp=(ad0[0]||"");const rest=(ad0.slice(1).join(", ")||"").replace(/\s*\[(Home|Work|Other)\]\s*$/i,"");const pn=(rest.match(/\b(\d{6})\b/)||[])[1]||"";opTxt=(hp.split(",")[0]||"").trim()+(rest?", "+rest.slice(0,30):"")+(pn?"… "+pn:"")}catch(e){opTxt=""}
@@ -219,7 +224,7 @@ function opBlock(o){
  const pay=/cod/i.test(o.payment||"")?"Cash on Delivery":(/prepaid|online/i.test(o.payment||"")?"Paid online":"");
  const rows=L.map(l=>`<div class="opi">${l.image?`<img src="${esc(l.image)}" alt="">`:'<span class="noim"></span>'}<div><div class="nm">${esc(l.brand||"NØVRA")}</div><div class="pn">${esc(l.product)}</div><div class="sz">${l.size?"Size: "+esc(l.size):""}${l.size?" &nbsp; ":""}Qty: ${Number(l.qty||1)}</div></div></div>`).join("");
  const icPin='<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
- return `<svg class="opbg" width="88" height="88" viewBox="0 0 100 100" aria-hidden="true"><g id="oprose"></g><path d="M34 51l10 10 22-24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22l2.5 6.5L21 31l-6.5 2.5L12 40l-2.5-6.5L3 31l6.5-2.5z" fill="#8fdcb4"/><path d="M86 30l1.8 4.6 4.6 1.8-4.6 1.8L86 43l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#8fdcb4"/></svg>
+ return `<button id="opmute" class="opmu" type="button" aria-label="Mute sound">\uD83D\uDD0A</button><svg class="opbg" width="88" height="88" viewBox="0 0 100 100" aria-hidden="true"><g id="oprose"></g><path d="M34 51l10 10 22-24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22l2.5 6.5L21 31l-6.5 2.5L12 40l-2.5-6.5L3 31l6.5-2.5z" fill="#8fdcb4"/><path d="M86 30l1.8 4.6 4.6 1.8-4.6 1.8L86 43l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#8fdcb4"/></svg>
  <div class="opt">Order Placed</div>
  <div class="opc"><div class="opl">${icPin}Delivery Address</div><div class="opn">${esc(nm)}${ph?' <i>|</i> '+esc(ph):''}</div>${line?`<div class="opa">${esc(line)}</div>`:''}</div>
  <div class="opc"><div class="ops">Order Summary <span>${q} Item${q==1?'':'s'}</span><a href="/#orders">View All</a></div>${dd?`<div class="opd">Delivery by <b>${esc(dd)}</b></div>`:''}${rows}</div>
@@ -239,6 +244,8 @@ function playConfirm(done){
  ov.innerHTML=`<div class="stg"><div class="txt"><div class="t1">Order Successful</div><div class="t2">Yay! Your Order Has Been Received</div><div class="t3"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>${esc(opTxt)}</span></div></div><div class="scene">${opScene()}</div></div>`;
  document.body.appendChild(ov);
  opRosette();
+ const snd=(u,v,at)=>{try{if(localStorage.nvmute==="1")return}catch(e){}setTimeout(()=>{try{const a=new Audio(u);a.volume=v;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}},at)};
+ snd("/sfx/whoosh.mp3",0.18,3000);snd("/sfx/chime.mp3",0.55,1600);
  try{ov.querySelectorAll("#osealPath").forEach(g=>{
    var n=14,R=202,r=11,cx=195,cy=700,pts=[],ctr=[],i,a,a2,m;
    for(i=0;i<n;i++){a=Math.PI*2*i/n-Math.PI/2;pts.push([cx+Math.cos(a)*(R-r),cy+Math.sin(a)*(R-r)]);}

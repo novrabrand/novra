@@ -198,6 +198,7 @@ html,body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFo
     <div class="note">Preview of the new Order Placed screen. Demo data from the test account, no live order screen has been changed.</div>
   </div>
   <button class="replay" id="replay" hidden>Replay</button>
+  <button class="replay" id="sndbtn" hidden style="background:#fff;color:#111;border:1px solid #ddd">Play with sound</button>
 </div>
 <script>
 // big scalloped seal: 12 rounded points, rose with a lighter rim behind
@@ -238,8 +239,11 @@ g.appendChild(p1);g.appendChild(p2);})();
 var stage=document.getElementById('stage'),screen=document.getElementById('screen'),btn=document.getElementById('replay');
 var t1,t2;
 function start(){clearTimeout(t1);clearTimeout(t2);screen.classList.remove('on');stage.classList.remove('gone');
- t1=setTimeout(function(){stage.classList.add('gone');screen.classList.add('on');btn.hidden=false;},4800*2);}
+ t1=setTimeout(function(){stage.classList.add('gone');screen.classList.add('on');btn.hidden=false;sb.hidden=false;},4800*2);}
 btn.onclick=function(){btn.hidden=true;start();};
+var sb=document.getElementById('sndbtn');
+function snd(u,v,at){setTimeout(function(){try{var a=new Audio(u);a.volume=v;var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(e){}},at);}
+sb.onclick=function(){sb.hidden=true;start();snd('/sfx/whoosh.mp3',0.18,3000);snd('/sfx/chime.mp3',0.55,1600);};
 start();
 </script>
 </body></html>
