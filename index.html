@@ -583,7 +583,7 @@ const retLine=p.returns===undefined?'Easy 7 days returns and exchanges':String(p
 const promo=String(p.promo||'').trim();
 inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':'')+esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())+'</small>'
 +'<h1>'+esc(p.name)+'</h1>'
-+'<div class="prb"><span class="mrp">MRP <s>\u20b9'+mrpF+'</s></span><b class="pr">\u20b9 '+priceF+'</b>'+(offPct?'<span class="off">'+offPct+'% OFF</span>':'')+'</div>'
++'<div class="prb">'+(offPct?'<span class="mrp">MRP <s>\u20b9'+mrpF+'</s></span>':'')+'<b class="pr">\u20b9 '+priceF+'</b>'+(offPct?'<span class="off">'+offPct+'% OFF</span>':'')+'</div>'
 +'<p class="ds">'+esc(dsc)+'</p>'
 +'<div style="height:2px"></div>'
 +'<div class="szl"><span>Size: <b id="szl">Select</b>'+(p.sizenote?' <i class="szn" id="szn" hidden>'+esc(p.sizenote)+'</i>':'')+'</span>'+(szChart?'<a id="szc" role="button">Size Chart \u203a</a>':'')+'</div>'
