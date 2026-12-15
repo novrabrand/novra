@@ -1003,7 +1003,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b261';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b262';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1523,7 +1523,7 @@ h+='<div class="rvc"><div class="rvh"><b>Price Details</b></div>';
 h+='<div class="br2"><span>Total MRP</span><b>'+money(mrpTot)+'</b></div>';
 if(mrpSave>0)h+='<div class="br2 gr"><span>Discount on MRP</span><b>- '+money(mrpSave)+'</b></div>';
 h+='<div class="br2'+(d?' gr':'')+'"><span>Coupon Discount</span><b>'+(d?'- '+money(d):'<button type="button" id="rvap" style="border:0;background:none;color:#c2185b;font-weight:700;font-size:13px;padding:0">Apply Coupon</button>')+'</b></div>';
-if(f.p)h+='<div class="br2"><span>Platform Fee</span><b>'+((function(){try{const fl=Array.isArray(S&&S.fee_lines)?S.fee_lines:String((S&&S.fee_lines)||'').split('\n');for(const ln of fl){const m2=String(ln).split('|');if(m2.length>=3&&/platform/i.test(m2[0])){const w2=Number(String(m2[1]).replace(/[^0-9.]/g,''));if(w2>f.p)return '<s>'+money(w2)+'</s> '+money(f.p)}}return ''}catch(e){return ''}})())+money(f.p)+'</b></div>';
+if(f.p)h+='<div class="br2"><span>Platform Fee</span><b>'+((function(){try{const fl=Array.isArray(S&&S.fee_lines)?S.fee_lines:String((S&&S.fee_lines)||'').split('\n');for(const ln of fl){const m2=String(ln).split('|');if(m2.length>=3&&/platform/i.test(m2[0])){const w2=Number(String(m2[1]).replace(/[^0-9.]/g,''));if(w2>f.p)return '<s>'+money(w2)+'</s> '}}return ''}catch(e){return ''}})())+money(f.p)+'</b></div>';
 if(cf)h+='<div class="br2"><span>Cash/Pay on Delivery Fee</span><b>'+money(cf)+'</b></div>';
 if(coinUse)h+='<div class="br2 gr"><span>Coins used ('+coinUse+')</span><b>- '+money(coinUse)+'</b></div>';
 h+='<div class="brdiv"></div><div class="br2 adv"><span>Total Amount</span><b>'+money(tot())+'</b></div>';
