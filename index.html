@@ -443,9 +443,9 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .fch.on{background:#fbe4f2;border-color:#f0bcd8;color:#c2185b}
 .fch .cv{font-size:9px;color:#8a7aa8}
 #dvsave{margin-left:auto;background:#e8f7ec;color:#1a7f37;border-radius:20px;padding:3px 9px;font:700 11.5px Arial,Helvetica,sans-serif}
-.cfv{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(160deg,#12a05a,#0b6b39 70%);opacity:0;transition:opacity .35s ease;pointer-events:none}
+.cfv{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#12a05a,#0b6b39 70%);opacity:0;transition:opacity .35s ease;pointer-events:none}
 .cfv.in{opacity:1}
-.cfv .cwrap{position:relative;width:min(84vw,340px);aspect-ratio:4/5;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);background:#e9dbe3}
+.cfv .cwrap{position:relative;width:min(88vw,360px);aspect-ratio:4/5;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);background:#e9dbe3}
 .cfv .cwrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .cfv .cbar{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 15px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(180deg,rgba(6,58,32,0),rgba(6,58,32,.86))}
 .cfv .ctick{width:30px;height:30px;border-radius:50%;background:#16a34a;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;transform:scale(.6);animation:cftick .45s .3s cubic-bezier(.2,1.6,.4,1) forwards}
@@ -975,7 +975,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b245';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b246';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
