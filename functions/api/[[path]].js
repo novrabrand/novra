@@ -497,7 +497,8 @@ async function onRequestInner({ request, env, params }) {
       const code = String(b.coupon || '').trim().toUpperCase();
       const flatCode = String(st0.flat_code || '').trim().toUpperCase();
       const flatAmt = Number(String(st0.flat_offer || '').replace(/[^0-9.]/g, '')) || 0;
-      const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0);
+      const flatMin = Number(String(st0.flat_min || '').replace(/[^0-9.]/g, '')) || 0;
+      const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0 && !(flatMin > 0 && total < flatMin));
       const discount = couponOk ? Math.min(flatAmt, total) : 0;
       const subtotal = total;
       total = Math.max(0, subtotal - discount) + feesTotal;
