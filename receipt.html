@@ -146,7 +146,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:#ffffff;co
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b323';
+const BUILD='b324';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 let opTxt="";
@@ -201,6 +201,7 @@ function render(o){
  const testb=isTest?`<div class="testb">TEST payment - no real money was charged. Online payments are in test mode right now.</div>`:"";
  paper.innerHTML=`<div class="rh"><div class="lg">Nøvra</div><div class="oc"${cancelled?' style="color:#b91c1c"':""}>${oc}</div><div class="meta">${esc(o.id)} · ${esc(o.date||"")}</div></div>
  <div class="dash"></div>${items}
+${Number(o.platform_fee)>0?`<div class="rrow mut"><span>Platform Fee</span><span class="rs">${money(o.platform_fee)}</span></div>`:""}${Number(o.cod_fee)>0?`<div class="rrow mut"><span>Cash/Pay on Delivery Fee</span><span class="rs">${money(o.cod_fee)}</span></div>`:""}
  ${Number(o.shipping)>0?`<div class="rrow mut"><span>Delivery</span><span class="rs">${money(o.shipping)}</span></div>`:`<div class="rrow mut"><span>Delivery</span><span class="rs">FREE</span></div>`}
  <div class="dash"></div><div class="rrow tot"><span>TOTAL</span><span class="rs">${money(o.total)}</span></div>
  <div class="dash"></div>${rows.join("")}${pays.join("")}${testb}
