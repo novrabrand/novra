@@ -314,11 +314,11 @@ async function onRequestInner({ request, env, params }) {
       const act = p[1];
       if (act === 'me' && method === 'GET') { const u = await custFrom(request, kv); return J({ user: u ? pubU(u) : null }); }
       if (act === 'coins' && method === 'GET') {
-        const u = await custFrom(request, kv); if (!u) return J({ balance: 0, rows: [], logged_in: false });
+        const u = await custFrom(request, kv); if (!u) return J({ balance: 0, rows: [], cap: 10, logged_in: false });
         const db = await getDb(env); if (!db) return J({ balance: 0, rows: [], logged_in: true });
         const r = await db.prepare('SELECT COALESCE(SUM(delta),0) AS bal FROM coins WHERE cid=?1').bind(u.id).first();
         const rows = (await db.prepare('SELECT ts,delta,kind,note FROM coins WHERE cid=?1 ORDER BY id DESC LIMIT 30').bind(u.id).all()).results || [];
-        return J({ balance: Number(r && r.bal) || 0, rows, logged_in: true });
+        return J({ balance: Number(r && r.bal) || 0, rows, cap: await coinCapOf(kv), logged_in: true });
       }
       if (act === 'logout') {
         const m = /(?:^|;\s*)nvc=([a-f0-9]{48})/.exec(request.headers.get('cookie') || ''); if (m) await kv.delete('s:' + m[1]);
