@@ -11,19 +11,20 @@ html,body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFo
 .scene{position:relative;z-index:2;display:block;line-height:0}
 .scene svg{display:block;width:100%;height:100%}
 /* ---- text beat ---- */
-.txt{position:absolute;left:0;right:0;top:33.5%;z-index:1;text-align:center;padding:0 18px}
+.txt{position:absolute;left:0;right:0;top:33.5%;z-index:1;text-align:center;padding:0 18px;animation:txtout 4.8s linear infinite}
 .txt div{opacity:0;animation:txtin 4.8s ease-out infinite}
 .t1{color:var(--grn);font-size:27px;font-weight:800;letter-spacing:-.01em}
 .t2{color:#3a3a3a;font-size:15.5px;margin-top:10px;animation-delay:.12s!important}
 .t3{color:#6b6b6b;font-size:14px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:5px;animation-delay:.24s!important}
 .t3 svg{width:14px;height:14px;stroke:#555;fill:none;stroke-width:1.7;flex:none}
-@keyframes txtin{0%{opacity:0;transform:translateY(9px)}11%{opacity:1;transform:none}70%{opacity:1;transform:none}80%,100%{opacity:0;transform:none}}
+@keyframes txtin{0%{opacity:0;transform:translateY(9px)}11%{opacity:1;transform:none}100%{opacity:1;transform:none}}
+@keyframes txtout{0%,64%{opacity:1}74%,100%{opacity:0}}
 /* ---- scene beats, 4.8s ---- */
 @keyframes sealrise{0%,12%{transform:translateY(440px)}30%{transform:translateY(-10px)}34%,100%{transform:translateY(0)}}
 @keyframes bagrise{0%,26%{transform:translateY(420px)}44%{transform:translateY(-8px)}48%{transform:translateY(0)}61%{transform:translateY(6px)}66%,100%{transform:translateY(0)}}
 @keyframes baglift{0%,64%{transform:translateY(0)}86%,100%{transform:translateY(-830px)}}
 @keyframes handmove{0%,36%{transform:translateY(-650px)}56%{transform:translateY(0)}61%{transform:translateY(5px)}64%{transform:translateY(0)}86%,100%{transform:translateY(-830px)}}
-@keyframes sealfade{0%,62%{opacity:1}82%,100%{opacity:0}}
+@keyframes sealfade{0%,58%{opacity:1}74%,100%{opacity:0}}
 @keyframes spark{0%,20%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1)}46%{opacity:1;transform:scale(1)}58%,100%{opacity:0;transform:scale(.9)}}
 #sealG{animation:sealrise 4.8s cubic-bezier(.22,.9,.3,1) infinite,sealfade 4.8s linear infinite;transform-box:fill-box;transform-origin:50% 100%}
 #bagG{animation:bagrise 4.8s cubic-bezier(.3,.9,.35,1) infinite;transform-box:fill-box;transform-origin:50% 100%}
@@ -78,61 +79,94 @@ html,body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFo
     <div class="scene">
       <svg viewBox="0 0 390 844" aria-label="Order placed animation">
         <defs>
-          <radialGradient id="glow" cx="50%" cy="56%" r="58%">
-            <stop offset="0" stop-color="#dcfaee"/><stop offset="55%" stop-color="#eefdf7"/><stop offset="100%" stop-color="#ffffff"/>
-          </radialGradient>
-          <linearGradient id="sealG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1cc07f"/><stop offset="1" stop-color="#0a8a52"/></linearGradient>
-          <linearGradient id="bagPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5aecb"/><stop offset="1" stop-color="#e986b1"/></linearGradient>
-          <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6b8cf"/><stop offset=".5" stop-color="#f9cade"/><stop offset="1" stop-color="#e79cbb"/></linearGradient>
-          <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d0b0"/><stop offset="1" stop-color="#e6b48d"/></linearGradient>
+          <linearGradient id="sealG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c886"/><stop offset=".55" stop-color="#12a86c"/><stop offset="1" stop-color="#0a8a52"/></linearGradient>
+          <linearGradient id="bagBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9c3da"/><stop offset=".45" stop-color="#f2a8c8"/><stop offset="1" stop-color="#e88cb4"/></linearGradient>
+          <linearGradient id="bagPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd3e4"/><stop offset="1" stop-color="#f3aacb"/></linearGradient>
+          <linearGradient id="bagSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e281a9"/><stop offset="1" stop-color="#ef9dc1"/></linearGradient>
+          <linearGradient id="ropeHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9dc4"/><stop offset="1" stop-color="#d6337a"/></linearGradient>
+          <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e78faf"/><stop offset=".22" stop-color="#f8c4d9"/><stop offset=".55" stop-color="#fdd7e6"/><stop offset=".82" stop-color="#f0a6c5"/><stop offset="1" stop-color="#dd7f9f"/></linearGradient>
+          <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbdcbe"/><stop offset=".5" stop-color="#f3c9a4"/><stop offset="1" stop-color="#e3ae86"/></linearGradient>
+          <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d391"/><stop offset=".5" stop-color="#c9a24a"/><stop offset="1" stop-color="#8d6c22"/></linearGradient>
+          <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+          <filter id="soft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+          <filter id="soft3" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
         </defs>
 
         <g id="sealG">
+          <g id="sealShadow"></g>
           <g id="sealPath"></g>
-          <path id="tick" d="M150 690l32 32 62-74" fill="none" stroke="#f7e6bd" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M150 690l32 32 62-74" fill="none" stroke="#c9b389" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" opacity=".45" transform="translate(0,5)"/>
+          <path d="M150 690l32 32 62-74" fill="none" stroke="#f6e6bb" stroke-width="35" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M156 682l26 26 54-64" fill="none" stroke="#fffaea" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>
         </g>
 
-        <g id="spk" fill="none">
-          <g><path d="M58 470l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#8fdcb4"/></g>
-          <g><path d="M330 455l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#a7e5c5"/></g>
-          <g><circle cx="40" cy="560" r="4" fill="#bfe9d4"/></g>
-          <g><circle cx="352" cy="600" r="5" fill="#a7e5c5"/></g>
-          <g><path d="M96 620l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#c7eeda"/></g>
-          <g><path d="M300 530l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#bfe9d4"/></g>
-          <g><circle cx="72" cy="512" r="3" fill="#cdeedf"/></g>
-          <g><circle cx="320" cy="500" r="3.5" fill="#b7e8cd"/></g>
+        <g id="spk">
+          <g><path d="M58 470l3.5 10 10 3.5-10 3.5-3.5 10-3.5-10-10-3.5 10-3.5z" fill="#7fd6ab"/></g>
+          <g><path d="M330 452l3.5 10 10 3.5-10 3.5-3.5 10-3.5-10-10-3.5 10-3.5z" fill="#a7e5c5"/></g>
+          <g><rect x="36" y="556" width="7" height="14" rx="3.5" fill="#bfe9d4" transform="rotate(-24 39 563)"/></g>
+          <g><circle cx="352" cy="600" r="5" fill="#9fe0c0"/></g>
+          <g><rect x="92" y="618" width="6" height="12" rx="3" fill="#cdeedf" transform="rotate(18 95 624)"/></g>
+          <g><path d="M300 528l2.6 7.4 7.4 2.6-7.4 2.6-2.6 7.4-2.6-7.4-7.4-2.6 7.4-2.6z" fill="#bfe9d4"/></g>
+          <g><circle cx="72" cy="510" r="3.2" fill="#cdeedf"/></g>
+          <g><circle cx="320" cy="498" r="3.6" fill="#b7e8cd"/></g>
+          <g><rect x="252" y="470" width="6" height="12" rx="3" fill="#bfe9d4" transform="rotate(28 255 476)"/></g>
         </g>
 
         <g id="bagLift">
           <g id="bagG">
-            <path d="M120 514 C120 424, 270 424, 270 514" fill="none" stroke="#d6337a" stroke-width="10" stroke-linecap="round"/>
-            <path d="M146 514 C146 446, 244 446, 244 514" fill="none" stroke="#c22a6d" stroke-width="9" stroke-linecap="round"/>
-            <rect x="75" y="505" width="240" height="245" rx="10" fill="url(#bagPink)"/>
-            <rect x="75" y="505" width="240" height="16" fill="#ea9dbe"/>
-            <rect x="75" y="505" width="240" height="245" rx="10" fill="none" stroke="#dd8cb2" stroke-width="1.5"/>
-            <rect x="75" y="505" width="15" height="245" fill="#e996ba" opacity=".55"/>
-            <circle cx="120" cy="516" r="7" fill="#c9a24a"/><circle cx="120" cy="516" r="3.4" fill="#8d6c22"/>
-            <circle cx="270" cy="516" r="7" fill="#c9a24a"/><circle cx="270" cy="516" r="3.4" fill="#8d6c22"/>
+            <ellipse cx="196" cy="752" rx="112" ry="13" fill="#0f9d63" opacity=".16" filter="url(#soft)"/>
+            <path d="M120 514 C120 424, 270 424, 270 514" fill="none" stroke="#b82765" stroke-width="12" stroke-linecap="round"/>
+            <path d="M120 514 C120 424, 270 424, 270 514" fill="none" stroke="url(#ropeHi)" stroke-width="7" stroke-linecap="round"/>
+            <path d="M120 508 C120 428, 270 428, 270 508" fill="none" stroke="#ffd0e2" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
+            <path d="M146 514 C146 446, 244 446, 244 514" fill="none" stroke="#b82765" stroke-width="10" stroke-linecap="round"/>
+            <path d="M146 514 C146 446, 244 446, 244 514" fill="none" stroke="url(#ropeHi)" stroke-width="5.5" stroke-linecap="round"/>
+            <rect x="75" y="505" width="240" height="245" rx="10" fill="url(#bagBody)"/>
+            <rect x="75" y="505" width="18" height="245" fill="url(#bagSide)" opacity=".85"/>
+            <rect x="297" y="505" width="18" height="245" fill="url(#bagSide)" opacity=".7"/>
+            <rect x="93" y="521" width="204" height="219" rx="7" fill="url(#bagPanel)"/>
+            <rect x="93" y="521" width="204" height="219" rx="7" fill="none" stroke="#f7bcd4" stroke-width="1.2"/>
+            <rect x="75" y="505" width="240" height="17" rx="8" fill="#e88fb4"/>
+            <rect x="75" y="505" width="240" height="245" rx="10" fill="none" stroke="#dd8ab0" stroke-width="1.4"/>
+            <ellipse cx="195" cy="524" rx="86" ry="16" fill="#c76f95" opacity=".22" filter="url(#soft3)"/>
+            <circle cx="120" cy="516" r="9" fill="#8d6c22" opacity=".35" filter="url(#soft3)"/>
+            <circle cx="270" cy="516" r="9" fill="#8d6c22" opacity=".35" filter="url(#soft3)"/>
+            <circle cx="120" cy="515" r="8" fill="url(#brass)"/><circle cx="120" cy="515" r="4.6" fill="#7d5f1d"/>
+            <circle cx="270" cy="515" r="8" fill="url(#brass)"/><circle cx="270" cy="515" r="4.6" fill="#7d5f1d"/>
+            <circle cx="118" cy="512" r="2.4" fill="#ffeec2" opacity=".9"/><circle cx="268" cy="512" r="2.4" fill="#ffeec2" opacity=".9"/>
             <image href="logo-n.png" x="140" y="606" width="110" height="88.4" preserveAspectRatio="xMidYMid meet"/>
+            <rect x="75" y="505" width="240" height="245" rx="10" fill="#0b0b0c" opacity=".05"/>
           </g>
         </g>
 
         <g id="handRig">
-          <rect x="135" y="-70" width="122" height="462" rx="26" fill="url(#sleeve)"/>
-          <rect x="135" y="352" width="122" height="42" rx="19" fill="#e589aa"/>
-          <rect x="135" y="352" width="122" height="8" rx="4" fill="#f2adc8"/>
-          <ellipse cx="195" cy="432" rx="47" ry="42" fill="url(#skin)"/>
-          <g stroke="#d9a37e" stroke-width="1.4">
-            <rect x="160" y="424" width="20" height="58" rx="10" fill="url(#skin)"/>
-            <rect x="182" y="428" width="20" height="62" rx="10" fill="url(#skin)"/>
-            <rect x="204" y="428" width="20" height="60" rx="10" fill="url(#skin)"/>
-            <rect x="226" y="424" width="19" height="52" rx="9.5" fill="url(#skin)"/>
-            <rect x="142" y="436" width="18" height="50" rx="9" fill="url(#skin)" transform="rotate(-14 151 461)"/>
+          <ellipse cx="196" cy="530" rx="58" ry="14" fill="#a8537a" opacity=".22" filter="url(#soft3)"/>
+          <rect x="137" y="-90" width="118" height="440" rx="26" fill="url(#sleeve)"/>
+          <rect x="137" y="-90" width="16" height="440" fill="#d97b9c" opacity=".45"/>
+          <rect x="233" y="-90" width="22" height="440" fill="#d9799b" opacity=".3"/>
+          <rect x="131" y="344" width="130" height="48" rx="21" fill="#e07ba0"/>
+          <rect x="131" y="344" width="130" height="10" rx="5" fill="#f7b6cf"/>
+          <rect x="131" y="382" width="130" height="10" rx="5" fill="#b95f80" opacity=".55"/>
+          <rect x="168" y="386" width="56" height="46" fill="url(#skin)"/>
+          <ellipse cx="195" cy="436" rx="47" ry="41" fill="url(#skin)"/>
+          <ellipse cx="176" cy="424" rx="20" ry="16" fill="#ffeedd" opacity=".45"/>
+          <g stroke="#cf956f" stroke-width="1.2">
+            <rect x="158" y="426" width="21" height="60" rx="10.5" fill="url(#skin)"/>
+            <rect x="181" y="430" width="21" height="64" rx="10.5" fill="url(#skin)"/>
+            <rect x="204" y="430" width="21" height="62" rx="10.5" fill="url(#skin)"/>
+            <rect x="227" y="426" width="20" height="54" rx="10" fill="url(#skin)"/>
+            <rect x="139" y="438" width="19" height="52" rx="9.5" fill="url(#skin)" transform="rotate(-14 148 464)"/>
           </g>
+          <g fill="#d8a07a" opacity=".5">
+            <ellipse cx="168" cy="448" rx="9" ry="3.5"/><ellipse cx="191" cy="452" rx="9" ry="3.5"/>
+            <ellipse cx="214" cy="452" rx="9" ry="3.5"/><ellipse cx="237" cy="448" rx="8.5" ry="3.4"/>
+          </g>
+          <g stroke="#e9bb98" stroke-width="1" opacity=".8" fill="none">
+            <path d="M166 466v14"/><path d="M189 470v14"/><path d="M212 470v14"/><path d="M235 466v12"/>
+          </g>
+          <ellipse cx="195" cy="414" rx="44" ry="12" fill="#ffeedd" opacity=".35"/>
         </g>
       </svg>
     </div>
-  </div>
 
   <div class="screen" id="screen">
     <svg class="badge" width="96" height="96" viewBox="0 0 100 100" aria-hidden="true">
@@ -176,7 +210,17 @@ html,body{margin:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFo
   for(i=0;i<n;i++){var p2=pts[(i+1)%n],c=ctr[i];
    d+=' Q'+c[0].toFixed(1)+' '+c[1].toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1);}
   return d+' Z';}
- var g=document.getElementById('sealPath'),d=rose(195,700,202,11,14);
+ var d=rose(195,700,202,11,14);
+ var sh=document.getElementById('sealShadow');
+ var p0=document.createElementNS('http://www.w3.org/2000/svg','path');
+ p0.setAttribute('d',d);p0.setAttribute('fill','#0f9d63');p0.setAttribute('opacity','.20');p0.setAttribute('transform','translate(0,14)');p0.setAttribute('filter','url(#soft2)');
+ sh.appendChild(p0);
+ var g=document.getElementById('sealPath');
+ var rim=document.createElementNS('http://www.w3.org/2000/svg','path');
+ rim.setAttribute('d',d);rim.setAttribute('fill','#3ec48f');rim.setAttribute('transform','translate(0,8)');
+ var body=document.createElementNS('http://www.w3.org/2000/svg','path');
+ body.setAttribute('d',d);body.setAttribute('fill','url(#sealG)');
+ g.appendChild(rim);g.appendChild(body);
  var rim=document.createElementNS('http://www.w3.org/2000/svg','path');
  rim.setAttribute('d',d);rim.setAttribute('fill','#3ec48f');rim.setAttribute('transform','translate(0,7)');
  var body=document.createElementNS('http://www.w3.org/2000/svg','path');
