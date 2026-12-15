@@ -229,6 +229,20 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .oca2{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:10px 4px;font:inherit;font-size:12px;font-weight:600;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .oca2 svg{width:19px;height:19px}
 .oca2:active{background:#f6f6f6}
+.rcp{max-height:0;opacity:0;overflow:hidden;transition:max-height .55s cubic-bezier(.2,.8,.25,1),opacity .45s ease}
+.rcp.on{max-height:96px;opacity:1}
+.rcpt{position:relative;display:flex;align-items:center;gap:10px;margin:0 12px 10px;padding:10px 12px;background:#f4fbf6;border-top:1px dashed #9ec9ad;border-bottom:1px dashed #9ec9ad;color:#14532d;font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px;overflow:hidden}
+.rcpt:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.92),transparent);transform:translateX(-110%);pointer-events:none}
+.rcp.on .rcpt:after{animation:rcpPrint .75s .12s ease-out forwards}
+.rtk{flex:none;width:22px;height:22px;border-radius:50%;background:#15803d;color:#fff;display:flex;align-items:center;justify-content:center}
+.rcp.on .rtk{animation:rcpStamp .5s .28s both cubic-bezier(.2,1.6,.4,1)}
+.rtk svg{width:13px;height:13px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rtx{display:flex;flex-direction:column;min-width:0}
+.rtx b{font-size:11.5px;letter-spacing:1.3px;color:#15803d}
+.rtx i{font-style:normal;font-weight:500;color:#4b7a5c;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes rcpPrint{to{transform:translateX(110%)}}
+@keyframes rcpStamp{from{transform:scale(1.9);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.rcp{transition:none}.rcp.on{max-height:96px;opacity:1}.rcp.on .rcpt:after{animation:none;display:none}.rcp.on .rtk{animation:none}}
 #ovd{position:fixed;inset:0;z-index:420;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:ovin .22s ease-out}
 @keyframes ovin{from{opacity:.4;transform:translateY(14px)}to{opacity:1;transform:none}}
 .odh{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #eee}
@@ -953,7 +967,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b240';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b241';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1377,7 +1391,22 @@ const icTruck='<svg viewBox="0 0 24 24" fill="#fff" width="15" height="15"><path
 const oFirst=x=>{const l0=(x.lines||[])[0]||{};return{nm:l0.product||String(x.items||'').split(' x')[0],brand:l0.brand||'',size:l0.size||'',qty:(x.lines||[]).reduce((s,l)=>s+(Number(l.qty)||1),0)||1,n:(x.lines||[]).length}};
 const ordCard2=(x,act)=>{const f=oFirst(x);return `<div class="oc oc2" data-o="${esc(x.id)}"><div class="och"><div class="ochi">${icBox}</div><div class="ochb"><b class="ochs ${oStCls(x)}">${esc(oStTxt(x))}</b>${oArr(x)?`<span class="ocha ${oStCls(x)=='bad'?'bad':(x.unpaid?'mut':'')}">${esc(oArr(x))}</span>`:''}</div></div><div class="oct" data-op="${esc(x.id)}"><div class="ocim">${x.image?`<img src="${esc(x.image)}" alt="">`:''}</div><div class="ocr">${f.brand?`<span class="ocb">${esc(f.brand)}</span>`:''}<div class="ocn2">${esc(f.nm)}${f.n>1?` <small style="color:#777;font-weight:500">+${f.n-1} more</small>`:''}</div><div class="ocmeta">${esc((f.size?'Size: '+f.size+' · ':'')+'Qty '+f.qty)}</div></div><span class="occhev">›</span></div><div class="ocacts">${x.unpaid?(x.retry?`<button class="oca2" type="button" data-rp="${esc(x.id)}">${icPin}<span>Retry Payment</span></button>`:''):`<button class="oca2" type="button" data-trk="${esc(x.id)}">${icPin}<span>${oTrk(x)?'Track Item':'Order status'}</span></button>`}${x.can_cancel?`<button class="oca2" type="button" data-cx="${esc(x.id)}">${icX}<span>Cancel Item</span></button>`:''}<button class="oca2" type="button" data-hlp="${esc(x.id)}">${icHelp}<span>Need Help</span></button></div></div>`};
 const ovRm=id=>{const e=document.getElementById(id);if(e)e.remove();if(!document.getElementById('ovd')&&!document.getElementById('ovt'))document.body.style.overflow=''};
-const ordWire=(root,od)=>{const f=id=>(od||[]).find(y=>y.id==id);
+function rcpWire(root,od){try{
+ root.querySelectorAll('.oc2').forEach(c=>{try{
+  const id=c.dataset.o,x=(od||[]).find(y=>y.id==id);if(!x)return;
+  if(String(oStTxt(x)).toLowerCase()!='delivered')return;
+  if(c.querySelector('.rcp'))return;
+  const k='rcp:'+id;let seen=false;try{seen=!!sessionStorage.getItem(k)}catch(e){}
+  const dt=x.delivered_at||x.delivered||x.updated_at||'';
+  const st=document.createElement('div');st.className='rcp';
+  st.innerHTML='<div class="rcpt"><span class="rtk"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span class="rtx"><b>DELIVERED</b><i>'+esc('Order '+String(id).slice(-8))+(dt?' \u00b7 '+esc(String(dt).slice(0,10)):'')+'</i></span></div>';
+  const ac=c.querySelector('.ocacts');
+  if(ac)c.insertBefore(st,ac);else c.appendChild(st);
+  if(seen){st.classList.add('on','done')}
+  else{requestAnimationFrame(()=>{st.classList.add('on')});setTimeout(()=>{st.classList.add('done');try{sessionStorage.setItem(k,'1')}catch(e){}},1700)}
+ }catch(e){}});
+}catch(e){}}
+const ordWire=(root,od)=>{try{rcpWire(root,od)}catch(e){}const f=id=>(od||[]).find(y=>y.id==id);
  root.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{const x=f(b.dataset.op);if(x)openOrd(x)});
  root.querySelectorAll('[data-trk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=f(b.dataset.trk);if(x)openTrack(x)});
  root.querySelectorAll('[data-cx]').forEach(b=>b.onclick=e=>{e.stopPropagation();cancelModal(b.dataset.cx,()=>{ovRm('ovd');ovRm('ovt');accP('orders')})});
