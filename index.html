@@ -804,7 +804,17 @@ header .hpill svg{width:17px;height:17px;stroke:#8a7aa8;fill:none;stroke-width:2
 header .hpill span{font-size:13px;color:#8a7aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .catrow{background:#fff!important;border-radius:18px 18px 0 0!important;margin:10px -14px 0!important;padding:10px 14px 8px!important;border:0!important}
 body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,208,255,.98) 42%,rgba(250,219,238,.97) 80%,rgba(255,255,255,0) 100%),linear-gradient(180deg,#e9d8ff 0%,#f1e5ff 34%,#f9f3ff 68%,#fdfbff 100%)!important;background-size:100% var(--washh,190px),100% 100%!important}
+
+/* b219 soft light sweep in the two top corners of the wash; opacity + transform only, so it composites on the GPU */
+#hglow{position:absolute;top:0;left:0;right:0;height:148px;overflow:hidden;pointer-events:none;z-index:0}
+#hglow .gl{position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(255,255,255,.35) 42%,rgba(255,255,255,0) 70%);opacity:0;transform:translateZ(0);will-change:opacity,transform}
+#hglow .gl1{left:-78px;top:-104px;animation:glL 7.5s ease-in-out infinite}
+#hglow .gl2{right:-78px;top:-104px;animation:glR 9.5s ease-in-out infinite;animation-delay:1.4s}
+@keyframes glL{0%,70%,100%{opacity:0;transform:translate3d(0,0,0) scale(.92)}79%{opacity:.5;transform:translate3d(16px,10px,0) scale(1.06)}88%{opacity:.16;transform:translate3d(30px,18px,0) scale(1.12)}}
+@keyframes glR{0%,70%,100%{opacity:0;transform:translate3d(0,0,0) scale(.92)}79%{opacity:.5;transform:translate3d(-16px,10px,0) scale(1.06)}88%{opacity:.16;transform:translate3d(-30px,18px,0) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#hglow .gl{animation:none!important;opacity:.16;transform:none!important}}
 </style></head><body>
+<div id="hglow" aria-hidden="true"><i class="gl gl1"></i><i class="gl gl2"></i></div>
 <div id="ob"><div class="obbar"><div class="obdots" id="obdots"><i class="on"></i><i></i><i></i></div><button class="obskip" id="obskip">SKIP</button></div>
 <div class="obstage"><div class="obslide" id="obslide"></div></div></div>
 <div id="ann" style="display:none;background:#111;color:#fff;text-align:center;font-size:13px;padding:8px 12px;position:relative;z-index:3"></div>
@@ -893,7 +903,7 @@ body{background-image:linear-gradient(180deg,rgba(238,226,255,.98) 0%,rgba(228,2
 })();
 </script>
 <script>
-const BUILD='b218';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b219';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
