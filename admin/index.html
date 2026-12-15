@@ -347,7 +347,7 @@ function editProd(p,isNew){normCols(p);p.photos=Array.isArray(p.photos)?p.photos
  const snIn=$('input',{type:'text',value:p.sizenote||'',placeholder:'Optional, e.g. GARMENT: Chest 42.0in',on:{input:e=>{p.sizenote=e.target.value;dirty=true}}});
  const scIn=$('textarea',{rows:4,value:p.sizechart||'',placeholder:'Optional size chart shown when the customer taps Size Chart. One size per line, e.g. M - Chest 42in - Length 27in',on:{input:e=>{p.sizechart=e.target.value;dirty=true}}});
  b9.append($('div',{className:'frm'},rowF('Offer strip (above the product)',offIn,1),rowF('Product details table',spIn,1),rowF('Returns line',retIn,1),rowF('Trust badges',trIn,1),rowF('Promo banner (yellow strip)',prmIn,1),rowF('Size note (next to the selected size)',snIn,1),rowF('Size chart',scIn,1)));
- box.append(s1,s2,s3,s4,s5,s6,s7,s8,s9);
+ box.append(s1,s2,s3,s5,s6,s7,s8,s9);
  // footer
  const valid=()=>{if(!(p.name||'').trim()){toast('Name is required',true);s1.open=true;nameIn.focus();return false}
   if(!(Number(p.price)>0)){toast('Selling price must be more than 0',true);s3.open=true;prIn.focus();return false}
