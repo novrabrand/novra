@@ -578,6 +578,13 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .szl .szn{font-style:normal;font-size:12px;color:#777;letter-spacing:.2px}
 .szl a{color:#c2185b;font-weight:700;font-size:13px;cursor:pointer}
 .szch{margin:6px 0 4px;border:1px solid #eee;border-radius:10px;padding:10px 12px;font-size:13px;color:#444;white-space:pre-line;line-height:1.6}
+.taxl{font-size:12px;color:#777;margin:-2px 0 10px}
+.pdbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-top:1px solid #eee;box-shadow:0 -4px 18px rgba(17,17,17,.10)}
+.pdbar.on{display:flex}
+.pdbp{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}
+.pdbp b{font-size:16px;color:#111}
+.pdbp s{font-size:12px;color:#9a9a9a}
+.pdbadd{flex:none;background:#ff3f6c;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
 .szct{display:block;font-size:13px;color:#111;margin-bottom:4px}
 .szcs{display:block;color:#333;margin-bottom:4px}
 .szcn{display:block;color:#666;line-height:1.55}
@@ -1315,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b338';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b339';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1504,6 +1511,7 @@ const promo=String(p.promo||'').trim();
 inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':'')+esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())+'</small>'
 +'<h1>'+esc(p.name)+'</h1>'
 +'<div class="prb">'+(offPct?'<span class="mrp">MRP <s>\u20b9'+mrpF+'</s></span>':'')+'<b class="pr">\u20b9 '+priceF+'</b>'+(offPct?'<span class="off">'+offPct+'% OFF</span>':'')+'</div>'
++'<div class="taxl">inclusive of all taxes</div>'
 +'<p class="ds">'+esc(dsc)+'</p>'
 +'<div style="height:2px"></div>'
 +'<div class="szl"><span>Size: <b id="szl">Select</b>'+(p.sizenote?' <i class="szn" id="szn" hidden>'+esc(p.sizenote)+'</i>':'')+'</span>'+'<a id="szc" role="button">Size Chart \u203a</a>'+'</div>'
@@ -1513,6 +1521,7 @@ inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; '
 +'<h5>QUANTITY</h5><div class="sz" id="pq"><b id="pqm">-</b><b id="pqn">1</b><b id="pqp">+</b></div>'
 +'<div class="pco"><div class="pcr"><input id="pcin" placeholder="Coupon code" autocomplete="off" value="'+esc(PCOUP||'')+'"><button id="pcap" type="button">Apply</button></div><div class="pcm" id="pcmsg">'+(PCOUP?'Coupon '+esc(PCOUP)+' applied':'' )+'</div></div>'
 +'<div class="tile3"><button class="tb" id="fitt" aria-label="Size and fit guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.2L12 6.1l3.4-1.9 3.9 2.4-1.9 3.3-1.6-.9V19.8H8.2V9l-1.6.9-1.9-3.3z"/></svg></button><button class="tb hrt" id="hrt" aria-label="Wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4C9.6 18.5 4 14.6 4 10.3A4.3 4.3 0 0112 7.6a4.3 4.3 0 018 2.7c0 4.3-5.6 8.2-8 10.1z"/></svg></button><button class="tb hrt" id="shr" aria-label="Share product"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.8 10.7l6.4-3.9"/><path d="M8.8 13.3l6.4 3.9"/></svg></button></div><div class="br"><button class="ab bn" id="buyb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.2a3 3 0 016 0V8"/><path d="M12 10.8v5.6"/><path d="M9.5 14.1L12 16.6l2.5-2.5"/></svg>'+esc(BUY.label||'Buy Now')+'</button><button class="ab" id="addb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.2a3 3 0 016 0V8"/></svg>Add to Bag</button></div>'
++'<div class="pdbar" id="pdbar"><div class="pdbp"><b>\u20b9 '+priceF+'</b>'+(offPct?'<s>MRP \u20b9'+mrpF+'</s>':'')+'</div><button type="button" class="pdbadd" id="pdbadd">Add to Bag</button></div>'
 +'<div class="msg" id="pmsg"></div>'
 +'<div class="dvh">Delivery &amp; Services</div>'
 +'<div class="pin"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><input id="pin" inputmode="numeric" maxlength="6" placeholder="Enter pincode to check delivery"><button type="button" id="pinb">Check</button></div>'
@@ -1538,6 +1547,10 @@ const pb2=inf.querySelector('#pinb'),pi=inf.querySelector('#pin');if(pb2&&pi){co
 inf.querySelectorAll('.cl span').forEach(e=>e.onclick=()=>{inf.querySelectorAll('.cl span').forEach(x=>x.classList.remove('on'));e.classList.add('on');col=e.dataset.c;buildGal(cImgs[col]&&cImgs[col].length?cImgs[col]:phAll);inf.querySelector('#pmsg').textContent='';upd()});
 inf.querySelectorAll('#szs b').forEach(e=>e.onclick=()=>{if(e.classList.contains('off'))return;inf.querySelectorAll('#szs b').forEach(x=>x.classList.remove('on'));e.classList.add('on');sz=e.dataset.z;inf.querySelector('#pmsg').textContent='';upd()});
 inf.querySelector('#pcap').onclick=()=>{const i=inf.querySelector('#pcin'),m=inf.querySelector('#pcmsg');const r=coupCheck(i.value,Number(p.price||0)*qty);if(!r.ok){PCOUP='';m.textContent=r.msg||'Enter a code.';m.className='pcm bad';return}PCOUP=r.code;m.textContent='Coupon '+r.code+' applied: '+money(r.off)+' off this item';m.className='pcm good'};
+{const _bar=inf.querySelector('#pdbar'),_ab=inf.querySelector('#pdbadd'),_br=inf.querySelector('.br'),_pd=document.getElementById('pd');
+if(_bar&&_ab&&_br&&_pd){_ab.onclick=()=>{const a=inf.querySelector('#addb');if(a)a.click()};
+ const _up=()=>{const rb=_br.getBoundingClientRect(),pt=_pd.getBoundingClientRect().top;_bar.classList.toggle('on',rb.bottom<pt+8)};
+ if(_pd._pdbs)_pd.removeEventListener('scroll',_pd._pdbs);_pd._pdbs=_up;_pd.addEventListener('scroll',_up,{passive:true});setTimeout(_up,150)}}
 inf.querySelector('#addb').onclick=()=>{if(!need())return;gate(()=>{try{const b=JSON.parse(localStorage.nvbag||'[]');const ex=b.find(x=>x.n==p.name&&x.c==col&&x.s==sz);if(ex)ex.q=Math.min(10,(ex.q||1)+qty);else b.push({n:p.name,c:col,s:sz,q:qty,p:p.price});localStorage.nvbag=JSON.stringify(b);bagN()}catch(e){}{const e=document.getElementById('pmsg');e.style.color='#1a7f37';e.textContent='Added to bag: '+p.name+' ('+sz+') x'+qty}});};
 const hr=inf.querySelector('#hrt'),hs=()=>{const on=ME&&(ME.wish||[]).includes(p.name);hr.classList.toggle('on',!!on)};hs();const ftt=inf.querySelector('#fitt');if(ftt)ftt.onclick=()=>{const zc=inf.querySelector('#szc');if(zc){zc.click()}else{const szs=inf.querySelector('#szs');if(szs)szs.scrollIntoView({behavior:'smooth',block:'center'})}};
 const shr=inf.querySelector('#shr');shr.onclick=()=>{const url='https://novra.pages.dev/#product='+encodeURIComponent(p.name);const dt={title:p.name,text:p.name+' - N\u00d8VRA',url};if(navigator.share){navigator.share(dt).catch(()=>{})}else{const done=()=>toast(inf,'Link copied',1);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,done)}else{const ta=document.createElement('textarea');ta.value=url;document.body.append(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}}};hr.onclick=()=>gate(()=>{wish(p.name,!(ME.wish||[]).includes(p.name));hs()});
