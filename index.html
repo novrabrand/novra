@@ -1315,7 +1315,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b337';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b338';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1507,7 +1507,7 @@ inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; '
 +'<p class="ds">'+esc(dsc)+'</p>'
 +'<div style="height:2px"></div>'
 +'<div class="szl"><span>Size: <b id="szl">Select</b>'+(p.sizenote?' <i class="szn" id="szn" hidden>'+esc(p.sizenote)+'</i>':'')+'</span>'+'<a id="szc" role="button">Size Chart \u203a</a>'+'</div>'
-+'<div class="szch" id="szch" hidden>'+(szChart?esc(szChart):'<b class="szct">Size guide</b>'+((sizes&&sizes.length)?'<div class="szcs">Available sizes: '+esc(sizes.join(', '))+'</div>':'')+'<div class="szcn">Exact measurements for each size are not added for this product yet. Ask us and we will send the chest, length and shoulder for your size.</div>'+(waNum?'<a class="szwa" href="https://wa.me/'+esc(waNum)+'" target="_blank" rel="noopener">Ask on WhatsApp</a>':''))+'</div>'
++'<div class="szch" id="szch" hidden>'+(szChart?esc(szChart):'<b class="szct">Size guide</b>'+((sizes&&sizes.length)?'<div class="szcs">Available sizes: '+esc(sizes.join(', '))+'</div>':'')+'<div class="szcn">Exact measurements for each size are not added for this product yet.'+(waNum?' Ask us on WhatsApp and we will send the chest, length and shoulder for your size.':' Message us from Help & Support and we will send the chest, length and shoulder for your size.')+'</div>'+(waNum?'<a class="szwa" href="https://wa.me/'+esc(waNum)+'" target="_blank" rel="noopener">Ask on WhatsApp</a>':''))+'</div>'
 +'<div class="sz" id="szs"'+(g=='b'?' hidden':'')+'>'+sizes.map(z=>'<b data-z="'+esc(z)+'">'+esc(z)+'<i></i></b>').join('')+'</div>'
 +'<div class="stk" id="stk">Select colour and size to see stock</div>'
 +'<h5>QUANTITY</h5><div class="sz" id="pq"><b id="pqm">-</b><b id="pqn">1</b><b id="pqp">+</b></div>'
