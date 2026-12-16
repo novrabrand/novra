@@ -114,6 +114,12 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:#ffffff;co
 .opb .opc+.opc+.opc{animation-delay:.54s}
 .opb .opt{text-align:center;color:#0f9d63;font-size:20px;font-weight:800;margin:4px 0 14px;letter-spacing:-.01em}
 .opb .opc{background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(17,17,17,.06);border:1px solid #f0f0f0}
+.opcta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 12px;animation:opfade .5s ease .64s both}
+.opcta a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;border-radius:12px;font:700 14px Arial,Helvetica,sans-serif;text-decoration:none;padding:0 8px;text-align:center;-webkit-tap-highlight-color:transparent}
+.opcta .cs{background:#ff3f6c;color:#fff;border:1px solid #ff3f6c;box-shadow:0 4px 14px rgba(255,63,108,.28)}
+.opcta .cs:active{transform:translateY(1px)}
+.opcta .mo{background:#fff;color:#111;border:1px solid #ececec;box-shadow:0 2px 10px rgba(17,17,17,.06)}
+.opcta .mo svg{width:17px;height:17px;fill:none;stroke:#111;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .opb .opl{display:flex;align-items:center;gap:6px;font-size:12px;color:#6b6b6b;margin-bottom:6px}
 .opb .opl svg{width:13px;height:13px;stroke:#333;fill:none;stroke-width:1.8}
 .opb .opn{font-size:15px;font-weight:700;color:#111}
@@ -146,7 +152,7 @@ body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:#ffffff;co
 <script>
 const w=document.getElementById("w"),stage=document.getElementById("stage"),paper=document.getElementById("paper"),clip=document.getElementById("paperclip"),bts=document.getElementById("bts");
 const oid=(new URLSearchParams(location.search).get("order")||"").trim().toUpperCase();
-const BUILD='b334';
+const BUILD='b335';
 fetch('/ver.json?'+Date.now(),{cache:'no-store'}).then(x=>x.json()).then(async j=>{if(j.b&&j.b!==BUILD){try{const k=await caches.keys();await Promise.all(k.map(y=>caches.delete(y)))}catch(e){}location.reload()}}).catch(()=>{});
 const fresh=new URLSearchParams(location.search).get("fresh")==="1";
 let opTxt="";
@@ -241,7 +247,7 @@ function opBlock(o){
  <div class="opt">Order Placed</div>
  <div class="opc"><div class="opl">${icPin}Delivery Address</div><div class="opn">${esc(nm)}${ph?' <i>|</i> '+esc(ph):''}</div>${line?`<div class="opa">${esc(line)}</div>`:''}</div>
  <div class="opc"><div class="ops">Order Summary <span>${q} Item${q==1?'':'s'}</span><a href="/#orders">View All</a></div>${dd?`<div class="opd">Delivery by <b>${esc(dd)}</b></div>`:''}${rows}</div>
- <div class="opc"><div class="opr"><span>Order ID</span><b>${esc(o.id)}</b></div>${pay?`<div class="opr"><span>Payment</span><b>${esc(pay)}</b></div>`:''}<div class="opr"><span>Total Amount</span><b>${money(o.total)}</b></div></div>`;
+ <div class="opc"><div class="opr"><span>Order ID</span><b>${esc(o.id)}</b></div>${pay?`<div class="opr"><span>Payment</span><b>${esc(pay)}</b></div>`:''}<div class="opr"><span>Total Amount</span><b>${money(o.total)}</b></div></div><div class="opcta"><a class="cs" href="/">Continue Shopping</a><a class="mo" href="/#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>My Orders</a></div>`;
 }
 function opRosette(){
  const g=document.getElementById("oprose");if(!g||g.childNodes.length)return;
