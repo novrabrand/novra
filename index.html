@@ -1101,8 +1101,8 @@ body{background-image:linear-gradient(180deg,rgba(255,233,246,.95) 0%,rgba(243,2
 
 /* b217 header in the reference shape: two rows on the wash, white search pill, white category strip with curved top */
 header{background:transparent!important;border-bottom:0!important;display:block!important;padding:6px 14px 9px!important;position:relative!important;z-index:6!important}
-header .hrow{display:flex;align-items:center;gap:10px}
-header .hrow>img{height:42px;width:auto;display:block}
+header .hrow{display:flex;align-items:center;gap:10px;position:relative}
+header .hrow>img{height:42px;width:auto;display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 header .hrow .r{display:flex;align-items:center;gap:11px;margin-left:auto}
 header #hm,header #ha,header #hb{width:23px;height:23px;stroke:#3d1a63;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 header .hpill{margin-top:9px;display:flex;align-items:center;gap:9px;background:#fff;border-radius:12px;padding:10px 13px;box-shadow:0 3px 10px rgba(120,60,160,.10);cursor:pointer}
@@ -1310,7 +1310,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b332';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b333';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
