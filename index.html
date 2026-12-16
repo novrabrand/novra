@@ -578,6 +578,11 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .szl .szn{font-style:normal;font-size:12px;color:#777;letter-spacing:.2px}
 .szl a{color:#c2185b;font-weight:700;font-size:13px;cursor:pointer}
 .szch{margin:6px 0 4px;border:1px solid #eee;border-radius:10px;padding:10px 12px;font-size:13px;color:#444;white-space:pre-line;line-height:1.6}
+.szct{display:block;font-size:13px;color:#111;margin-bottom:4px}
+.szcs{display:block;color:#333;margin-bottom:4px}
+.szcn{display:block;color:#666;line-height:1.55}
+.szwa{display:inline-flex;align-items:center;margin-top:9px;padding:8px 14px;border-radius:999px;background:#111;color:#fff;font-weight:700;font-size:12.5px;text-decoration:none}
+.pb svg{width:22px;height:22px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #pd .sz b{border-radius:12px;min-width:52px;padding:13px 6px;font-size:15px;font-weight:600}
 .dvh{font-size:19px;font-weight:700;margin:24px 0 12px}
 #fchips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 2px;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1265,7 +1270,7 @@ setTimeout(function(){if(!el)return;el.style.transition='opacity .25s ease';el.s
 <footer><div class="fw"><img class="flogo" src="/logo-mark.png" alt="Nøvra"><div class="fsec" id="fsec"></div><div class="hr"></div><div class="fol"><h4 id="fh"></h4><p id="fp"></p><div class="soc" id="soc"></div></div><div class="hr"></div><div class="fcopy" id="fc"></div><div class="fpay" id="fpay"></div></div><div class="fmark" id="fm"></div></footer>
 <div id="pnbg"></div><div id="pn"><div class="pnh"><b id="pnt"></b><button id="pnx" aria-label="Close">&times;</button></div><div id="pnb"></div></div>
 <div id="catp"><button class="pb" id="cpb" aria-label="Back">&#8249;</button><div class="cpw"><h2 id="cpt"></h2><div class="pgrid" id="cpg"></div></div></div>
-<div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back">&#8249;</button><div class="ppill" id="ppill" data-voice role="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="vph">Search for products, brands and more</span><button class="hmic" type="button" aria-label="Search by voice" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div><button class="pico" id="pdw" aria-label="Wishlist" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="pico" id="pdbag" aria-label="Bag" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="pdbgc" style="display:none"></i></button></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
+<div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 4.8 8 12l7.2 7.2"/></svg></button><div class="ppill" id="ppill" data-voice role="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="vph">Search for products, brands and more</span><button class="hmic" type="button" aria-label="Search by voice" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div><button class="pico" id="pdw" aria-label="Wishlist" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="pico" id="pdbag" aria-label="Bag" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="pdbgc" style="display:none"></i></button></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
 var FEE_SCHED={p:10,c:10};
 (function(){try{if(localStorage.getItem('nvob')==='1')return}catch(e){}
@@ -1310,7 +1315,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b335';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b336';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1492,7 +1497,7 @@ const icRose='<svg viewBox="0 0 24 24" fill="none" stroke="#0b6b4f" stroke-width
 const icRet='<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5"/></svg>';
 const dsc=p.description||'Heavy fabric, clean fit and a small N mark. Made in small batches by N\u00f8vra.';
 const mrpN=Number(p.mrp||0),prN=Number(p.price||0),mrpF=mrpN.toLocaleString('en-IN'),priceF=prN.toLocaleString('en-IN')+'.00',offPct=mrpN>prN?Math.round((1-prN/mrpN)*100):0;
-const szChart=String(p.sizechart||'').trim(),seller=(typeof S!=='undefined'&&S&&S.wordmark)?String(S.wordmark):'N\u00d8VRA';
+const szChart=String(p.sizechart||'').trim(),seller=(typeof S!=='undefined'&&S&&S.wordmark)?String(S.wordmark):'N\u00d8VRA',waNum=String((typeof S!=='undefined'&&S&&S.whatsapp)||'').replace(/\D/g,'');
 const codOK=(()=>{try{return Array.isArray(MET)&&MET.some(m=>m[0]=='cod')}catch(e){return false}})();
 const retLine=p.returns===undefined?'Easy 7 days returns and exchanges':String(p.returns||'').trim();
 const promo=String(p.promo||'').trim();
@@ -1501,8 +1506,8 @@ inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; '
 +'<div class="prb">'+(offPct?'<span class="mrp">MRP <s>\u20b9'+mrpF+'</s></span>':'')+'<b class="pr">\u20b9 '+priceF+'</b>'+(offPct?'<span class="off">'+offPct+'% OFF</span>':'')+'</div>'
 +'<p class="ds">'+esc(dsc)+'</p>'
 +'<div style="height:2px"></div>'
-+'<div class="szl"><span>Size: <b id="szl">Select</b>'+(p.sizenote?' <i class="szn" id="szn" hidden>'+esc(p.sizenote)+'</i>':'')+'</span>'+(szChart?'<a id="szc" role="button">Size Chart \u203a</a>':'')+'</div>'
-+(szChart?'<div class="szch" id="szch" hidden>'+esc(szChart)+'</div>':'')
++'<div class="szl"><span>Size: <b id="szl">Select</b>'+(p.sizenote?' <i class="szn" id="szn" hidden>'+esc(p.sizenote)+'</i>':'')+'</span>'+'<a id="szc" role="button">Size Chart \u203a</a>'+'</div>'
++'<div class="szch" id="szch" hidden>'+(szChart?esc(szChart):'<b class="szct">Size guide</b>'+((sizes&&sizes.length)?'<div class="szcs">Available sizes: '+esc(sizes.join(', '))+'</div>':'')+'<div class="szcn">Exact measurements for each size are not added for this product yet. Ask us and we will send the chest, length and shoulder for your size.</div>'+(waNum?'<a class="szwa" href="https://wa.me/'+esc(waNum)+'" target="_blank" rel="noopener">Ask on WhatsApp</a>':''))+'</div>'
 +'<div class="sz" id="szs"'+(g=='b'?' hidden':'')+'>'+sizes.map(z=>'<b data-z="'+esc(z)+'">'+esc(z)+'<i></i></b>').join('')+'</div>'
 +'<div class="stk" id="stk">Select colour and size to see stock</div>'
 +'<h5>QUANTITY</h5><div class="sz" id="pq"><b id="pqm">-</b><b id="pqn">1</b><b id="pqp">+</b></div>'
