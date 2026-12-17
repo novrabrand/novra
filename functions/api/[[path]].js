@@ -654,8 +654,8 @@ async function onRequestInner({ request, env, params }) {
     }
     if (p[0] === 'order' && method === 'POST') {
       if (!kv) return J({ error: 'Storage not connected' }, 500);
-      const cu = await custFrom(request, kv);
-      if (!cu) return J({ error: 'Please log in to place an order', login: true }, 401);
+      const cu = await custFrom(request, kv); // null means a guest: ordering does not need an account
+      const gcid = cu ? cu.id : '';
       const b = await request.json().catch(() => ({}));
       const cl = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
       if (b.website) return J({ ok: true });
@@ -702,30 +702,30 @@ async function onRequestInner({ request, env, params }) {
       const discount = couponOff;
       const subtotal = total;
       const coinCap = await coinCapOf(kv);
-      const coinBalance = await coinBal(db, cu.id);
+      const coinBalance = cu && db ? await coinBal(db, cu.id) : 0;
       const wantCoins = Math.max(0, Math.floor(Number(b.coins) || 0));
       const useCoins = Math.min(wantCoins, coinCap, coinBalance, Math.max(0, subtotal - discount));
       total = Math.max(0, subtotal - discount - useCoins) + feesTotal;
       const id = 'NV' + Date.now().toString(36).toUpperCase() + rnd(1).toUpperCase();
       if (db && dec.length) {
         // reservation: stock is taken atomically at order time. CHECK(qty>=0) aborts the whole batch if anyone else took the last unit.
-        const st = []; for (const d of dec) { st.push(db.prepare('UPDATE inv SET qty=qty-?2, updated=?3 WHERE k=?1').bind(d.k, d.qty, nowS())); st.push(logSt(db, d.k, -d.qty, 'order', id, 'Customer order', cu.id)); }
+        const st = []; for (const d of dec) { st.push(db.prepare('UPDATE inv SET qty=qty-?2, updated=?3 WHERE k=?1').bind(d.k, d.qty, nowS())); st.push(logSt(db, d.k, -d.qty, 'order', id, 'Customer order', gcid)); }
         try { await db.batch(st); } catch (e) { return J({ error: 'Sorry, someone just bought the last unit. Please check the stock and try again.' }, 409); }
       }
       if (!db) return J({ error: 'Database not connected' }, 500); await ordMigrate(db, kv);
-      const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email), cid: cu.id, subtotal, discount, coupon: couponOk ? code : '', coins_used: useCoins, coins_earned: 5, fees_total: feesTotal, platform_fee: platFee, cod_fee: (pay === 'cod' || pay === 'cod30') ? codFee : 0, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
+      const nowMs = Date.now(); const rec = { id, created_ms: nowMs, lines: olines, history: [{ ts: nowSec(), at: nowMs, status: 'Pending Confirmation', by: 'customer' }], shipping: 0, customer: name, phone, email: cu ? (cu.contact !== undefined ? cu.contact : (String(cu.email).endsWith(NOMAIL) ? '' : cu.email)) : '', cid: gcid, subtotal, discount, coupon: couponOk ? code : '', coins_used: useCoins, coins_earned: 5, fees_total: feesTotal, platform_fee: platFee, cod_fee: (pay === 'cod' || pay === 'cod30') ? codFee : 0, items: lines.join('\n'), address: ad.name + ', ' + ad.phone + (ad.alt ? ' (alt ' + ad.alt + ')' : '') + '\n' + fmtAd(ad) + ' [' + ad.type + ']', total, payment: cod ? 'Cash on Delivery' : 'DEMO - ' + PAYNAME[pay] + ' (simulated, no real money received)', demo: !cod, status: 'Pending Confirmation', date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' ') };
       if (online) {
         const c = await cfCfg(env, kv); if (!c) return J({ error: 'Online payment is not set up yet. Please use Cash on Delivery.' }, 503); rec.payment = adv ? (c.live ? 'COD with 30% advance (Cashfree)' : 'COD with 30% advance - Cashfree TEST mode (no real money)') : (c.live ? 'Online (Cashfree)' : 'Online - Cashfree TEST mode (no real money)'); rec.demo = !c.live; rec.test_payment = !c.live; rec.live_payment = !!c.live; rec.pay_code = pay; const payAmt = adv ? Math.round(total * 30) / 100 : total; if (adv) { rec.advance_paid = payAmt; rec.cod_due = Math.round((total - payAmt) * 100) / 100; rec.policy_accepted = nowSec(); } rec.pay_status = 'Awaiting payment';
         let cf;
-        try { const phd = phone.replace(/\D/g, '').slice(-10); cf = await (await fetch(c.base + '/orders', { method: 'POST', headers: cfH(c), body: JSON.stringify({ order_id: id, order_amount: payAmt, order_currency: 'INR', customer_details: { customer_id: String(cu.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'cust', customer_phone: phd, customer_name: name }, order_meta: { return_url: new URL('/', request.url).origin + '/?pay=' + id }, order_expiry_time: new Date(Date.now() + 30 * 60000).toISOString() }) })).json(); } catch (e) { cf = {}; }
+        try { const phd = phone.replace(/\D/g, '').slice(-10); cf = await (await fetch(c.base + '/orders', { method: 'POST', headers: cfH(c), body: JSON.stringify({ order_id: id, order_amount: payAmt, order_currency: 'INR', customer_details: { customer_id: String(gcid).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'guest', customer_phone: phd, customer_name: name }, order_meta: { return_url: new URL('/', request.url).origin + '/?pay=' + id }, order_expiry_time: new Date(Date.now() + 30 * 60000).toISOString() }) })).json(); } catch (e) { cf = {}; }
         if (!cf.payment_session_id) { if (dec.length) await restock(db, olines, id, 'cancel', 'Payment could not start'); return J({ error: 'Could not start the payment. Please try again or use Cash on Delivery.' }, 502); }
-        await ppSave(kv, id, { rec, olines, t: nowMs, cid: cu.id, address: fmtAd(ad), session: cf.payment_session_id, amt: payAmt }); if (idem0) await kv.put('ppi:' + idem0, id, { expirationTtl: 3600 });
+        await ppSave(kv, id, { rec, olines, t: nowMs, cid: gcid, address: fmtAd(ad), session: cf.payment_session_id, amt: payAmt }); if (idem0) await kv.put('ppi:' + idem0, id, { expirationTtl: 3600 });
         return J({ ok: true, awaiting: true, id, total, pay, demo: !c.live, session: cf.payment_session_id, mode: c.live ? 'production' : 'sandbox', advance: rec.advance_paid || 0, cod_due: rec.cod_due || 0 });
       }
-      try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, cu.id, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
-      try { if (ad.pin && cu.pin !== ad.pin) { cu.pin = ad.pin; await kv.put('u:' + cu.email, JSON.stringify(cu)); } } catch (e) {}
-      try { if (useCoins > 0) await coinAdd(db, cu.id, -useCoins, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, cu.id, 5, 'earn', id, 'Order placed'); } catch (e) {}
-      try { const sm0 = JSON.parse((await kv.get('c:sold3')) || '{}'); if (!isTestCust(cu)) for (const l of olines) { const k = String(l.product || ''); if (k) sm0[k] = Number(sm0[k] || 0) + Number(l.qty || 1); } await kv.put('c:sold3', JSON.stringify(sm0)); } catch (e) {}
+      try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, gcid, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
+      try { if (cu && ad.pin && cu.pin !== ad.pin) { cu.pin = ad.pin; await kv.put('u:' + cu.email, JSON.stringify(cu)); } } catch (e) {}
+      try { if (cu) { if (useCoins > 0) await coinAdd(db, cu.id, -useCoins, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, cu.id, 5, 'earn', id, 'Order placed'); } } catch (e) {}
+      try { const sm0 = JSON.parse((await kv.get('c:sold3')) || '{}'); if (!isTestCust(cu || { phone: phone, name: name })) for (const l of olines) { const k = String(l.product || ''); if (k) sm0[k] = Number(sm0[k] || 0) + Number(l.qty || 1); } await kv.put('c:sold3', JSON.stringify(sm0)); } catch (e) {}
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
       if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'COD' : 'DEMO payment') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
