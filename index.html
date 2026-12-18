@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b346';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b347';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1376,14 +1376,14 @@ let pz=false;const AP=H.autoplay!==false,SEC=Math.max(2,Number(H.seconds)||5),hr
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)slides.querySelectorAll('video').forEach(v=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})})});
 heroR(H.slides||[]);
 const cir=(HM.circles||[{title:'Tee',image:'/images/home/c-tee.jpg'},{title:'Hoodie',image:'/images/home/c-hoodie.jpg'},{title:'Bottoms',image:'/images/home/c-bottoms.jpg'},{title:'Accessory',image:'/images/home/c-cap.jpg'}]).slice();
-const DEPTS=(Array.isArray(HM.depts)&&HM.depts.length?HM.depts:[{title:'Fashion'},{title:'Beauty'},{title:'Footwear'},{title:'Accessories'}]).filter(d=>d&&d.title);
+const DEPTS=(Array.isArray(HM.depts)&&HM.depts.length?HM.depts:[{title:'Fashion'},{title:'Beauty'},{title:'Footwear'},{title:'Accessories'}]).filter(d=>d&&d.title&&!d.hidden);
 const deptOf=c=>{const p=String(c.parent||'').trim();if(p)return p;const s=String(c.title||'').toLowerCase();
  if(s.indexOf('beauty')>=0)return 'Beauty';
  if(s.indexOf('foot')>=0||s.indexOf('shoe')>=0)return 'Footwear';
  if(s.indexOf('access')>=0||s.indexOf('cap')>=0||s.indexOf('tote')>=0||s.indexOf('bag')>=0)return 'Accessories';
  return 'Fashion';};
 let CURDEPT=DEPTS.length?DEPTS[0].title:'';
-function showDept(n,scroll){CURDEPT=n;let list=cir.filter(c=>deptOf(c)===n);
+function showDept(n,scroll){CURDEPT=n;let list=cir.filter(c=>deptOf(c)===n&&!c.hidden);
  if(!list.length){try{const seen={};[...D.m,...D.b,...D.w].forEach(p=>{const ct=String(p.category||'').trim();if(!ct||seen[ct])return;if(deptOf({title:ct})!==n)return;seen[ct]=1;list.push({title:ct,image:p.image,link:'#prod'})})}catch(e){}}
  circles.innerHTML=list.map(c=>`<a href="${esc(c.link||'#prod')}">${c.image?`<img src="${esc(c.image)}" alt="${esc(c.title)}">`:''}<span>${esc(c.title)}</span></a>`).join('')||'<p class="ds" style="color:#666">Nothing in '+esc(n)+' yet.</p>';
  const h=document.getElementById('cth');if(h)h.textContent=n;
