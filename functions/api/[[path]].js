@@ -450,7 +450,7 @@ async function onRequestInner({ request, env, params }) {
         if (await kv.get('ph:' + ph)) return J({ error: 'This phone number already has an account. Please log in.' }, 409);
         const salt = rnd(16);
         const u = { id: 'C' + Date.now().toString(36).toUpperCase(), name, email, phone: ph, salt, hash: await pbk(pw, salt), addresses: [], wish: [], otpv: OTP_MODE !== 'demo', terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
-        u.refcode = 'NV' + String(u.id).replace(/[^A-Z0-9]/g, '').slice(-5);
+        u.refcode = await newRefCode(kv, name);
         await kv.put('u:' + email, JSON.stringify(u)); await kv.put('ph:' + ph, email); await kv.put('rc:' + u.refcode, email);
         try { const refc = String(b.ref || '').trim().toUpperCase(); if (refc && refc !== u.refcode) { const rem = await kv.get('rc:' + refc); if (rem && rem !== email) { const ru = JSON.parse((await kv.get('u:' + rem)) || 'null'); const db0 = await getDb(env); if (ru && db0) { await coinAdd(db0, ru.id, 10, 'referral', u.id, 'Referral ' + refc + ' was used'); u.referred_by = refc; await kv.put('u:' + email, JSON.stringify(u)); } } } } catch (e) {}
         const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); ix.unshift({ id: u.id, name, email, phone: ph, created: u.created, verified: !!u.otpv });
@@ -486,7 +486,7 @@ async function onRequestInner({ request, env, params }) {
             // a demo number with no account yet: make a clearly marked test account, never touching a real one
             em = ph + NOMAIL;
             const nu = { id: 'C' + Date.now().toString(36).toUpperCase(), name: 'Test Account', email: em, phone: ph, salt: rnd(16), hash: '', addresses: [], wish: [], otpv: true, test: true, terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
-            nu.refcode = 'NV' + String(nu.id).replace(/[^A-Z0-9]/g, '').slice(-5);
+            nu.refcode = await newRefCode(kv, 'Test');
             await kv.put('u:' + em, JSON.stringify(nu)); await kv.put('ph:' + ph, em); await kv.put('rc:' + nu.refcode, em);
             const ix0 = JSON.parse((await kv.get('idx:cust')) || '[]'); ix0.unshift({ id: nu.id, name: nu.name, email: em, phone: ph, created: nu.created, verified: true, test: true });
             await kv.put('idx:cust', JSON.stringify(ix0.slice(0, 5000)));
@@ -801,16 +801,42 @@ async function onRequestInner({ request, env, params }) {
     }
     if (p[0] === 'customers' && !p[1] && method === 'GET') return J({ items: JSON.parse((await kv.get('idx:cust')) || '[]') });
     if (p[0] === 'leaderboard' && method === 'GET') {
-      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
       const want = String(new URL(request.url).searchParams.get('period') || '').toLowerCase();
       const period = want === 'month' ? 'month' : want === 'all' ? 'all' : (((await kv.get('c:rewardperiod')) || 'all') === 'month' ? 'month' : 'all');
       const nowI = new Date(Date.now() + 19800000);
       const sinceMs = period === 'month' ? Date.UTC(nowI.getUTCFullYear(), nowI.getUTCMonth(), 1) : 0;
-      const sql = "SELECT cid, COUNT(*) AS n, SUM(CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL)) AS total, MAX(created) AS last FROM orders WHERE cid IS NOT NULL AND cid <> '' AND status NOT IN ('Cancelled','Declined')" + (sinceMs ? ' AND created >= ' + sinceMs : '') + ' GROUP BY cid ORDER BY total DESC LIMIT 50';
-      const rows = (await db.prepare(sql).all()).results || [];
+      const st = await custStats(env, sinceMs);
       const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const by = {}; ix.forEach(c => { by[c.id] = c; });
-      const items = rows.map((r, i) => ({ rank: i + 1, id: r.cid, name: (by[r.cid] || {}).name || 'Unknown customer', email: (by[r.cid] || {}).email || '', phone: (by[r.cid] || {}).phone || '', orders: Number(r.n) || 0, total: Math.round(Number(r.total) || 0), last: r.last ? new Date(Number(r.last)).toISOString().slice(0, 10) : '' }));
+      const items = Object.keys(st).map(id => ({ id, stats: st[id], cust: by[id] || {} }))
+        .filter(x => x.stats.spent > 0 || x.stats.orders > 0)
+        .sort((a, b) => b.stats.spent - a.stats.spent)
+        .slice(0, 50)
+        .map((x, i) => ({ rank: i + 1, id: x.id, name: x.cust.name || 'Unknown customer', email: x.cust.email || '', phone: x.cust.phone || '', orders: x.stats.orders, spent: x.stats.spent, cancelled: x.stats.cancelled, returned: x.stats.returned, last: x.stats.last ? new Date(Number(x.stats.last)).toISOString().slice(0, 10) : '' }));
       return J({ items, period, since: sinceMs ? new Date(sinceMs).toISOString().slice(0, 10) : '', prize: 2000 });
+    }
+    if (p[0] === 'refcodes' && p[1] === 'migrate' && method === 'POST') {
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]');
+      let changed = 0, kept = 0, skipped = 0;
+      for (const c of ix) {
+        const em = c.email; if (!em) { skipped++; continue; }
+        const raw = await kv.get('u:' + em); if (!raw) { skipped++; continue; }
+        const u = JSON.parse(raw);
+        const old = String(u.refcode || '');
+        if (old && !/^NV[A-Z0-9]{4,6}$/.test(old)) { skipped++; continue; }
+        const code = await newRefCode(kv, u.name);
+        u.refcode = code;
+        await kv.put('u:' + em, JSON.stringify(u));
+        await kv.put('rc:' + code, em);
+        if (old) { await kv.put('rc:' + old, em); kept++; }
+        changed++;
+      }
+      return J({ ok: true, changed, kept, skipped });
+    }
+    if (p[0] === 'custstats' && method === 'GET') {
+      const period = String(new URL(request.url).searchParams.get('period') || '').toLowerCase() === 'month' ? 'month' : 'all';
+      const nowI = new Date(Date.now() + 19800000);
+      const sinceMs = period === 'month' ? Date.UTC(nowI.getUTCFullYear(), nowI.getUTCMonth(), 1) : 0;
+      return J({ stats: await custStats(env, sinceMs), period });
     }
     if (p[0] === 'rewardperiod' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
@@ -996,6 +1022,43 @@ async function onRequestInner({ request, env, params }) {
     return J({ error: 'Server error', detail }, 500);
   }
 }
+
+
+// ---- Referral codes: first name plus 4 random digits, e.g. Masud2453. Strips spaces, dots and anything that is not a letter or digit; falls back to Novra for names with no Latin letters. Always unique across the rc: index. ----
+const refBase = name => {
+  let s = String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, ' ').trim();
+  let w = (s.split(/\s+/)[0] || '').replace(/[^A-Za-z0-9]/g, '');
+  if (!w) w = 'Novra';
+  w = w.charAt(0).toUpperCase() + w.slice(1, 14);
+  return w;
+};
+const newRefCode = async (kv, name) => {
+  const base = refBase(name);
+  for (let i = 0; i < 30; i++) {
+    const code = base + String(1000 + Math.floor(Math.random() * 9000));
+    if (!(await kv.get('rc:' + code))) return code;
+  }
+  return base + Date.now().toString(36).toUpperCase().slice(-4);
+};
+
+// ---- Per-customer figures: money actually earned, plus cancelled and returned counts. One source for the admin customers table, the customer detail and the rewards leaderboard. ----
+const custStats = async (env, sinceMs) => {
+  const db = await getDb(env); if (!db) return {};
+  const out = {};
+  const ordSql = "SELECT cid, COUNT(*) AS n, SUM(CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL)) AS gross, SUM(CASE WHEN status IN ('Cancelled','Declined') THEN 1 ELSE 0 END) AS cancelled, SUM(CASE WHEN status IN ('Cancelled','Declined') THEN 0 ELSE CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL) END) AS spent, MAX(created) AS last FROM orders WHERE cid IS NOT NULL AND cid <> ''" + (sinceMs ? ' AND created >= ' + sinceMs : '') + ' GROUP BY cid';
+  const rows = (await db.prepare(ordSql).all()).results || [];
+  rows.forEach(r => { out[r.cid] = { orders: Number(r.n) || 0, spent: Math.round(Number(r.spent) || 0), cancelled: Number(r.cancelled) || 0, returned: 0, returns: 0, last: r.last || 0 }; });
+  try {
+    const rr = (await db.prepare("SELECT cid, items FROM returns WHERE cid IS NOT NULL AND cid <> ''" + (sinceMs ? " AND ts >= datetime(" + Math.floor(sinceMs / 1000) + ",'unixepoch')" : '')).all()).results || [];
+    rr.forEach(r => {
+      const o = out[r.cid] = out[r.cid] || { orders: 0, spent: 0, cancelled: 0, returned: 0, returns: 0, last: 0 };
+      const lines = String(r.items || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      o.returns += 1;
+      o.returned += lines.length || 1;
+    });
+  } catch (e) {}
+  return out;
+};
 
 // ---- Audit log: records admin sign-ins and every admin change (who/when/what). Never stores passwords, keys or bodies. ----
 const AUD_KEYS = ['id', 'action', 'status', 'email', 'order', 'ticket', 'name', 'code', 'sku'];
