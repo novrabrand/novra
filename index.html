@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b363';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b364';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -2609,7 +2609,7 @@ d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on
 #nvWel .r .fe img{clip-path:inset(var(--t) 0 var(--b) 50%)}
 #nvWel .fe{animation:nvFeather .62s cubic-bezier(.2,.7,.25,1) both}
 #nvWel .sheen{position:absolute;inset:-6% -12%;background:linear-gradient(105deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.9) 46%,rgba(196,205,220,.75) 52%,rgba(255,255,255,.85) 58%,rgba(255,255,255,0) 70%);transform:translateX(-115%) skewX(-12deg);mix-blend-mode:hard-light;animation:nvSheen .78s ease-in-out .62s both}
-#nvWel .wname{margin-top:26px;text-align:center;font:700 23px/1.2 Helvetica,Arial,sans-serif;letter-spacing:-.3px;background:linear-gradient(100deg,#1a1a1a 0%,#1a1a1a 38%,#8f8fa0 50%,#1a1a1a 62%,#1a1a1a 100%);background-size:280% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:nvName .62s ease 1.16s both,nvShimmer 1.05s ease 1.5s both}
+#nvWel .wname{margin-top:26px;text-align:center;font:700 23px/1.2 Helvetica,Arial,sans-serif;letter-spacing:-.3px;background:linear-gradient(100deg,#1a1a1a 0%,#1a1a1a 38%,#8f8fa0 50%,#1a1a1a 62%,#1a1a1a 100%);background-size:280% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:nvName .62s ease 1.16s both,nvShimmer 1.05s ease 1.5s both,nvNameOut .26s ease 1.44s forwards}
 @keyframes nvRays{0%{opacity:0;transform:scale(.72) rotate(0)}22%{opacity:1}100%{opacity:0;transform:scale(1.12) rotate(16deg)}}
 @keyframes nvPart{0%{opacity:0;transform:translate(0,0) scale(.4)}18%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.15)}}
 @keyframes nvPush{0%{transform:scale(1.22) translateZ(0)}55%{transform:scale(1.02)}100%{transform:scale(.99)}}
@@ -2618,6 +2618,7 @@ d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on
 @keyframes nvSheen{0%{transform:translateX(-115%) skewX(-12deg);opacity:0}12%{opacity:1}100%{transform:translateX(115%) skewX(-12deg);opacity:0}}
 @keyframes nvName{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes nvShimmer{from{background-position:120% 0}to{background-position:-40% 0}}
+@keyframes nvNameOut{to{opacity:0;transform:translateY(-4px)}}
 #nvWel.out{animation:nvOut .42s ease 1.62s both}
 @keyframes nvOut{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){#nvWel{display:none}}
