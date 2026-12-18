@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b382';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b383';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1563,11 +1563,12 @@ document.getElementById('pdb').onclick=()=>{if(pdOpen)history.back()};
 [prod,bprod,document.getElementById('ownprod'),document.getElementById('cpg'),document.getElementById('cpGrid')].forEach(T=>T.addEventListener('click',e=>{if(e.target.closest('.sw span'))return;const ab=e.target.closest('.cadd');if(ab){e.preventDefault();e.stopPropagation();const c0=ab.closest('.pc');window.nvCardAdd(c0.dataset.g,+c0.dataset.i,ab);return}const c=e.target.closest('.pc');if(c)openP(c.dataset.g,+c.dataset.i)}));
 
 const REWARD_NAME='NovCash';
-let ME=null;const meP=fetch('api/cust/me',{cache:'no-store'}).then(r=>r.json()).then(d=>{ME=d.user||null}).catch(()=>{});const RS=v=>{try{if(v)sessionStorage.setItem('nvR',JSON.stringify(v));else sessionStorage.removeItem('nvR')}catch(e){}};const RG=()=>{try{return JSON.parse(sessionStorage.getItem('nvR')||'null')}catch(e){return null}};
+let _ctmr=null;window.__cartSync=b=>{try{if(!ME)return;clearTimeout(_ctmr);_ctmr=setTimeout(()=>{try{const items=(Array.isArray(b)?b:[]).filter(x=>x&&x.n).map(x=>({product:x.n,qty:x.q||1}));fetch('api/cust/cart',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items})}).catch(()=>{})}catch(e){}},1500)}catch(e){}};
+let ME=null;const meP=fetch('api/cust/me',{cache:'no-store'}).then(r=>r.json()).then(d=>{ME=d.user||null;if(ME&&window.__cartSync)try{window.__cartSync(LS.g('nvbag',[]))}catch(e){}}).catch(()=>{});const RS=v=>{try{if(v)sessionStorage.setItem('nvR',JSON.stringify(v));else sessionStorage.removeItem('nvR')}catch(e){}};const RG=()=>{try{return JSON.parse(sessionStorage.getItem('nvR')||'null')}catch(e){return null}};
 const gate=fn=>{meP.then(()=>{if(ME)fn();else authP(fn)})};
 const gateShop=fn=>{meP.then(()=>{if(ME)fn();else authP(fn)})};
 const goAcc=tab=>{meP.then(()=>{if(ME){try{accP(tab)}catch(e){}}else location.href='/login'})};
-const LS={g:(k,d)=>{try{const v=JSON.parse(localStorage[k]||'');return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}}};
+const LS={g:(k,d)=>{try{const v=JSON.parse(localStorage[k]||'');return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}if(k==='nvbag'&&window.__cartSync){try{window.__cartSync(v)}catch(e){}}}};
 const money=n=>'\u20b9 '+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const stkOf=(p,c,z)=>{const k=c+'|'+z;return p.stock&&p.stock[k]!==undefined&&p.stock[k]!==''&&p.stock[k]!==null?Number(p.stock[k]):null};
 const findP=n=>{for(const g of ['m','b','w']){const i=D[g].findIndex(x=>x.name==n);if(i>=0)return {p:D[g][i],g,i}}return null};
@@ -1630,7 +1631,7 @@ if(mode=='otp'){u='otplogin';b={phone:ph,otp:g('#ao')}}
 else if(mode=='forgot'){u='reset';b={phone:ph,otp:g('#ao'),password:g('#apw')}}
 else{if(g('#an').trim().length<2)return msg('Please enter your full name');if(g('#apw').length<8)return msg('Password must be at least 8 characters');if(g('#apw')!=g('#apw2'))return msg('Passwords do not match');if(!$('#atc').checked)return msg('Please accept the Terms and Privacy Policy');u='signup';b={name:g('#an'),phone:ph,email:g('#ae'),password:g('#apw'),otp:mode=='otp'?g('#ao'):'',terms:true,website:g('#aw')}}}
 const bt=$('#ago');bt.disabled=true;const[r,d]=await post(u,b);
-if(r.ok&&d.user){ME=d.user;try{window.nvWelcome(d.user&&d.user.name)}catch(e){}closePnThen(()=>{if(after)after()})}else{bt.disabled=false;msg(d.error||'Could not continue. Please try again.')}};
+if(r.ok&&d.user){ME=d.user;try{window.__cartSync&&window.__cartSync(LS.g('nvbag',[]))}catch(e){}try{window.nvWelcome(d.user&&d.user.name)}catch(e){}closePnThen(()=>{if(after)after()})}else{bt.disabled=false;msg(d.error||'Could not continue. Please try again.')}};
 $('#ago').onclick=go;pnb.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')go()})};draw()}
 function accP(tab){tab=tab||'hub';RS({k:'acc',tab});showPn('full','My account');
 const TT={profile:'Personal Information',addr:'Saved Addresses',orders:'My Orders',wish:'Wishlist',security:'Security & Password',support:'Help & Support',track:'Track Order',returns:'Returns & Exchanges',alerts:'Notifications',coins:'My Rewards'};

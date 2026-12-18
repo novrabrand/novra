@@ -633,6 +633,18 @@ async function onRequestInner({ request, env, params }) {
           await notify(db, 'return', 'New ' + kind + ' request ' + id + ' for order ' + o.id + ' (' + reason + ')', id); await cnotify(db, u.id, 'Your ' + kind + ' request ' + id + ' was received'); return J({ ok: true, id });
         }
       }
+      if (act === 'cart' && method === 'POST') {
+        const cu2 = await custFrom(request, kv); if (!cu2) return J({ ok: false, logged_in: false });
+        const b = await request.json().catch(() => ({}));
+        const pv0 = JSON.parse((await kv.get('c:products')) || '{"products":[]}');
+        const items = (Array.isArray(b.items) ? b.items : []).slice(0, 30).map(x => { const p = (pv0.products || []).find(z => z.name === cln(x.product, 120) && z.active !== false); if (!p) return null; const q = Math.max(1, Math.min(10, parseInt(x.qty) || 1)); return { product: p.name, qty: q, price: Number(p.price) || 0, image: p.image || '' }; }).filter(Boolean);
+        const key = 'cart:' + cu2.id;
+        if (!items.length) { await kv.delete(key); const ix0 = JSON.parse((await kv.get('cart:idx')) || '[]').filter(x => x.cid !== cu2.id); await kv.put('cart:idx', JSON.stringify(ix0.slice(-300))); return J({ ok: true, n: 0 }); }
+        const rec = { cid: cu2.id, name: cu2.name || '', phone: cu2.phone || '', items, value: items.reduce((s, i) => s + i.price * i.qty, 0), ts: nowS(), at: Date.now() };
+        await kv.put(key, JSON.stringify(rec), { expirationTtl: 60 * 86400 });
+        const ix = JSON.parse((await kv.get('cart:idx')) || '[]').filter(x => x.cid !== cu2.id); ix.push({ cid: cu2.id, t: Date.now() }); await kv.put('cart:idx', JSON.stringify(ix.slice(-300)));
+        return J({ ok: true, n: items.length });
+      }
       if (act === 'wishlist' && method === 'PUT') {
         const b = await request.json().catch(() => ({})); u.wish = (Array.isArray(b.wish) ? b.wish : []).slice(0, 100).map(x => cln(x, 120)); await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
       }
@@ -907,6 +919,17 @@ async function onRequestInner({ request, env, params }) {
     }
     if (!kv) return J({ error: 'Storage not connected' }, 500);
     if (p[0] === 'c' && method === 'GET' && p[1] === 'orders') { const od = await ordList(env, kv); const pvv = JSON.parse((await kv.get('c:products')) || '{"products":[]}').products; return J({ items: od.items.map(o => bclean(o, pvv)), server_now: Date.now() }); }
+    if (p[0] === 'carts' && method === 'GET') {
+      const ix = JSON.parse((await kv.get('cart:idx')) || '[]'); const out = [];
+      for (const x of ix.slice(-200)) { const raw = await kv.get('cart:' + x.cid); if (!raw) continue; try { const r = JSON.parse(raw); if (Date.now() - (r.at || 0) > 30 * 864e5) continue; out.push(r); } catch (e) {} }
+      out.sort((a, b) => (b.at || 0) - (a.at || 0));
+      return J({ items: out });
+    }
+    if (p[0] === 'wishlists' && method === 'GET') {
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const out = [];
+      for (const c of ix.slice(0, 300)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} const w = Array.isArray(u.wish) ? u.wish.filter(Boolean) : []; if (w.length) out.push({ cid: u.id || c.id, name: u.name || c.name, phone: u.phone || c.phone, wish: w, test: !!c.test }); }
+      return J({ items: out });
+    }
     if (p[0] === 'orderfeed' && method === 'GET') { const od = await ordList(env, kv); const items = (od.items || []).slice(0, 12).map(o => ({ id: o.id, customer: o.customer || '', total: Number(o.total) || 0, status: o.status || '', date: o.date || '' })); return J({ count: (od.items || []).length, items, server_now: Date.now() }); }
     if (p[0] === 'couponuse' && method === 'GET') { const c = String(new URL(request.url).searchParams.get('code') || '').toUpperCase(); const r = await cpnGet(kv, c); return J({ code: c, used: Number(r.used) || 0, last: r.last || '' }); }
     if (p[0] === 'manual-order' && method === 'POST') {
