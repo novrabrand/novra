@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b359';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b360';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1630,7 +1630,7 @@ if(mode=='otp'){u='otplogin';b={phone:ph,otp:g('#ao')}}
 else if(mode=='forgot'){u='reset';b={phone:ph,otp:g('#ao'),password:g('#apw')}}
 else{if(g('#an').trim().length<2)return msg('Please enter your full name');if(g('#apw').length<8)return msg('Password must be at least 8 characters');if(g('#apw')!=g('#apw2'))return msg('Passwords do not match');if(!$('#atc').checked)return msg('Please accept the Terms and Privacy Policy');u='signup';b={name:g('#an'),phone:ph,email:g('#ae'),password:g('#apw'),otp:mode=='otp'?g('#ao'):'',terms:true,website:g('#aw')}}}
 const bt=$('#ago');bt.disabled=true;const[r,d]=await post(u,b);
-if(r.ok&&d.user){ME=d.user;closePnThen(()=>{if(after)after()})}else{bt.disabled=false;msg(d.error||'Could not continue. Please try again.')}};
+if(r.ok&&d.user){ME=d.user;try{window.nvWelcome(d.user&&d.user.name)}catch(e){}closePnThen(()=>{if(after)after()})}else{bt.disabled=false;msg(d.error||'Could not continue. Please try again.')}};
 $('#ago').onclick=go;pnb.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')go()})};draw()}
 function accP(tab){tab=tab||'hub';RS({k:'acc',tab});showPn('full','My account');
 const TT={profile:'Personal Information',addr:'Saved Addresses',orders:'My Orders',wish:'Wishlist',security:'Security & Password',support:'Help & Support',track:'Track Order',returns:'Returns & Exchanges',alerts:'Notifications',coins:'My Rewards'};
@@ -2592,5 +2592,46 @@ d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on
  }
  new MutationObserver(function(){if(pd.classList.contains('cfm'))setTimeout(play,40)}).observe(pd,{attributes:true,attributeFilter:['class']});
 })();
+</script>
+<style id="nvwelcss">
+#nvWel{position:fixed;inset:0;z-index:2147483002;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;overflow:hidden}
+#nvWel .wv{position:relative;width:170px;height:150px;display:flex;align-items:center;justify-content:center}
+#nvWel .wh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
+#nvWel .wh img{width:150px;height:auto;display:block;filter:drop-shadow(0 8px 22px rgba(120,20,90,.18))}
+#nvWel .wl img{clip-path:inset(0 50% 0 0);animation:nvwOpenL .62s cubic-bezier(.2,.7,.25,1) .10s both}
+#nvWel .wr img{clip-path:inset(0 0 0 50%);animation:nvwOpenR .62s cubic-bezier(.2,.7,.25,1) .10s both}
+#nvWel .wsweep{position:absolute;top:-20%;left:-40%;width:60%;height:140%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(190,190,200,.55) 40%,rgba(255,255,255,.95) 50%,rgba(190,190,200,.55) 60%,rgba(255,255,255,0) 100%);transform:skewX(-14deg);animation:nvwSweep .52s ease-in-out .40s both;mix-blend-mode:multiply}
+#nvWel .wname{font:600 21px/1.2 Helvetica,Arial,sans-serif;color:#141414;letter-spacing:-.2px;opacity:0;animation:nvwName .55s ease .72s both}
+#nvWel.out{animation:nvwOut .28s ease 1.22s both}
+@keyframes nvwOpenL{from{transform:translateX(0) rotate(0);opacity:1}to{transform:translateX(-26px) rotate(-7deg);opacity:.92}}
+@keyframes nvwOpenR{from{transform:translateX(0) rotate(0);opacity:1}to{transform:translateX(26px) rotate(7deg);opacity:.92}}
+@keyframes nvwSweep{from{transform:translateX(-60px) skewX(-14deg);opacity:0}25%{opacity:1}to{transform:translateX(300px) skewX(-14deg);opacity:0}}
+@keyframes nvwName{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nvwOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#nvWel{display:none}}
+</style>
+<script>
+window.nvWelcome=function(name,slowMs){
+ try{
+  if(document.getElementById('nvWel'))return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var slow=Number(slowMs||0);
+  var d=document.createElement('div');d.id='nvWel';
+  var nm=String(name||'').trim().split(' ')[0].replace(/[<>&]/g,'');
+  d.innerHTML='<div class="wv"><div class="wh wl"><img src="/logo-mark.png" alt=""></div><div class="wh wr"><img src="/logo-mark.png" alt=""></div><div class="wsweep"></div></div>'
+   +'<div class="wname">Welcome'+(nm?', '+nm:'')+'</div>';
+  document.body.appendChild(d);
+  if(slow>1){
+   var parts=d.querySelectorAll('img,.wsweep,.wname');
+   for(var i=0;i<parts.length;i++){var cs=getComputedStyle(parts[i]);parts[i].style.animationDuration=(parseFloat(cs.animationDuration)*slow)+'s';parts[i].style.animationDelay=(parseFloat(cs.animationDelay)*slow)+'s'}
+   d.style.animationDuration=(0.28*slow)+'s';d.style.animationDelay=(1.22*slow)+'s';
+  }
+  setTimeout(function(){if(d&&d.parentNode)d.parentNode.removeChild(d)}, slow>1 ? 1600*slow : 1520);
+ }catch(e){}
+};
+(function(){try{
+ var n=sessionStorage.getItem('nvWelName');if(n===null)return;sessionStorage.removeItem('nvWelName');
+ setTimeout(function(){window.nvWelcome(n)},60);
+}catch(e){}})();
 </script>
 </body></html>
