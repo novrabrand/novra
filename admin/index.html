@@ -649,7 +649,7 @@ const drawSecs=()=>{sbox.innerHTML='';
   sbox.append(row)});
 };
 drawSecs();
-pg.append(w,bnd,tls,secp,savebar('site','Save section'));
+pg.append(w,bnd,tls,secp,savebar('site','Save sections'));
  pg.append($('h4',{textContent:'Departments (the row at the top of the home page)'}),listUI('',h.depts,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo (optional)'}],'title'));
  const depOpts=h.depts.map(d=>[d.title,d.title]);
  pg.append($('h4',{textContent:'Categories inside each department'}),listUI('',h.circles,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo'},{t:'select',k:'parent',l:'Department it belongs to',o:depOpts},{t:'text',k:'link',l:'Link (optional)'}],'title',null,(it)=>{
