@@ -1011,6 +1011,20 @@ async function onRequestInner({ request, env, params }) {
       for (const c of ix.slice(0, 300)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} const w = Array.isArray(u.wish) ? u.wish.filter(Boolean) : []; if (w.length) out.push({ cid: u.id || c.id, name: u.name || c.name, phone: u.phone || c.phone, wish: w, test: !!c.test }); }
       return J({ items: out });
     }
+    if (p[0] === 'order-remove' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const id = cln(b.id, 40);
+      if (!id) return J({ error: 'Missing order' }, 400);
+      if (String(b.confirm || '').trim().toUpperCase() !== id.toUpperCase()) return J({ error: 'Type the order id exactly to confirm.' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const o = await ordGet(db, id); if (!o) return J({ error: 'Order not found' }, 404);
+      try { if (Array.isArray(o.lines) && o.lines.length && !o.restocked) await restock(db, o.lines, o.id, 'cancel', 'Order removed by admin'); } catch (e) {}
+      try { await coinReverse(db, o); } catch (e) {}
+      const r = await db.prepare('DELETE FROM orders WHERE id=?1 AND ver=?2').bind(id, o._v).run();
+      if (!(r.meta && r.meta.changes)) return J({ error: 'The order changed while deleting. Please try again.' }, 409);
+      try { await notify(db, 'order', 'Order ' + id + ' was removed by admin', id); } catch (e) {}
+      return J({ ok: true, id });
+    }
     if (p[0] === 'orderfeed' && method === 'GET') { const od = await ordList(env, kv); const items = (od.items || []).slice(0, 12).map(o => ({ id: o.id, customer: o.customer || '', total: Number(o.total) || 0, status: o.status || '', date: o.date || '' })); return J({ count: (od.items || []).length, items, server_now: Date.now() }); }
     if (p[0] === 'couponreset' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const c = String(b.code || '').trim().toUpperCase();
