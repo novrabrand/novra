@@ -763,7 +763,7 @@ async function onRequestInner({ request, env, params }) {
         if (b.action === 'toggle') { st0.push_on = !!b.on; await kv.put('c:settings', JSON.stringify(st0)); return J({ ok: true, on: st0.push_on }); }
         if (b.action === 'send') {
           if (st0.push_on === false) return J({ error: 'Notifications are switched off. Turn them on first.' }, 400);
-          const title = cln(b.title, 80) || 'N\u00d8VRA'; const body = cln(b.body, 160); const url = /^\//.test(String(b.url || '')) ? String(b.url).slice(0, 200) : '/';
+          const title = cln(b.title, 80) || 'NOVRA'; const body = cln(b.body, 160); const url = /^\//.test(String(b.url || '')) ? String(b.url).slice(0, 200) : '/';
           if (body.length < 2) return J({ error: 'Write the message first' }, 400);
           const img = pushAbs(new URL(request.url).origin, b.image); const btn = cln(b.btn, 30) || 'Buy Now';
           const r = await pushSend(env, kv, richPayload({ title, body, url, image: img, btn: (img || url !== '/') ? btn : '', tag: 'a' + Date.now() }));
