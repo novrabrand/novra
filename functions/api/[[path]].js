@@ -971,9 +971,10 @@ async function onRequestInner({ request, env, params }) {
     }
     if (p[0] === 'referrals' && method === 'GET') {
       const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const people = [];
-      for (const c of ix.slice(0, 500)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} people.push({ name: u.name || c.name || '', phone: u.phone || c.phone || '', code: u.refcode || '', referred_by: u.referred_by || '', created: u.created || c.created || '', test: !!c.test }); }
-      const byCode = {}; people.forEach(p => { if (p.code) byCode[p.code] = { code: p.code, owner: p.name, phone: p.phone, count: 0, referred: [] }; });
-      people.forEach(p => { if (p.referred_by && byCode[p.referred_by]) { byCode[p.referred_by].count++; byCode[p.referred_by].referred.push({ name: p.name, created: p.created }); } });
+      for (const c of ix.slice(0, 500)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} people.push({ name: u.name || c.name || '', phone: u.phone || c.phone || '', email: c.email || u.email || '', code: u.refcode || '', referred_by: u.referred_by || '', created: u.created || c.created || '', test: !!c.test }); }
+      const byCode = {}; const codeByEmail = {}; people.forEach(p => { if (p.code) byCode[p.code] = { code: p.code, owner: p.name, phone: p.phone, count: 0, referred: [] }; if (p.email) codeByEmail[p.email] = p.code; });
+      // an old code that was shared before the rename still resolves through rc:<code>; credit the owner's current code
+      for (const p of people) { if (!p.referred_by) continue; let oc = p.referred_by; if (!byCode[oc]) { try { const em = await kv.get('rc:' + oc); const cur = em ? codeByEmail[em] : ''; if (cur && byCode[cur]) oc = cur; } catch (e) {} } if (byCode[oc]) { byCode[oc].count++; byCode[oc].referred.push({ name: p.name, created: p.created, via: p.referred_by }); } }
       const list = Object.values(byCode).sort((a, b) => b.count - a.count);
       return J({ items: list, people: people.map(p => ({ name: p.name, code: p.code, referred_by: p.referred_by, created: p.created })) });
     }
