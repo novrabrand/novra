@@ -602,15 +602,15 @@ const manualOrder=()=>{
   stS=$('select',{style:'width:100%;margin:4px 0;padding:10px;border:1px solid #ddd;border-radius:8px'},['Confirmed','Packing','Shipped','Out for Delivery','Delivered'].map(x=>$('option',{value:x,textContent:x}))),
   shp=$('input',{type:'number',value:'0',placeholder:'Shipping (Rs)',style:'width:100%;margin:4px 0;padding:10px;border:1px solid #ddd;border-radius:8px'}),
   lines=$('div'),tot=$('p',{className:'hint',style:'margin:8px 0 0'});
- const calc=()=>{let s=0;lines.querySelectorAll('[data-row]').forEach(r=>{s+=(Number(r.children[1].value)||0)*(Number(r.children[2].value)||0)});tot.textContent='Order total: Rs '+(s+(Number(shp.value)||0)).toLocaleString('en-IN')};
- const addRow=()=>{const r=$('div',{'data-row':'1',style:'display:flex;gap:6px;align-items:center;margin:4px 0'});
+ const calc=()=>{let s=0;lines.querySelectorAll('.mrow').forEach(r=>{s+=(Number(r.children[1].value)||0)*(Number(r.children[2].value)||0)});tot.textContent='Order total: Rs '+(s+(Number(shp.value)||0)).toLocaleString('en-IN')};
+ const addRow=()=>{const r=$('div',{className:'mrow',style:'display:flex;gap:6px;align-items:center;margin:4px 0'});
   const ps=$('select',{style:'flex:1;padding:8px;border:1px solid #ddd;border-radius:8px'});P().forEach(p=>ps.append($('option',{value:p.name,textContent:p.name})));
   const q=$('input',{type:'number',value:'1',min:'1',style:'width:54px;padding:8px;border:1px solid #ddd;border-radius:8px'}),pr=$('input',{type:'number',placeholder:'Price',style:'width:76px;padding:8px;border:1px solid #ddd;border-radius:8px'});
   ps.onchange=()=>{const p=P().find(x=>x.name==ps.value);if(p&&p.price)pr.value=String(p.price);calc()};q.oninput=calc;pr.oninput=calc;
   r.append(ps,q,pr);lines.append(r);calc()};
  shp.oninput=calc;addRow();
  modal('Manual order',[$('p',{className:'hint',textContent:'For a sale that came by DM or phone. It lands in Orders and in the reports like any other order. Stock goes down.'}),nm,ph,ad,payS,stS,shp,$('h4',{textContent:'Items'}),lines,$('button',{className:'btn s g',type:'button',textContent:'+ Add item',on:{click:addRow}}),tot],'Save order',async er=>{
-  const items=[];lines.querySelectorAll('[data-row]').forEach(r=>{const n=r.children[0].value,q=Number(r.children[1].value)||0,pr=Number(r.children[2].value)||0;if(n&&q>0)items.push({product:n,qty:q,price:pr})});
+  const items=[];lines.querySelectorAll('.mrow').forEach(r=>{const n=r.children[0].value,q=Number(r.children[1].value)||0,pr=Number(r.children[2].value)||0;if(n&&q>0)items.push({product:n,qty:q,price:pr})});
   if(!nm.value.trim()){er.textContent='Customer name is required';return false}
   if(!items.length){er.textContent='Add at least one item with a quantity';return false}
   try{const r=await api('POST','../api/manual-order',JSON.stringify({customer:nm.value.trim(),phone:ph.value,address:ad.value,payment:payS.value,status:stS.value,shipping:Number(shp.value)||0,lines:items}));toast('Order '+r.id+' saved');await refresh();return true}catch(e){er.textContent=e.message;return false}});
