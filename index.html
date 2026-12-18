@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b388';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b389';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1449,9 +1449,9 @@ function drawTop(S){try{
 }catch(e){}setAH()}
 const cardH=(g,p,i)=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);
 const _mrp=Number(p.mrp||0),_pr=Number(p.price||0),_disc=_mrp>_pr?Math.round((1-_pr/_mrp)*100):0;
-const _rc=Number(p.rating_count||p.reviews||p.review_count||0);
+const _rs=(window.__rsum||{})[p.name];const _rc=_rs&&_rs.count?Number(_rs.count):Number(p.rating_count||p.reviews||p.review_count||0);const _rr=_rs&&_rs.count?_rs.avg:p.rating;
 const _bt=Number(p.sold||0)||Number(p.bought||0);
-const _rt=p.rating?`<em class="rt">${esc(String(p.rating))} \u2605${_rc?` <span>| ${esc(_rc>999?(_rc/1000).toFixed(1).replace(/\.0$/,'')+'k':String(_rc))}</span>`:''}</em>`:'';
+const _rt=_rr?`<em class="rt">${esc(String(_rr))} \u2605${_rc?` <span>| ${esc(_rc>999?(_rc/1000).toFixed(1).replace(/\.0$/,'')+'k':String(_rc))}</span>`:''}</em>`:'';
 const _of=(function(){try{const c=String(S&&S.flat_code||'').trim().toUpperCase();const a=Number(String((S&&S.flat_offer)||'').replace(/[^0-9.]/g,''))||0;if(!c||!a)return '';const mn=Number(String((S&&S.flat_min)||'').replace(/[^0-9.]/g,''))||0;return '<div class="poff">Best price with '+esc(c)+(mn?' over \u20b9'+mn:'')+'</div>'}catch(e){return ''}})();
 return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}${_rt}<i>\u2661</i><button type="button" class="cadd" data-cadd="1" aria-label="Add to bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span>Add</span></button>${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}</div><small>${p.brand?esc(String(p.brand).toUpperCase()):esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span class="nm">${esc(p.name)}</span></div><div class="pr">${_disc?`<s>\u20b9 ${_mrp.toLocaleString('en-IN')}</s>`:''}<b>\u20b9 ${_pr.toLocaleString('en-IN')}</b>${_disc?`<em>${_disc}% off</em>`:''}</div>${_bt?`<div class="bgt">${_bt>999?(_bt/1000).toFixed(1).replace(/\.0$/,'')+'k':_bt} bought</div>`:''}</div>`};
 
@@ -1553,6 +1553,28 @@ if(_bar&&_ab&&_br&&_pd){_ab.onclick=()=>{const a=inf.querySelector('#addb');if(a
  const _up=()=>{const rb=_br.getBoundingClientRect(),pt=_pd.getBoundingClientRect().top;_bar.classList.toggle('on',rb.bottom<pt+8)};
  if(_pd._pdbs)_pd.removeEventListener('scroll',_pd._pdbs);_pd._pdbs=_up;_pd.addEventListener('scroll',_up,{passive:true});setTimeout(_up,150)}}
 inf.querySelector('#addb').onclick=()=>{if(!need())return;gateShop(()=>{try{const b=JSON.parse(localStorage.nvbag||'[]');const ex=b.find(x=>x.n==p.name&&x.c==col&&x.s==sz);if(ex)ex.q=Math.min(10,(ex.q||1)+qty);else b.push({n:p.name,c:col,s:sz,q:qty,p:p.price});localStorage.nvbag=JSON.stringify(b);bagN()}catch(e){}{const e=document.getElementById('pmsg');e.style.color='#1a7f37';e.textContent='Added to bag: '+p.name+' ('+sz+') x'+qty}});};
+window.nvReviews=(inf,p)=>{try{
+ const esc2=s=>String(s==null?'':s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+ const box=document.createElement('div');box.style.cssText='padding:14px 16px 6px;border-top:1px solid #eee;margin-top:12px';
+ const h=document.createElement('div');h.style.cssText='font-weight:700;font-size:14px;margin-bottom:6px';h.textContent='Reviews';
+ const sum=document.createElement('div');sum.className='hint';const list=document.createElement('div');
+ box.append(h,sum,list);inf.append(box);
+ fetch('api/cust/review?product='+encodeURIComponent(p.name),{cache:'no-store'}).then(r=>r.json()).then(d=>{
+  const n=Number(d.count||0);
+  sum.textContent=n?(n+' review'+(n>1?'s':'')+' · '+d.avg+' ★ average'):'No reviews yet.';
+  (d.reviews||[]).slice(0,3).forEach(r=>{const c=document.createElement('div');c.style.cssText='padding:8px 0;border-bottom:1px solid #f1f1f1';c.innerHTML='<b>'+esc2(r.name)+'</b> <span style="color:#c2185b">'+'★'.repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))+'</span><div style="font-size:13px;color:#333;margin-top:2px">'+esc2(r.body)+'</div>';list.append(c)});
+  if(d.mine){const m=document.createElement('div');m.className='hint';m.style.marginTop='8px';m.textContent='You rated this '+d.mine.rating+' ★. '+(d.mine.status=='approved'?'Shown on the page.':'Waiting for approval.');box.append(m);return}
+  if(!d.can_review)return;
+  const f2=document.createElement('div');f2.style.marginTop='10px';
+  const sel=document.createElement('select');sel.style.cssText='padding:9px;border:1px solid #ddd;border-radius:10px;font:inherit';[5,4,3,2,1].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v+' ★';sel.append(o)});
+  const ta=document.createElement('textarea');ta.placeholder='Write a few words about this product';ta.style.cssText='width:100%;min-height:64px;margin:6px 0;padding:10px;border:1px solid #ddd;border-radius:10px;font:inherit';
+  const btn=document.createElement('button');btn.type='button';btn.textContent='Submit review';btn.style.cssText='padding:10px 16px;border:0;border-radius:10px;background:#111;color:#fff;font-weight:700;font-family:inherit';
+  const msg=document.createElement('div');msg.className='hint';msg.style.marginTop='6px';
+  btn.onclick=async()=>{btn.disabled=true;try{const r=await fetch('api/cust/review',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({product:p.name,rating:Number(sel.value),body:ta.value})});const j=await r.json();if(j.ok){msg.textContent='Thanks. Your review is waiting for approval.';ta.value=''}else{msg.textContent=j.error||'Could not save';btn.disabled=false}}catch(e){msg.textContent='Could not save';btn.disabled=false}};
+  f2.append(sel,ta,btn,msg);box.append(f2);
+ }).catch(()=>{sum.textContent=''});
+}catch(e){}};
+try{window.nvReviews(inf,p)}catch(e){}
 const hr=inf.querySelector('#hrt'),hs=()=>{const on=ME&&(ME.wish||[]).includes(p.name);hr.classList.toggle('on',!!on)};hs();const ftt=inf.querySelector('#fitt');if(ftt)ftt.onclick=()=>{const zc=inf.querySelector('#szc');if(zc){zc.click()}else{const szs=inf.querySelector('#szs');if(szs)szs.scrollIntoView({behavior:'smooth',block:'center'})}};
 const shr=inf.querySelector('#shr');shr.onclick=()=>{const url='https://novra.pages.dev/#product='+encodeURIComponent(p.name);const dt={title:p.name,text:p.name+' - NOVRA',url};if(navigator.share){navigator.share(dt).catch(()=>{})}else{const done=()=>toast(inf,'Link copied',1);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,done)}else{const ta=document.createElement('textarea');ta.value=url;document.body.append(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}}};hr.onclick=()=>gate(()=>{wish(p.name,!(ME.wish||[]).includes(p.name));hs()});
 inf.querySelector('#buyb').onclick=()=>{if(!need())return;RS({k:'checkout',src:'buy',g,i,col,sz,qty});gateShop(()=>checkout(inf,[{p,col,sz,qty}],()=>openP(g,i),()=>history.back()))};
@@ -1564,6 +1586,7 @@ document.getElementById('pdb').onclick=()=>{if(pdOpen)history.back()};
 
 const REWARD_NAME='NovCash';
 let _ctmr=null;window.__cartSync=b=>{try{if(!ME)return;clearTimeout(_ctmr);_ctmr=setTimeout(()=>{try{const items=(Array.isArray(b)?b:[]).filter(x=>x&&x.n).map(x=>({product:x.n,qty:x.q||1}));fetch('api/cust/cart',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items})}).catch(()=>{})}catch(e){}},1500)}catch(e){}};
+window.__rsum={};fetch('api/reviews/summary',{cache:'no-store'}).then(r=>r.json()).then(d=>{window.__rsum=(d&&d.items)||{};try{render('m');render('b')}catch(e){}}).catch(()=>{});
 let ME=null;const meP=fetch('api/cust/me',{cache:'no-store'}).then(r=>r.json()).then(d=>{ME=d.user||null;if(ME&&window.__cartSync)try{window.__cartSync(LS.g('nvbag',[]))}catch(e){}}).catch(()=>{});const RS=v=>{try{if(v)sessionStorage.setItem('nvR',JSON.stringify(v));else sessionStorage.removeItem('nvR')}catch(e){}};const RG=()=>{try{return JSON.parse(sessionStorage.getItem('nvR')||'null')}catch(e){return null}};
 const gate=fn=>{meP.then(()=>{if(ME)fn();else authP(fn)})};
 const gateShop=fn=>{meP.then(()=>{if(ME)fn();else authP(fn)})};

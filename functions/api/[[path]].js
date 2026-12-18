@@ -23,7 +23,9 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS notif(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, type TEXT, text TEXT, ref TEXT, seen INTEGER DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, cid TEXT, created INTEGER, status TEXT, ver INTEGER NOT NULL DEFAULT 0, json TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS coins(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, delta INTEGER NOT NULL, kind TEXT, ref TEXT, note TEXT)',
-  'CREATE UNIQUE INDEX IF NOT EXISTS coins_ev ON coins(cid,kind,ref) WHERE ref IS NOT NULL AND ref <> \'\''
+  'CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, name TEXT, product TEXT, rating INTEGER, body TEXT, status TEXT, order_id TEXT, updated TEXT)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS coins_ev ON coins(cid,kind,ref) WHERE ref IS NOT NULL AND ref <> \'\'',
+  'CREATE UNIQUE INDEX IF NOT EXISTS rv_cp ON reviews(cid,product)'
 ];
 let dbReady = false;
 const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); dbReady = true; } return env.DB; };
@@ -376,6 +378,12 @@ async function onRequestInner({ request, env, params }) {
       if (!r.value) return new Response('Not found', { status: 404 });
       return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'public, max-age=3600' } });
     }
+    if (p[0] === 'reviews' && p[1] === 'summary' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ items: {} });
+      const rows = (await db.prepare("SELECT product, COUNT(*) AS n, AVG(rating) AS a FROM reviews WHERE status='approved' GROUP BY product").all()).results || [];
+      const out = {}; for (const r of rows) out[r.product] = { count: Number(r.n) || 0, avg: Math.round((Number(r.a) || 0) * 10) / 10 };
+      return J({ items: out });
+    }
     if (p[0] === 'pay-mode' && method === 'GET') { const c = await cfCfg(env, kv); return J({ live: !!(c && c.live), configured: !!c }); }
     if (p[0] === 'geo' && method === 'GET') {
       const u = new URL(request.url); const lat = Number(u.searchParams.get('lat')), lon = Number(u.searchParams.get('lon'));
@@ -634,6 +642,36 @@ async function onRequestInner({ request, env, params }) {
           await db.prepare('INSERT INTO returns(id,ts,order_id,cid,customer,phone,kind,items,reason,details,status,refund,note,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)').bind(id, nowS(), o.id, u.id, o.customer, o.phone, kind, cln(b.items || o.items, 600), reason, cln(b.details, 800), 'Requested', '', '', nowS()).run();
           await notify(db, 'return', 'New ' + kind + ' request ' + id + ' for order ' + o.id + ' (' + reason + ')', id); await cnotify(db, u.id, 'Your ' + kind + ' request ' + id + ' was received'); return J({ ok: true, id });
         }
+      }
+      if (act === 'review' && method === 'GET') {
+        const cu3 = await custFrom(request, kv); const db = await getDb(env); if (!db) return J({ reviews: [], can_review: false });
+        const prod = cln(new URL(request.url).searchParams.get('product') || '', 120);
+        const rows = (await db.prepare("SELECT id,ts,name,product,rating,body FROM reviews WHERE product=?1 AND status='approved' ORDER BY id DESC LIMIT 20").bind(prod).all()).results || [];
+        let can = false, mine = null;
+        if (cu3) {
+          const od = await ordList(env, kv);
+          can = (od.items || []).some(o => o.cid === cu3.id && !['Cancelled', 'Declined'].includes(o.status) && ((o.lines || []).some(l => l.product === prod) || String(o.items || '').indexOf(prod) >= 0));
+          const m = await db.prepare('SELECT id,rating,body,status FROM reviews WHERE cid=?1 AND product=?2').bind(cu3.id, prod).first();
+          if (m) mine = { rating: m.rating, body: m.body, status: m.status };
+        }
+        const n = rows.length; const avg = n ? Math.round(rows.reduce((s, r) => s + (Number(r.rating) || 0), 0) / n * 10) / 10 : 0;
+        return J({ reviews: rows.map(r => ({ name: r.name || 'Customer', rating: r.rating, body: r.body, ts: r.ts })), count: n, avg, can_review: can, mine });
+      }
+      if (act === 'review' && method === 'POST') {
+        const cu4 = await custFrom(request, kv); if (!cu4) return J({ error: 'Please log in to write a review.' }, 401);
+        const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+        const b = await request.json().catch(() => ({}));
+        const prod = cln(b.product, 120), rating = Math.max(1, Math.min(5, Math.round(Number(b.rating) || 0))), body = cln(b.body, 800);
+        if (!prod) return J({ error: 'Product is missing.' }, 400);
+        if (!rating) return J({ error: 'Please choose a star rating.' }, 400);
+        if (body.length < 3) return J({ error: 'Please write a few words.' }, 400);
+        const od = await ordList(env, kv);
+        const ord = (od.items || []).find(o => o.cid === cu4.id && !['Cancelled', 'Declined'].includes(o.status) && ((o.lines || []).some(l => l.product === prod) || String(o.items || '').indexOf(prod) >= 0));
+        if (!ord) return J({ error: 'Reviews are open for products you have ordered. This one is not in your orders.' }, 403);
+        const id = 'RV' + Date.now().toString(36).toUpperCase() + rnd(1).toUpperCase();
+        await db.prepare("INSERT INTO reviews(id,ts,cid,name,product,rating,body,status,order_id,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,'pending',?8,?9) ON CONFLICT(cid,product) DO UPDATE SET rating=?6, body=?7, status='pending', updated=?9").bind(id, nowS(), cu4.id, cu4.name || 'Customer', prod, rating, body, ord.id, nowS()).run();
+        await notify(db, 'review', 'New review from ' + (cu4.name || 'customer') + ' on ' + prod + ' (' + rating + ' stars)', id);
+        return J({ ok: true, pending: true });
       }
       if (act === 'cart' && method === 'POST') {
         const cu2 = await custFrom(request, kv); if (!cu2) return J({ ok: false, logged_in: false });
@@ -918,6 +956,27 @@ async function onRequestInner({ request, env, params }) {
     }
     if (!kv) return J({ error: 'Storage not connected' }, 500);
     if (p[0] === 'c' && method === 'GET' && p[1] === 'orders') { const od = await ordList(env, kv); const pvv = JSON.parse((await kv.get('c:products')) || '{"products":[]}').products; return J({ items: od.items.map(o => bclean(o, pvv)), server_now: Date.now() }); }
+    if (p[0] === 'reviews' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ items: [] });
+      const rows = (await db.prepare('SELECT id,ts,cid,name,product,rating,body,status,order_id FROM reviews ORDER BY id DESC LIMIT 300').all()).results || [];
+      return J({ items: rows });
+    }
+    if (p[0] === 'reviews' && p[1] === 'act' && method === 'POST') {
+      const b = await request.json().catch(() => ({})); const id = cln(b.id, 40), act2 = cln(b.action, 20);
+      if (!['approve', 'reject', 'delete'].includes(act2)) return J({ error: 'Unknown action' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      if (act2 === 'delete') await db.prepare('DELETE FROM reviews WHERE id=?1').bind(id).run();
+      else await db.prepare('UPDATE reviews SET status=?2, updated=?3 WHERE id=?1').bind(id, act2 === 'approve' ? 'approved' : 'rejected', nowS()).run();
+      return J({ ok: true });
+    }
+    if (p[0] === 'referrals' && method === 'GET') {
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const people = [];
+      for (const c of ix.slice(0, 500)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} people.push({ name: u.name || c.name || '', phone: u.phone || c.phone || '', code: u.refcode || '', referred_by: u.referred_by || '', created: u.created || c.created || '', test: !!c.test }); }
+      const byCode = {}; people.forEach(p => { if (p.code) byCode[p.code] = { code: p.code, owner: p.name, phone: p.phone, count: 0, referred: [] }; });
+      people.forEach(p => { if (p.referred_by && byCode[p.referred_by]) { byCode[p.referred_by].count++; byCode[p.referred_by].referred.push({ name: p.name, created: p.created }); } });
+      const list = Object.values(byCode).sort((a, b) => b.count - a.count);
+      return J({ items: list, people: people.map(p => ({ name: p.name, code: p.code, referred_by: p.referred_by, created: p.created })) });
+    }
     if (p[0] === 'carts' && method === 'GET') {
       const ix = JSON.parse((await kv.get('cart:idx')) || '[]'); const out = [];
       for (const x of ix.slice(-200)) { const raw = await kv.get('cart:' + x.cid); if (!raw) continue; try { const r = JSON.parse(raw); if (Date.now() - (r.at || 0) > 30 * 864e5) continue; out.push(r); } catch (e) {} }
