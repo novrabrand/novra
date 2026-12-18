@@ -650,9 +650,9 @@ const drawSecs=()=>{sbox.innerHTML='';
 };
 drawSecs();
 pg.append(w,bnd,tls,secp,savebar('site','Save sections'));
- pg.append($('h4',{textContent:'Departments (the row at the top of the home page)'}),listUI('',h.depts,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo (optional)'},{t:'bool',k:'hidden',l:'Hide from the site',yes:'Hidden',no:'Shown'}],'title'));
+ pg.append($('h4',{textContent:'Departments (the row at the top of the home page)'}),listUI('',h.depts,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo (optional)'},{t:'bool',k:'live',l:'On the site',yes:'Shown',no:'Hidden'}],'title'));
  const depOpts=h.depts.map(d=>[d.title,d.title]);
- pg.append($('h4',{textContent:'Categories inside each department'}),listUI('',h.circles,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo'},{t:'select',k:'parent',l:'Department it belongs to',o:depOpts},{t:'text',k:'link',l:'Link (optional)'},{t:'bool',k:'hidden',l:'Hide from the site',yes:'Hidden',no:'Shown'}],'title',null,(it)=>{
+ pg.append($('h4',{textContent:'Categories inside each department'}),listUI('',h.circles,[{t:'text',k:'title',l:'Name'},{t:'img',k:'image',l:'Photo'},{t:'select',k:'parent',l:'Department it belongs to',o:depOpts},{t:'text',k:'link',l:'Link (optional)'},{t:'bool',k:'live',l:'On the site',yes:'Shown',no:'Hidden'}],'title',null,(it)=>{
   const nm=String(it.title||'').trim().toLowerCase();if(!nm)return '';
   let n=0;try{n=(D.products.products||[]).filter(p=>String(p.category||'').trim().toLowerCase()==nm).length}catch(e){}
   if(n>0)return 'Cannot delete "'+it.title+'": '+n+(n==1?' product is':' products are')+' in it. Open Products, change each one\'s Category to another category, then come back and delete this one.';
