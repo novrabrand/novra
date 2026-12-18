@@ -925,27 +925,37 @@ V.coins=pg=>{pg.append(...head('Coins','Customer coin balances'));const w=$('div
  api('GET','../api/coins/list').then(j=>{const cap=Number(j.cap)||10;const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const tb=(j.items||[]).slice().sort((a,b)=>b.balance-a.balance).map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.email)+'</td><td style="text-align:right;font-weight:700">'+c.balance+'</td><td style="text-align:right;color:#777">'+c.entries+'</td><td style="color:#777">'+esc(c.last||'')+'</td></tr>').join('');
   const lg=(j.ledger||[]).map(r=>'<tr><td style="color:#777">'+esc(r.ts)+'</td><td>'+esc(r.kind)+'</td><td style="text-align:right;font-weight:700;color:'+(r.delta>0?'#1a7f37':'#b00020')+'">'+(r.delta>0?'+':'')+r.delta+'</td><td style="color:#777">'+esc(r.note||'')+'</td></tr>').join('');
-  w.innerHTML='<p class="hint">1 coin = 1 rupee, usable only against a product purchase. '+cap+' coins at most on one order. 5 coins on every order placed, 10 coins when a referral code is used by a new customer. Coins are returned and the order coins reversed if an order is cancelled, declined or fails.</p>'
+  w.innerHTML='<p class="hint">1 coin = 1 rupee, usable only against a product purchase. '+cap+' coins at most on one order. Coins earned per order, on the total the customer pays: below Rs 150 nothing, Rs 150 to Rs 499 gives 2, Rs 500 and above gives 5. 10 coins when a referral code is used by a new customer. Coins are returned and the order coins reversed if an order is cancelled, declined or fails.</p>'
    +'<h4>Give or remove coins</h4><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="cg_em" placeholder="Customer email" style="flex:1;min-width:190px;padding:10px"><input id="cg_d" placeholder="Coins, + or -" style="width:130px;padding:10px"><input id="cg_n" placeholder="Note" style="flex:1;min-width:140px;padding:10px"><button class="btn" id="cg_go">Apply</button></div><div class="hint" id="cg_msg"></div>'
    +'<h4>Balances</h4><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:#777"><th>Name</th><th>Email</th><th style="text-align:right">Coins</th><th style="text-align:right">Entries</th><th>Last</th></tr>'+(tb||'<tr><td colspan="5" style="color:#777">No coins yet.</td></tr>')+'</table>'
    +'<h4>Recent entries</h4><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:#777"><th>When</th><th>Type</th><th style="text-align:right">Coins</th><th>Note</th></tr>'+(lg||'<tr><td colspan="4" style="color:#777">Nothing yet.</td></tr>')+'</table>';
   const gb=w.querySelector('#cg_go');gb.onclick=async()=>{const em=w.querySelector('#cg_em').value.trim(),d=Number(w.querySelector('#cg_d').value||0),n=w.querySelector('#cg_n').value.trim();const m=w.querySelector('#cg_msg');if(!em||!d){m.textContent='Enter an email and a coin amount.';return}
    try{const r=await api('POST','../api/coins/grant',JSON.stringify({email:em,delta:d,note:n}));m.textContent='Done. New balance: '+r.balance+' coins.';go('coins')}catch(e){m.textContent='Could not apply: '+e.message}};
  }).catch(()=>{w.innerHTML='<p class="hint">Could not load coins.</p>'})};
-V.rewards=pg=>{pg.append(...head('Rewards','Who is winning the yearly reward'));
+V.rewards=pg=>{pg.append(...head('Rewards','Who is winning the monthly reward'));
+ const gv=$('div',{className:'panel',style:'margin-bottom:14px'});pg.append(gv);
+ const drawGv=()=>{api('GET','../api/giveaway').then(j=>{gv.innerHTML='';
+  gv.append($('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center'},$('b',{textContent:"This month's giveaway · Rs 2,000"}),$('span',{className:'pill',style:'background:'+(j.given?'#e8f5ec':'#fff4e5')+';color:'+(j.given?'#14532d':'#8a4b00'),textContent:j.given?'Given':'Still owed'})));
+  if(!j.winner){gv.append($('p',{className:'hint',style:'margin-top:6px',textContent:'No orders in '+j.month+' yet, so nothing is claimed this month.'}));return}
+  gv.append($('div',{style:'margin:8px 0',textContent:(j.given?'Winner of '+j.month+': ':'Currently winning: ')+j.winner.name+' - Rs '+Number(j.winner.total||0).toLocaleString('en-IN')+' across '+j.winner.orders+' order'+(j.winner.orders==1?'':'s')+(j.winner.phone?' · '+j.winner.phone:'')}));
+  if(j.given)gv.append($('div',{className:'hint',textContent:'Marked as given on '+j.givenAt+(j.givenName&&j.givenName!==j.winner.name?' to '+j.givenName:'')+'. You hand over the Rs 2,000 yourself; nothing is paid from here.'}));
+  else gv.append($('div',{className:'hint',textContent:'Month runs '+j.since+' to the end of the month. You hand over the Rs 2,000 yourself; nothing is paid from here.'}));
+  gv.append($('div',{style:'margin-top:8px'},j.given?$('button',{className:'btn s',type:'button',style:'width:auto',textContent:'Undo: not given yet',on:{click:()=>{if(confirm('Mark this month as not given yet?'))api('POST','../api/giveaway',JSON.stringify({given:false})).then(()=>{toast('Cleared');drawGv()}).catch(e=>toast(e.message,true))}}}):$('button',{className:'btn s',type:'button',style:'width:auto',textContent:'Mark the giveaway as given',on:{click:()=>{if(confirm('Mark this month\'s Rs 2,000 as given to '+j.winner.name+'?'))api('POST','../api/giveaway',JSON.stringify({given:true})).then(()=>{toast('Marked as given');drawGv()}).catch(e=>toast(e.message,true))}}})));
+ }).catch(()=>{gv.innerHTML='<p class="hint">Could not load the giveaway.</p>'})};
+ drawGv();
  const w=$('div',{className:'panel'});w.innerHTML='<p class="hint">Loading...</p>';pg.append(w);
  const load=period=>{w.innerHTML='<p class="hint">Loading...</p>';
   api('GET','../api/leaderboard'+(period?'?period='+period:'')).then(j=>{
    const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
    const items=j.items||[];
-   const rows=items.map(c=>'<tr><td style="text-align:right;font-weight:700;color:#777">'+c.rank+'</td><td><b>'+esc(c.name)+'</b><div style="color:#777;font-size:12px">'+esc(c.phone||c.email||'')+'</div></td><td style="text-align:right">'+c.orders+'</td><td style="text-align:right;font-weight:700">Rs '+Number(c.total||0).toLocaleString('en-IN')+'</td><td style="color:#777">'+esc(c.last||'')+'</td></tr>').join('');
+   const rows=items.map(c=>'<tr><td style="text-align:right;font-weight:700;color:#777">'+c.rank+'</td><td><b>'+esc(c.name)+'</b><div style="color:#777;font-size:12px">'+esc(c.phone||c.email||'')+'</div></td><td style="text-align:right">'+c.orders+'</td><td style="text-align:right;font-weight:700">Rs '+Number(c.spent||0).toLocaleString('en-IN')+'</td><td style="color:#777">'+esc(c.last||'')+'</td></tr>').join('');
    const win=items[0];
    w.innerHTML='<p class="hint">Ranked by total value of orders placed, cancelled and declined orders left out. The customer at the top is the one who wins the reward. This rule is not printed anywhere on the customer site.</p>'
     +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0"><b>Count orders from:</b>'
-    +'<button class="btn '+(j.period=='all'?'':'ghost')+'" id="rw_all">All time</button>'
-    +'<button class="btn '+(j.period=='month'?'':'ghost')+'" id="rw_mon">This month</button>'
+    +'<button class="btn '+(j.period=='all'?'':'ghost')+'" id="rw_all" style="width:auto;padding:8px 16px">All time</button>'
+    +'<button class="btn '+(j.period=='month'?'':'ghost')+'" id="rw_mon" style="width:auto;padding:8px 16px">This month</button>'
     +'<span style="color:#777;font-size:12px">'+(j.period=='month'&&j.since?'since '+esc(j.since):'every order ever placed')+'</span></div>'
-    +'<div class="hint" style="margin:6px 0 12px"><b>Currently winning:</b> '+(win?esc(win.name)+' &middot; Rs '+Number(win.total||0).toLocaleString('en-IN')+' across '+win.orders+' order'+(win.orders==1?'':'s'):'no orders yet')+'</div>'
+    +'<div class="hint" style="margin:6px 0 12px"><b>Currently winning:</b> '+(win?esc(win.name)+' &middot; Rs '+Number(win.spent||0).toLocaleString('en-IN')+' across '+win.orders+' order'+(win.orders==1?'':'s'):'no orders yet')+'</div>'
     +'<table><thead><tr><th style="text-align:right">#</th><th>Customer</th><th style="text-align:right">Orders</th><th style="text-align:right">Total spent</th><th>Last order</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" style="color:#777">No orders yet.</td></tr>')+'</tbody></table>'
     +'<p class="hint" style="margin-top:12px">Nothing is paid out automatically. Paying the winner is a manual job for now.</p>';
    const a=w.querySelector('#rw_all'),m=w.querySelector('#rw_mon');

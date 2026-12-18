@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b394';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b399';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1682,13 +1682,17 @@ if(tab=='coins'){B.innerHTML='<p class="ds">Loading your coins...</p>';fetch('ap
     +'<div style="margin-top:14px;background:#eef9f0;border-radius:18px;padding:16px">'
     +'<div style="display:flex;align-items:center;gap:12px">'
     +'<svg viewBox="0 0 64 64" width="62" height="62" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#d6f0dc"/><circle cx="27" cy="30" r="13" fill="#f6c34a"/><circle cx="27" cy="30" r="9.4" fill="#ffe6a6"/><text x="27" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#a5730a" font-family="Arial,Helvetica,sans-serif">&#8377;</text><path d="M40 40c6 0 11 4 11 9v3H34v-3c0-5 4-9 6-9z" fill="#8bc79a"/><circle cx="40" cy="35" r="4.6" fill="#8bc79a"/></svg>'
-    +'<div><div style="font-size:20px;font-weight:800;color:#14532d;line-height:1.2">Earn up to &#8377;2000</div>'
-    +'<div style="font-size:12.5px;color:#3f6b4f;margin-top:3px;line-height:1.35">Shop and refer friends to earn '+REWARD_NAME+'.</div></div>'
+    +'<div><div style="font-size:20px;font-weight:800;color:#14532d;line-height:1.2">Win &#8377;2,000 every month</div>'
+    +'<div style="font-size:12.5px;color:#3f6b4f;margin-top:3px;line-height:1.35">Every month, the customer who buys the most gets a &#8377;2,000 giveaway.</div></div>'
     +'</div>'
     +'<button id="rreview" type="button" style="margin-top:14px;width:100%;background:#fff;border:1.5px solid #14532d;color:#14532d;border-radius:12px;padding:12px;font:inherit;font-weight:700;font-size:14px">Review Now</button>'
     +'</div>'
     +(rc?'<h5>YOUR REFERRAL CODE</h5><div class="corf"><b>'+esc(rc)+'</b><button id="cshare" type="button">Share</button></div><p class="ds" style="font-size:13px">Share this code. When a friend creates a new account with it, you get 10 '+REWARD_NAME+'.</p>':'')
-    +'<h5>'+REWARD_NAME.toUpperCase()+' HISTORY</h5>'+(rows||'<p class="ds">Nothing yet. You earn 5 '+REWARD_NAME+' every time you place an order.</p>');
+    +'<div style="margin-top:14px;background:#fff;border:1px solid #ece7f5;border-radius:14px;padding:14px">'
+    +'<div style="font-weight:800;font-size:14px;margin-bottom:6px">How many '+REWARD_NAME+' you earn</div>'
+    +'<div style="font-size:13px;color:#333;line-height:1.85">Order under &#8377;150 &middot; none<br>Order &#8377;150 to &#8377;499 &middot; 2 '+REWARD_NAME+'<br>Order &#8377;500 and above &middot; 5 '+REWARD_NAME+'</div>'
+    +'<div class="ds" style="font-size:12px;margin-top:8px;line-height:1.5">Counted on what you actually pay, after any coupon and after the COD fee. '+REWARD_NAME+' are added when the order is delivered.</div></div>'
+    +'<h5>'+REWARD_NAME.toUpperCase()+' HISTORY</h5>'+(rows||'<p class="ds">Nothing yet. '+REWARD_NAME+' are added when an order is delivered.</p>');
    const rd=B.querySelector('#rredeem');if(rd)rd.onclick=()=>{try{closePnThen(()=>allProductsP())}catch(e){toast(B,'Could not open the products.')}};
    const rv=B.querySelector('#rreview');if(rv)rv.onclick=()=>{try{closePnThen(()=>allProductsP())}catch(e){toast(B,'Could not open the products.')}};
    const sh=B.querySelector('#cshare');if(sh)sh.onclick=async()=>{const txt='Shop at Novra. Use my referral code '+rc+' when you create your account and I get 10 coins.';try{if(navigator.share){await navigator.share({title:'Novra',text:txt})}else{await navigator.clipboard.writeText(rc);sh.textContent='Copied'}}catch(e){}};
