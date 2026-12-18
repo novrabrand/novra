@@ -464,9 +464,7 @@ async function onRequestInner({ request, env, params }) {
         const rk = 'or:' + ph, n = Number((await kv.get(rk)) || 0); if (n >= 5) return J({ error: 'Too many requests. Please wait 15 minutes.' }, 429);
         await kv.put(rk, String(n + 1), { expirationTtl: 900 });
         if (OTP_MODE === 'demo') {
-          if (!onStaging(request)) return J({ error: 'OTP is not active yet.' }, 503);
           if (purpose !== 'login') return J({ error: 'OTP is not active yet.' }, 503);
-          if (!DEMO_NUMS.includes(ph)) return J({ error: 'OTP is not active yet for this number. Logging in by mobile number starts once SMS is switched on.' }, 403);
           const code = newDemoCode();
           await kv.put('o:' + purpose + ':' + ph, JSON.stringify({ h: await sha(code + ':' + ph + ':' + purpose), t: 0 }), { expirationTtl: 300 });
           return J({ ok: true, demo: true, demo_code: code, phone: ph });
@@ -481,9 +479,7 @@ async function onRequestInner({ request, env, params }) {
       if ((act === 'otplogin' || act === 'reset') && method === 'POST') {
         const b = await request.json().catch(() => ({})); const ph = cln(b.phone, 20).replace(/\D/g, '').slice(-10), purpose = act === 'reset' ? 'reset' : 'login';
         if (OTP_MODE === 'demo') {
-          if (!onStaging(request)) return J({ error: 'OTP is not active yet.' }, 503);
           if (act === 'reset') return J({ error: 'Password reset is not active yet.' }, 503);
-          if (!DEMO_NUMS.includes(ph)) return J({ error: 'OTP is not active yet for this number. Logging in by mobile number starts once SMS is switched on.' }, 403);
           if (!(await otpOk(kv, purpose, ph, b.otp))) return J({ error: 'Wrong or expired code. Please request a new one.' }, 400);
           let em = await kv.get('ph:' + ph);
           if (!em) {
