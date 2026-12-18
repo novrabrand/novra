@@ -412,7 +412,7 @@ V.dashboard=pg=>{const p=P(),sl=D.hero.slides,cats=D.categories.categories,O=D.o
  const qb=(i,t,fn)=>$('button',{className:'btn g',style:'margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;font-weight:600;font-size:13px',innerHTML:ic(i).replace('<svg','<svg style="width:24px;height:24px;stroke:#111;fill:none;stroke-width:1.8"')+'<span>'+t+'</span>',on:{click:fn}});
  qa.append($('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:10px'},qb('box','Add Product',()=>{const n=newProd();P().push(n);page='products';view();editProd(n,true)}),qb('grid','Manage Categories',()=>go('categories')),qb('image','Edit Hero Slides',()=>go('hero')),qb('edit','Update Texts & Footer',()=>go('site'))));
  pg.append($('div',{className:'grid3'},tp,sc,qa))};
-V.hero=pg=>{pg.append(...head('Hero Slides','The big banner at the top of the site'));
+V.hero=pg=>{pg.append(...head('Hero Slides','The big banner at the top of the site. Photo: upload a square image, about 1200 x 1200 px, subject in the middle - the banner is near-square on phones and only the right half shows the photo, so a wide landscape shot gets cropped to a narrow strip.'));
  const destOpts=[['','Nothing (stays on the page)'],['#shop','Shop - all products']];
  try{(D.products.products||[]).forEach(p=>{if(p.active!==false&&p.name)destOpts.push(['p:'+p.name,'Product: '+p.name])})}catch(e){}
  try{((D.categories.items)||[]).forEach(c=>{const nm=c.name||c.title;if(nm)destOpts.push(['c:'+nm,'Category: '+nm])})}catch(e){}
