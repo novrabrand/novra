@@ -28,7 +28,8 @@ const SCHEMA = [
   'CREATE UNIQUE INDEX IF NOT EXISTS rv_cp ON reviews(cid,product)'
 ];
 let dbReady = false;
-const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); dbReady = true; } return env.DB; };
+const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); try { await env.DB.prepare('ALTER TABLE returns ADD COLUMN photo TEXT').run(); } catch (e) {}
+    try { await env.DB.prepare('ALTER TABLE tickets ADD COLUMN category TEXT').run(); } catch (e) {} dbReady = true; } return env.DB; };
 const nowS = () => new Date(Date.now() + 19800000).toISOString().slice(0, 16).replace('T', ' ');
 const ik = (p, c, s) => p + '\u0001' + c + '\u0001' + s;
 const logSt = (db, k, delta, kind, ref, note, who) => db.prepare("INSERT INTO inv_log(ts,k,product,colour,size,delta,bal,kind,ref,note,who) SELECT ?1,k,product,colour,size,?3,qty,?4,?5,?6,?7 FROM inv WHERE k=?2").bind(nowS(), k, delta, kind, ref || '', note || '', who || '');
@@ -378,6 +379,19 @@ async function onRequestInner({ request, env, params }) {
       if (!r.value) return new Response('Not found', { status: 404 });
       return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'public, max-age=3600' } });
     }
+    if (p[0] === 'return-photo' && method === 'GET') {
+      const rid = String(new URL(request.url).searchParams.get('id') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
+      if (!rid || !kv) return new Response('Not found', { status: 404 });
+      const db = await getDb(env); if (!db) return new Response('Not found', { status: 404 });
+      const row = await db.prepare('SELECT cid,photo FROM returns WHERE id=?1').bind(rid).first();
+      if (!row || !row.photo) return new Response('Not found', { status: 404 });
+      let allowed = await isAuthed(request, env);
+      if (!allowed) { const cu5 = await custFrom(request, kv); allowed = !!(cu5 && cu5.id === row.cid); }
+      if (!allowed) return new Response('Not found', { status: 404 });
+      const r = await kv.getWithMetadata('rp:' + rid, 'arrayBuffer');
+      if (!r.value) return new Response('Not found', { status: 404 });
+      return new Response(r.value, { status: 200, headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'private, no-store' } });
+    }
     if (p[0] === 'reviews' && p[1] === 'summary' && method === 'GET') {
       const db = await getDb(env); if (!db) return J({ items: {} });
       const rows = (await db.prepare("SELECT product, COUNT(*) AS n, AVG(rating) AS a FROM reviews WHERE status='approved' GROUP BY product").all()).results || [];
@@ -631,15 +645,24 @@ async function onRequestInner({ request, env, params }) {
             if (tk.reply && !(await db.prepare('SELECT 1 x FROM tmsgs WHERE tid=?1 AND who=?2').bind(tk.id, 'admin').first())) await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, tk.updated || tk.ts, 'admin', tk.reply).run();
             await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, nowS(), 'customer', m).run(); await db.prepare('UPDATE tickets SET status=?2,updated=?3 WHERE id=?1').bind(tk.id, 'Open', nowS()).run();
             await notify(db, 'support', 'New message from ' + u.name + ' on "' + tk.subject + '"', tk.id); return J({ ok: true }); }
-          if (act === 'tickets') { const sub = cln(b.subject, 100), msg = cln(b.message, 1500); if (sub.length < 3 || msg.length < 5) return J({ error: 'Please write a subject and a message' }, 400);
+          if (act === 'tickets') { const sub = cln(b.subject, 100), msg = cln(b.message, 1500); const CATS = ['Raise a ticket', 'Refund', 'Order problem', 'Return or exchange', 'Other']; const cat = CATS.includes(b.category) ? b.category : 'Raise a ticket'; if (sub.length < 3 || msg.length < 5) return J({ error: 'Please write a subject and a message' }, 400);
             const rc = 'tr:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 5) return J({ error: 'Too many requests today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
-            await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), u.id, u.name, u.phone, u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), sub, msg, 'Open', '', nowS()).run();
+            await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated,category) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)').bind(id, nowS(), u.id, u.name, u.phone, u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), sub, msg, 'Open', '', nowS(), cat).run();
             await notify(db, 'support', 'New support message from ' + u.name + ': ' + sub, id); return J({ ok: true, id }); }
           const od = (await ordList(env, kv)); const o = (od.items || []).find(x => x.id === b.order_id && (x.cid === u.id || (x.email && x.email === u.email)));
           if (!o) return J({ error: 'Order not found' }, 404); if (o.status !== 'Delivered') return J({ error: 'Return or exchange can be requested after the order is delivered.' }, 400);
           const kind = b.kind === 'exchange' ? 'exchange' : 'return'; const reasons = ['Wrong size', 'Defective or damaged', 'Not as described', 'Changed my mind', 'Other']; const reason = reasons.includes(b.reason) ? b.reason : 'Other';
+          const prod = cln(b.items, 200); const det = cln(b.details, 800);
+          if (!prod) return J({ error: 'Please choose the product you want to send back.' }, 400);
+          if (det.length < 10) return J({ error: 'Please write what the problem is (at least 10 characters).' }, 400);
+          const ph = String(b.photo || '');
+          const mm = /^data:(image\/(jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(ph);
+          if (!mm) return J({ error: 'Please add a photo of the product. It is required.' }, 400);
+          const bytes = Uint8Array.from(atob(mm[3]), c => c.charCodeAt(0));
+          if (bytes.length > 5 * 1024 * 1024) return J({ error: 'That photo is too large. Please use one under 5 MB.' }, 400);
           const open = await db.prepare("SELECT id FROM returns WHERE order_id=?1 AND status NOT IN ('Rejected','Closed')").bind(o.id).first(); if (open) return J({ error: 'A request for this order is already open (' + open.id + ').' }, 409);
-          await db.prepare('INSERT INTO returns(id,ts,order_id,cid,customer,phone,kind,items,reason,details,status,refund,note,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)').bind(id, nowS(), o.id, u.id, o.customer, o.phone, kind, cln(b.items || o.items, 600), reason, cln(b.details, 800), 'Requested', '', '', nowS()).run();
+          await db.prepare('INSERT INTO returns(id,ts,order_id,cid,customer,phone,kind,items,reason,details,status,refund,note,updated,photo) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)').bind(id, nowS(), o.id, u.id, o.customer, o.phone, kind, prod, reason, det, 'Requested', '', '', nowS(), '1').run();
+          try { await kv.put('rp:' + id, bytes, { metadata: { type: mm[1] }, expirationTtl: 60 * 86400 * 6 }); } catch (e) { return J({ error: 'Could not save the photo. Please try again.' }, 500); }
           await notify(db, 'return', 'New ' + kind + ' request ' + id + ' for order ' + o.id + ' (' + reason + ')', id); await cnotify(db, u.id, 'Your ' + kind + ' request ' + id + ' was received'); return J({ ok: true, id });
         }
       }
@@ -988,6 +1011,20 @@ async function onRequestInner({ request, env, params }) {
       const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const out = [];
       for (const c of ix.slice(0, 300)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} const w = Array.isArray(u.wish) ? u.wish.filter(Boolean) : []; if (w.length) out.push({ cid: u.id || c.id, name: u.name || c.name, phone: u.phone || c.phone, wish: w, test: !!c.test }); }
       return J({ items: out });
+    }
+    if (p[0] === 'order-remove' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const id = cln(b.id, 40);
+      if (!id) return J({ error: 'Missing order' }, 400);
+      if (String(b.confirm || '').trim().toUpperCase() !== id.toUpperCase()) return J({ error: 'Type the order id exactly to confirm.' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const o = await ordGet(db, id); if (!o) return J({ error: 'Order not found' }, 404);
+      try { if (Array.isArray(o.lines) && o.lines.length && !o.restocked) await restock(db, o.lines, o.id, 'cancel', 'Order removed by admin'); } catch (e) {}
+      try { await coinReverse(db, o); } catch (e) {}
+      const r = await db.prepare('DELETE FROM orders WHERE id=?1 AND ver=?2').bind(id, o._v).run();
+      if (!(r.meta && r.meta.changes)) return J({ error: 'The order changed while deleting. Please try again.' }, 409);
+      try { await notify(db, 'order', 'Order ' + id + ' was removed by admin', id); } catch (e) {}
+      return J({ ok: true, id });
     }
     if (p[0] === 'orderfeed' && method === 'GET') { const od = await ordList(env, kv); const items = (od.items || []).slice(0, 12).map(o => ({ id: o.id, customer: o.customer || '', total: Number(o.total) || 0, status: o.status || '', date: o.date || '' })); return J({ count: (od.items || []).length, items, server_now: Date.now() }); }
     if (p[0] === 'couponreset' && method === 'POST') {
