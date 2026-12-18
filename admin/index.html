@@ -13,6 +13,7 @@ textarea{min-height:90px}input[type=color]{padding:2px;height:42px;width:70px}in
 #side{width:224px;background:#0d0d0f;color:#fff;position:fixed;top:0;bottom:0;left:0;z-index:30;display:flex;flex-direction:column;padding:16px 12px;overflow-y:auto;transition:transform .2s}
 #side .brand{text-align:center;padding:4px 0 16px}#side .brand img{width:120px;border-radius:10px}#side .brand b{display:block;letter-spacing:5px;font-size:18px;margin-top:8px;font-weight:500}#side .brand small{letter-spacing:3px;font-size:10px;color:#aaa}
 #side nav button{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;color:#d5d6d9;padding:11px 12px;border-radius:10px;cursor:pointer;font-size:15px;text-align:left;margin-bottom:2px}
+#side .ngrp{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8b8b96;padding:14px 18px 6px;font-weight:700}
 #side nav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #side nav button.on{background:#2a2b2f;color:#fff}#side nav button:hover{background:#1c1d20}
 #side .promo{margin-top:auto;border:1px solid #333;border-radius:12px;padding:14px;text-align:center;font-size:12px;color:#bbb}#side .promo b{display:block;color:#fff;letter-spacing:3px;font-size:16px;margin-bottom:4px;font-weight:500}
@@ -164,9 +165,9 @@ const IC={bag:'M6 8h12l-1 12H7L6 8zM9 8a3 3 0 016 0',card:'M3 6h18v12H3zM3 10h18
 const ic=(n,c)=>`<svg viewBox="0 0 24 24"${c?' style="color:'+c+'"':''}><path d="${IC[n]}"/></svg>`;
 const ART={tee:'<path d="M60 22L18 44l14 24 16-8v90h104V60l16 8 14-24-42-22q-10 18-40 18T60 22z"/>',hoodie:'<path d="M62 30L16 54l12 30 18-8v86h108V76l18 8 12-30-46-24q-8 14-38 14T62 30z"/><path d="M80 24q20 30 40 0" fill="none" stroke="#fff6" stroke-width="3"/>',jog:'<path d="M58 20h84l10 160h-42l-10-96-10 96H48z"/>',cap:'<path d="M40 120q0-70 70-70t70 70z"/><path d="M110 118h86q4 14-30 16-40 2-56-16z"/>',tote:'<path d="M50 70h100l8 110H42z"/><path d="M78 70q0-40 22-40t22 40" fill="none" stroke="currentColor" stroke-width="8"/>',shoe:'<path d="M20 120q0-40 30-40l30 20 30-10 40 20q30 6 30 30v10H20z"/>'};
 const art=(t,c)=>`<svg viewBox="0 0 200 200" style="color:${c||'#111'}" fill="${c||'#111'}">${ART[t]||''}</svg>`;
-const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['customers','Customers','users'],['carts','Carts & Wishlists','cart'],['offers','Offers & Fees','tag'],['coupons','Coupons','tag'],['coins','Coins','tag'],['rewards','Rewards','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['analytics','Analytics','chart'],['home','Home Sections','grid'],['marketing','Marketing','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
-const NIC={dashboard:'home',hero:'image',products:'box',brands:'tag',categories:'grid',payments:'card',orders:'cart',customers:'users',carts:'bag',offers:'pct',coupons:'ticket',coins:'coin',rewards:'trophy',inventory:'layers',returns:'undo',support:'chat',notifications:'bell',push:'send',analytics:'chart',home:'layout',marketing:'mega',site:'file',settings:'gear',audit:'clip'};
-const NCOL={dashboard:'#7c3aed',hero:'#ec4899',products:'#0ea5e9',brands:'#f59e0b',categories:'#14b8a6',payments:'#22c55e',orders:'#ef4444',customers:'#8b5cf6',carts:'#f97316',offers:'#e11d48',coupons:'#06b6d4',coins:'#eab308',rewards:'#d946ef',inventory:'#3b82f6',returns:'#f43f5e',support:'#10b981',notifications:'#fb7185',push:'#6366f1',analytics:'#0891b2',home:'#a855f7',marketing:'#db2777',site:'#64748b',settings:'#475569',audit:'#0d9488'};
+const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['customers','Customers','users'],['carts','Carts & Wishlists','cart'],['offers','Offers & Fees','tag'],['coins','Coins','tag'],['rewards','Rewards','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['home','Home Sections','grid'],['marketing','Announcement Bar','mega'],['#mk','Marketing'],['coupons','Coupons','tag'],['referrals','Referrals','tag'],['reviews','Reviews & Ratings','tag'],['analytics','Analytics','chart'],['campaigns','Campaigns','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
+const NIC={referrals:'tag',reviews:'chat',campaigns:'send',dashboard:'home',hero:'image',products:'box',brands:'tag',categories:'grid',payments:'card',orders:'cart',customers:'users',carts:'bag',offers:'pct',coupons:'ticket',coins:'coin',rewards:'trophy',inventory:'layers',returns:'undo',support:'chat',notifications:'bell',push:'send',analytics:'chart',home:'layout',marketing:'mega',site:'file',settings:'gear',audit:'clip'};
+const NCOL={referrals:'#0f766e',reviews:'#c026d3',campaigns:'#ea580c',dashboard:'#7c3aed',hero:'#ec4899',products:'#0ea5e9',brands:'#f59e0b',categories:'#14b8a6',payments:'#22c55e',orders:'#ef4444',customers:'#8b5cf6',carts:'#f97316',offers:'#e11d48',coupons:'#06b6d4',coins:'#eab308',rewards:'#d946ef',inventory:'#3b82f6',returns:'#f43f5e',support:'#10b981',notifications:'#fb7185',push:'#6366f1',analytics:'#0891b2',home:'#a855f7',marketing:'#db2777',site:'#64748b',settings:'#475569',audit:'#0d9488'};
 const KEYS=['site','hero','categories','products','brands','marketing','orders','coupons','settings'];
 S.products.fields.push({t:'bool',k:'active',l:'Status'});
 S.brands={fields:[{t:'text',k:'name',l:'Brand name'},{t:'img',k:'logo',l:'Logo (optional)'},{t:'area',k:'tagline',l:'Short description (optional)'}]};
@@ -181,7 +182,7 @@ const P=()=>D.products.products;
 function thumb(p){return p.image?`<img class="ph0" src="${p.image}">`:`<div class="ph0">${art(p.art,cHex((p.colors||[])[0]))}</div>`}
 function shell(){R.innerHTML='';
  const side=$('div',{id:'side'},$('div',{className:'brand'},$('img',{src:'../logo-mark.png'}),$('b',{textContent:'NOVRA'}),$('small',{textContent:'FASHION HOUSE'})),
-  $('nav',{},NAV.map(([k,l,i])=>$('button',{className:page==k?'on':'',innerHTML:ic(NIC[k]||i,NCOL[k])+'<span>'+l+'</span>',on:{click:()=>go(k)}}))),
+  $('nav',{},NAV.map(([k,l,i])=>k.charAt(0)=='#'?$('div',{className:'ngrp',textContent:l}):$('button',{className:page==k?'on':'',innerHTML:ic(NIC[k]||i,NCOL[k])+'<span>'+l+'</span>',on:{click:()=>go(k)}}))),
   $('div',{className:'promo'},$('b',{textContent:'NOVRA'}),'Elevate Your Everyday',$('a',{href:'../',target:'_blank',textContent:'View Site ↗'})));
  const hb=$('button',{className:'hb',innerHTML:ic('menu'),on:{click:e=>{e.stopPropagation();side.classList.toggle('open')}}});
  const mn=$('div',{className:'menu'},$('button',{textContent:'Logout',on:{click:async()=>{await api('POST','../api/logout','{}').catch(()=>0);location.reload()}}}));
@@ -554,7 +555,9 @@ V.offers=pg=>{pg.append(...head('Offers & Fees','Coupon code, platform fee and C
 w.append($('h4',{textContent:'Coupon'}));
 [{t:'text',k:'flat_offer',l:'Offer strip text (the number in it is the discount, e.g. FLAT Rs 100 OFF)'},{t:'text',k:'flat_code',l:'Coupon code (e.g. NOVRA100)'},{t:'text',k:'flat_min',l:'Minimum order for the coupon (blank or 0 = no minimum)'},{t:'text',k:'flat_max',l:'Max uses (0 or blank = unlimited)'}].forEach(f=>w.append(field(f,D.site,()=>{})));
 const uc=$('p',{className:'hint',textContent:'Reading how many times the code was used...'});w.append(uc);
- api('GET','../api/couponuse?code='+encodeURIComponent(String(D.site.flat_code||'').toUpperCase())).then(d=>{uc.textContent='Used '+d.used+' time'+(d.used==1?'':'s')+(d.last?' · last used '+d.last:'')+(Number(D.site.flat_max)>0?' · limit '+D.site.flat_max:' · no limit')}).catch(()=>{uc.textContent='Could not read the use count.'});
+ const loadUse=()=>api('GET','../api/couponuse?code='+encodeURIComponent(String(D.site.flat_code||'').toUpperCase())).then(d=>{uc.textContent='Used '+d.used+' time'+(d.used==1?'':'s')+(d.last?' · last used '+d.last:'')+(Number(D.site.flat_max)>0?' · limit '+D.site.flat_max:' · no limit')}).catch(()=>{uc.textContent='Could not read the use count.'});
+ loadUse();
+ w.append($('button',{className:'btn s',type:'button',style:'width:auto;padding:8px 12px;margin:4px 0',textContent:'Reset the use counter to 0',on:{click:async()=>{if(!confirm('Set the use counter back to 0? The limit stays as it is.'))return;try{await api('POST','../api/couponreset',JSON.stringify({code:String(D.site.flat_code||'').toUpperCase()}));toast('Counter reset');loadUse()}catch(e){toast(e.message,true)}}}}));
  w.append($('h4',{textContent:'Fees'}),$('p',{className:'hint',textContent:'One line per fee: Label|old price|new price. The new price is what the customer is charged. The Rs sign is added automatically, so type plain numbers.'}));
 [{t:'strlist',k:'fee_lines',l:'Fee lines (Platform Fee|23|10 and COD Fee|10|0)'}].forEach(f=>w.append(field(f,D.site,()=>{})));
 w.append($('h4',{textContent:'Cancellation reasons'}),$('p',{className:'hint',textContent:'One reason per line. These appear on the customer cancel page. Leave empty for the default list.'}));
@@ -661,6 +664,57 @@ const load=()=>api('GET','../api/'+key).then(d=>{box.innerHTML='';const L=d.item
 const post=async(u,b)=>{try{await api('POST','../api/'+u,JSON.stringify(b));toast('Saved');return true}catch(e){toast(e.message,true);return false}};
 const sl=(opts,v)=>{const s=$('select',{style:'padding:8px;border:1px solid #ddd;border-radius:8px;font:inherit'});opts.forEach(o=>{const a=Array.isArray(o)?o:[o,o];s.append($('option',{value:a[0],textContent:a[1]||'-'}))});s.value=v||'';return s};
 const bt=(t,fn,bad)=>$('button',{className:'btn s',type:'button',style:'width:auto;padding:7px 12px;margin:3px'+(bad?';background:#fff;color:#111;border:1px solid #ccc':''),textContent:t,on:{click:fn}});
+V.referrals=pg=>{pg.append(...head('Referrals','Every customer gets a code made from their first name and four digits. This shows who joined with whose code and how many signups each code brought.'));
+ const box=$('div',{className:'panel'},$('p',{className:'hint',textContent:'Loading...'}));pg.append(box);
+ api('GET','../api/referrals').then(d=>{const L=d.items||[];const people=d.people||[];box.innerHTML='';
+  const withCount=L.filter(x=>x.count>0); const total=people.filter(p=>p.referred_by).length;
+  box.append($('div',{className:'stats',style:'margin-bottom:14px'},stat('users',String(people.filter(p=>p.code).length),'Codes issued'),stat('users',String(total),'Signups through a code'),stat('users',String(withCount.length),'Codes that brought someone')));
+  if(!L.length){box.append(empty('No codes yet','Codes are created when a customer signs up.'));return}
+  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Code</th><th>Owner</th><th>Signups</th><th>Who joined with it</th></tr></thead>';const tb=$('tbody');
+  L.forEach(x=>{const tr=$('tr');[x.code,x.owner,String(x.count),(x.referred||[]).map(r=>r.name).join(', ')||'-'].forEach(v=>tr.append($('td',{textContent:v})));tb.append(tr)});
+  t.append(tb);box.append(t);
+  box.append($('p',{className:'hint',style:'margin-top:10px',textContent:'A referral pays the referrer 10 coins when the new customer signs up. Nothing else moves automatically.'}));
+ }).catch(e=>{box.textContent=e.message});
+};
+V.reviews=pg=>{pg.append(...head('Reviews & Ratings','Customer reviews. Nothing shows on the site until you approve it.'));
+ const bar=$('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px'});const box=$('div',{className:'panel'},$('p',{className:'hint',textContent:'Loading...'}));pg.append(bar,box);
+ let filt='pending';
+ const draw=()=>{api('GET','../api/reviews').then(d=>{const all=d.items||[];const L=filt=='all'?all:all.filter(x=>x.status==filt);
+  bar.innerHTML='';[['pending','Waiting'],['approved','Approved'],['rejected','Rejected'],['all','All']].forEach(([k,l])=>{const n=k=='all'?all.length:all.filter(x=>x.status==k).length;bar.append($('button',{className:'btn s',type:'button',style:'width:auto;padding:8px 14px;'+(filt==k?'':'background:#fff;color:#111;border:1px solid #ccc'),textContent:l+' ('+n+')',on:{click:()=>{filt=k;draw()}}}))});
+  box.innerHTML='';
+  if(!L.length){box.append(empty('Nothing here','Approved reviews show on the product page with their real average.'));return}
+  L.forEach(r=>{const w=$('div',{style:'padding:12px 0;border-bottom:1px solid #eee'});
+   w.append($('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap'},$('b',{textContent:r.product}),$('span',{className:'hint',textContent:'★'.repeat(Number(r.rating)||0)+' · '+(r.status||'')+' · '+(r.ts||'')})));
+   w.append($('div',{className:'hint',textContent:(r.name||'Customer')+' · order '+(r.order_id||'-')}),$('p',{style:'margin:6px 0;white-space:pre-line',textContent:r.body||''}));
+   const acts=$('div',{style:'display:flex;gap:6px;flex-wrap:wrap'});
+   if(r.status!='approved')acts.append($('button',{className:'btn s',type:'button',style:'width:auto;padding:7px 12px;background:#15803d;color:#fff;border:0',textContent:'Approve',on:{click:()=>act(r,'approve')}}));
+   if(r.status!='rejected')acts.append($('button',{className:'btn s',type:'button',style:'width:auto;padding:7px 12px;background:#fff;color:#b00020;border:1px solid #b00020',textContent:'Reject',on:{click:()=>act(r,'reject')}}));
+   acts.append($('button',{className:'btn s',type:'button',style:'width:auto;padding:7px 12px',textContent:'Delete',on:{click:()=>{if(confirm('Delete this review?'))act(r,'delete')}}}));
+   w.append(acts);box.append(w)});
+ }).catch(e=>{box.textContent=e.message})};
+ const act=async(r,a)=>{try{await api('POST','../api/reviews/act',JSON.stringify({id:r.id,action:a}));toast(a=='approve'?'Approved':a=='reject'?'Rejected':'Deleted');draw()}catch(e){toast(e.message,true)}};
+ draw();
+};
+V.campaigns=pg=>{pg.append(...head('Campaigns','Pick who to write to, write the message, then send it to each customer on WhatsApp yourself. One tap per customer: nothing is sent automatically, there is no API and no cost.'));
+ const box=$('div',{className:'panel'});pg.append(box);
+ const aud=$('select',{style:'width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px'},[['all','All customers'],['VIP','VIP'],['New','New'],['Regular','Regular'],['At risk','At risk'],['ordered','Has ordered'],['none','Has never ordered']].map(([v,l])=>$('option',{value:v,textContent:l})));
+ const msg=$('textarea',{style:'width:100%;min-height:90px;padding:12px;border:1px solid #ddd;border-radius:10px',placeholder:'Message. Use {name} for the customer name.'});
+ msg.value='Hi {name}, new drop is live on Novra. Take a look and tell me what you think.';
+ const go2=$('button',{className:'btn',type:'button',style:'width:auto;padding:10px 16px',textContent:'Build the list'});
+ const out=$('div');box.append($('h4',{textContent:'Who to write to'}),aud,$('h4',{textContent:'Message'}),msg,$('p',{className:'hint',textContent:'One tap per customer. Nothing sends by itself.'}),go2,out);
+ const wa=(ph,t)=>'https://wa.me/91'+String(ph||'').replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(t);
+ go2.onclick=async()=>{out.innerHTML='<p class="hint">Loading customers...</p>';try{
+   const c=await api('GET','../api/customers');const L=Array.isArray(c)?c:(c.items||c.customers||[]);
+   const od=await api('GET','../api/c/orders');const orders=od.items||[];
+   const m={};orders.forEach(o=>{const k=o.cid||(o.email||'').toLowerCase();if(!k)return;const x=m[k]=m[k]||{n:0,sum:0};x.n++;const t=Date.parse(o.date)||0;if(t){x.last=Math.max(x.last||0,t);x.first=Math.min(x.first||t,t)}if(!/^(Cancelled|Declined)$/.test(o.status)&&!/^DEMO/.test(o.payment||''))x.sum+=Number(o.total)||0});
+   const T={nw:Number((D.settings||{}).seg_new_days)||30,vipN:Number((D.settings||{}).seg_vip_orders)||3,vipS:Number((D.settings||{}).seg_vip_spend)||5000,risk:Number((D.settings||{}).seg_risk_days)||60};
+   const segOf=x=>{const now=Date.now(),dy=ms=>(now-ms)/864e5;if(!x.n)return 'No orders';if(x.n>=T.vipN||x.sum>=T.vipS)return 'VIP';if(x.last&&dy(x.last)>T.risk)return 'At risk';if(x.first&&dy(x.first)<=T.nw)return 'New';return 'Regular'};
+   const list=L.filter(c2=>{const x=m[c2.id]||m[(c2.email||'').toLowerCase()]||{n:0,sum:0};const g=segOf(x);if(aud.value=='all')return true;if(aud.value=='ordered')return !!x.n;if(aud.value=='none')return !x.n;return g==aud.value});
+   out.innerHTML='';out.append($('div',{className:'ph'},$('h3',{textContent:'List ('+list.length+')'}),$('span',{className:'hint',textContent:'one tap per customer'})));
+   if(!list.length){out.append(empty('Nobody in this audience','Try another audience.'));return}
+   list.forEach(c2=>{const txt=msg.value.replace(/\{name\}/g,c2.name||'');out.append($('div',{style:'display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;flex-wrap:wrap'},$('div',{},$('b',{textContent:c2.name||'-'}),$('div',{className:'hint',textContent:String(c2.phone||'')})),c2.phone?$('a',{className:'btn s',href:wa(c2.phone,txt),target:'_blank',rel:'noopener',style:'width:auto;padding:7px 12px;text-decoration:none;background:#25D366;color:#fff;border:0;display:inline-block',textContent:'WhatsApp'}):$('span',{className:'hint',textContent:'no phone'})))});
+ }catch(e){out.textContent=e.message}};
+};
 V.carts=pg=>{pg.append(...head('Carts & Wishlists','Items sitting in a customer bag, and who saved what to a wishlist. Only logged-in customers can appear here: a guest bag never leaves the guest browser.'));
  const tiles=$('div',{className:'stats'});pg.append(tiles);
  const box=$('div',{className:'panel'},$('p',{className:'hint',textContent:'Loading bags...'}));pg.append(box);
