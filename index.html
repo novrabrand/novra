@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b364';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b365';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1665,8 +1665,8 @@ if(tab=='coins'){B.innerHTML='<p class="ds">Loading your coins...</p>';fetch('ap
     +'</div>'
     +(rc?'<h5>YOUR REFERRAL CODE</h5><div class="corf"><b>'+esc(rc)+'</b><button id="cshare" type="button">Share</button></div><p class="ds" style="font-size:13px">Share this code. When a friend creates a new account with it, you get 10 '+REWARD_NAME+'.</p>':'')
     +'<h5>'+REWARD_NAME.toUpperCase()+' HISTORY</h5>'+(rows||'<p class="ds">Nothing yet. You earn 5 '+REWARD_NAME+' every time you place an order.</p>');
-   const rd=B.querySelector('#rredeem');if(rd)rd.onclick=()=>{try{closePnThen(()=>cartP())}catch(e){toast(B,'Use '+REWARD_NAME+' on the payment step at checkout.')}};
-   const rv=B.querySelector('#rreview');if(rv)rv.onclick=()=>{toast(B,'Reviews are not open yet. Once they are, writing one will earn you '+REWARD_NAME+'.')};
+   const rd=B.querySelector('#rredeem');if(rd)rd.onclick=()=>{try{closePnThen(()=>allProductsP())}catch(e){toast(B,'Could not open the products.')}};
+   const rv=B.querySelector('#rreview');if(rv)rv.onclick=()=>{try{closePnThen(()=>allProductsP())}catch(e){toast(B,'Could not open the products.')}};
    const sh=B.querySelector('#cshare');if(sh)sh.onclick=async()=>{const txt='Shop at Novra. Use my referral code '+rc+' when you create your account and I get 10 coins.';try{if(navigator.share){await navigator.share({title:'Novra',text:txt})}else{await navigator.clipboard.writeText(rc);sh.textContent='Copied'}}catch(e){}};
   }).catch(()=>{B.innerHTML='<p class="ds">Could not load your coins. Please try again.</p>'});return}
 if(tab=='hub'){const IC={"profile": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-5 15-5 16 0\"/>", "coins": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 8v8M9.5 10.2h3.2a1.8 1.8 0 0 1 0 3.6H9.5\"/>", "addr": "<path d=\"M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "orders": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/>", "wish": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "security": "<path d=\"M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>", "support": "<path d=\"M4 14v-2a8 8 0 0 1 16 0v2\"/><rect x=\"3\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"17\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/>", "track": "<path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"1.6\"/><circle cx=\"17\" cy=\"18\" r=\"1.6\"/>", "returns": "<path d=\"M4 8h12a4 4 0 0 1 0 8H8M4 8l4-4M4 8l4 4\"/>", "alerts": "<path d=\"M6 17V11a6 6 0 0 1 12 0v6l2 2H4z\"/><path d=\"M10 21h4\"/>", "logout": "<path d=\"M10 4H5v16h5M15 8l4 4-4 4M19 12H9\"/>"};const av=ME.photo?`<img class="avt" src="api/cust/photo?v=${ME.photo}" alt="">`:`<div class="avt"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round">${IC.profile}</svg></div>`;const L1=[['profile','Personal Information'],['coins','My Rewards'],['addr','Saved Addresses'],['orders','My Orders'],['wish','Wishlist'],['security','Security & Password'],['support','Help & Support']],L2=[['returns','Returns & Exchanges'],['alerts','Notifications']];const li=l=>l.map(x=>`<button class="hl" data-g="${x[0]}"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${IC[x[0]]}</svg>${x[1]}</button>`).join('');
@@ -2676,5 +2676,37 @@ window.nvWelcome=function(name,slowMs){
  var n=sessionStorage.getItem('nvWelName');if(n===null)return;sessionStorage.removeItem('nvWelName');
  setTimeout(function(){window.nvWelcome(n)},60);
 }catch(e){}})();
+</script>
+<style id="allpcss">
+#allP{position:fixed;inset:0;z-index:2147483001;background:#fff;display:none;flex-direction:column;overflow:hidden}
+#allP.on{display:flex}
+#allP .allh{position:sticky;top:0;background:#fff;border-bottom:1px solid #eee;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:2}
+#allP .allh b{font:700 17px/1 Helvetica,Arial,sans-serif;color:#141414}
+#allP .allh button{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:#f4f4f6;color:#333;font-size:15px;line-height:1}
+#allP .allg{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 12px 90px}
+#allP .allg .pc{width:100%}
+#allP .allnote{grid-column:1/-1;color:#777;font-size:12.5px;padding:2px 2px 6px}
+</style>
+<script>
+window.allProductsP=function(){
+ try{
+  var el=document.getElementById('allP');
+  if(!el){el=document.createElement('div');el.id='allP';document.body.appendChild(el);}
+  var items=[];
+  try{(D.m||[]).forEach(function(p,i){items.push(cardH('m',p,i))})}catch(e){}
+  try{(D.b||[]).forEach(function(p,i){items.push(cardH('b',p,i))})}catch(e){}
+  el.innerHTML='<div class="allh"><b>All products</b><button type="button" id="allx" aria-label="Close">\u2715</button></div><div class="allg">'+(items.length?items.join(''):'<p class="allnote">No products yet.</p>')+'</div>';
+  el.classList.add('on');document.body.style.overflow='hidden';
+  el.querySelector('#allx').onclick=function(){el.classList.remove('on');document.body.style.overflow=''};
+  el.querySelectorAll('.sw span').forEach(function(sp){sp.onclick=function(){var card=sp.closest('.pc'),p=D[card.dataset.g][card.dataset.i];var sv=card.querySelector('.im svg');if(sv)sv.outerHTML=art(p.art||'tee',sp.dataset.c)}});
+  el.onclick=function(e){
+   if(e.target.closest('#allx'))return;
+   var ab=e.target.closest('.cadd');
+   if(ab){e.preventDefault();e.stopPropagation();var c0=ab.closest('.pc');window.nvCardAdd(c0.dataset.g,+c0.dataset.i,ab);return}
+   var c=e.target.closest('.pc');
+   if(c){el.classList.remove('on');document.body.style.overflow='';openP(c.dataset.g,+c.dataset.i)}
+  };
+ }catch(e){}
+};
 </script>
 </body></html>

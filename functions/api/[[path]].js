@@ -800,6 +800,24 @@ async function onRequestInner({ request, env, params }) {
       }
     }
     if (p[0] === 'customers' && !p[1] && method === 'GET') return J({ items: JSON.parse((await kv.get('idx:cust')) || '[]') });
+    if (p[0] === 'leaderboard' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const want = String(new URL(request.url).searchParams.get('period') || '').toLowerCase();
+      const period = want === 'month' ? 'month' : want === 'all' ? 'all' : (((await kv.get('c:rewardperiod')) || 'all') === 'month' ? 'month' : 'all');
+      const nowI = new Date(Date.now() + 19800000);
+      const sinceMs = period === 'month' ? Date.UTC(nowI.getUTCFullYear(), nowI.getUTCMonth(), 1) : 0;
+      const sql = "SELECT cid, COUNT(*) AS n, SUM(CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL)) AS total, MAX(created) AS last FROM orders WHERE cid IS NOT NULL AND cid <> '' AND status NOT IN ('Cancelled','Declined')" + (sinceMs ? ' AND created >= ' + sinceMs : '') + ' GROUP BY cid ORDER BY total DESC LIMIT 50';
+      const rows = (await db.prepare(sql).all()).results || [];
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const by = {}; ix.forEach(c => { by[c.id] = c; });
+      const items = rows.map((r, i) => ({ rank: i + 1, id: r.cid, name: (by[r.cid] || {}).name || 'Unknown customer', email: (by[r.cid] || {}).email || '', phone: (by[r.cid] || {}).phone || '', orders: Number(r.n) || 0, total: Math.round(Number(r.total) || 0), last: r.last ? new Date(Number(r.last)).toISOString().slice(0, 10) : '' }));
+      return J({ items, period, since: sinceMs ? new Date(sinceMs).toISOString().slice(0, 10) : '', prize: 2000 });
+    }
+    if (p[0] === 'rewardperiod' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const v = b.period === 'month' ? 'month' : 'all';
+      await kv.put('c:rewardperiod', v);
+      return J({ ok: true, period: v });
+    }
     if (p[0] === 'coins' && p[1] === 'list' && method === 'GET') {
       const db = await getDb(env); if (!db) return J({ items: [], cap: 10 });
       const ix = JSON.parse((await kv.get('idx:cust')) || '[]');

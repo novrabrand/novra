@@ -163,7 +163,7 @@ const IC={home:'M3 11l9-8 9 8v10H3z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6',
 const ic=n=>`<svg viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
 const ART={tee:'<path d="M60 22L18 44l14 24 16-8v90h104V60l16 8 14-24-42-22q-10 18-40 18T60 22z"/>',hoodie:'<path d="M62 30L16 54l12 30 18-8v86h108V76l18 8 12-30-46-24q-8 14-38 14T62 30z"/><path d="M80 24q20 30 40 0" fill="none" stroke="#fff6" stroke-width="3"/>',jog:'<path d="M58 20h84l10 160h-42l-10-96-10 96H48z"/>',cap:'<path d="M40 120q0-70 70-70t70 70z"/><path d="M110 118h86q4 14-30 16-40 2-56-16z"/>',tote:'<path d="M50 70h100l8 110H42z"/><path d="M78 70q0-40 22-40t22 40" fill="none" stroke="currentColor" stroke-width="8"/>',shoe:'<path d="M20 120q0-40 30-40l30 20 30-10 40 20q30 6 30 30v10H20z"/>'};
 const art=(t,c)=>`<svg viewBox="0 0 200 200" style="color:${c||'#111'}" fill="${c||'#111'}">${ART[t]||''}</svg>`;
-const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['customers','Customers','users'],['offers','Offers & Fees','tag'],['coupons','Coupons','tag'],['coins','Coins','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['analytics','Analytics','chart'],['home','Home Sections','grid'],['marketing','Marketing','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
+const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['customers','Customers','users'],['offers','Offers & Fees','tag'],['coupons','Coupons','tag'],['coins','Coins','tag'],['rewards','Rewards','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['analytics','Analytics','chart'],['home','Home Sections','grid'],['marketing','Marketing','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
 const KEYS=['site','hero','categories','products','brands','marketing','orders','coupons','settings'];
 S.products.fields.push({t:'bool',k:'active',l:'Status'});
 S.brands={fields:[{t:'text',k:'name',l:'Brand name'},{t:'img',k:'logo',l:'Logo (optional)'},{t:'area',k:'tagline',l:'Short description (optional)'}]};
@@ -678,6 +678,29 @@ V.coins=pg=>{pg.append(...head('Coins','Customer coin balances'));const w=$('div
   const gb=w.querySelector('#cg_go');gb.onclick=async()=>{const em=w.querySelector('#cg_em').value.trim(),d=Number(w.querySelector('#cg_d').value||0),n=w.querySelector('#cg_n').value.trim();const m=w.querySelector('#cg_msg');if(!em||!d){m.textContent='Enter an email and a coin amount.';return}
    try{const r=await api('POST','../api/coins/grant',JSON.stringify({email:em,delta:d,note:n}));m.textContent='Done. New balance: '+r.balance+' coins.';go('coins')}catch(e){m.textContent='Could not apply: '+e.message}};
  }).catch(()=>{w.innerHTML='<p class="hint">Could not load coins.</p>'})};
+V.rewards=pg=>{pg.append(...head('Rewards','Who is winning the yearly reward'));
+ const w=$('div',{className:'panel'});w.innerHTML='<p class="hint">Loading...</p>';pg.append(w);
+ const load=period=>{w.innerHTML='<p class="hint">Loading...</p>';
+  api('GET','../api/leaderboard'+(period?'?period='+period:'')).then(j=>{
+   const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+   const items=j.items||[];
+   const rows=items.map(c=>'<tr><td style="text-align:right;font-weight:700;color:#777">'+c.rank+'</td><td><b>'+esc(c.name)+'</b><div style="color:#777;font-size:12px">'+esc(c.phone||c.email||'')+'</div></td><td style="text-align:right">'+c.orders+'</td><td style="text-align:right;font-weight:700">Rs '+Number(c.total||0).toLocaleString('en-IN')+'</td><td style="color:#777">'+esc(c.last||'')+'</td></tr>').join('');
+   const win=items[0];
+   w.innerHTML='<p class="hint">Ranked by total value of orders placed, cancelled and declined orders left out. The customer at the top is the one who wins the reward. This rule is not printed anywhere on the customer site.</p>'
+    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0"><b>Count orders from:</b>'
+    +'<button class="btn '+(j.period=='all'?'':'ghost')+'" id="rw_all">All time</button>'
+    +'<button class="btn '+(j.period=='month'?'':'ghost')+'" id="rw_mon">This month</button>'
+    +'<span style="color:#777;font-size:12px">'+(j.period=='month'&&j.since?'since '+esc(j.since):'every order ever placed')+'</span></div>'
+    +'<div class="hint" style="margin:6px 0 12px"><b>Currently winning:</b> '+(win?esc(win.name)+' &middot; Rs '+Number(win.total||0).toLocaleString('en-IN')+' across '+win.orders+' order'+(win.orders==1?'':'s'):'no orders yet')+'</div>'
+    +'<table><thead><tr><th style="text-align:right">#</th><th>Customer</th><th style="text-align:right">Orders</th><th style="text-align:right">Total spent</th><th>Last order</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" style="color:#777">No orders yet.</td></tr>')+'</tbody></table>'
+    +'<p class="hint" style="margin-top:12px">Nothing is paid out automatically. Paying the winner is a manual job for now.</p>';
+   const a=w.querySelector('#rw_all'),m=w.querySelector('#rw_mon');
+   if(a)a.onclick=()=>{api('POST','../api/rewardperiod',{period:'all'}).then(()=>load('all'))};
+   if(m)m.onclick=()=>{api('POST','../api/rewardperiod',{period:'month'}).then(()=>load('month'))};
+  }).catch(()=>{w.innerHTML='<p class="hint">Could not load the leaderboard.</p>'});
+ };
+ load('');
+};
 V.settings=pg=>{pg.append(...head('Settings','Store details'));const w=$('div',{className:'panel'});[['store_name','Store name'],['email','Contact email'],['phone','Phone'],['whatsapp','WhatsApp number'],['address','Address'],['currency','Currency label'],['low_stock','Low stock alert (alert when stock is at or below this number, default 5)'],['gstin','GSTIN (shown on invoice, optional)'],['coin_cap','Coins usable on one order (default 10)']].forEach(([k,l])=>w.append(field({t:'text',k,l},D.settings)));w.append(field({t:'area',k:'invoice_terms',l:'Invoice terms (one per line, optional)'},D.settings),field({t:'img',k:'invoice_signature',l:'Invoice signature (optional, replaces the saved signature; a transparent PNG looks best)'},D.settings));
  w.append($('p',{className:'hint',textContent:'Login: username and password are set on the server. To change them, ask your developer.'}));pg.append(w);pkPanel(pg);pg.append(savebar('settings'))};
 async function start(){try{await Promise.all(KEYS.map(load));KEYS.forEach(k=>{if(!D[k]||D[k].error)throw 1});view()}catch(x){loginUI()}}
