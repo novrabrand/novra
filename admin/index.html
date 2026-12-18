@@ -202,7 +202,7 @@ const savebar=(k,txt)=>$('div',{className:'save'},$('button',{className:'btn',te
 const empty=(a,b)=>$('div',{className:'empty'},$('b',{textContent:a}),b);
 function view(){const pg=shell();(V[page]||V.dashboard)(pg);if(typeof upBell=='function')upBell()}
 async function back(){if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return;dirty=false;page=hist.pop()||'dashboard';view();scrollTo(0,0)}
-async function go(p){if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return;dirty=false;if(p!=page){if(p=='dashboard')hist=[];else hist.push(page)}page=p;view();scrollTo(0,0)}
+async function go(p){if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return;dirty=false;if(p=='dashboard'){try{const d=await api('GET','../api/c/orders');if(d&&Array.isArray(d.items))D.orders={items:d.items}}catch(e){}}if(p!=page){if(p=='dashboard')hist=[];else hist.push(page)}page=p;view();scrollTo(0,0)}
 function stat(i,n,l,s){return $('div',{className:'stat'},$('div',{className:'ic',innerHTML:ic(i)}),$('div',{},$('b',{textContent:n}),$('span',{textContent:l}),s?$('small',{textContent:s}):''))}
 function prodTable(rows,full){const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr>'+(full?'<th></th>':'')+'<th>Photo</th><th>Name</th><th>Price (Rs)</th><th>Rating</th><th>Gender</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead>';const tb=$('tbody');t.append(tb);
  rows.forEach(p=>{const arr=P(),ix=arr.indexOf(p);const tr=$('tr');const td=(c,h)=>{const d=$('td',{className:c||''});if(h!=null)d.innerHTML=h;tr.append(d);return d};
@@ -763,10 +763,29 @@ V.returns=pg=>{pg.append(...head('Returns & Exchanges','Only the product the cus
  }).catch(e=>{box.textContent=e.message})};
  draw();
 };
-V.support=listPage('tickets','Customer Support','Customer tickets. Each ticket is a conversation: your reply shows in the customer account and they can keep replying until you mark it solved.',0,(x,w,load)=>{
-w.append($('div',{style:'display:flex;justify-content:space-between'},$('b',{textContent:x.subject+' · '+x.id}),$('span',{textContent:x.status=='Closed'?'Solved':x.status})),$('div',{className:'hint',textContent:x.ts+' · '+x.customer+' · '+x.phone+(x.email?' · '+x.email:'')}));
-const th=$('div',{style:'margin:8px 0;display:flex;flex-direction:column;gap:6px'});(x.msgs||[{who:'customer',ts:x.ts,body:x.message}]).forEach(m=>{const a=m.who=='admin';th.append($('div',{style:'max-width:88%;padding:8px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-word;align-self:'+(a?'flex-end':'flex-start')+';background:'+(a?'#111':'#f1f1f1')+';color:'+(a?'#fff':'#111')},$('div',{style:'font-size:11px;opacity:.6;margin-bottom:2px',textContent:(a?'You (support)':x.customer)+' · '+m.ts}),$('div',{textContent:m.body})))});w.append(th);
-const r=$('textarea',{rows:2,placeholder:x.status=='Closed'?'This ticket is solved. A reply reopens it.':'Your reply',style:'width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;font:inherit'});w.append(r,bt('Send reply',async()=>{if(r.value.trim()&&await post('tickets/update',{id:x.id,reply:r.value,status:'Answered'}))load()}),x.status=='Closed'?bt('Reopen',async()=>{if(await post('tickets/update',{id:x.id,status:'Open'}))load()},1):bt('Mark solved',async()=>{if(confirm('Mark this ticket solved? The customer will not be able to add more messages.')&&await post('tickets/update',{id:x.id,status:'Closed'}))load()},1))});
+V.support=pg=>{pg.append(...head('Customer Support','Every ticket is its own conversation with that customer. Pick a category to see only those.'));
+ const CATS=['Raise a ticket','Refund','Order problem','Return or exchange','Other'];
+ const bar=$('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px'});const box=$('div',{className:'panel'},$('p',{className:'hint',textContent:'Loading...'}));pg.append(bar,box);
+ let filt='All';
+ const post2=async(u,b)=>{try{await api('POST','../api/'+u,JSON.stringify(b));toast('Saved');return true}catch(e){toast(e.message,true);return false}};
+ const bt2=(txt,fn,bad)=>$('button',{className:'btn s',type:'button',style:'width:auto;padding:7px 12px;margin:3px'+(bad?';background:#fff;color:#111;border:1px solid #ccc':''),textContent:txt,on:{click:fn}});
+ const draw=()=>{api('GET','../api/tickets').then(d=>{const all=d.items||[];
+  const catOf=x=>CATS.includes(x.category)?x.category:'Raise a ticket';
+  const L=filt=='All'?all:all.filter(x=>catOf(x)==filt);
+  bar.innerHTML='';
+  const mk=(k,l)=>{const n=k=='All'?all.length:all.filter(x=>catOf(x)==k).length;bar.append($('button',{className:'btn s',type:'button',style:'width:auto;padding:8px 14px;'+(filt==k?'':'background:#fff;color:#111;border:1px solid #ccc'),textContent:l+' ('+n+')',on:{click:()=>{filt=k;draw()}}}))};
+  mk('All','All');CATS.forEach(c=>mk(c,c));
+  box.innerHTML='';
+  if(!L.length){box.append(empty('Nothing in this category','Customer messages appear here as soon as they write in.'));return}
+  L.forEach(x=>{const w=$('div',{style:'padding:14px 0;border-bottom:1px solid #eee'});
+   w.append($('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap'},$('b',{textContent:x.subject+' · '+x.id}),$('span',{style:'display:flex;gap:6px;flex-wrap:wrap'},$('span',{className:'pill',style:'background:#f1f1f1;color:#111',textContent:catOf(x)}),$('span',{className:'pill',style:'background:#e8f0ff;color:#1b4fa8',textContent:x.status=='Closed'?'Solved':x.status}))));
+   w.append($('div',{className:'hint',textContent:x.ts+' · '+x.customer+' · '+x.phone+(x.email?' · '+x.email:'')}));
+   const th=$('div',{style:'margin:8px 0;display:flex;flex-direction:column;gap:6px'});(x.msgs||[{who:'customer',ts:x.ts,body:x.message}]).forEach(m=>{const a=m.who=='admin';th.append($('div',{style:'max-width:88%;padding:8px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-word;align-self:'+(a?'flex-end':'flex-start')+';background:'+(a?'#111':'#f1f1f1')+';color:'+(a?'#fff':'#111')},$('div',{style:'font-size:11px;opacity:.6;margin-bottom:2px',textContent:(a?'You (support)':x.customer)+' · '+m.ts}),$('div',{textContent:m.body})))});w.append(th);
+   const r=$('textarea',{rows:2,placeholder:x.status=='Closed'?'This ticket is solved. A reply reopens it.':'Your reply',style:'width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;font:inherit'});w.append(r,bt2('Send reply',async()=>{if(r.value.trim()&&await post2('tickets/update',{id:x.id,reply:r.value,status:'Answered'}))draw()}),x.status=='Closed'?bt2('Reopen',async()=>{if(await post2('tickets/update',{id:x.id,status:'Open'}))draw()},1):bt2('Mark solved',async()=>{if(confirm('Mark this ticket solved? The customer will not be able to add more messages.')&&await post2('tickets/update',{id:x.id,status:'Closed'}))draw()},1));
+   box.append(w)});
+ }).catch(e=>{box.textContent=e.message})};
+ draw();
+};
 V.coupons=pg=>{const a=D.coupons.items;pg.append(...head('Coupons','Create discount codes. They are saved here and will apply at checkout once payments are connected.'));if(!a.length)pg.append(empty('No coupons yet','Press + Add new below.'));pg.append(listUI('',a,S.coupons.fields,x=>(x.code||'(new)')+' · '+(x.type=='flat'?fmt(x.value):(x.value||0)+'%')+(x.active===false?' · hidden':'')),savebar('coupons'))};
 S.products.fields=S.products.fields.filter(f=>f.t!='stock');
 S.orders.fields.push({t:'num',k:'shipping',l:'Shipping charge (Rs)'},{t:'text',k:'courier',l:'Courier partner (e.g. Delhivery)'},{t:'text',k:'tracking',l:'AWB / tracking number'},{t:'text',k:'tracking_url',l:'Tracking link (optional)'},{t:'text',k:'dispatch',l:'Dispatch date (YYYY-MM-DD)'});

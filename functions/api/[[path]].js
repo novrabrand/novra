@@ -28,7 +28,8 @@ const SCHEMA = [
   'CREATE UNIQUE INDEX IF NOT EXISTS rv_cp ON reviews(cid,product)'
 ];
 let dbReady = false;
-const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); try { await env.DB.prepare('ALTER TABLE returns ADD COLUMN photo TEXT').run(); } catch (e) {} dbReady = true; } return env.DB; };
+const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); try { await env.DB.prepare('ALTER TABLE returns ADD COLUMN photo TEXT').run(); } catch (e) {}
+    try { await env.DB.prepare('ALTER TABLE tickets ADD COLUMN category TEXT').run(); } catch (e) {} dbReady = true; } return env.DB; };
 const nowS = () => new Date(Date.now() + 19800000).toISOString().slice(0, 16).replace('T', ' ');
 const ik = (p, c, s) => p + '\u0001' + c + '\u0001' + s;
 const logSt = (db, k, delta, kind, ref, note, who) => db.prepare("INSERT INTO inv_log(ts,k,product,colour,size,delta,bal,kind,ref,note,who) SELECT ?1,k,product,colour,size,?3,qty,?4,?5,?6,?7 FROM inv WHERE k=?2").bind(nowS(), k, delta, kind, ref || '', note || '', who || '');
@@ -644,9 +645,9 @@ async function onRequestInner({ request, env, params }) {
             if (tk.reply && !(await db.prepare('SELECT 1 x FROM tmsgs WHERE tid=?1 AND who=?2').bind(tk.id, 'admin').first())) await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, tk.updated || tk.ts, 'admin', tk.reply).run();
             await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, nowS(), 'customer', m).run(); await db.prepare('UPDATE tickets SET status=?2,updated=?3 WHERE id=?1').bind(tk.id, 'Open', nowS()).run();
             await notify(db, 'support', 'New message from ' + u.name + ' on "' + tk.subject + '"', tk.id); return J({ ok: true }); }
-          if (act === 'tickets') { const sub = cln(b.subject, 100), msg = cln(b.message, 1500); if (sub.length < 3 || msg.length < 5) return J({ error: 'Please write a subject and a message' }, 400);
+          if (act === 'tickets') { const sub = cln(b.subject, 100), msg = cln(b.message, 1500); const CATS = ['Raise a ticket', 'Refund', 'Order problem', 'Return or exchange', 'Other']; const cat = CATS.includes(b.category) ? b.category : 'Raise a ticket'; if (sub.length < 3 || msg.length < 5) return J({ error: 'Please write a subject and a message' }, 400);
             const rc = 'tr:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 5) return J({ error: 'Too many requests today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
-            await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), u.id, u.name, u.phone, u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), sub, msg, 'Open', '', nowS()).run();
+            await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated,category) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)').bind(id, nowS(), u.id, u.name, u.phone, u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), sub, msg, 'Open', '', nowS(), cat).run();
             await notify(db, 'support', 'New support message from ' + u.name + ': ' + sub, id); return J({ ok: true, id }); }
           const od = (await ordList(env, kv)); const o = (od.items || []).find(x => x.id === b.order_id && (x.cid === u.id || (x.email && x.email === u.email)));
           if (!o) return J({ error: 'Order not found' }, 404); if (o.status !== 'Delivered') return J({ error: 'Return or exchange can be requested after the order is delivered.' }, 400);
