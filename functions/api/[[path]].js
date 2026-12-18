@@ -928,7 +928,7 @@ async function onRequestInner({ request, env, params }) {
         .sort((a, b) => b.stats.spent - a.stats.spent)
         .slice(0, 50)
         .map((x, i) => ({ rank: i + 1, id: x.id, name: x.cust.name || 'Unknown customer', email: x.cust.email || '', phone: x.cust.phone || '', orders: x.stats.orders, spent: x.stats.spent, cancelled: x.stats.cancelled, returned: x.stats.returned, last: x.stats.last ? new Date(Number(x.stats.last)).toISOString().slice(0, 10) : '' }));
-      return J({ items, period, since: sinceMs ? new Date(sinceMs).toISOString().slice(0, 10) : '', prize: 2000 });
+      return J({ items, period, since: sinceMs ? new Date(sinceMs + 19800000).toISOString().slice(0, 10) : '', prize: 2000 });
     }
     if (p[0] === 'refcodes' && p[1] === 'migrate' && method === 'POST') {
       const ix = JSON.parse((await kv.get('idx:cust')) || '[]');
