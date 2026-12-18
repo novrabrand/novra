@@ -32,6 +32,10 @@ const ik = (p, c, s) => p + '\u0001' + c + '\u0001' + s;
 const logSt = (db, k, delta, kind, ref, note, who) => db.prepare("INSERT INTO inv_log(ts,k,product,colour,size,delta,bal,kind,ref,note,who) SELECT ?1,k,product,colour,size,?3,qty,?4,?5,?6,?7 FROM inv WHERE k=?2").bind(nowS(), k, delta, kind, ref || '', note || '', who || '');
 const notify = async (db, type, text, ref) => { try { await db.prepare('INSERT INTO notif(ts,type,text,ref) VALUES(?1,?2,?3,?4)').bind(nowS(), type, text, ref || '').run(); } catch (e) {} };
 const cnotify = async (db, cid, text) => { if (!cid) return; try { await db.prepare('INSERT INTO cnotif(ts,cid,text) VALUES(?1,?2,?3)').bind(nowS(), cid, text).run(); } catch (e) {} };
+// coupon use counter: one KV record per code, incremented only when an order is actually saved
+const siteCfg = async kv => { try { const s = JSON.parse((await kv.get('c:site')) || 'null'); if (s && typeof s === 'object' && Object.keys(s).length) return s; } catch (e) {} try { return JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) { return {}; } };
+const cpnGet = async (kv, code) => { try { return JSON.parse((await kv.get('cpn:' + String(code || '').toUpperCase())) || '{}'); } catch (e) { return {}; } };
+const cpnAdd = async (kv, code, n) => { const c = String(code || '').toUpperCase(); if (!c) return 0; const k = 'cpn:' + c; const r = await cpnGet(kv, c); r.used = Math.max(0, (Number(r.used) || 0) + n); r.last = nowS(); await kv.put(k, JSON.stringify(r)); return r.used; };
 const stockAlerts = async (db, kv, keys) => {
   let th = 5; try { const s = JSON.parse((await kv.get('c:settings')) || '{}'); if (Number(s.low_stock) > 0) th = Number(s.low_stock); } catch (e) {}
   for (const k of keys) { const r = await db.prepare('SELECT product,colour,size,qty FROM inv WHERE k=?1').bind(k).first(); if (!r) continue; const nm = r.product + ' (' + r.colour + ', ' + r.size + ')';
@@ -121,6 +125,7 @@ try { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(id)
   const r = await db.prepare('INSERT OR IGNORE INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, rec.cid, rec.created_ms, rec.status, JSON.stringify(rec)).run();
   await ppDrop(kv, id);
   if (r && r.meta && r.meta.changes) { try { const cu0 = Number(rec.coins_used) || 0; if (cu0 > 0) await coinAdd(db, rec.cid, -cu0, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, rec.cid, 5, 'earn', id, 'Order placed'); } catch (e) {} }
+  if (r && r.meta && r.meta.changes && rec.coupon) { try { await cpnAdd(kv, rec.coupon, 1); } catch (e) {} }
   if (r && r.meta && r.meta.changes) await notify(db, 'order', 'New order ' + id + ' from ' + rec.customer + ' (Rs ' + rec.total + ', ' + (rec.live_payment ? 'ONLINE paid' : 'ONLINE TEST payment') + ')', id);
   return { paid: true, rec };
 };
@@ -450,7 +455,7 @@ async function onRequestInner({ request, env, params }) {
         if (await kv.get('ph:' + ph)) return J({ error: 'This phone number already has an account. Please log in.' }, 409);
         const salt = rnd(16);
         const u = { id: 'C' + Date.now().toString(36).toUpperCase(), name, email, phone: ph, salt, hash: await pbk(pw, salt), addresses: [], wish: [], otpv: OTP_MODE !== 'demo', terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
-        u.refcode = 'NV' + String(u.id).replace(/[^A-Z0-9]/g, '').slice(-5);
+        u.refcode = await newRefCode(kv, name);
         await kv.put('u:' + email, JSON.stringify(u)); await kv.put('ph:' + ph, email); await kv.put('rc:' + u.refcode, email);
         try { const refc = String(b.ref || '').trim().toUpperCase(); if (refc && refc !== u.refcode) { const rem = await kv.get('rc:' + refc); if (rem && rem !== email) { const ru = JSON.parse((await kv.get('u:' + rem)) || 'null'); const db0 = await getDb(env); if (ru && db0) { await coinAdd(db0, ru.id, 10, 'referral', u.id, 'Referral ' + refc + ' was used'); u.referred_by = refc; await kv.put('u:' + email, JSON.stringify(u)); } } } } catch (e) {}
         const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); ix.unshift({ id: u.id, name, email, phone: ph, created: u.created, verified: !!u.otpv });
@@ -486,7 +491,7 @@ async function onRequestInner({ request, env, params }) {
             // a demo number with no account yet: make a clearly marked test account, never touching a real one
             em = ph + NOMAIL;
             const nu = { id: 'C' + Date.now().toString(36).toUpperCase(), name: 'Test Account', email: em, phone: ph, salt: rnd(16), hash: '', addresses: [], wish: [], otpv: true, test: true, terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
-            nu.refcode = 'NV' + String(nu.id).replace(/[^A-Z0-9]/g, '').slice(-5);
+            nu.refcode = await newRefCode(kv, 'Test');
             await kv.put('u:' + em, JSON.stringify(nu)); await kv.put('ph:' + ph, em); await kv.put('rc:' + nu.refcode, em);
             const ix0 = JSON.parse((await kv.get('idx:cust')) || '[]'); ix0.unshift({ id: nu.id, name: nu.name, email: em, phone: ph, created: nu.created, verified: true, test: true });
             await kv.put('idx:cust', JSON.stringify(ix0.slice(0, 5000)));
@@ -531,25 +536,28 @@ async function onRequestInner({ request, env, params }) {
         const list0 = (Array.isArray(b.items) ? b.items : []).slice(0, 10);
         let sub = 0, mrp = 0;
         for (const it of list0) { const pr0 = (pv0.products || []).find(x => x.name === it.product && x.active !== false); if (!pr0) continue; const q = Math.max(1, Math.min(10, parseInt(it.qty) || 1)); sub += Number(pr0.price || 0) * q; mrp += Number(pr0.mrp || 0) * q; }
-        let st0 = {}; try { st0 = JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) {}
-        const fl0 = Array.isArray(st0.fee_lines) ? st0.fee_lines : String(st0.fee_lines || '').split('\n');
-        const feeRow = re => { for (const ln of fl0) { const m = String(ln).split('|'); if (m.length >= 3 && re.test(m[0])) { const now = Number(String(m[2]).replace(/[^0-9.]/g, '')); const was = Number(String(m[1]).replace(/[^0-9.]/g, '')); if (isFinite(now) && now >= 0) return { now, was: isFinite(was) ? was : 0 }; } } return { now: 0, was: 0 }; };
+        const st0 = await siteCfg(kv);
         const pay = String(b.pay || 'cod');
-        const pf = feeRow(/platform/i), cf0 = feeRow(/cod|cash on delivery/i);
+        const FS = { platform: 10, cod: 10 }; // must match FEE_SCHED in index.html, the same numbers the checkout screen adds
+        const pf = { now: FS.platform, was: 0 }, cf0 = { now: FS.cod, was: 0 };
         const feesTotal = pf.now + ((pay === 'cod' || pay === 'cod30') ? cf0.now : 0);
         const code = String(b.coupon || '').trim().toUpperCase();
         const flatCode = String(st0.flat_code || '').trim().toUpperCase();
         const flatAmt = Number(String(st0.flat_offer || '').replace(/[^0-9.]/g, '')) || 0;
         const flatMin = Number(String(st0.flat_min || '').replace(/[^0-9.]/g, '')) || 0;
-        const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0 && !(flatMin > 0 && sub < flatMin));
+        const flatMax = Math.max(0, Math.round(Number(String(st0.flat_max || '0').replace(/[^0-9]/g, '')) || 0));
+        const cpnUsed = flatCode ? (Number((await cpnGet(kv, flatCode)).used) || 0) : 0;
+        const couponMaxed = !!(code && flatCode && code === flatCode && flatMax > 0 && cpnUsed >= flatMax);
+        const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0 && !(flatMin > 0 && sub < flatMin) && !couponMaxed);
         const discount = couponOk ? Math.min(flatAmt, sub) : 0;
         const db = await getDb(env);
         const coinCap = await coinCapOf(kv);
-        const bal = db ? await coinBal(db, cu.id) : 0;
+        const cuQ = await custFrom(request, kv);
+        const bal = (db && cuQ) ? await coinBal(db, cuQ.id) : 0;
         const want = Math.max(0, Math.floor(Number(b.coins) || 0));
         const useCoins = Math.min(want, coinCap, bal, Math.max(0, sub - discount));
         const total = Math.max(0, sub - discount - useCoins) + feesTotal;
-        return J({ subtotal: sub, mrpTotal: mrp, discount, couponOk, couponCode: flatCode, couponMin: flatMin, platFee: pf.now, platWas: pf.was, codFee: cf0.now, codWas: cf0.was, feesTotal, coins: useCoins, coinBalance: bal, coinCap, total });
+        return J({ subtotal: sub, mrpTotal: mrp, discount, couponOk, couponMaxed, couponCode: flatCode, couponMin: flatMin, couponUsed: cpnUsed, couponLimit: flatMax, platFee: pf.now, platWas: pf.was, codFee: cf0.now, codWas: cf0.was, feesTotal, coins: useCoins, coinBalance: bal, coinCap, total });
       }
       if (act === 'pin' && method === 'POST') {
         const b = await request.json().catch(() => ({}));
@@ -626,6 +634,18 @@ async function onRequestInner({ request, env, params }) {
           await notify(db, 'return', 'New ' + kind + ' request ' + id + ' for order ' + o.id + ' (' + reason + ')', id); await cnotify(db, u.id, 'Your ' + kind + ' request ' + id + ' was received'); return J({ ok: true, id });
         }
       }
+      if (act === 'cart' && method === 'POST') {
+        const cu2 = await custFrom(request, kv); if (!cu2) return J({ ok: false, logged_in: false });
+        const b = await request.json().catch(() => ({}));
+        const pv0 = JSON.parse((await kv.get('c:products')) || '{"products":[]}');
+        const items = (Array.isArray(b.items) ? b.items : []).slice(0, 30).map(x => { const p = (pv0.products || []).find(z => z.name === cln(x.product, 120) && z.active !== false); if (!p) return null; const q = Math.max(1, Math.min(10, parseInt(x.qty) || 1)); return { product: p.name, qty: q, price: Number(p.price) || 0, image: p.image || '' }; }).filter(Boolean);
+        const key = 'cart:' + cu2.id;
+        if (!items.length) { await kv.delete(key); const ix0 = JSON.parse((await kv.get('cart:idx')) || '[]').filter(x => x.cid !== cu2.id); await kv.put('cart:idx', JSON.stringify(ix0.slice(-300))); return J({ ok: true, n: 0 }); }
+        const rec = { cid: cu2.id, name: cu2.name || '', phone: cu2.phone || '', items, value: items.reduce((s, i) => s + i.price * i.qty, 0), ts: nowS(), at: Date.now() };
+        await kv.put(key, JSON.stringify(rec), { expirationTtl: 60 * 86400 });
+        const ix = JSON.parse((await kv.get('cart:idx')) || '[]').filter(x => x.cid !== cu2.id); ix.push({ cid: cu2.id, t: Date.now() }); await kv.put('cart:idx', JSON.stringify(ix.slice(-300)));
+        return J({ ok: true, n: items.length });
+      }
       if (act === 'wishlist' && method === 'PUT') {
         const b = await request.json().catch(() => ({})); u.wish = (Array.isArray(b.wish) ? b.wish : []).slice(0, 100).map(x => cln(x, 120)); await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
       }
@@ -683,9 +703,7 @@ async function onRequestInner({ request, env, params }) {
         lines.push(prod.gender === 'beauty' ? prod.name + ' x' + qty : prod.name + ' x' + qty + ' | size ' + cl(it.size, 20) + ' | colour ' + cl(it.color, 20));
         olines.push({ product: prod.name, brand: prod.brand || '', color: col, size: sz, qty, price: Number(prod.price || 0) });
       }
-      let st0 = {}; try { st0 = JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) {}
-      const fl0 = Array.isArray(st0.fee_lines) ? st0.fee_lines : String(st0.fee_lines || '').split('\n');
-      const feeN = re => { for (const ln of fl0) { const m = String(ln).split('|'); if (m.length >= 3 && re.test(m[0])) { const n = Number(String(m[2]).replace(/[^0-9.]/g, '')); if (isFinite(n) && n >= 0) return n; } } return 0; };
+      const st0 = await siteCfg(kv);
       const FEE_SCHED = { platform: 10, cod: 10 }; // must match FEE_SCHED in index.html
       const platFee = FEE_SCHED.platform, codFee = FEE_SCHED.cod;
       const feesTotal = platFee + ((pay === 'cod' || pay === 'cod30') ? codFee : 0);
@@ -693,7 +711,11 @@ async function onRequestInner({ request, env, params }) {
       const flatCode = String(st0.flat_code || '').trim().toUpperCase();
       const flatAmt = Number(String(st0.flat_offer || '').replace(/[^0-9.]/g, '')) || 0;
       const flatMin = Number(String(st0.flat_min || '').replace(/[^0-9.]/g, '')) || 0;
-      const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0 && !(flatMin > 0 && total < flatMin));
+      const flatMax = Math.max(0, Math.round(Number(String(st0.flat_max || '0').replace(/[^0-9]/g, '')) || 0));
+      const cpnUsed = flatCode ? (Number((await cpnGet(kv, flatCode)).used) || 0) : 0;
+      const couponMaxed = !!(code && flatCode && code === flatCode && flatMax > 0 && cpnUsed >= flatMax);
+      if (couponMaxed) return J({ error: 'This coupon has reached its limit of ' + flatMax + ' uses. Please order without it.' }, 409);
+      const couponOk = !!(code && flatCode && code === flatCode && flatAmt > 0 && !(flatMin > 0 && total < flatMin) && !couponMaxed);
       const couponOff = couponOk ? Math.min(flatAmt, total) : 0;
       const discount = couponOff;
       const subtotal = total;
@@ -719,6 +741,7 @@ async function onRequestInner({ request, env, params }) {
         return J({ ok: true, awaiting: true, id, total, pay, demo: !c.live, session: cf.payment_session_id, mode: c.live ? 'production' : 'sandbox', advance: rec.advance_paid || 0, cod_due: rec.cod_due || 0 });
       }
       try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, gcid, nowMs, rec.status, JSON.stringify(rec)).run(); } catch (e) { if (dec.length) await restock(db, olines.filter(l => dec.some(d => d.k === ik(l.product, l.color, l.size))), id, 'cancel', 'Order could not be saved'); return J({ error: 'Could not save the order. Please try again.' }, 500); }
+      if (couponOk) { try { await cpnAdd(kv, code, 1); } catch (e) {} }
       try { if (cu && ad.pin && cu.pin !== ad.pin) { cu.pin = ad.pin; await kv.put('u:' + cu.email, JSON.stringify(cu)); } } catch (e) {}
       try { if (cu) { if (useCoins > 0) await coinAdd(db, cu.id, -useCoins, 'redeem', id, 'Redeemed on ' + id); await coinAdd(db, cu.id, 5, 'earn', id, 'Order placed'); } } catch (e) {}
       try { const sm0 = JSON.parse((await kv.get('c:sold3')) || '{}'); if (!isTestCust(cu || { phone: phone, name: name })) for (const l of olines) { const k = String(l.product || ''); if (k) sm0[k] = Number(sm0[k] || 0) + Number(l.qty || 1); } await kv.put('c:sold3', JSON.stringify(sm0)); } catch (e) {}
@@ -800,6 +823,50 @@ async function onRequestInner({ request, env, params }) {
       }
     }
     if (p[0] === 'customers' && !p[1] && method === 'GET') return J({ items: JSON.parse((await kv.get('idx:cust')) || '[]') });
+    if (p[0] === 'leaderboard' && method === 'GET') {
+      const want = String(new URL(request.url).searchParams.get('period') || '').toLowerCase();
+      const period = want === 'month' ? 'month' : want === 'all' ? 'all' : (((await kv.get('c:rewardperiod')) || 'all') === 'month' ? 'month' : 'all');
+      const nowI = new Date(Date.now() + 19800000);
+      const sinceMs = period === 'month' ? Date.UTC(nowI.getUTCFullYear(), nowI.getUTCMonth(), 1) : 0;
+      const st = await custStats(env, sinceMs);
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const by = {}; ix.forEach(c => { by[c.id] = c; });
+      const items = Object.keys(st).map(id => ({ id, stats: st[id], cust: by[id] || {} }))
+        .filter(x => x.stats.spent > 0 || x.stats.orders > 0)
+        .sort((a, b) => b.stats.spent - a.stats.spent)
+        .slice(0, 50)
+        .map((x, i) => ({ rank: i + 1, id: x.id, name: x.cust.name || 'Unknown customer', email: x.cust.email || '', phone: x.cust.phone || '', orders: x.stats.orders, spent: x.stats.spent, cancelled: x.stats.cancelled, returned: x.stats.returned, last: x.stats.last ? new Date(Number(x.stats.last)).toISOString().slice(0, 10) : '' }));
+      return J({ items, period, since: sinceMs ? new Date(sinceMs).toISOString().slice(0, 10) : '', prize: 2000 });
+    }
+    if (p[0] === 'refcodes' && p[1] === 'migrate' && method === 'POST') {
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]');
+      let changed = 0, kept = 0, skipped = 0;
+      for (const c of ix) {
+        const em = c.email; if (!em) { skipped++; continue; }
+        const raw = await kv.get('u:' + em); if (!raw) { skipped++; continue; }
+        const u = JSON.parse(raw);
+        const old = String(u.refcode || '');
+        if (old && !/^NV[A-Z0-9]{4,6}$/.test(old)) { skipped++; continue; }
+        const code = await newRefCode(kv, u.name);
+        u.refcode = code;
+        await kv.put('u:' + em, JSON.stringify(u));
+        await kv.put('rc:' + code, em);
+        if (old) { await kv.put('rc:' + old, em); kept++; }
+        changed++;
+      }
+      return J({ ok: true, changed, kept, skipped });
+    }
+    if (p[0] === 'custstats' && method === 'GET') {
+      const period = String(new URL(request.url).searchParams.get('period') || '').toLowerCase() === 'month' ? 'month' : 'all';
+      const nowI = new Date(Date.now() + 19800000);
+      const sinceMs = period === 'month' ? Date.UTC(nowI.getUTCFullYear(), nowI.getUTCMonth(), 1) : 0;
+      return J({ stats: await custStats(env, sinceMs), period });
+    }
+    if (p[0] === 'rewardperiod' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const v = b.period === 'month' ? 'month' : 'all';
+      await kv.put('c:rewardperiod', v);
+      return J({ ok: true, period: v });
+    }
     if (p[0] === 'coins' && p[1] === 'list' && method === 'GET') {
       const db = await getDb(env); if (!db) return J({ items: [], cap: 10 });
       const ix = JSON.parse((await kv.get('idx:cust')) || '[]');
@@ -851,6 +918,41 @@ async function onRequestInner({ request, env, params }) {
     }
     if (!kv) return J({ error: 'Storage not connected' }, 500);
     if (p[0] === 'c' && method === 'GET' && p[1] === 'orders') { const od = await ordList(env, kv); const pvv = JSON.parse((await kv.get('c:products')) || '{"products":[]}').products; return J({ items: od.items.map(o => bclean(o, pvv)), server_now: Date.now() }); }
+    if (p[0] === 'carts' && method === 'GET') {
+      const ix = JSON.parse((await kv.get('cart:idx')) || '[]'); const out = [];
+      for (const x of ix.slice(-200)) { const raw = await kv.get('cart:' + x.cid); if (!raw) continue; try { const r = JSON.parse(raw); if (Date.now() - (r.at || 0) > 30 * 864e5) continue; out.push(r); } catch (e) {} }
+      out.sort((a, b) => (b.at || 0) - (a.at || 0));
+      return J({ items: out });
+    }
+    if (p[0] === 'wishlists' && method === 'GET') {
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const out = [];
+      for (const c of ix.slice(0, 300)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} const w = Array.isArray(u.wish) ? u.wish.filter(Boolean) : []; if (w.length) out.push({ cid: u.id || c.id, name: u.name || c.name, phone: u.phone || c.phone, wish: w, test: !!c.test }); }
+      return J({ items: out });
+    }
+    if (p[0] === 'orderfeed' && method === 'GET') { const od = await ordList(env, kv); const items = (od.items || []).slice(0, 12).map(o => ({ id: o.id, customer: o.customer || '', total: Number(o.total) || 0, status: o.status || '', date: o.date || '' })); return J({ count: (od.items || []).length, items, server_now: Date.now() }); }
+    if (p[0] === 'couponuse' && method === 'GET') { const c = String(new URL(request.url).searchParams.get('code') || '').toUpperCase(); const r = await cpnGet(kv, c); return J({ code: c, used: Number(r.used) || 0, last: r.last || '' }); }
+    if (p[0] === 'manual-order' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const name = cln(b.customer, 80), phone = String(b.phone || '').replace(/\D/g, '').slice(-10);
+      const pay = cln(b.payment, 40) || 'Cash on Delivery';
+      const lines = Array.isArray(b.lines) ? b.lines.filter(l => l && l.product).map(l => ({ product: cln(l.product, 120), qty: Math.max(1, Math.min(99, Math.round(Number(l.qty) || 1))), size: cln(l.size, 20), color: cln(l.color, 40), price: Math.max(0, Number(l.price) || 0) })) : [];
+      if (!name) return J({ error: 'Customer name is required' }, 400);
+      if (!lines.length) return J({ error: 'Add at least one item' }, 400);
+      const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
+      const shipping = Math.max(0, Number(b.shipping) || 0);
+      const total = Math.max(0, Math.round((subtotal + shipping) * 100) / 100);
+      const status = ['Confirmed', 'Packing', 'Shipped', 'Out for Delivery', 'Delivered'].includes(b.status) ? b.status : 'Confirmed';
+      const id = 'NV' + Date.now().toString(36).toUpperCase() + rnd(1).toUpperCase();
+      const nowMs = Date.now();
+      const rec = { id, created_ms: nowMs, manual: true, lines, history: [{ ts: nowSec(), at: nowMs, status, by: 'admin' }], shipping, customer: name, phone, email: cln(b.email, 120), cid: cln(b.cid, 40), subtotal, discount: 0, coupon: '', coins_used: 0, coins_earned: 0, fees_total: 0, platform_fee: 0, cod_fee: 0, items: lines.map(l => l.product + ' x' + l.qty + (l.size ? ' | size ' + l.size : '') + (l.color ? ' | colour ' + l.color : '')).join('\n'), address: cln(b.address, 400), total, payment: pay, status, date: new Date(nowMs + 19800000).toISOString().slice(0, 16).replace('T', ' '), pay_status: /cash on delivery/i.test(pay) ? 'COD' : 'Paid (manual entry)', note: cln(b.note, 300) };
+      const st = []; for (const l of lines) { const k = ik(l.product, l.color, l.size); st.push(db.prepare('UPDATE inv SET qty=qty-?2, updated=?3 WHERE k=?1 AND qty>=?2').bind(k, l.qty, nowS())); st.push(logSt(db, k, -l.qty, 'manual', id, 'Manual order', 'admin')); }
+      try { if (st.length) await db.batch(st); } catch (e) {}
+      try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, rec.cid || '', nowMs, status, JSON.stringify(rec)).run(); } catch (e) { return J({ error: 'Could not save the order' }, 500); }
+      try { const sm = JSON.parse((await kv.get('c:sold3')) || '{}'); for (const l of lines) sm[l.product] = Number(sm[l.product] || 0) + l.qty; await kv.put('c:sold3', JSON.stringify(sm)); } catch (e) {}
+      await notify(db, 'order', 'Manual order ' + id + ' for ' + name + ' (Rs ' + total + ', ' + pay + ')', id);
+      return J({ ok: true, id, total });
+    }
     if (p[0] === 'unpaid' && method === 'GET') { const pvv = JSON.parse((await kv.get('c:products')) || '{"products":[]}').products; return J({ items: await ppUnpaid(env, kv, null, pvv) }); }
     if (p[0] === 'order-action' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const id = cln(b.id, 40), act = cln(b.action, 20); const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
@@ -978,6 +1080,43 @@ async function onRequestInner({ request, env, params }) {
     return J({ error: 'Server error', detail }, 500);
   }
 }
+
+
+// ---- Referral codes: first name plus 4 random digits, e.g. Masud2453. Strips spaces, dots and anything that is not a letter or digit; falls back to Novra for names with no Latin letters. Always unique across the rc: index. ----
+const refBase = name => {
+  let s = String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, ' ').trim();
+  let w = (s.split(/\s+/)[0] || '').replace(/[^A-Za-z0-9]/g, '');
+  if (!w) w = 'Novra';
+  w = w.charAt(0).toUpperCase() + w.slice(1, 14);
+  return w;
+};
+const newRefCode = async (kv, name) => {
+  const base = refBase(name);
+  for (let i = 0; i < 30; i++) {
+    const code = base + String(1000 + Math.floor(Math.random() * 9000));
+    if (!(await kv.get('rc:' + code))) return code;
+  }
+  return base + Date.now().toString(36).toUpperCase().slice(-4);
+};
+
+// ---- Per-customer figures: money actually earned, plus cancelled and returned counts. One source for the admin customers table, the customer detail and the rewards leaderboard. ----
+const custStats = async (env, sinceMs) => {
+  const db = await getDb(env); if (!db) return {};
+  const out = {};
+  const ordSql = "SELECT cid, COUNT(*) AS n, SUM(CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL)) AS gross, SUM(CASE WHEN status IN ('Cancelled','Declined') THEN 1 ELSE 0 END) AS cancelled, SUM(CASE WHEN status IN ('Cancelled','Declined') THEN 0 ELSE CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL) END) AS spent, MAX(created) AS last FROM orders WHERE cid IS NOT NULL AND cid <> ''" + (sinceMs ? ' AND created >= ' + sinceMs : '') + ' GROUP BY cid';
+  const rows = (await db.prepare(ordSql).all()).results || [];
+  rows.forEach(r => { out[r.cid] = { orders: Number(r.n) || 0, spent: Math.round(Number(r.spent) || 0), cancelled: Number(r.cancelled) || 0, returned: 0, returns: 0, last: r.last || 0 }; });
+  try {
+    const rr = (await db.prepare("SELECT cid, items FROM returns WHERE cid IS NOT NULL AND cid <> ''" + (sinceMs ? " AND ts >= datetime(" + Math.floor(sinceMs / 1000) + ",'unixepoch')" : '')).all()).results || [];
+    rr.forEach(r => {
+      const o = out[r.cid] = out[r.cid] || { orders: 0, spent: 0, cancelled: 0, returned: 0, returns: 0, last: 0 };
+      const lines = String(r.items || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      o.returns += 1;
+      o.returned += lines.length || 1;
+    });
+  } catch (e) {}
+  return out;
+};
 
 // ---- Audit log: records admin sign-ins and every admin change (who/when/what). Never stores passwords, keys or bodies. ----
 const AUD_KEYS = ['id', 'action', 'status', 'email', 'order', 'ticket', 'name', 'code', 'sku'];
