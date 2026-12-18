@@ -989,6 +989,12 @@ async function onRequestInner({ request, env, params }) {
       return J({ items: out });
     }
     if (p[0] === 'orderfeed' && method === 'GET') { const od = await ordList(env, kv); const items = (od.items || []).slice(0, 12).map(o => ({ id: o.id, customer: o.customer || '', total: Number(o.total) || 0, status: o.status || '', date: o.date || '' })); return J({ count: (od.items || []).length, items, server_now: Date.now() }); }
+    if (p[0] === 'couponreset' && method === 'POST') {
+      const b = await request.json().catch(() => ({})); const c = String(b.code || '').trim().toUpperCase();
+      if (!c) return J({ error: 'Missing code' }, 400);
+      await kv.put('cpn:' + c, JSON.stringify({ used: 0, last: nowS(), reset_by: 'admin' }));
+      return J({ ok: true, code: c, used: 0 });
+    }
     if (p[0] === 'couponuse' && method === 'GET') { const c = String(new URL(request.url).searchParams.get('code') || '').toUpperCase(); const r = await cpnGet(kv, c); return J({ code: c, used: Number(r.used) || 0, last: r.last || '' }); }
     if (p[0] === 'manual-order' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
