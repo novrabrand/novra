@@ -137,7 +137,7 @@ $("f2").addEventListener("submit",async function(e){
   try{r=await fetch("api/cust/otplogin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({phone:phone,otp:code})});d=await r.json()}
   catch(err){$("lvgo").disabled=false;$("lvgo").textContent="Verify and log in";return msg("lm2","No connection. Please try again.")}
   $("lvgo").disabled=false;$("lvgo").textContent="Verify and log in";
-  if(r.ok&&d.user){msg("lm2","Logged in. Opening the store...",true);setTimeout(function(){location.href=nextUrl()},350)}
+  if(r.ok&&d.user){try{sessionStorage.setItem("nvWelName",(d.user&&d.user.name)||"")}catch(e){}msg("lm2","Logged in. Opening the store...",true);setTimeout(function(){location.href=nextUrl()},350)}
   else msg("lm2",d.error||"Could not log in. Please try again.");
 });
 
