@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b362';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b363';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -2595,7 +2595,7 @@ d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on
 </script>
 <style id="nvwelcss">
 #nvWel{position:fixed;inset:0;z-index:2147483002;background:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;perspective:1000px}
-#nvWel .rays{position:absolute;width:160vmax;height:160vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(150,150,165,.16) 0deg 2.2deg,rgba(255,255,255,0) 2.2deg 9deg);opacity:0;animation:nvRays 2s ease-out both;mix-blend-mode:multiply}
+#nvWel .rays{position:absolute;width:120vmax;height:120vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(150,150,165,.13) 0deg 2.2deg,rgba(255,255,255,0) 2.2deg 9deg);opacity:0;animation:nvRays 2s ease-out both}
 #nvWel .parts{position:absolute;inset:0;overflow:hidden}
 #nvWel .pt{position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#c9c9d6 55%,rgba(201,201,214,0) 70%);opacity:0;animation:nvPart 1.15s cubic-bezier(.2,.7,.3,1) both}
 #nvWel .stage{position:relative;transform-style:preserve-3d;animation:nvPush 2s cubic-bezier(.22,.68,.24,1) both}
@@ -2604,7 +2604,7 @@ d.querySelector('#nvpbOn').onclick=async function(){this.textContent='Turning on
 #nvWel .half.l{transform-origin:right center}
 #nvWel .half.r{transform-origin:left center}
 #nvWel .fe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
-#nvWel .fe img{width:190px;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(92,8,70,.30)) drop-shadow(0 3px 6px rgba(92,8,70,.20))}
+#nvWel .fe img{width:190px;height:auto;display:block;filter:drop-shadow(0 14px 22px rgba(92,8,70,.28))}
 #nvWel .l .fe img{clip-path:inset(var(--t) 50% var(--b) 0)}
 #nvWel .r .fe img{clip-path:inset(var(--t) 0 var(--b) 50%)}
 #nvWel .fe{animation:nvFeather .62s cubic-bezier(.2,.7,.25,1) both}
