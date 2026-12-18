@@ -948,14 +948,14 @@ V.rewards=pg=>{pg.append(...head('Rewards','Who is winning the monthly reward'))
   api('GET','../api/leaderboard'+(period?'?period='+period:'')).then(j=>{
    const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
    const items=j.items||[];
-   const rows=items.map(c=>'<tr><td style="text-align:right;font-weight:700;color:#777">'+c.rank+'</td><td><b>'+esc(c.name)+'</b><div style="color:#777;font-size:12px">'+esc(c.phone||c.email||'')+'</div></td><td style="text-align:right">'+c.orders+'</td><td style="text-align:right;font-weight:700">Rs '+Number(c.total||0).toLocaleString('en-IN')+'</td><td style="color:#777">'+esc(c.last||'')+'</td></tr>').join('');
+   const rows=items.map(c=>'<tr><td style="text-align:right;font-weight:700;color:#777">'+c.rank+'</td><td><b>'+esc(c.name)+'</b><div style="color:#777;font-size:12px">'+esc(c.phone||c.email||'')+'</div></td><td style="text-align:right">'+c.orders+'</td><td style="text-align:right;font-weight:700">Rs '+Number(c.spent||0).toLocaleString('en-IN')+'</td><td style="color:#777">'+esc(c.last||'')+'</td></tr>').join('');
    const win=items[0];
    w.innerHTML='<p class="hint">Ranked by total value of orders placed, cancelled and declined orders left out. The customer at the top is the one who wins the reward. This rule is not printed anywhere on the customer site.</p>'
     +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0"><b>Count orders from:</b>'
-    +'<button class="btn '+(j.period=='all'?'':'ghost')+'" id="rw_all">All time</button>'
-    +'<button class="btn '+(j.period=='month'?'':'ghost')+'" id="rw_mon">This month</button>'
+    +'<button class="btn '+(j.period=='all'?'':'ghost')+'" id="rw_all" style="width:auto;padding:8px 16px">All time</button>'
+    +'<button class="btn '+(j.period=='month'?'':'ghost')+'" id="rw_mon" style="width:auto;padding:8px 16px">This month</button>'
     +'<span style="color:#777;font-size:12px">'+(j.period=='month'&&j.since?'since '+esc(j.since):'every order ever placed')+'</span></div>'
-    +'<div class="hint" style="margin:6px 0 12px"><b>Currently winning:</b> '+(win?esc(win.name)+' &middot; Rs '+Number(win.total||0).toLocaleString('en-IN')+' across '+win.orders+' order'+(win.orders==1?'':'s'):'no orders yet')+'</div>'
+    +'<div class="hint" style="margin:6px 0 12px"><b>Currently winning:</b> '+(win?esc(win.name)+' &middot; Rs '+Number(win.spent||0).toLocaleString('en-IN')+' across '+win.orders+' order'+(win.orders==1?'':'s'):'no orders yet')+'</div>'
     +'<table><thead><tr><th style="text-align:right">#</th><th>Customer</th><th style="text-align:right">Orders</th><th style="text-align:right">Total spent</th><th>Last order</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" style="color:#777">No orders yet.</td></tr>')+'</tbody></table>'
     +'<p class="hint" style="margin-top:12px">Nothing is paid out automatically. Paying the winner is a manual job for now.</p>';
    const a=w.querySelector('#rw_all'),m=w.querySelector('#rw_mon');
