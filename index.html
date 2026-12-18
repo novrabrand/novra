@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b350';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b351';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1445,7 +1445,7 @@ function drawTop(S){try{
    if(im){I.src=im;I.hidden=false}else{I.hidden=true}
    bd.hidden=false}else{bd.hidden=true}}}
  const db=document.getElementById('dvbar');
- if(db)db.onclick=()=>{const cur=document.getElementById('dvn').textContent;const v=prompt('Enter your delivery pincode',cur==='Enter pincode'?'':cur);if(v==null)return;const pin=String(v).replace(/\D/g,'').slice(0,6);if(pin.length!==6){alert('Please enter a 6-digit pincode.');return}try{localStorage.nvpin=pin}catch(e){}const dn2=document.getElementById('dvn');if(dn2)dn2.textContent=pin;PINLOOK(pin).then(r=>{if(r&&r.ok){try{localStorage.nvarea=r.area||''}catch(e){}}}).catch(()=>{})};
+ if(db)db.onclick=()=>{const cur=document.getElementById('dvn').textContent;const v=prompt('Enter your delivery pincode',cur==='Enter pincode'?'':cur);if(v==null)return;const pin=String(v).replace(/\D/g,'').slice(0,6);if(pin.length!==6){alert('Please enter a 6-digit pincode.');return}PINLOOK(pin).then(r=>{if(!r||!r.ok){alert(r&&r.offline?'Could not check this pincode right now. Please try again.':'Invalid pincode. Please check the 6 digits.');return}try{localStorage.nvpin=pin;localStorage.nvarea=r.area||''}catch(e){}const dn2=document.getElementById('dvn');if(dn2)dn2.textContent=pinLine(r)}).catch(()=>{alert('Could not check this pincode right now. Please try again.')})};
 }catch(e){}setAH()}
 const cardH=(g,p,i)=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);
 const _mrp=Number(p.mrp||0),_pr=Number(p.price||0),_disc=_mrp>_pr?Math.round((1-_pr/_mrp)*100):0;
@@ -2216,8 +2216,16 @@ function closeDL(){_dl.classList.remove('on');document.body.style.overflow=''}
 window.openDL=openDL;window.closeDL=closeDL;
 _dl.querySelector('.dlx').onclick=closeDL;_dl.querySelector('.dlbg').onclick=closeDL;
 document.getElementById('dlcheck').onclick=async()=>{const el=document.getElementById('dlpin');const v=String(el.value||'').replace(/\D/g,'').slice(0,6);
- if(v.length!==6){_dlMsg('Enter a 6-digit pincode.');return}localStorage.nvpin=v;localStorage.removeItem('nvsel');_dlPaint();_dlHead();_dlMsg('Delivering to '+v,1);
- try{const r=await PINLOOK(v);if(r&&r.ok){try{localStorage.nvarea=r.area||''}catch(e){}_dlMsg('Delivering to '+pinLine(r),1)}}catch(e){}
+ if(v.length!==6){_dlMsg('Enter a 6-digit pincode.');return}
+ _dlMsg('Checking this pincode...',1);
+ let r=null;try{r=await PINLOOK(v)}catch(e){}
+ if(!r||!r.ok){
+  if(r&&r.offline)_dlMsg('Could not check this pincode right now. Please try again.',0);
+  else _dlMsg('Invalid pincode. Please check the 6 digits.',0);
+  return}
+ localStorage.nvpin=v;localStorage.removeItem('nvsel');
+ try{localStorage.nvarea=r.area||''}catch(e){}
+ _dlPaint();_dlHead();_dlMsg('Delivering to '+pinLine(r),1);
  setTimeout(closeDL,800)};
 document.getElementById('dlpin').addEventListener('input',e=>{e.target.value=String(e.target.value||'').replace(/\D/g,'').slice(0,6)});
 document.getElementById('dlgrant').onclick=()=>{const b=document.getElementById('dlgrant');if(!navigator.geolocation){_dlMsg('This browser cannot share location. Type your pincode instead.');return}
