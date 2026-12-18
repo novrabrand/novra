@@ -436,6 +436,7 @@ V.dashboard=pg=>{
   const per=i=>{const f=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});return n>1?f(new Date(since+i*step))+' - '+f(new Date(since+(i+1)*step)):f(new Date(since))};
   svg.addEventListener('click',e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W;let bi=0,bd=1e9;buckets.forEach((v,i)=>{const d=Math.abs(X(i)-x);if(d<bd){bd=d;bi=i}});dot.setAttribute('cx',X(bi));dot.setAttribute('cy',Y(buckets[bi]));dot.style.opacity=1;readout.textContent=fmt(buckets[bi])+' · '+per(bi)+(buckets[bi]==mx?' · peak':'')});
  }
+ pg.append(so);
  const cnt=p.map(x=>({p:x,n:D.orders.items.reduce((s,o)=>s+((o.items||'').toLowerCase().split((x.name||'~~').toLowerCase()).length-1),0)})).filter(x=>x.n>0);
  const cc={};cnt.forEach(x=>cc[x.p.category||'Other']=(cc[x.p.category||'Other']||0)+x.n);
  const ct=Object.values(cc).reduce((a,b)=>a+b,0);
@@ -459,7 +460,7 @@ V.dashboard=pg=>{
    const prod=(Array.isArray(o.items)?o.items.map(x=>x&&x.name||x).join(', '):String(o.items||'')).split(',')[0]||'-';
    const c=PC[o.status]||['#f3f4f6','#444'];
    tr.innerHTML='<td>#'+(D.orders.items.length-i)+'</td><td></td><td></td><td></td><td><span class="pill"></span></td>';
-   tr.children[1].textContent=o.customer||'-';tr.children[2].textContent=prod;tr.children[3].textContent=fmt(o.total);
+   tr.children[1].textContent=o.customer||'-';tr.children[2].textContent=prod.length>26?prod.slice(0,26)+'…':prod;tr.children[3].textContent=fmt(o.total);
    const pl=tr.children[4].firstChild;pl.textContent=o.status||'-';pl.style.background=c[0];pl.style.color=c[1];
    tb.append(tr)});
   t.append(tb);ro.append(t);
