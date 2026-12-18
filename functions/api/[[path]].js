@@ -552,7 +552,8 @@ async function onRequestInner({ request, env, params }) {
         const discount = couponOk ? Math.min(flatAmt, sub) : 0;
         const db = await getDb(env);
         const coinCap = await coinCapOf(kv);
-        const bal = db ? await coinBal(db, cu.id) : 0;
+        const cuQ = await custFrom(request, kv);
+        const bal = (db && cuQ) ? await coinBal(db, cuQ.id) : 0;
         const want = Math.max(0, Math.floor(Number(b.coins) || 0));
         const useCoins = Math.min(want, coinCap, bal, Math.max(0, sub - discount));
         const total = Math.max(0, sub - discount - useCoins) + feesTotal;
