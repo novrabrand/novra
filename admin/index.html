@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Nøvra Admin</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Novra Admin</title><style>
 *{box-sizing:border-box}html,body{margin:0}body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f3f4f6;color:#111}
 button,input,select,textarea{font:inherit}a{color:inherit}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#0b0b0b}
@@ -109,7 +109,7 @@ hero:{label:'Hero slides',key:'hero',root:'slides',icon:'▦',hint:'The big bann
  {t:'select',k:'theme',l:'Look',o:THEME},{t:'img',k:'image',l:'Photo (shown on the right side)'},{t:'vid',k:'video',l:'Video (optional). When set, the slide plays this video muted on loop and ignores the photo and title'},{t:'text',k:'poster',l:'Video poster picture (shown before the video loads)'},
  {t:'select',k:'text_color',l:'Text colour on photo',o:[['dark','Dark'],['light','Light']]},
  {t:'select',k:'art',l:'Drawing (when no photo)',o:[['shoes','Shoes'],['clothes','Clothes'],['none','None']]},
- {t:'text',k:'big_text',l:'Small label above title (like NØVRA FASHION HOUSE)'},{t:'text',k:'title',l:'Title'},{t:'text',k:'subtitle',l:'Sub title'},
+ {t:'text',k:'big_text',l:'Small label above title (like NOVRA FASHION HOUSE)'},{t:'text',k:'title',l:'Title'},{t:'text',k:'subtitle',l:'Sub title'},
  {t:'list',k:'buttons',l:'Buttons',name:'text',f:[{t:'text',k:'text',l:'Button text'},{t:'select',k:'style',l:'Style',o:[['white','White'],['grey','Grey']]},{t:'text',k:'link',l:'Link'}]}],name:'title'},
 products:{label:'Products',key:'products',root:'products',icon:'◼',hint:'Names, prices, photos, colours',name:p=>(p.gender=='women'?'Women (hidden)':p.gender=='beauty'?'Beauty':'Men')+' · '+p.name+(p.brand?' · '+p.brand:'')+' · Rs '+p.price,fields:[
  {t:'select',k:'gender',l:'For',o:[['men','Men'],['beauty','Beauty']]},{t:'text',k:'category',l:'Category (Tee, Hoodie, Bottoms, Accessory, Footwear)'},{t:'brand',k:'brand',l:'Brand (manage names on the Brands page)'},
@@ -177,9 +177,9 @@ const fmt=n=>'Rs '+(Number(n)||0).toLocaleString('en-IN');
 const P=()=>D.products.products;
 function thumb(p){return p.image?`<img class="ph0" src="${p.image}">`:`<div class="ph0">${art(p.art,cHex((p.colors||[])[0]))}</div>`}
 function shell(){R.innerHTML='';
- const side=$('div',{id:'side'},$('div',{className:'brand'},$('img',{src:'../logo.jpg'}),$('b',{textContent:'NØVRA'}),$('small',{textContent:'FASHION HOUSE'})),
+ const side=$('div',{id:'side'},$('div',{className:'brand'},$('img',{src:'../logo.jpg'}),$('b',{textContent:'NOVRA'}),$('small',{textContent:'FASHION HOUSE'})),
   $('nav',{},NAV.map(([k,l,i])=>$('button',{className:page==k?'on':'',innerHTML:ic(i)+'<span>'+l+'</span>',on:{click:()=>go(k)}}))),
-  $('div',{className:'promo'},$('b',{textContent:'NØVRA'}),'Elevate Your Everyday',$('a',{href:'../',target:'_blank',textContent:'View Site ↗'})));
+  $('div',{className:'promo'},$('b',{textContent:'NOVRA'}),'Elevate Your Everyday',$('a',{href:'../',target:'_blank',textContent:'View Site ↗'})));
  const hb=$('button',{className:'hb',innerHTML:ic('menu'),on:{click:e=>{e.stopPropagation();side.classList.toggle('open')}}});
  const mn=$('div',{className:'menu'},$('button',{textContent:'Logout',on:{click:async()=>{await api('POST','../api/logout','{}').catch(()=>0);location.reload()}}}));
  const sr=$('input',{placeholder:'Search products...',value:pq,on:{keydown:e=>{if(e.key=='Enter'){pq=e.target.value;go('products')}}}});
@@ -458,7 +458,7 @@ V.push=pg=>{pg.append(...head('Push Alerts','Push messages to customers who allo
  p.innerHTML='<div id="npState" style="font-size:14px;color:#555">Loading...</div>'
   +'<div style="margin-top:14px;display:flex;align-items:center;gap:10px"><b style="font-size:14px">Send notifications</b><button id="npSw" style="border:1px solid #ddd;background:#fff;border-radius:8px;padding:7px 12px;font:600 13px inherit;cursor:pointer">...</button></div>'
   +'<div id="npForm" hidden style="margin-top:14px;display:flex;flex-direction:column;gap:9px;max-width:520px">'
-  +'<input id="npT" maxlength="60" placeholder="Title (e.g. New at Nøvra)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
+  +'<input id="npT" maxlength="60" placeholder="Title (e.g. New at Novra)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
   +'<input id="npB" maxlength="120" placeholder="Message (e.g. New summer tees just landed)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
   +'<input id="npU" value="/" placeholder="Link (/ or /#product=Name)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
   +'<input id="npI" placeholder="Image link (optional, https://...)" style="padding:11px;border:1px solid #ddd;border-radius:9px;font:14px inherit">'
@@ -624,7 +624,7 @@ h.circles_title=h.circles_title||'Shop by Category';h.featured_title=h.featured_
 h.depts=h.depts||[{title:'Fashion'},{title:'Beauty'},{title:'Footwear'},{title:'Accessories'}];
 h.drop=h.drop||{show:true,eyebrow:'N\u00d8VRA DROP 001',text:'Be the first to own the new collection.',button:'Shop the Drop',link:'#prod',image:'/images/home/drop.jpg'};
 const w=$('div',{className:'panel'});[{t:'text',k:'circles_title',l:'Heading above the circles (Shop by Category)'},{t:'text',k:'featured_title',l:'Featured heading (Featured Products)'},{t:'text',k:'view_all',l:'View All link text'},{t:'text',k:'promo_tile',l:'Promo tile text at the end of the icon row (optional, e.g. BUDGET BAZAAR)'},{t:'text',k:'promo_link',l:'Promo tile link (optional)'}].forEach(f=>w.append(field(f,h,()=>{})));
-const d=$('div',{className:'panel'});d.append($('h4',{textContent:'Drop banner'}));[{t:'bool',k:'show',l:'Show the banner',yes:'Shown',no:'Hidden'},{t:'text',k:'eyebrow',l:'Title (like NØVRA DROP 001)'},{t:'text',k:'text',l:'Text'},{t:'text',k:'button',l:'Button text'},{t:'text',k:'link',l:'Button link'},{t:'img',k:'image',l:'Banner photo (right side)'}].forEach(f=>d.append(field(f,h.drop,()=>{})));
+const d=$('div',{className:'panel'});d.append($('h4',{textContent:'Drop banner'}));[{t:'bool',k:'show',l:'Show the banner',yes:'Shown',no:'Hidden'},{t:'text',k:'eyebrow',l:'Title (like NOVRA DROP 001)'},{t:'text',k:'text',l:'Text'},{t:'text',k:'button',l:'Button text'},{t:'text',k:'link',l:'Button link'},{t:'img',k:'image',l:'Banner photo (right side)'}].forEach(f=>d.append(field(f,h.drop,()=>{})));
 const bnd=$('div',{className:'panel'});bnd.append($('h4',{textContent:'Section below the banner'}));
 [{t:'bool',k:'band_show',l:'Show this section',yes:'Shown',no:'Hidden'},{t:'text',k:'band_title',l:'Heading'},{t:'area',k:'band_text',l:'Text'},{t:'img',k:'band_image',l:'Photo (optional)'},{t:'text',k:'band_btn',l:'Button text (optional)'},{t:'text',k:'band_link',l:'Button link (optional)'}].forEach(f=>bnd.append(field(f,D.site,()=>{})));
 bnd.append($('p',{className:'hint',textContent:'Leave it hidden or empty and nothing appears on the site.'}));

@@ -6,7 +6,7 @@ e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V)
 
 // notifications: shown when the store sends a new arrival or a price cut
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={}}
- const t=d.title||'NØVRA',b=d.body||'Have a look at the new pieces.',u=d.url||'/';
+ const t=d.title||'NOVRA',b=d.body||'Have a look at the new pieces.',u=d.url||'/';
  const base={body:b,icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',data:{url:u},tag:d.tag||('nv'+Date.now())};
  const rich=Object.assign({},base);
  if(d.image)rich.image=d.image;

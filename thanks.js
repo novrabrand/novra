@@ -49,7 +49,7 @@ x.save();x.globalAlpha=.05;x.fillStyle='#fff';for(let i=-3;i<8;i++){x.beginPath(
 const sg=(y0,y1)=>{const q=x.createLinearGradient(0,y0,0,y1);[[0,'#7d848c'],[.3,'#f7f9fb'],[.5,'#aab1b9'],[.72,'#ffffff'],[1,'#7a828b']].forEach(a=>q.addColorStop(a[0],a[1]));return q};
 x.lineWidth=5;x.strokeStyle=sg(0,1240);x.strokeRect(30,30,820,1180);x.lineWidth=1.5;x.globalAlpha=.55;x.strokeRect(50,50,780,1140);x.globalAlpha=1;
 const sp2=(t,cx,y,size,gap,w,wt)=>{let s=size;const font=()=>x.font=(wt||'700')+' '+s+'px "Helvetica Neue",Helvetica,Arial,sans-serif';font();const meas=()=>[...t].reduce((a,c)=>a+x.measureText(c).width+gap*s/size,0)-gap*s/size;while(meas()>w&&s>16){s-=2;font()}const gp=gap*s/size;let px=cx-meas()/2;x.textBaseline='alphabetic';x.fillStyle=sg(y-s,y);for(const c of t){x.fillText(c,px,y);px+=x.measureText(c).width+gp}};
-sp2('NØVRA',440,330,170,34,700,'800');
+sp2('NOVRA',440,330,170,34,700,'800');
 x.fillStyle=sg(390,410);x.fillRect(250,400,380,2);x.save();x.translate(440,401);x.rotate(Math.PI/4);x.fillRect(-7,-7,14,14);x.restore();
 sp2('THANK YOU!',440,610,118,8,720,'800');
 x.fillStyle='#e6eaee';sp2('Your order means a lot to us.',440,730,44,1,700,'400');
