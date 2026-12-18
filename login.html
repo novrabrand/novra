@@ -143,4 +143,11 @@ $("f2").addEventListener("submit",async function(e){
 
 $("lchange").addEventListener("click",function(){$("st2").hidden=true;$("st1").hidden=false;msg("lm2","");msg("lm1","");$("lp").focus()});
 </script>
+<script>
+(function(){try{
+ fetch('/api/cust/me',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  if(d&&d.user){try{location.replace(nextUrl())}catch(e){location.replace('/')}}
+ }).catch(function(){});
+}catch(e){}})();
+</script>
 </body></html>

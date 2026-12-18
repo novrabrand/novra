@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b354';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b355';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1563,8 +1563,9 @@ document.getElementById('pdb').onclick=()=>{if(pdOpen)history.back()};
 [prod,bprod,document.getElementById('ownprod'),document.getElementById('cpg'),document.getElementById('cpGrid')].forEach(T=>T.addEventListener('click',e=>{if(e.target.closest('.sw span'))return;const ab=e.target.closest('.cadd');if(ab){e.preventDefault();e.stopPropagation();const c0=ab.closest('.pc');window.nvCardAdd(c0.dataset.g,+c0.dataset.i,ab);return}const c=e.target.closest('.pc');if(c)openP(c.dataset.g,+c.dataset.i)}));
 
 let ME=null;const meP=fetch('api/cust/me',{cache:'no-store'}).then(r=>r.json()).then(d=>{ME=d.user||null}).catch(()=>{});const RS=v=>{try{if(v)sessionStorage.setItem('nvR',JSON.stringify(v));else sessionStorage.removeItem('nvR')}catch(e){}};const RG=()=>{try{return JSON.parse(sessionStorage.getItem('nvR')||'null')}catch(e){return null}};
-const gate=fn=>{if(ME)fn();else authP(fn)};
-const gateShop=fn=>{if(ME)fn();else authP(fn)};
+const gate=fn=>{meP.then(()=>{if(ME)fn();else authP(fn)})};
+const gateShop=fn=>{meP.then(()=>{if(ME)fn();else authP(fn)})};
+const goAcc=tab=>{meP.then(()=>{if(ME){try{accP(tab)}catch(e){}}else location.href='/login'})};
 const LS={g:(k,d)=>{try{const v=JSON.parse(localStorage[k]||'');return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}}};
 const money=n=>'\u20b9 '+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const stkOf=(p,c,z)=>{const k=c+'|'+z;return p.stock&&p.stock[k]!==undefined&&p.stock[k]!==''&&p.stock[k]!==null?Number(p.stock[k]):null};
@@ -1584,7 +1585,7 @@ function closePnThen(fn){if(pnOpen){const h=()=>{removeEventListener('popstate',
 function menuP(){showPn('menu','Menu');const cats=(HM.circles||[{title:'T shirt'},{title:'Hoodie'},{title:'Bottoms'},{title:'Accessory'}]).map(c=>c.title);
 pnb.innerHTML=`<div class="mi" data-a="home">Home</div><div class="mi" data-a="m">${esc(S.men_label||'Men')}</div>${D.b.length?'<div class="mi" data-a="bty">Beauty</div>':''}<div class="mg">SHOP BY CATEGORY</div>${cats.map(c=>`<div class="mi" data-a="q" data-q="${esc(c)}">${esc(c)}</div>`).join('')}<div class="mg">YOUR NØVRA</div><div class="mi" data-a="search">Search</div><div class="mi" data-a="cart">My bag <small id="mcn"></small></div><div class="mi" data-a="acc">My account</div><div class="mi" data-a="help">Help &amp; Support</div>${standalone?'':'<div class="mi" data-a="inst">Install app</div>'}`;
 const n=LS.g('nvbag',[]).reduce((a,x)=>a+(x.q||1),0);pnb.querySelector('#mcn').textContent=n?n+' items':'';
-pnb.querySelectorAll('.mi').forEach(e=>e.onclick=()=>{const a=e.dataset.a;if(a=='home')closePnThen(()=>scrollTo({top:0,behavior:'smooth'}));else if(a=='bty')closePnThen(()=>{const x=document.getElementById('beautysec');x&&x.scrollIntoView({behavior:'smooth'})});else if(a=='m'||a=='w')goShop(a);else if(a=='q')closePnThen(()=>window.nvCat(e.dataset.q));else if(a=='help')gate(()=>accP('support'));else if(a=='search')searchP('');else if(a=='cart')bagP();else if(a=='acc'){if(ME)closePnThen(()=>accP());else closePnThen(()=>location.href='/login')}else if(a=='inst')installApp(pnb)})}
+pnb.querySelectorAll('.mi').forEach(e=>e.onclick=()=>{const a=e.dataset.a;if(a=='home')closePnThen(()=>scrollTo({top:0,behavior:'smooth'}));else if(a=='bty')closePnThen(()=>{const x=document.getElementById('beautysec');x&&x.scrollIntoView({behavior:'smooth'})});else if(a=='m'||a=='w')goShop(a);else if(a=='q')closePnThen(()=>window.nvCat(e.dataset.q));else if(a=='help')gate(()=>accP('support'));else if(a=='search')searchP('');else if(a=='cart')bagP();else if(a=='acc'){closePnThen(()=>goAcc())}else if(a=='inst')installApp(pnb)})}
 function searchP(q0){showPn('full','Search');pnb.innerHTML='<input class="fi" id="sq" placeholder="Search products, e.g. hoodie" autocomplete="off"><div id="sres"></div>';const inp=pnb.querySelector('#sq'),res=pnb.querySelector('#sres');inp.value=q0||'';
 const run=()=>{const q=inp.value.trim().toLowerCase();const all=[];['m','b','w'].forEach(g=>D[g].forEach((p,i)=>all.push({p,g,i})));const hit=all.filter(x=>!q||(x.p.name+' '+(x.p.category||'')+' '+(x.p.brand||'')+' '+(x.g=='w'?'women':x.g=='b'?'beauty':'men')).toLowerCase().includes(q));
 res.innerHTML=hit.length?hit.map(x=>`<div class="sr" data-g="${x.g}" data-i="${x.i}"><div class="th">${thumb(x.p)}</div><div class="nm">${esc(x.p.name)}<br><small>${x.p.brand?esc(x.p.brand)+' &middot; ':''}${esc((x.g=='w'?"Women's ":x.g=='b'?'':"Men's ")+(x.p.category||''))} &middot; \u2605 ${esc(x.p.rating)}</small></div><b>${money(x.p.price)}</b></div>`).join(''):'<p class="ds">No products found.</p>';
@@ -2161,13 +2162,13 @@ setTimeout(async()=>{try{const dm=DEMOOK?new URLSearchParams(location.search).ge
 
 setTimeout(async()=>{try{const id=new URLSearchParams(location.search).get('pay');if(!id||!/^NV[A-Z0-9]+$/.test(id))return;try{await window.__payP}catch(e){}if(window.__payDone)return;await meP;try{history.replaceState(null,'',location.pathname+location.hash.replace('#panel',''))}catch(e){}if(!ME){authP(()=>location.reload());return}showPn('full','Checking your payment');pnb.innerHTML='<div class="cf"><h1>Checking your payment...</h1><p>Please wait, do not close this page.</p></div>';let v=null;for(let i=0;i<6;i++){const[rs,d]=await cj('pay-verify','POST',{id});v=d;if(d&&d.paid)break;if(d&&d.status=='EXPIRED')break;await new Promise(k=>setTimeout(k,1500))}
 if(v&&v.paid&&!/^(Cancelled|Declined)$/.test(v.status||'')){const[r2,d2]=await cj('orders');const o=((d2&&d2.orders)||[]).find(x=>x.id==id)||{};const items=(o.lines||[]).map(l=>({p:[...D.m,...D.b,...D.w].find(p=>p.name==l.product)||{name:l.product,gender:'men',price:l.price},col:'#111',sz:l.size||'',qty:l.qty}));if(!items.length)items.push({p:{name:o.items||'Your order',gender:'beauty',price:v.total},col:'#111',sz:'',qty:1});const ad=String(o.address||'').split('\n')[0].split(', ');const rg=RG();if(rg&&rg.src=='cart'){LS.s('nvbag',[]);bagN()}RS(null);checkout(pnb,items,()=>{},()=>closePn(),()=>{});window.__ckAddr={name:ad[0]||ME.name,phone:ad[1]||ME.phone};window.__place(v.pay=='cod30'?'cod30':'online',null,v)}else{RS(null);pnb.innerHTML='<div class="cf">'+(v&&v.paid?'<h1>Order '+esc(v.status||'')+'</h1><p>Opening My Orders.</p>':'<h1>Payment not completed</h1><p>No order was confirmed for this attempt. Opening My Orders so you can retry.</p>')+'</div>';setTimeout(()=>{closePnThen(()=>accP('orders'))},1800)}}catch(e){}},0);
-hm.onclick=menuP;hs.onclick=()=>searchP('');hb.onclick=bagP;ha.onclick=()=>{if(ME)accP();else location.href='/login'};
+hm.onclick=menuP;hs.onclick=()=>searchP('');hb.onclick=bagP;ha.onclick=()=>goAcc();
 {const _bn=document.getElementById('bnav');const _set=k=>_bn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.n==k));window.__navSet=_set;
 _bn.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const k=a.dataset.n;_set(k);
  if(k=='home'){try{RS(null)}catch(_){}try{closeCat()}catch(_){}try{closeCatPage()}catch(_){}window.scrollTo({top:0,behavior:'smooth'})}
  else if(k=='cat'){try{RS(null)}catch(_){}try{openCatPage()}catch(_){}}
  else if(k=='bag'){try{cartP()}catch(_){location.href='/cart'}}
- else{try{if(ME)accP();else location.href='/login'}catch(_){location.href='/login'}}}))}
+ else{try{goAcc()}catch(_){location.href='/login'}}}))}
 /* category browsing page */
 const _cpg=document.getElementById('catpg'),_cpRail=document.getElementById('cpRail'),_cpSubs=document.getElementById('cpSubs'),_cpGrid=document.getElementById('cpGrid'),_cpTitle=document.getElementById('cpTitle');
 let _cpDept='',_cpCat='';
