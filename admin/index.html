@@ -412,7 +412,7 @@ V.dashboard=pg=>{
    const d=custCard.querySelector('.dl');d.className='dl'+(news?'':' flat');d.textContent=news?(news+' new this '+rng.replace('D',' days')):'none new in this period';
  }).catch(()=>{custCard.querySelector('.vv').textContent='-';custCard.querySelector('.dl').textContent='customers'});
  const tabs=$('div',{className:'tabs2',style:'margin:0;flex:none'},Object.keys(days).map(k=>$('button',{className:rng==k?'on':'',textContent:k,on:{click:e=>{e.stopPropagation();window._rng=k;view()}}})));
- const so=$('div',{className:'panel',style:'grid-column:1/-1'},$('div',{className:'ph'},$('h3',{textContent:ttl}),tabs));
+ const so=$('div',{className:'panel'},$('div',{className:'ph'},$('h3',{textContent:ttl}),tabs));
  if(!inr.length){so.append(empty('No sales in this period','The line fills in as orders come in.'))}
  else{
   const n=rng=='7D'?7:rng=='30D'?15:rng=='90D'?13:12;const buckets=Array(n).fill(0);const step=span1/n;
@@ -436,7 +436,6 @@ V.dashboard=pg=>{
   const per=i=>{const f=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});return n>1?f(new Date(since+i*step))+' - '+f(new Date(since+(i+1)*step)):f(new Date(since))};
   svg.addEventListener('click',e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W;let bi=0,bd=1e9;buckets.forEach((v,i)=>{const d=Math.abs(X(i)-x);if(d<bd){bd=d;bi=i}});dot.setAttribute('cx',X(bi));dot.setAttribute('cy',Y(buckets[bi]));dot.style.opacity=1;readout.textContent=fmt(buckets[bi])+' · '+per(bi)+(buckets[bi]==mx?' · peak':'')});
  }
- pg.append(so);
  const cnt=p.map(x=>({p:x,n:D.orders.items.reduce((s,o)=>s+((o.items||'').toLowerCase().split((x.name||'~~').toLowerCase()).length-1),0)})).filter(x=>x.n>0);
  const cc={};cnt.forEach(x=>cc[x.p.category||'Other']=(cc[x.p.category||'Other']||0)+x.n);
  const ct=Object.values(cc).reduce((a,b)=>a+b,0);
@@ -450,6 +449,7 @@ V.dashboard=pg=>{
   const leg=$('div',{style:'flex:1;min-width:130px'},ents.map(([k,v],i)=>$('div',{className:'dleg'},$('i',{style:'background:'+cols[i%6]}),$('span',{textContent:k}),$('b',{textContent:Math.round(v/ct*100)+'%'}))));
   sc.append($('div',{style:'display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:6px 0'},ring,leg));
  }
+ pg.append($('div',{className:'grid2'},so,sc));
  const ro=$('div',{className:'panel'},$('div',{className:'ph'},$('h3',{textContent:'Recent orders'}),$('button',{className:'lnk',textContent:'View all →',on:{click:()=>go('orders')}})));
  const last=D.orders.items.slice(0,5);
  if(!last.length)ro.append(empty('No orders yet','Orders show up here.'));
