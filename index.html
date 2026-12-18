@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b351';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b352';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -2194,7 +2194,7 @@ _cpg.querySelector('.cp-x').onclick=closeCatPage;
 
 window.nvTile=link=>{const L=String(link||'').trim();if(!L)return;
  if(L.indexOf('#cat:')==0){window.nvCat(L.slice(5));return}
- if(L.indexOf('#p:')==0){const f=findP(L.slice(3));if(f)openP(f.g,f.i);return}
+ if(L.indexOf('#p:')==0){let pn=L.slice(3);try{pn=decodeURIComponent(pn)}catch(e){}const f=findP(pn);if(f)openP(f.g,f.i);return}
  if(L.indexOf('#under:')==0){const n=Number(L.slice(7))||0;const out=[];['m','b','w'].forEach(g=>(D[g]||[]).forEach((p,i)=>{if(Number(p.price||0)<=n)out.push([g,p,i])}));
   document.getElementById('cpt').textContent='Under \u20b9'+n;
   document.getElementById('cpg').innerHTML=out.length?out.map(x=>cardH(x[0],x[1],x[2])).join(''):'<p style="grid-column:1/-1;padding:24px 4px;color:#777">No products here yet.</p>';
