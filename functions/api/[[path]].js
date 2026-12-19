@@ -891,34 +891,27 @@ async function onRequestInner({ request, env, params }) {
     }
     if (p[0] === 'customers' && !p[1] && method === 'GET') return J({ items: JSON.parse((await kv.get('idx:cust')) || '[]') });
     if (p[0] === 'giveaway' && (method === 'GET' || method === 'POST')) {
-      const nowI = new Date(Date.now() + 19800000);
-      const mk = nowI.getUTCFullYear() + '-' + String(nowI.getUTCMonth() + 1).padStart(2, '0');
-      const sinceMs = Date.UTC(nowI.getUTCFullYear(), nowI.getUTCMonth(), 1) - 19800000;
       const gv = JSON.parse((await kv.get('c:giveaway')) || '{}');
-      if (method === 'POST') {
-        const b = await request.json().catch(() => ({}));
-        const given = !!b.given;
-        if (given) {
-          const st0 = await custStats(env, sinceMs);
-          const topId = Object.keys(st0).filter(id => (st0[id].spent || 0) > 0).sort((a, b2) => (st0[b2].spent || 0) - (st0[a].spent || 0))[0];
-          if (!topId) return J({ error: 'No orders this month, so there is nobody to mark.' }, 400);
-          const ix0 = JSON.parse((await kv.get('idx:cust')) || '[]'); const c0 = ix0.find(c => c.id === topId) || {};
-          gv[mk] = { given: true, at: nowS(), name: c0.name || 'Unknown customer', total: st0[topId].spent || 0, orders: st0[topId].orders || 0 };
-        } else { delete gv[mk]; }
-        await kv.put('c:giveaway', JSON.stringify(gv));
-        return J({ ok: true, month: mk, given });
-      }
-      const st = await custStats(env, sinceMs);
+      const st = await custStats(env, 0);
       const ids = Object.keys(st).filter(id => (st[id].spent || 0) > 0);
       ids.sort((a, b2) => (st[b2].spent || 0) - (st[a].spent || 0));
       const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const by = {}; ix.forEach(c => { by[c.id] = c; });
       const top = ids[0];
       const winner = top ? { id: top, name: (by[top] && by[top].name) || 'Unknown customer', phone: (by[top] && by[top].phone) || '', total: st[top].spent || 0, orders: st[top].orders || 0 } : null;
-      return J({ month: mk, since: new Date(sinceMs + 19800000).toISOString().slice(0, 10), winner, prize: 2000, given: !!(gv[mk] && gv[mk].given), givenAt: (gv[mk] && gv[mk].at) || '', givenName: (gv[mk] && gv[mk].name) || '' });
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        if (b.given) {
+          if (!winner) return J({ error: 'No orders yet, so there is nobody to mark.' }, 400);
+          gv.cur = { given: true, at: nowS(), name: winner.name, total: winner.total, orders: winner.orders };
+        } else { delete gv.cur; }
+        await kv.put('c:giveaway', JSON.stringify(gv));
+        return J({ ok: true, given: !!b.given });
+      }
+      return J({ winner, prize: 2000, given: !!(gv.cur && gv.cur.given), givenAt: (gv.cur && gv.cur.at) || '', givenName: (gv.cur && gv.cur.name) || '' });
     }
     if (p[0] === 'leaderboard' && method === 'GET') {
       const want = String(new URL(request.url).searchParams.get('period') || '').toLowerCase();
-      const period = want === 'month' ? 'month' : want === 'all' ? 'all' : (((await kv.get('c:rewardperiod')) || 'month') === 'month' ? 'month' : 'all');
+      const period = want === 'month' ? 'month' : want === 'all' ? 'all' : (((await kv.get('c:rewardperiod')) || 'all') === 'month' ? 'month' : 'all');
       const nowI = new Date(Date.now() + 19800000);
       const sinceMs = period === 'month' ? Date.UTC(nowI.getUTCFullYear(), nowI.getUTCMonth(), 1) - 19800000 : 0;
       const st = await custStats(env, sinceMs);
