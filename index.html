@@ -1333,7 +1333,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b414';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b415';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -2866,12 +2866,20 @@ window.nvWelcome2=function(slowMs){
  };
  window.WELCOME_STYLE='door';
 })();
-// b411: the site opens with a short logo animation, once per session, and never gates the page
-(function(){try{
- if(sessionStorage.getItem('nvSplash')==='1')return;
- sessionStorage.setItem('nvSplash','1');
- setTimeout(function(){try{window.nvWelcome('')}catch(e){}},20);
-}catch(e){}})();
+// b415: the site opens with a short logo animation on every cold open, never once-per-session, never gates the page
+window.nvSplash=function(){
+ try{
+  if(window.top!==window.self)return;
+  if(window.__payRet)return;
+  if(document.getElementById('nvSp'))return;
+  var d=document.createElement('div');d.id='nvSp';
+  d.innerHTML='<div class="nvsWrap"><img src="/logo-mark.png" alt="Novra"><span class="nvsGlow"></span></div>';
+  document.body.appendChild(d);
+  window.addEventListener('error',function(){try{if(d&&d.parentNode)d.parentNode.removeChild(d)}catch(e){}});
+  setTimeout(function(){try{d.classList.add('out');setTimeout(function(){if(d&&d.parentNode)d.parentNode.removeChild(d)},280)}catch(e){}},1150);
+ }catch(e){}
+};
+(function(){try{window.nvSplash()}catch(e){}})();
 </script>
 <style id="homefit">
 /* b374: homepage proportions matched to the reference - near-square hero, smaller category tiles */
@@ -2901,6 +2909,13 @@ window.nvWelcome2=function(slowMs){
 #a2h .stp div+div{margin-top:8px}
 #a2h .stp svg{flex:0 0 auto}
 @media(min-width:821px){#a2h{display:none!important}}
+#nvSp{position:fixed;inset:0;z-index:2147483600;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .28s ease;opacity:1}
+#nvSp.out{opacity:0}
+#nvSp .nvsWrap{position:relative;display:flex;align-items:center;justify-content:center;width:132px;height:132px}
+#nvSp img{width:112px;height:auto;animation:nvsIn .62s cubic-bezier(.22,1,.36,1) both;filter:drop-shadow(0 10px 26px rgba(180,30,120,.22))}
+#nvSp .nvsGlow{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,rgba(233,30,140,.20),rgba(124,58,237,.12) 45%,rgba(255,255,255,0) 70%);animation:nvsGlow 1.15s ease-out both}
+@keyframes nvsIn{0%{opacity:0;transform:scale(.72) translateY(8px)}60%{opacity:1;transform:scale(1.04) translateY(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes nvsGlow{0%{opacity:0;transform:scale(.6)}45%{opacity:1;transform:scale(1)}100%{opacity:.65;transform:scale(1.08)}}
 #ofs{position:fixed;inset:0;z-index:9500;display:none}
 #ofs.on{display:block}
 #ofs .nofsbd{position:absolute;inset:0;background:rgba(0,0,0,.42)}
