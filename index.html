@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b400';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b401';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -2842,4 +2842,60 @@ window.nvWelcome2=function(slowMs){
  .catrow b{font-size:10px!important;line-height:1.1;max-width:60px!important}
 }
 </style>
+<style>
+#a2h{position:fixed;left:0;right:0;top:0;z-index:9000;transform:translateY(-110%);transition:transform .38s cubic-bezier(.22,1,.36,1);will-change:transform;padding:calc(8px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(180deg,#111,#1b1b1f);color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.28);font-family:inherit}
+#a2h.on{transform:translateY(0)}
+#a2h .r{display:flex;align-items:flex-start;gap:10px}
+#a2h .x{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:30px;text-align:center;padding:0;cursor:pointer}
+#a2h b.t{display:block;font-size:21px;letter-spacing:.4px;line-height:1.05;font-weight:800}
+#a2h p{margin:3px 0 0;font-size:12.5px;line-height:1.35;color:#d8d8de}
+#a2h .go{margin-top:9px;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:15px;background:#fff;color:#111;cursor:pointer}
+#a2h .stp{display:none;margin-top:9px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px}
+#a2h .stp div{display:flex;align-items:center;gap:9px;font-size:12.5px;line-height:1.35;color:#eaeaf0}
+#a2h .stp div+div{margin-top:8px}
+#a2h .stp svg{flex:0 0 auto}
+@media(min-width:821px){#a2h{display:none!important}}
+</style>
+<div id="a2h" role="dialog" aria-label="Add Novra to your home screen">
+  <div class="r">
+    <div style="flex:1 1 auto;min-width:0">
+      <b class="t">ADD TO HOME</b>
+      <p>Tap Add to Home and this site goes on your phone's home screen. No download, no app store.</p>
+      <button class="go" id="a2hGo" type="button">Add to Home</button>
+      <div class="stp" id="a2hStp">
+        <div><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg><span>1. Tap the Share button at the bottom of Safari.</span></div>
+        <div><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>2. Tap Add to Home Screen, then Add.</span></div>
+      </div>
+    </div>
+    <button class="x" id="a2hX" type="button" aria-label="Close">&times;</button>
+  </div>
+</div>
+<script>(function(){
+try{
+ var K='nvA2H',GAP=60*24*3600*1000;
+ var el=document.getElementById('a2h'); if(!el) return;
+ var onHome=location.pathname==='/'||location.pathname==='/index.html';
+ if(!onHome) return;
+ var st=null; try{st=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+ if(st&&st.at&&(Date.now()-st.at)<GAP) return;
+ var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ if(standalone) return;
+ var ua=navigator.userAgent||'';
+ var iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var safariIOS=iOS&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+ var defer=null;
+ var save=function(s){try{localStorage.setItem(K,JSON.stringify({at:Date.now(),state:s}))}catch(e){}};
+ var hide=function(s){save(s);el.classList.remove('on');setTimeout(function(){el.style.display='none'},420)};
+ var show=function(){if(el.dataset.shown)return;el.dataset.shown='1';el.style.display='block';requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on')})})};
+ document.getElementById('a2hX').onclick=function(){hide('closed')};
+ document.getElementById('a2hGo').onclick=function(){
+   if(defer&&defer.prompt){var d=defer;defer=null;try{d.prompt()}catch(e){}d.userChoice&&d.userChoice.then(function(c){hide(c&&c.outcome==='accepted'?'installed':'closed')});return}
+   if(safariIOS){var s=document.getElementById('a2hStp');s.style.display='block';document.getElementById('a2hGo').style.display='none';return}
+   hide('closed');
+ };
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();defer=e;if(!iOS)show()});
+ window.addEventListener('appinstalled',function(){save('installed');el.classList.remove('on');el.style.display='none'});
+ if(safariIOS)show();
+}catch(e){}
+})();</script>
 </body></html>
