@@ -606,20 +606,26 @@ const slipHtml=o=>{const ls=orderLines(o);const rows=ls.map(l=>'<tr><td>'+esc(l.
   +'<table><thead><tr><th>Item</th><th>Size / colour</th><th class="c">Qty</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +(cod?'<div class="cod">COLLECT ON DELIVERY: Rs '+(o.cod_due||o.total||0)+'</div>':'<div class="paid">Prepaid. Do not collect money.</div>')
   +'<div class="ft">Thank you for shopping with Novra.</div></div>'};
-const printSlips=list=>{if(!list||!list.length){toast('Nothing to print',true);return}const w=window.open('','_blank');if(!w){toast('Allow pop-ups for this site to print',true);return}
- const css='@page{margin:12mm}body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111;margin:0}'
-  +'.slip{page-break-after:always;padding:0 0 10mm}.slip:last-child{page-break-after:auto}'
-  +'.hd{display:flex;align-items:center;gap:12px;border-bottom:2px solid #111;padding-bottom:10px}.hd img{width:64px}.hd .nm b{display:block;letter-spacing:5px;font-size:20px}.hd .nm span{font-size:11px;letter-spacing:3px;color:#666}'
-  +'.meta{display:flex;gap:24px;margin:14px 0}.meta small,.addr small{display:block;font-size:10px;letter-spacing:2px;color:#777}.meta b{font-size:14px}'
-  +'.addr{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin-bottom:14px}.addr b{display:block;font-size:15px;margin:2px 0}.addr div{font-size:13px;line-height:1.45}'
-  +'table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #e5e5e5;font-size:13px}th{font-size:10px;letter-spacing:2px;color:#777;border-bottom:1px solid #111}.c{text-align:center}'
-  +'.cod{margin-top:14px;border:2px solid #111;border-radius:8px;padding:10px 12px;font-weight:800;font-size:15px}.paid{margin-top:14px;border:1px dashed #999;border-radius:8px;padding:10px 12px;font-size:13px;color:#444}'
-  +'.ft{margin-top:18px;font-size:11px;color:#888;text-align:center}';
- const html='<!doctype html><html><head><meta charset="utf-8"><title>Packing slips</title><style>'+css+'.prt{position:fixed;top:10px;right:10px;background:#111;color:#fff;border:0;border-radius:8px;padding:10px 16px;font:600 14px -apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:pointer}@media print{.prt{display:none}}</style></head><body>'
-  +'<button class="prt" onclick="window.print()">Print</button>'+list.map(slipHtml).join('')
-  +'<script>setTimeout(function(){try{window.print()}catch(e){}},400)<\/script></body></html>';
- try{w.location.href=URL.createObjectURL(new Blob([html],{type:'text/html'}))}catch(e){w.document.write(html);w.document.close()}
- };
+const slipCss='#slipPrint{display:none}'
+ +'#slipPrint .slip{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111;background:#fff;padding:14px}'
+ +'#slipPrint .hd{display:flex;align-items:center;gap:12px;border-bottom:2px solid #111;padding-bottom:10px}#slipPrint .hd img{width:64px}#slipPrint .hd .nm b{display:block;letter-spacing:5px;font-size:20px}#slipPrint .hd .nm span{font-size:11px;letter-spacing:3px;color:#666}'
+ +'#slipPrint .meta{display:flex;gap:24px;margin:14px 0}#slipPrint .meta small,#slipPrint .addr small{display:block;font-size:10px;letter-spacing:2px;color:#777}#slipPrint .meta b{font-size:14px}'
+ +'#slipPrint .addr{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin-bottom:14px}#slipPrint .addr b{display:block;font-size:15px;margin:2px 0}#slipPrint .addr div{font-size:13px;line-height:1.45}'
+ +'#slipPrint table{width:100%;border-collapse:collapse}#slipPrint th,#slipPrint td{text-align:left;padding:8px 6px;border-bottom:1px solid #e5e5e5;font-size:13px}#slipPrint th{font-size:10px;letter-spacing:2px;color:#777;border-bottom:1px solid #111}#slipPrint .c{text-align:center}'
+ +'#slipPrint .cod{margin-top:14px;border:2px solid #111;border-radius:8px;padding:10px 12px;font-weight:800;font-size:15px}#slipPrint .paid{margin-top:14px;border:1px dashed #999;border-radius:8px;padding:10px 12px;font-size:13px;color:#444}'
+ +'#slipPrint .ft{margin-top:18px;font-size:11px;color:#888;text-align:center}'
+ +'@media print{body.nvprinting>*:not(#slipPrint){display:none!important}body.nvprinting #slipPrint{display:block!important}body.nvprinting #slipPrint .slip{page-break-after:always}body.nvprinting #slipPrint .slip:last-child{page-break-after:auto}@page{margin:12mm}}';
+const printSlips=list=>{if(!list||!list.length){toast('Nothing to print',true);return}
+ if(!document.getElementById('slipcss')){const st=document.createElement('style');st.id='slipcss';st.textContent=slipCss;document.head.appendChild(st)}
+ let host=document.getElementById('slipPrint');
+ if(!host){host=document.createElement('div');host.id='slipPrint';document.body.appendChild(host)}
+ host.innerHTML=list.map(slipHtml).join('');
+ document.body.classList.add('nvprinting');
+ const done=()=>{document.body.classList.remove('nvprinting');setTimeout(function(){if(host)host.innerHTML=''},400)};
+ try{window.addEventListener('afterprint',done,{once:true})}catch(e){}
+ setTimeout(function(){try{window.print()}catch(e){toast('Could not open the print dialog',true);done()}},150);
+ setTimeout(done,60000);
+};
 V.shiptoday=pg=>{
  pg.append(...head('Ship today','Accepted orders that still have to leave the shop. Oldest first.'));
  const all=(D.orders.items||[]).filter(o=>/^(Confirmed|Packing)$/.test(o.status)).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
