@@ -641,6 +641,10 @@ const card=o=>{const pf=orderProfit(o);const d=$('details',{className:'item'});i
 d.append($('summary',{},$('span',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap'},$('b',{textContent:(/^DEMO/.test(o.payment||'')?'[DEMO] ':'')+o.id}),chip(o),$('span',{textContent:(o.customer||'')+' · '+fmt(o.total),style:'font-weight:400'}),$('span',{textContent:(/^(Cancelled|Declined)$/.test(o.status)||!pf.priced)?'':(pf.ok?'Profit '+fmt(pf.profit):'Cost not set'),style:'font-size:12px;font-weight:700;color:'+(pf.ok?'#0f7a3d':'#b45309')})),$('i',{textContent:'›'})));
 const _pn=orderLines(o).map(l=>l.product+(Number(l.qty)>1?' x'+l.qty:'')).join(', ')||String(o.items||'').split('\n')[0]||'';
 const _sm=d.querySelector('summary');
+if(_sm){_sm.style.display='block';_sm.style.paddingRight='30px';if(getComputedStyle(_sm).position=='static')_sm.style.position='relative';
+ _sm.querySelectorAll('span,b').forEach(function(el){el.style.whiteSpace='normal';el.style.overflow='visible';el.style.textOverflow='clip';el.style.minWidth='0';el.style.maxWidth='100%';el.style.wordBreak='break-word'});
+ const _f=_sm.firstElementChild;if(_f)_f.style.display='flex';if(_f)_f.style.flexWrap='wrap';if(_f)_f.style.alignItems='center';if(_f)_f.style.gap='8px';
+ const _ar=_sm.querySelector('i');if(_ar){_ar.style.position='absolute';_ar.style.right='14px';_ar.style.top='12px'}}
 if(_pn)_sm.append($('div',{className:'hint',style:'padding:3px 0 0',textContent:_pn}));
 if(o.status=='Pending Confirmation'){const _ab=$('div',{style:'display:flex;gap:8px;margin-top:7px'});_ab.append($('button',{className:'btn',type:'button',style:'width:auto;padding:8px 16px;background:#15803d',textContent:'Accept',on:{click:e=>{e.preventDefault();e.stopPropagation();act(o,{action:'accept'},'Order accepted')}}}),$('button',{className:'btn r',type:'button',style:'width:auto;padding:8px 16px',textContent:'Decline',on:{click:e=>{e.preventDefault();e.stopPropagation();declineM(o)}}}));_sm.append(_ab);}
 const b=$('div',{className:'body'});
