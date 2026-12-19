@@ -738,7 +738,7 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .dvbar{display:flex;align-items:center;gap:7px;background:#fff;border-bottom:1px solid #eee;padding:8px 14px;font-size:13px;color:#555;cursor:pointer}
 .dvbar b{color:#111;font-weight:700}
 .dvbar .dvc{color:#999;font-size:11px}
-.coinw{display:inline-flex;align-items:center;gap:3px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:20px;padding:3px 8px 3px 5px;color:#8a5b00;font-size:12px;font-weight:700}
+.coinw{display:inline-flex;align-items:center;gap:3px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:20px;padding:5px 9px 5px 6px;color:#8a5b00;font-size:12px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .coinw svg{width:17px;height:17px;display:block}.coinw .nvc{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .coinw i{font-style:normal}
 .flatbar{position:relative;display:flex;align-items:center;gap:10px;margin:8px 10px 6px;padding:9px 12px 10px;border-radius:12px;overflow:hidden;background:linear-gradient(96deg,#6a1cb0 0%,#8a2bd6 38%,#a52bd0 68%,#c22ec4 100%);box-shadow:0 3px 12px rgba(214,20,180,.45),inset 0 1px 0 rgba(255,255,255,.22);color:#fff}
@@ -1354,7 +1354,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b419';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b420';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -2293,13 +2293,14 @@ setTimeout(async()=>{try{const dm=DEMOOK?new URLSearchParams(location.search).ge
 
 setTimeout(async()=>{try{const id=new URLSearchParams(location.search).get('pay');if(!id||!/^NV[A-Z0-9]+$/.test(id))return;try{await window.__payP}catch(e){}if(window.__payDone)return;await meP;try{history.replaceState(null,'',location.pathname+location.hash.replace('#panel',''))}catch(e){}if(!ME){authP(()=>location.reload());return}showPn('full','Checking your payment');pnb.innerHTML='<div class="cf"><h1>Checking your payment...</h1><p>Please wait, do not close this page.</p></div>';let v=null;for(let i=0;i<6;i++){const[rs,d]=await cj('pay-verify','POST',{id});v=d;if(d&&d.paid)break;if(d&&d.status=='EXPIRED')break;await new Promise(k=>setTimeout(k,1500))}
 if(v&&v.paid&&!/^(Cancelled|Declined)$/.test(v.status||'')){const[r2,d2]=await cj('orders');const o=((d2&&d2.orders)||[]).find(x=>x.id==id)||{};const items=(o.lines||[]).map(l=>({p:[...D.m,...D.b,...D.w].find(p=>p.name==l.product)||{name:l.product,gender:'men',price:l.price},col:'#111',sz:l.size||'',qty:l.qty}));if(!items.length)items.push({p:{name:o.items||'Your order',gender:'beauty',price:v.total},col:'#111',sz:'',qty:1});const ad=String(o.address||'').split('\n')[0].split(', ');const rg=RG();if(rg&&rg.src=='cart'){LS.s('nvbag',[]);bagN()}RS(null);checkout(pnb,items,()=>{},()=>closePn(),()=>{});window.__ckAddr={name:ad[0]||ME.name,phone:ad[1]||ME.phone};window.__place(v.pay=='cod30'?'cod30':'online',null,v)}else{RS(null);pnb.innerHTML='<div class="cf">'+(v&&v.paid?'<h1>Order '+esc(v.status||'')+'</h1><p>Opening My Orders.</p>':'<h1>Payment not completed</h1><p>No order was confirmed for this attempt. Opening My Orders so you can retry.</p>')+'</div>';setTimeout(()=>{closePnThen(()=>accP('orders'))},1800)}}catch(e){}},0);
-hm.onclick=menuP;hs.onclick=()=>searchP('');hb.onclick=bagP;ha.onclick=()=>goAcc();
+hm.onclick=menuP;hs.onclick=()=>searchP('');hb.onclick=bagP;ha.onclick=()=>gate(()=>accP('hub'));
+{const _cw=document.getElementById('coinw');if(_cw){_cw.onclick=()=>gate(()=>accP('coins'));_cw.style.cursor='pointer';_cw.style.webkitTapHighlightColor='transparent'}}
 {const _bn=document.getElementById('bnav');const _set=k=>_bn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.n==k));window.__navSet=_set;
 _bn.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const k=a.dataset.n;_set(k);
  if(k=='home'){try{RS(null)}catch(_){}try{closeCat()}catch(_){}try{closeCatPage()}catch(_){}window.scrollTo({top:0,behavior:'smooth'})}
  else if(k=='cat'){try{RS(null)}catch(_){}try{openCatPage()}catch(_){}}
  else if(k=='bag'){try{cartP()}catch(_){location.href='/cart'}}
- else{try{goAcc()}catch(_){location.href='/login'}}}))}
+ else{try{gate(()=>accP('hub'))}catch(_){location.href='/login'}}}))}
 /* category browsing page */
 const _cpg=document.getElementById('catpg'),_cpRail=document.getElementById('cpRail'),_cpSubs=document.getElementById('cpSubs'),_cpGrid=document.getElementById('cpGrid'),_cpTitle=document.getElementById('cpTitle');
 let _cpDept='',_cpCat='';
