@@ -313,7 +313,8 @@ function editProd(p,isNew){normCols(p);p.photos=Array.isArray(p.photos)?p.photos
  const mrpIn=$('input',{type:'number',min:'0',value:p.mrp||'',placeholder:'e.g. 1999',on:{input:e=>{p.mrp=e.target.value===''?'':Number(e.target.value);dirty=true;updD()}}});
  const prIn=$('input',{type:'number',min:'0',value:p.price||'',placeholder:'e.g. 1299',on:{input:e=>{p.price=Number(e.target.value)||0;dirty=true;updD()}}});
  updD();
- b3.append($('div',{className:'frm'},rowF('MRP (Rs)',mrpIn),rowF('Selling price (Rs) *',prIn),rowF('Discount',dOut)),$('p',{className:'hint',textContent:'Customers always pay the selling price. The MRP only shows as the struck-through price and the % off.'}));
+ const costIn=$('input',{type:'number',min:'0',value:(p.cost===0||p.cost)?p.cost:'',placeholder:'e.g. 700',on:{input:e=>{p.cost=e.target.value===''?'':Number(e.target.value);dirty=true}}});
+ b3.append($('div',{className:'frm'},rowF('MRP (Rs)',mrpIn),rowF('Selling price (Rs) *',prIn),rowF('Discount',dOut),rowF('Cost price (Rs)',costIn)),$('p',{className:'hint',textContent:'Customers always pay the selling price. The MRP only shows as the struck-through price and the % off.'}),$('p',{className:'hint',textContent:'Cost price is what this item costs you. It is used only for profit in Orders, the Dashboard and Reports. Customers never see it.'}));
  // 4 colours + their galleries
  const [s4,b4]=mkSec('4','Colours','Unlimited colours, each with its own photos');
  const colBox=$('div');const drawCols=()=>{colBox.innerHTML='';normCols(p).forEach((c,i)=>{
