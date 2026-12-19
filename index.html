@@ -595,6 +595,9 @@ header svg{cursor:pointer}header .bgw{position:relative;display:flex}#bgc{positi
 .pdbp b{font-size:16px;color:#111}
 .pdbp s{font-size:12px;color:#9a9a9a}
 .pdbadd{flex:none;background:#ff3f6c;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+.oosb{display:inline-block;background:#c1121f;color:#fff;font-weight:800;font-size:11px;letter-spacing:.14em;padding:6px 12px;border-radius:6px;margin:2px 0 10px}
+.oosn{display:block;width:100%;padding:14px;border:1.6px solid #c1121f;background:#fff;color:#c1121f;border-radius:12px;font:inherit;font-weight:800;font-size:15px;margin:4px 0 0;cursor:pointer}
+.pc em.sold.auto{background:#c1121f!important;color:#fff!important}
 .szct{display:block;font-size:13px;color:#111;margin-bottom:4px}
 .szcs{display:block;color:#333;margin-bottom:4px}
 .szcn{display:block;color:#666;line-height:1.55}
@@ -1354,7 +1357,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b429';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b431';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1485,10 +1488,10 @@ const _rs=(window.__rsum||{})[p.name];const _rc=_rs&&_rs.count?Number(_rs.count)
 const _bt=Number(p.sold||0)||Number(p.bought||0);
 const _rt=_rr?`<em class="rt">${esc(String(_rr))} \u2605${_rc?` <span>| ${esc(_rc>999?(_rc/1000).toFixed(1).replace(/\.0$/,'')+'k':String(_rc))}</span>`:''}</em>`:'';
 const _of=(function(){try{const c=String(S&&S.flat_code||'').trim().toUpperCase();const a=Number(String((S&&S.flat_offer)||'').replace(/[^0-9.]/g,''))||0;if(!c||!a)return '';const mn=Number(String((S&&S.flat_min)||'').replace(/[^0-9.]/g,''))||0;return '<div class="poff">Best price with '+esc(c)+(mn?' over \u20b9'+mn:'')+'</div>'}catch(e){return ''}})();
-return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}${_rt}<i>\u2661</i><button type="button" class="cadd" data-cadd="1" aria-label="Add to bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span>Add</span></button>${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}</div><small>${p.brand?esc(String(p.brand).toUpperCase()):esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span class="nm">${esc(p.name)}</span></div><div class="pr">${_disc?`<s>\u20b9 ${_mrp.toLocaleString('en-IN')}</s>`:''}<b>\u20b9 ${_pr.toLocaleString('en-IN')}</b>${_disc?`<em>${_disc}% off</em>`:''}</div>${_bt?`<div class="bgt">${_bt>999?(_bt/1000).toFixed(1).replace(/\.0$/,'')+'k':_bt} bought</div>`:''}</div>`};
+return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}${_rt}<i>\u2661</i>${isOOS(p)?'':`<button type="button" class="cadd" data-cadd="1" aria-label="Add to bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span>Add</span></button>`}${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}${isOOS(p)?'<em class="sold so auto">OUT OF STOCK</em>':''}</div><small>${p.brand?esc(String(p.brand).toUpperCase()):esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span class="nm">${esc(p.name)}</span></div><div class="pr">${_disc?`<s>\u20b9 ${_mrp.toLocaleString('en-IN')}</s>`:''}<b>\u20b9 ${_pr.toLocaleString('en-IN')}</b>${_disc?`<em>${_disc}% off</em>`:''}</div>${_bt?`<div class="bgt">${_bt>999?(_bt/1000).toFixed(1).replace(/\.0$/,'')+'k':_bt} bought</div>`:''}</div>`};
 
 const relH=(g,p,i)=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);const mrp=Number(p.mrp||0),pr2=Number(p.price||0);const disc=mrp>pr2?Math.round((1-pr2/mrp)*100):0;
-return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}<button type="button" class="cadd" data-cadd="1" aria-label="Add to bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg></button>${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}</div><small>${p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':''}${esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span>${p.rating?`<span>★ ${esc(p.rating)}</span>`:''}</div><div class="pr">₹ ${pr2.toLocaleString('en-IN')}.00 ${disc?`<s style="color:#999;font-weight:400;font-size:13px">₹ ${mrp.toLocaleString('en-IN')}</s> <b style="color:#16a34a;font-size:12px">${disc}% off</b>`:''}</div>${g=='b'?'':`<div class="sw"></div>`}</div>`};
+return `<div class="pc" data-g="${g}" data-i="${i}"><div class="im">${p.image?`<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}">`:art(p.art||'tee',cols[0])}${isOOS(p)?'':`<button type="button" class="cadd" data-cadd="1" aria-label="Add to bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg></button>`}${p.badge?`<em class="sold${/sold out|out of stock/i.test(p.badge)?' so':''}">${esc(p.badge)}</em>`:''}${isOOS(p)?'<em class="sold so auto">OUT OF STOCK</em>':''}</div><small>${p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':''}${esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())}</small><div class="row"><span>${esc(p.name)}</span>${p.rating?`<span>★ ${esc(p.rating)}</span>`:''}</div><div class="pr">₹ ${pr2.toLocaleString('en-IN')}.00 ${disc?`<s style="color:#999;font-weight:400;font-size:13px">₹ ${mrp.toLocaleString('en-IN')}</s> <b style="color:#16a34a;font-size:12px">${disc}% off</b>`:''}</div>${g=='b'?'':`<div class="sw"></div>`}</div>`};
 function render(g){const T=g=='b'?bprod:prod;const LST=D[g].map((p,i)=>[p,i]).filter(x=>g=='b'||(!cf||String(x[0].category||'').toLowerCase()==cf.toLowerCase())&&(!bf||String(x[0].brand||'')==bf));T.innerHTML=(LST.length?LST.map(([p,i])=>cardH(g,p,i)).join(''):'<p style="grid-column:1/-1;padding:24px 4px;color:#777">No products here yet.</p>');
 T.querySelectorAll('.sw span').forEach(sp=>sp.onclick=()=>{const card=sp.closest('.pc'),p=D[card.dataset.g][card.dataset.i];const sv=card.querySelector('.im svg');if(sv)sv.outerHTML=art(p.art||'tee',sp.dataset.c)});if(g=='m'){prod.classList.toggle('fsl',!showAll);document.getElementById('fctl').style.display=showAll?'none':'';prod.scrollLeft=0;delete prod.dataset.dup;mqDup();fupd()}}
 
@@ -1543,6 +1546,7 @@ const retLine=p.returns===undefined?'Easy 7 days returns and exchanges':String(p
 const promo=String(p.promo||'').trim();
 inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; ':'')+esc(((g=='w'?"WOMEN'S ":g=='b'?'':"MEN'S ")+(p.category||'')).toUpperCase())+'</small>'
 +'<h1>'+esc(p.name)+'</h1>'
++'<div id="oost" hidden><span class="oosb">OUT OF STOCK</span></div>'
 +'<div class="prb">'+(offPct?'<span class="mrp">MRP <s>\u20b9'+mrpF+'</s></span>':'')+'<b class="pr">\u20b9 '+priceF+'</b>'+(offPct?'<span class="off">'+offPct+'% OFF</span>':'')+'</div>'
 +'<div class="taxl">inclusive of all taxes</div>'
 +'<p class="ds">'+esc(dsc)+'</p>'
@@ -1554,6 +1558,7 @@ inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; '
 +'<h5>QUANTITY</h5><div class="sz" id="pq"><b id="pqm">-</b><b id="pqn">1</b><b id="pqp">+</b></div>'
 +'<div class="pco"><div class="pcr"><input id="pcin" placeholder="Coupon code" autocomplete="off" value="'+esc(PCOUP||'')+'"><button id="pcap" type="button">Apply</button></div><div class="pcm" id="pcmsg">'+(PCOUP?'Coupon '+esc(PCOUP)+' applied':'' )+'</div></div>'
 +'<div class="tile3"><button class="tb" id="fitt" aria-label="Size and fit guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.2L12 6.1l3.4-1.9 3.9 2.4-1.9 3.3-1.6-.9V19.8H8.2V9l-1.6.9-1.9-3.3z"/></svg></button><button class="tb hrt" id="hrt" aria-label="Wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4C9.6 18.5 4 14.6 4 10.3A4.3 4.3 0 0112 7.6a4.3 4.3 0 018 2.7c0 4.3-5.6 8.2-8 10.1z"/></svg></button><button class="tb hrt" id="shr" aria-label="Share product"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.8 10.7l6.4-3.9"/><path d="M8.8 13.3l6.4 3.9"/></svg></button></div><div class="br"><button class="ab bn" id="buyb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.2a3 3 0 016 0V8"/><path d="M12 10.8v5.6"/><path d="M9.5 14.1L12 16.6l2.5-2.5"/></svg>'+esc(BUY.label||'Buy Now')+'</button><button class="ab" id="addb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.2a3 3 0 016 0V8"/></svg>Add to Bag</button></div>'
++'<button type="button" class="oosn" id="oosn" hidden>Notify me when it is back</button>'
 +'<div class="pdbar" id="pdbar"><div class="pdbp"><b>\u20b9 '+priceF+'</b>'+(offPct?'<s>MRP \u20b9'+mrpF+'</s>':'')+'</div><button type="button" class="pdbadd" id="pdbadd">Add to Bag</button></div>'
 +'<div class="msg" id="pmsg"></div>'
 +'<div class="dvh">Delivery &amp; Services</div>'
@@ -1571,7 +1576,8 @@ inf.innerHTML='<small>'+(p.brand?esc(String(p.brand).toUpperCase())+' &middot; '
  if(sp.length)x+='<div class="spec"><h4>Product Details</h4><div class="spg">'+sp.map(r=>'<div class="spc"><b>'+esc(r.k)+'</b><span>'+esc(r.v)+'</span></div>').join('')+'</div></div>';
  if(bd.length)x+='<div class="tb2">'+bd.map((b,i)=>{const bk=/genuine/i.test(b)?'gen':(/quality/i.test(b)?'qual':'');return '<div class="bd'+(bk?' tap':'')+'"'+(bk?' data-bs="'+bk+'" role="button" tabindex="0"':'')+'>'+(i%2?icRose:icShield)+'<div><b>'+esc(b)+'</b><small>'+(i%2?'Checked before dispatch':'Direct from Novra')+'</small></div></div>'}).join('')+'</div>';
  if(x)host.insertAdjacentHTML('beforeend','<div class="pdx">'+x+'</div>')}}
-const upd=()=>{inf.querySelectorAll('#szs b').forEach(b=>{const n=col?stk(col,b.dataset.z):null;b.querySelector('i').textContent=col&&n!=null?(n<=0?'sold out':n+' left'):'';b.querySelector('i').style.color=col&&n!=null&&n<=0?'#c1121f':'';b.classList.toggle('off',col&&n===0);if(b.classList.contains('off')&&sz==b.dataset.z){sz=null;b.classList.remove('on')}});
+const applyOOS=()=>{const _oos=(function(){if(isOOS(p))return true;if(!col)return false;return sizes.every(function(z){return stk(col,z)===0})})();const _ot=inf.querySelector('#oost');if(_ot)_ot.hidden=!_oos;const _ob=inf.querySelector('.br');if(_ob)_ob.style.display=_oos?'none':'';const _nb=inf.querySelector('#oosn');if(_nb)_nb.hidden=!_oos;const _pb=inf.querySelector('#pdbar');if(_pb)_pb.style.display=_oos?'none':'';};
+const upd=()=>{applyOOS();inf.querySelectorAll('#szs b').forEach(b=>{const n=col?stk(col,b.dataset.z):null;b.querySelector('i').textContent=col&&n!=null?(n<=0?'sold out':n+' left'):'';b.querySelector('i').style.color=col&&n!=null&&n<=0?'#c1121f':'';b.classList.toggle('off',col&&n===0);if(b.classList.contains('off')&&sz==b.dataset.z){sz=null;b.classList.remove('on')}});
 const n=col&&sz?stk(col,sz):null,e=inf.querySelector('#stk');e.style.color='';e.textContent=!col||!sz?'Select a size to see stock':n==null?'In stock':n<=0?'Out of stock':n<=5?'Only '+n+' left':n+' in stock';if(n===0)e.style.color='#b00020';qty=Math.min(qty,mx());inf.querySelector('#pqn').textContent=qty;const sl=inf.querySelector('#szl');if(sl)sl.textContent=sz||'Select';const sn=inf.querySelector('#szn');if(sn)sn.hidden=!sz};
 const need=()=>{const m=[];if(!sz)m.push('size');const e=inf.querySelector('#pmsg');e.style.color='#b00020';if(m.length){e.textContent='Please select '+m.join(' and ')+' first.';return false}if(stk(col,sz)===0){e.textContent='This colour and size is out of stock.';return false}return true};
 {const ptn=document.getElementById('ptn');if(ptn)ptn.textContent=p.name||'';
@@ -1584,6 +1590,41 @@ inf.querySelector('#pcap').onclick=()=>{const i=inf.querySelector('#pcin'),m=inf
 if(_bar&&_ab&&_br&&_pd){_ab.onclick=()=>{const a=inf.querySelector('#addb');if(a)a.click()};
  const _up=()=>{const rb=_br.getBoundingClientRect(),pt=_pd.getBoundingClientRect().top;_bar.classList.toggle('on',rb.bottom<pt+8)};
  if(_pd._pdbs)_pd.removeEventListener('scroll',_pd._pdbs);_pd._pdbs=_up;_pd.addEventListener('scroll',_up,{passive:true});setTimeout(_up,150)}}
+{const _nb2=inf.querySelector('#oosn');if(_nb2)_nb2.onclick=()=>{
+ const ov=document.createElement('div');ov.className='nvm';ov.id='nvoos';
+ const bx=document.createElement('div');bx.style.cssText='width:100%;max-width:380px;background:#fff;border-radius:16px';
+ const u0=(typeof ME!=='undefined'&&ME)?ME:null;let nsz=sz||'';
+ bx.innerHTML='<div style="padding:18px 16px 4px">'
+ +'<div style="font-weight:800;font-size:17px">Notify me when it is back</div>'
+ +'<div style="color:#666;font-size:13px;margin:4px 0 14px">'+esc(p.name)+'</div>'
+ +'<div style="font-size:11px;letter-spacing:.08em;color:#666;margin-bottom:6px">SIZE</div>'
+ +'<div id="nsz" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'+sizes.map(z=>'<button type="button" class="nszb" data-z="'+esc(z)+'" style="min-width:48px;padding:9px 12px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#111;font:inherit;font-weight:700;cursor:pointer">'+esc(z)+'</button>').join('')+'</div>'
+ +'<div style="font-size:11px;letter-spacing:.08em;color:#666;margin-bottom:6px">YOUR NAME</div>'
+ +'<input id="nnm" class="fi" style="width:100%;margin-bottom:12px;box-sizing:border-box" value="'+esc(u0&&u0.name||'')+'" placeholder="Your name" autocomplete="name">'
+ +'<div style="font-size:11px;letter-spacing:.08em;color:#666;margin-bottom:6px">MOBILE NUMBER</div>'
+ +'<input id="nph" class="fi" inputmode="numeric" maxlength="10" style="width:100%;box-sizing:border-box" value="'+esc(u0&&u0.phone||'')+'" placeholder="10 digit mobile number" autocomplete="tel">'
+ +'<div id="nmsg" style="color:#b00020;font-size:13px;min-height:20px;margin-top:6px"></div>'
+ +'<div style="display:flex;gap:10px;margin:4px 0 18px">'
+ +'<button type="button" id="ncx" style="flex:1;padding:12px;border:1px solid #ccc;background:#fff;color:#111;border-radius:10px;font:inherit;font-weight:700;cursor:pointer">Cancel</button>'
+ +'<button type="button" id="nsd" style="flex:1.5;padding:12px;border:0;background:#ff3f6c;color:#fff;border-radius:10px;font:inherit;font-weight:800;cursor:pointer">Notify me</button>'
+ +'</div></div>';
+ ov.append(bx);document.body.append(ov);
+ const chips=()=>bx.querySelectorAll('.nszb');
+ const paint=()=>chips().forEach(x=>{const on=x.dataset.z==nsz;x.style.background=on?'#111':'#fff';x.style.color=on?'#fff':'#111';x.style.borderColor=on?'#111':'#ccc'});
+ chips().forEach(b=>{b.onclick=()=>{nsz=b.dataset.z;paint()}});paint();
+ bx.querySelector('#ncx').onclick=()=>ov.remove();
+ bx.querySelector('#nsd').onclick=async()=>{
+  const msg=bx.querySelector('#nmsg'),nm=String(bx.querySelector('#nnm').value||'').trim(),ph=String(bx.querySelector('#nph').value||'').replace(/\D/g,'');
+  if(nm.length<2){msg.textContent='Please enter your name.';return}
+  if(ph.length!==10){msg.textContent='Please enter a 10 digit mobile number.';return}
+  const b2=bx.querySelector('#nsd');b2.disabled=true;b2.textContent='Saving...';
+  try{const r=await fetch('api/cust/wanted',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({product:p.name,size:nsz||'',colour:col||'',name:nm,phone:ph})});const d=await r.json();
+   if(!r.ok||!d.ok){msg.textContent=(d&&d.error)||'Could not save. Please try again.';b2.disabled=false;b2.textContent='Notify me';return}
+   bx.innerHTML='<div style="padding:24px 18px 26px;text-align:center"><div style="font-size:34px;line-height:1">\u2713</div><div style="font-weight:800;font-size:17px;margin:8px 0 6px">You are on the list</div><div style="color:#555;font-size:13px;line-height:1.5">We will message you on '+esc(ph)+' when this is back in stock.</div></div>';
+   setTimeout(()=>ov.remove(),3200);
+  }catch(e){msg.textContent='Could not save. Please check your connection.';b2.disabled=false;b2.textContent='Notify me'}
+ };
+};}
 inf.querySelector('#addb').onclick=()=>{if(!need())return;gateShop(()=>{try{const b=JSON.parse(localStorage.nvbag||'[]');const ex=b.find(x=>x.n==p.name&&x.c==col&&x.s==sz);if(ex)ex.q=Math.min(10,(ex.q||1)+qty);else b.push({n:p.name,c:col,s:sz,q:qty,p:p.price});localStorage.nvbag=JSON.stringify(b);bagN()}catch(e){}{const e=document.getElementById('pmsg');e.style.color='#1a7f37';e.textContent='Added to bag: '+p.name+' ('+sz+') x'+qty}});};
 window.nvReviews=(inf,p)=>{try{
  const esc2=s=>String(s==null?'':s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
@@ -1610,7 +1651,7 @@ try{window.nvReviews(inf,p)}catch(e){}
 const hr=inf.querySelector('#hrt'),hs=()=>{const on=ME&&(ME.wish||[]).includes(p.name);hr.classList.toggle('on',!!on)};hs();const ftt=inf.querySelector('#fitt');if(ftt)ftt.onclick=()=>{const zc=inf.querySelector('#szc');if(zc){zc.click()}else{const szs=inf.querySelector('#szs');if(szs)szs.scrollIntoView({behavior:'smooth',block:'center'})}};
 const shr=inf.querySelector('#shr');shr.onclick=()=>{const url='https://novra.pages.dev/#product='+encodeURIComponent(p.name);const dt={title:p.name,text:p.name+' - NOVRA',url};if(navigator.share){navigator.share(dt).catch(()=>{})}else{const done=()=>toast(inf,'Link copied',1);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,done)}else{const ta=document.createElement('textarea');ta.value=url;document.body.append(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}}};hr.onclick=()=>gate(()=>{wish(p.name,!(ME.wish||[]).includes(p.name));hs()});
 inf.querySelector('#buyb').onclick=()=>{if(!need())return;RS({k:'checkout',src:'buy',g,i,col,sz,qty});gateShop(()=>checkout(inf,[{p,col,sz,qty}],()=>openP(g,i),()=>history.back()))};
-if(g=='b')upd();pd.scrollTop=0;pd.classList.add('on');document.body.style.overflow='hidden';if(!pdOpen){history.pushState({pd:1},'','#product');pdOpen=true;stk2.push('pd')}}
+if(g=='b')upd();applyOOS();pd.scrollTop=0;pd.classList.add('on');document.body.style.overflow='hidden';if(!pdOpen){history.pushState({pd:1},'','#product');pdOpen=true;stk2.push('pd')}}
 function closeP(){if(!pnOpen)RS(null);pd.classList.remove('on');document.body.style.overflow='';pdOpen=false}
 const stk2=[];addEventListener('popstate',()=>{const t=stk2.pop();if(t=='pn')closePn();else if(t=='pd')closeP();else if(t=='cp')closeCat();else if(pdOpen)closeP();else if(cpOpen)closeCat();else if(pnOpen)closePn()});
 document.getElementById('pdb').onclick=()=>{if(pdOpen)history.back()};
@@ -1626,6 +1667,8 @@ const goAcc=tab=>{meP.then(()=>{if(ME){try{accP(tab)}catch(e){}}else location.hr
 const LS={g:(k,d)=>{try{const v=JSON.parse(localStorage[k]||'');return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}if(k==='nvbag'&&window.__cartSync){try{window.__cartSync(v)}catch(e){}}}};
 const money=n=>'\u20b9 '+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const stkOf=(p,c,z)=>{const k=c+'|'+z;return p.stock&&p.stock[k]!==undefined&&p.stock[k]!==''&&p.stock[k]!==null?Number(p.stock[k]):null};
+const stkTot=p=>{const s=p&&p.stock;if(!s)return null;let tt=0,any=false;Object.keys(s).forEach(k=>{const v=s[k];if(v!==''&&v!==null&&v!==undefined&&!isNaN(Number(v))){any=true;tt+=Number(v)}});return any?tt:null};
+const isOOS=p=>stkTot(p)===0;
 const findP=n=>{for(const g of ['m','b','w']){const i=D[g].findIndex(x=>x.name==n);if(i>=0)return {p:D[g][i],g,i}}return null};
 window.nvCardAdd=(g,i,btn)=>{if(!ME){authP(()=>window.nvCardAdd(g,i,btn));return}try{const p=D[g]&&D[g][i];if(!p)return;const col=(p.colors&&p.colors[0])||'#111';const sz=(p.sizes&&p.sizes[0])||'';const b=JSON.parse(localStorage.nvbag||'[]');const ex=b.find(x=>x.n==p.name&&x.c==col&&x.s==sz);if(ex)ex.q=Math.min(10,(ex.q||1)+1);else b.push({n:p.name,c:col,s:sz,q:1});localStorage.nvbag=JSON.stringify(b);bagN();if(btn){btn.classList.add('ok');setTimeout(()=>btn.classList.remove('ok'),900)}}catch(e){}};
 function bagN(){const n=LS.g('nvbag',[]).reduce((a,x)=>a+(x.q||1),0),e=document.getElementById('bgc');e.textContent=n;e.style.display=n?'block':'none';const b=document.getElementById('bnc');if(b){b.textContent=n;b.style.display=n?'block':'none'}}bagN();

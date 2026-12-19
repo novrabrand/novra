@@ -25,6 +25,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS coins(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, delta INTEGER NOT NULL, kind TEXT, ref TEXT, note TEXT)',
   'CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, name TEXT, product TEXT, rating INTEGER, body TEXT, status TEXT, order_id TEXT, updated TEXT)',
   'CREATE UNIQUE INDEX IF NOT EXISTS coins_ev ON coins(cid,kind,ref) WHERE ref IS NOT NULL AND ref <> \'\'',
+  'CREATE TABLE IF NOT EXISTS wanted(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, name TEXT, phone TEXT, product TEXT, size TEXT, colour TEXT, status TEXT, note TEXT, updated TEXT)',
   'CREATE UNIQUE INDEX IF NOT EXISTS rv_cp ON reviews(cid,product)'
 ];
 let dbReady = false;
@@ -674,6 +675,22 @@ async function onRequestInner({ request, env, params }) {
           await notify(db, 'return', 'New ' + kind + ' request ' + id + ' for order ' + o.id + ' (' + reason + ')', id); await cnotify(db, u.id, 'Your ' + kind + ' request ' + id + ' was received'); return J({ ok: true, id });
         }
       }
+      if (act === 'wanted' && method === 'POST') {
+        const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+        const cu5 = await custFrom(request, kv); const b = await request.json().catch(() => ({}));
+        const prod = cln(b.product, 120), size = cln(b.size, 20), colour = cln(b.colour, 20);
+        let name = cln(b.name, 80), phone = cln(b.phone, 20).replace(/\D/g, '').slice(-10);
+        if (cu5) { if (!name) name = cu5.name || ''; if (!phone) phone = String(cu5.phone || '').replace(/\D/g, '').slice(-10); }
+        if (!prod) return J({ error: 'Product is missing.' }, 400);
+        if (name.length < 2) return J({ error: 'Please enter your name' }, 400);
+        if (phone.length !== 10) return J({ error: 'Please enter a 10 digit mobile number' }, 400);
+        const since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 16).replace('T', ' ');
+        const dup = await db.prepare("SELECT id FROM wanted WHERE phone=?1 AND product=?2 AND COALESCE(size,'')=?3 AND ts>?4 ORDER BY id DESC LIMIT 1").bind(phone, prod, size, since).first();
+        if (dup) await db.prepare('UPDATE wanted SET ts=?2,status=?3,name=?4,colour=?5,updated=?6 WHERE id=?1').bind(dup.id, nowS(), 'new', name, colour, nowS()).run();
+        else await db.prepare('INSERT INTO wanted(ts,cid,name,phone,product,size,colour,status,note,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)').bind(nowS(), cu5 ? cu5.id : '', name, phone, prod, size, colour, 'new', '', nowS()).run();
+        await notify(db, 'wanted', 'Wanted: ' + prod + (size ? ' (' + size + ')' : '') + ' - ' + name + ' ' + phone, prod);
+        return J({ ok: true });
+      }
       if (act === 'review' && method === 'GET') {
         const cu3 = await custFrom(request, kv); const db = await getDb(env); if (!db) return J({ reviews: [], can_review: false });
         const prod = cln(new URL(request.url).searchParams.get('product') || '', 120);
@@ -1017,6 +1034,19 @@ async function onRequestInner({ request, env, params }) {
       const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
       if (act2 === 'delete') await db.prepare('DELETE FROM reviews WHERE id=?1').bind(id).run();
       else await db.prepare('UPDATE reviews SET status=?2, updated=?3 WHERE id=?1').bind(id, act2 === 'approve' ? 'approved' : 'rejected', nowS()).run();
+      return J({ ok: true });
+    }
+    if (p[0] === 'wanted' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ items: [] });
+      const rows = (await db.prepare('SELECT id,ts,cid,name,phone,product,size,colour,status,note FROM wanted ORDER BY id DESC LIMIT 500').all()).results || [];
+      return J({ items: rows });
+    }
+    if (p[0] === 'wanted' && p[1] === 'act' && method === 'POST') {
+      const b = await request.json().catch(() => ({})); const id = Number(b.id) || 0, a2 = cln(b.action, 20);
+      if (!['contacted', 'done', 'delete'].includes(a2)) return J({ error: 'Unknown action' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      if (a2 === 'delete') await db.prepare('DELETE FROM wanted WHERE id=?1').bind(id).run();
+      else await db.prepare('UPDATE wanted SET status=?2, updated=?3 WHERE id=?1').bind(id, a2, nowS()).run();
       return J({ ok: true });
     }
     if (p[0] === 'referrals' && method === 'GET') {
