@@ -26,6 +26,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, name TEXT, product TEXT, rating INTEGER, body TEXT, status TEXT, order_id TEXT, updated TEXT)',
   'CREATE UNIQUE INDEX IF NOT EXISTS coins_ev ON coins(cid,kind,ref) WHERE ref IS NOT NULL AND ref <> \'\'',
   'CREATE TABLE IF NOT EXISTS wanted(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, name TEXT, phone TEXT, product TEXT, size TEXT, colour TEXT, status TEXT, note TEXT, updated TEXT)',
+  'CREATE TABLE IF NOT EXISTS offers(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, phone TEXT, name TEXT, product TEXT, channel TEXT, kind TEXT, coupon TEXT, discount TEXT, note TEXT)',
   'CREATE UNIQUE INDEX IF NOT EXISTS rv_cp ON reviews(cid,product)'
 ];
 let dbReady = false;
@@ -1036,6 +1037,31 @@ async function onRequestInner({ request, env, params }) {
       else await db.prepare('UPDATE reviews SET status=?2, updated=?3 WHERE id=?1').bind(id, act2 === 'approve' ? 'approved' : 'rejected', nowS()).run();
       return J({ ok: true });
     }
+    if (p[0] === 'offers' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ items: [] });
+      const rows = (await db.prepare('SELECT id,ts,cid,phone,name,product,channel,kind,coupon,discount,note FROM offers ORDER BY id DESC LIMIT 1000').all()).results || [];
+      return J({ items: rows });
+    }
+    if (p[0] === 'offers' && method === 'POST') {
+      const b = await request.json().catch(() => ({})); const kind = cln(b.kind, 20);
+      if (!['opened', 'sent'].includes(kind)) return J({ error: 'Unknown action' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      await db.prepare('INSERT INTO offers(ts,cid,phone,name,product,channel,kind,coupon,discount,note) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)')
+        .bind(nowS(), cln(b.cid, 40), cln(b.phone, 20), cln(b.name, 80), cln(b.product, 120), cln(b.channel, 10), kind, cln(b.coupon, 30), cln(b.discount, 10), cln(b.note, 120)).run();
+      return J({ ok: true });
+    }
+    if (p[0] === 'consent' && method === 'POST') {
+      const b = await request.json().catch(() => ({})); const cid = cln(b.cid, 40), on = b.mkt === true;
+      if (!cid) return J({ error: 'Missing customer' }, 400);
+      const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const rec = ix.find(c => c && c.id === cid);
+      const email = rec ? rec.email : '';
+      if (!email) return J({ error: 'Customer not found' }, 404);
+      const raw = await kv.get('u:' + email); if (!raw) return J({ error: 'Customer not found' }, 404);
+      let u = {}; try { u = JSON.parse(raw); } catch (e) { return J({ error: 'Customer record is unreadable' }, 500); }
+      u.mkt = on; u.mkt_at = on ? nowS() : '';
+      await kv.put('u:' + email, JSON.stringify(u));
+      return J({ ok: true, mkt: on });
+    }
     if (p[0] === 'wanted' && method === 'GET') {
       const db = await getDb(env); if (!db) return J({ items: [] });
       const rows = (await db.prepare('SELECT id,ts,cid,name,phone,product,size,colour,status,note FROM wanted ORDER BY id DESC LIMIT 500').all()).results || [];
@@ -1062,11 +1088,11 @@ async function onRequestInner({ request, env, params }) {
       const ix = JSON.parse((await kv.get('cart:idx')) || '[]'); const out = [];
       for (const x of ix.slice(-200)) { const raw = await kv.get('cart:' + x.cid); if (!raw) continue; try { const r = JSON.parse(raw); if (Date.now() - (r.at || 0) > 30 * 864e5) continue; out.push(r); } catch (e) {} }
       out.sort((a, b) => (b.at || 0) - (a.at || 0));
-      return J({ items: out });
+      return J({ items: out.map(x => ({ ...x, mkt: !!x.mkt })) });
     }
     if (p[0] === 'wishlists' && method === 'GET') {
       const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const out = [];
-      for (const c of ix.slice(0, 300)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} const w = Array.isArray(u.wish) ? u.wish.filter(Boolean) : []; if (w.length) out.push({ cid: u.id || c.id, name: u.name || c.name, phone: u.phone || c.phone, wish: w, test: !!c.test }); }
+      for (const c of ix.slice(0, 300)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} const w = Array.isArray(u.wish) ? u.wish.filter(Boolean) : []; if (w.length) out.push({ cid: u.id || c.id, name: u.name || c.name, phone: u.phone || c.phone, wish: w, test: !!c.test, mkt: !!u.mkt }); }
       return J({ items: out });
     }
     if (p[0] === 'order-reopen' && method === 'POST') {
