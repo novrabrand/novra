@@ -598,11 +598,12 @@ V.products=pg=>{const arr=P();pg.append(...head('Products',arr.length+' products
  if(nc.length)pg.append($('div',{className:'panel',style:'margin-bottom:12px;border-left:4px solid #b45309'},$('b',{textContent:nc.length+' product'+(nc.length==1?'':'s')+' without a cost price'}),$('p',{className:'hint',textContent:'Profit shows "cost not set" for these until you fill the cost price: '+nc.slice(0,10).join(', ')+(nc.length>10?' and '+(nc.length-10)+' more':'')})));
  const hold=$('div',{className:'panel'});pg.append(hold,savebar('products'));
  const rows=()=>{hold.innerHTML='';const r=arr.filter(p=>!pq||(p.name+' '+p.category).toLowerCase().includes(pq.toLowerCase()));hold.append(r.length?prodTable(r,true):empty('No products','Press + Add New to add one.'))};rows()};
-const slipHtml=o=>{const ls=orderLines(o);const rows=ls.map(l=>'<tr><td>'+esc(l.product)+'</td><td>'+esc([l.size,l.color].filter(Boolean).join(' / '))+'</td><td class="c">'+(Number(l.qty)||1)+'</td></tr>').join('')||('<tr><td colspan="3">'+esc(o.items||'')+'</td></tr>');
+const escH=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slipHtml=o=>{const ls=orderLines(o);const rows=ls.map(l=>'<tr><td>'+escH(l.product)+'</td><td>'+escH([l.size,l.color].filter(Boolean).join(' / '))+'</td><td class="c">'+(Number(l.qty)||1)+'</td></tr>').join('')||('<tr><td colspan="3">'+escH(o.items||'')+'</td></tr>');
  const cod=/Cash on/i.test(o.payment||'');const ad=String(o.address||'').split('\n');
  return '<div class="slip"><div class="hd"><img src="../logo-mark.png" alt=""><div class="nm"><b>NOVRA</b><span>PACKING SLIP</span></div></div>'
-  +'<div class="meta"><div><small>Order</small><b>'+esc(o.id)+'</b></div><div><small>Date</small><b>'+esc(o.date||'')+'</b></div><div><small>Payment</small><b>'+esc(o.payment||'')+'</b></div></div>'
-  +'<div class="addr"><small>SHIP TO</small><b>'+esc(o.customer||'')+'</b><div>'+esc(ad.slice(1).join(', ').replace(/\s*\[[^\]]*\]\s*$/,''))+'</div><div>'+esc(o.phone||'')+'</div></div>'
+  +'<div class="meta"><div><small>Order</small><b>'+escH(o.id)+'</b></div><div><small>Date</small><b>'+escH(o.date||'')+'</b></div><div><small>Payment</small><b>'+escH(o.payment||'')+'</b></div></div>'
+  +'<div class="addr"><small>SHIP TO</small><b>'+escH(o.customer||'')+'</b><div>'+escH(ad.slice(1).join(', ').replace(/\s*\[[^\]]*\]\s*$/,''))+'</div><div>'+escH(o.phone||'')+'</div></div>'
   +'<table><thead><tr><th>Item</th><th>Size / colour</th><th class="c">Qty</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +(cod?'<div class="cod">COLLECT ON DELIVERY: Rs '+(o.cod_due||o.total||0)+'</div>':'<div class="paid">Prepaid. Do not collect money.</div>')
   +'<div class="ft">Thank you for shopping with Novra.</div></div>'};
