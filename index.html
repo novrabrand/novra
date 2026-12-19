@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b406';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b408';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1724,18 +1724,46 @@ const ia=$('#ia');if(ia)ia.onclick=()=>installApp(pnb);
 if(SEC)$('#dl').onclick=()=>{$('#dz').innerHTML='<input class="fi" id="dpw" type="password" placeholder="Enter your password to confirm"><button class="ab" id="dgo" style="background:#b00020">Yes, delete my account</button>';$('#dgo').onclick=async()=>{const[r,d]=await J('deleteaccount','POST',{password:$('#dpw').value});if(r.ok){ME=null;closePn()}else am(d.error||'Could not delete')}}}
 if(!SEC&&window.nvPushRow)try{nvPushRow(B)}catch(e){}
 else if(tab=='orders'||tab=='track'){B.innerHTML=(tab=='track'?`<h5>TRACK ORDER</h5><input class="fi" id="tid" placeholder="Order ID (e.g. NVMX...)"><button class="ab" id="tgo">Track</button><div id="tr"></div>`:`<h5>MY ORDERS</h5>`)+`<div id="ods"><p class="ds">Loading...</p></div>`;
-loadOrders().then(od=>{const o=$('#ods');if(tab=='orders'){const reload=async()=>{const[r,d]=await cj('orders');if(r.ok){od=d.orders||[];paint()}};const isF=x=>/^(Cancelled|Declined|Payment Failed)$/.test(x.status||'')||!!x.unpaid;let ft=window.__oft||0;
+loadOrders().then(od=>{const o=$('#ods');if(tab=='orders'){const reload=async()=>{const[r,d]=await cj('orders');if(r.ok){od=d.orders||[];paint()}};const isF=x=>/^(Cancelled|Declined|Payment Failed)$/.test(x.status||'')||!!x.unpaid;
+if(window.__ofs===undefined)window.__ofs='all'; if(window.__oft===undefined)window.__oft='all';
+const rtnSet=new Set();
+J('returns').then(([r0,d0])=>{if(r0&&d0&&d0.items){(d0.items||[]).forEach(x=>{if(x.order_id)rtnSet.add(x.order_id)});paint()}}).catch(()=>{});
+function openFilters(){
+ let el=document.getElementById('ofs');
+ if(!el){el=document.createElement('div');el.id='ofs';
+  el.innerHTML='<div class="nofsbd" data-x="1"></div><div class="nofssh"><div class="nofstp"><b>Filters</b><div style="display:flex;align-items:center;gap:16px"><button class="ca" type="button" data-clear="1">Clear All</button><button class="cl" type="button" data-x="1">&times;</button></div></div><div class="nofsbody"><div class="nofsrail"><button type="button" data-tab="st" class="on">Status</button><button type="button" data-tab="tm">Time</button></div><div class="nofsopts" id="ofopts"></div></div><div class="nofsft"><button type="button" id="ofapply">Show Results</button></div></div>';
+  document.body.appendChild(el)}
+ let stv=window.__ofs||'all', tmv=window.__oft||'all', tab='st';
+ const SOPT=[['all','All'],['onway','On the way'],['delivered','Delivered'],['cancelled','Cancelled'],['returned','Returned']];
+ const TOPT=[['30d','Last 30 days'],['6m','Last 6 months'],['1y','Last 1 year'],['all','All']];
+ const opts=el.querySelector('#ofopts');
+ const draw=()=>{
+  el.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const list=tab==='st'?SOPT:TOPT, cur=tab==='st'?stv:tmv, nm=tab==='st'?'ofst':'oftm';
+  opts.innerHTML=list.map(([v,l])=>'<label><input type="radio" name="'+nm+'" value="'+v+'"'+(v===cur?' checked':'')+'><span>'+l+'</span></label>').join('');
+  opts.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(tab==='st')stv=i.value;else tmv=i.value});
+ };
+ el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
+ el.querySelector('[data-clear]').onclick=()=>{stv='all';tmv='all';draw()};
+ el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{el.classList.remove('on')});
+ el.querySelector('#ofapply').onclick=()=>{window.__ofs=stv;window.__oft=tmv;el.classList.remove('on');paint()};
+ draw(); el.classList.add('on');
+}
 const paint=()=>{
- const q=String(window.__oqs||'').trim().toLowerCase(),fq=String(window.__ofs||'');
+ const q=String(window.__oqs||'').trim().toLowerCase(),fq=String(window.__ofs||'all'),ft=String(window.__oft||'all');
+ const inSt=(x,k)=>{const s=x.status||'';if(!k||k=='all')return true;if(k=='onway')return /^(Pending Confirmation|Confirmed|Packing|Shipped|Out for Delivery)$/.test(s);if(k=='delivered')return s=='Delivered';if(k=='cancelled')return /^(Cancelled|Declined|Payment Failed)$/.test(s)||!!x.unpaid;if(k=='returned')return rtnSet.has(x.id);return true};
+ const inTm=(x,k)=>{if(!k||k=='all')return true;const ms=Number(x.created_ms)||0;if(!ms)return true;const d=k=='30d'?30:k=='6m'?182:k=='1y'?365:100000;return (Date.now()-ms)<=d*86400000};
  let ls=od.slice().sort((a,b)=>(Number(b.created_ms)||0)-(Number(a.created_ms)||0));
- if(fq)ls=ls.filter(x=>fq=='cancel'?/^(Cancelled|Declined)$/.test(x.status||''):fq=='confirm'?/^(Confirmed|Packing|Shipped|Pending Confirmation)$/.test(x.status||''):fq=='delivered'?x.status=='Delivered':true);
- if(q)ls=ls.filter(x=>((x.lines||[]).map(l=>l.product).join(' ')+' '+x.id+' '+(x.status||'')).toLowerCase().includes(q));
+ ls=ls.filter(x=>inSt(x,fq)&&inTm(x,ft));
+ if(q)ls=ls.filter(x=>((x.lines||[]).map(l=>l.product+' '+(l.brand||'')).join(' ')+' '+x.id+' '+(x.status||'')).toLowerCase().includes(q));
+ const STL={all:'All',onway:'On the way',delivered:'Delivered',cancelled:'Cancelled',returned:'Returned'},TML={all:'All',['30d']:'Last 30 days',['6m']:'Last 6 months',['1y']:'Last 1 year'};
+ const chips=(fq!='all'||ft!='all')?'<div class="ofchips">'+(fq!='all'?'<button type="button" data-cf="s">'+STL[fq]+' &times;</button>':'')+(ft!='all'?'<button type="button" data-cf="t">'+TML[ft]+' &times;</button>':'')+'</div>':'';
  const hd='<div class="osrch"><label class="osi"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><input id="oq" placeholder="Search" value="'+esc(window.__oqs||'')+'"></label><button type="button" class="oflt" id="ofb"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters</button></div>'
-  +(window.__ofx?'<div class="ofrow"><button data-fs=""'+(fq?'':' class="on"')+'>All</button><button data-fs="confirm"'+(fq=='confirm'?' class="on"':'')+'>Confirmed</button><button data-fs="cancel"'+(fq=='cancel'?' class="on"':'')+'>Cancelled</button><button data-fs="delivered"'+(fq=='delivered'?' class="on"':'')+'>Delivered</button></div>':'');
- o.innerHTML=hd+(ls.length?ls.map(x=>ordCard2(x,1)).join(''):'<p class="ds">'+(q?'No orders match that search.':(fq?'No orders with that status.':'No orders yet.'))+'</p>');
+  +chips;
+ o.innerHTML=hd+(ls.length?ls.map(x=>ordCard2(x,1)).join(''):'<p class="ds">'+(q?'No orders match that search.':(fq!='all'||ft!='all')?'No orders match these filters.':'No orders yet.')+'</p>');
  const qi=o.querySelector('#oq');if(qi)qi.oninput=()=>{window.__oqs=qi.value;const s0=qi.selectionStart;paint();const n=o.querySelector('#oq');if(n){n.focus();try{n.setSelectionRange(s0,s0)}catch(e){}}};
- const fb=o.querySelector('#ofb');if(fb)fb.onclick=()=>{window.__ofx=!window.__ofx;paint()};
- o.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{window.__ofs=b.dataset.fs;paint()});o.querySelectorAll('[data-prof]').forEach(b=>b.onclick=e=>{e.stopPropagation();accP('profile')});wireT(o);o.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>retryPay(od.find(y=>y.id==b.dataset.rp),b,reload));o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cancelModal(b.dataset.c,reload));ordWire(o,od);
+ const fb=o.querySelector('#ofb');if(fb)fb.onclick=()=>openFilters();
+ o.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{if(b.dataset.cf=='s')window.__ofs='all';else window.__oft='all';paint()});o.querySelectorAll('[data-prof]').forEach(b=>b.onclick=e=>{e.stopPropagation();accP('profile')});wireT(o);o.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>retryPay(od.find(y=>y.id==b.dataset.rp),b,reload));o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cancelModal(b.dataset.c,reload));ordWire(o,od);
 o.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r,x=od.find(y=>y.id==id),z=o.querySelector('[data-rf="'+id+'"]');z.innerHTML=`<div style="margin-top:10px">${sel('rk',['Return','Exchange'])}${sel('rr',['Wrong size','Defective or damaged','Not as described','Changed my mind','Other'])}<textarea class="fi" id="rd" placeholder="Tell us more (which item, size you want for exchange...)" rows="3"></textarea><button class="ab" id="rs">Send request</button></div>`;z.querySelector('#rs').onclick=async()=>{const[r,d]=await J('returns','POST',{order_id:id,kind:z.querySelector('#rk').value.toLowerCase(),reason:z.querySelector('#rr').value,details:z.querySelector('#rd').value,items:x.items});if(r.ok){am('Request '+d.id+' sent. Track it in Returns.',1);z.innerHTML=''}else am(d.error||'Could not send')}})};try{window.nvReturnForm(z,x)}catch(e){}paint();const pt=setInterval(()=>{if(!document.getElementById('ods')){clearInterval(pt);return}if(document.hidden||document.querySelector('.nvm')||o.querySelector('#rs'))return;reload()},15000)}
 else{o.innerHTML=od.length?'<h5 style="margin-top:18px">RECENT</h5>'+od.slice(0,3).map(x=>ordRow(x,0)).join(''):'';$('#tgo').onclick=()=>{const v=$('#tid').value.trim().toUpperCase(),x=od.find(y=>y.id==v);$('#tr').innerHTML=x?ordCard2(x,0):'<p class="ds" style="color:#b00020">No order with this ID on your account.</p>';ordWire($('#tr'),od)}}}).catch(()=>{$('#ods').innerHTML='<p class="ds">Could not load orders.</p>'})}
 else if(tab=='returns'){B.innerHTML=`<h5>RETURNS AND EXCHANGES</h5><div id="rl"><p class="ds">Loading...</p></div><p class="ds" style="font-size:13px">To start one, open Orders and tap Return / Exchange on a delivered order. Refunds are marked by the store after the item is checked.</p>`;
@@ -2855,6 +2883,25 @@ window.nvWelcome2=function(slowMs){
 #a2h .stp div+div{margin-top:8px}
 #a2h .stp svg{flex:0 0 auto}
 @media(min-width:821px){#a2h{display:none!important}}
+#ofs{position:fixed;inset:0;z-index:9500;display:none}
+#ofs.on{display:block}
+#ofs .nofsbd{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+#ofs .nofssh{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;align-items:stretch;box-shadow:0 -8px 30px rgba(0,0,0,.2);font-family:inherit;width:100%}
+#ofs .nofstp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #f0f0f0}
+#ofs .nofstp b{font-size:17px;flex:1 1 auto}
+#ofs .nofstp .cl{background:none;border:0;font-size:24px;line-height:1;color:#111;padding:0 4px;cursor:pointer}
+#ofs .nofstp .ca{background:none;border:0;color:#e11d63;font:inherit;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+#ofs .nofsbody{display:flex;align-items:stretch;min-height:210px;width:100%}
+#ofs .nofsrail{width:38%;border-right:1px solid #f0f0f0;background:#fafafa;display:block}
+#ofs .nofsrail button{display:block;width:100%;text-align:left;padding:16px 14px;background:none;border:0;font:inherit;font-size:14px;color:#444;cursor:pointer}
+#ofs .nofsrail button.on{background:#fff;color:#111;font-weight:800;box-shadow:inset 3px 0 0 #e11d63}
+#ofs .nofsopts{flex:1 1 auto;padding:8px 14px;overflow:auto;max-height:52vh;display:block}
+#ofs .nofsopts label{display:flex;align-items:center;gap:10px;padding:13px 0;font-size:14px;color:#222;cursor:pointer}
+#ofs .nofsopts input{width:18px;height:18px;accent-color:#e11d63;margin:0}
+#ofs .nofsft{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #f0f0f0;display:block;width:100%}
+#ofs .nofsft button{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:15px;color:#fff;background:#e11d63;cursor:pointer}
+.ofchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.ofchips button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e11d63;background:#fff0f5;color:#b3174f;border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 </style>
 <div id="a2h" role="dialog" aria-label="Add Novra to your home screen">
   <div class="r">
