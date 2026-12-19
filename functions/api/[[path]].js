@@ -1037,6 +1037,29 @@ async function onRequestInner({ request, env, params }) {
       for (const c of ix.slice(0, 300)) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) {} const w = Array.isArray(u.wish) ? u.wish.filter(Boolean) : []; if (w.length) out.push({ cid: u.id || c.id, name: u.name || c.name, phone: u.phone || c.phone, wish: w, test: !!c.test }); }
       return J({ items: out });
     }
+    if (p[0] === 'order-reopen' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const id = cln(b.id, 40);
+      if (!id) return J({ error: 'Missing order' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const res = await ordTx(env, kv, id, o => {
+        if (!['Cancelled', 'Declined'].includes(o.status)) return 'Only a cancelled or declined order can be reset. This one is ' + o.status + '.';
+        const was = o.status;
+        const everConfirmed = (o.history || []).some(h => h && ['Confirmed', 'Packing', 'Shipped', 'Out for Delivery', 'Delivered'].includes(h.status));
+        const to = everConfirmed ? 'Confirmed' : 'Pending Confirmation';
+        o.status = to;
+        o.history = (o.history || []).concat([{ ts: nowSec(), at: Date.now(), status: to, by: 'admin', note: 'Cancelled order reset to ' + to + ' (was ' + was + ')' }]);
+        o.reopened = (o.reopened || []).concat([{ at: nowS(), from: was, to }]);
+        o.cancel_reason = ''; o.cancelled_at = '';
+        return null;
+      });
+      if (res.error) return J({ error: res.error }, res.code || 400);
+      const o = res.order;
+      try { if (Array.isArray(o.lines) && o.lines.length) { const st = []; for (const l of o.lines) { const k = ik(l.product, l.color, l.size); st.push(db.prepare('UPDATE inv SET qty=qty-?2, updated=?3 WHERE k=?1 AND qty>=?2').bind(k, l.qty, nowS())); st.push(logSt(db, k, -l.qty, 'reset', o.id, 'Order reset by admin', 'admin')); } if (st.length) await db.batch(st); const x = await ordGet(db, o.id); if (x) { const v = x._v; x.restocked = false; await ordCas(db, x, v); } } } catch (e) {}
+      try { if (o.cid) await cnotify(db, o.cid, 'Order ' + id + ' is active again: ' + o.status); } catch (e) {}
+      try { await notify(db, 'order', 'Cancelled order ' + id + ' was reset to ' + o.status + ' by admin', id); } catch (e) {}
+      return J({ ok: true, id, status: o.status });
+    }
     if (p[0] === 'order-remove' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
       const id = cln(b.id, 40);
@@ -1231,13 +1254,13 @@ const newRefCode = async (kv, name) => {
 const custStats = async (env, sinceMs) => {
   const db = await getDb(env); if (!db) return {};
   const out = {};
-  const ordSql = "SELECT cid, COUNT(*) AS n, SUM(CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL)) AS gross, SUM(CASE WHEN status IN ('Cancelled','Declined') THEN 1 ELSE 0 END) AS cancelled, SUM(CASE WHEN status IN ('Cancelled','Declined') THEN 0 ELSE CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL) END) AS spent, MAX(created) AS last FROM orders WHERE cid IS NOT NULL AND cid <> ''" + (sinceMs ? ' AND created >= ' + sinceMs : '') + ' GROUP BY cid';
+  const ordSql = "SELECT cid, COUNT(*) AS n, SUM(CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL)) AS gross, SUM(CASE WHEN status IN ('Cancelled','Declined') THEN 1 ELSE 0 END) AS cancelled, SUM(CASE WHEN status IN ('Cancelled','Declined') THEN CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL) ELSE 0 END) AS cancelled_val, SUM(CASE WHEN status IN ('Cancelled','Declined') THEN 0 ELSE CAST(COALESCE(json_extract(json,'$.total'),0) AS REAL) END) AS spent, MAX(created) AS last FROM orders WHERE cid IS NOT NULL AND cid <> ''" + (sinceMs ? ' AND created >= ' + sinceMs : '') + ' GROUP BY cid';
   const rows = (await db.prepare(ordSql).all()).results || [];
-  rows.forEach(r => { out[r.cid] = { orders: Number(r.n) || 0, spent: Math.round(Number(r.spent) || 0), cancelled: Number(r.cancelled) || 0, returned: 0, returns: 0, last: r.last || 0 }; });
+  rows.forEach(r => { out[r.cid] = { orders: Number(r.n) || 0, spent: Math.round(Number(r.spent) || 0), cancelled: Number(r.cancelled) || 0, cancelledVal: Math.round(Number(r.cancelled_val) || 0), returned: 0, returns: 0, last: r.last || 0 }; });
   try {
     const rr = (await db.prepare("SELECT cid, items FROM returns WHERE cid IS NOT NULL AND cid <> ''" + (sinceMs ? " AND ts >= datetime(" + Math.floor(sinceMs / 1000) + ",'unixepoch')" : '')).all()).results || [];
     rr.forEach(r => {
-      const o = out[r.cid] = out[r.cid] || { orders: 0, spent: 0, cancelled: 0, returned: 0, returns: 0, last: 0 };
+      const o = out[r.cid] = out[r.cid] || { orders: 0, spent: 0, cancelled: 0, cancelledVal: 0, returned: 0, returns: 0, last: 0 };
       const lines = String(r.items || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
       o.returns += 1;
       o.returned += lines.length || 1;
