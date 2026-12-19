@@ -649,7 +649,7 @@ if(_sm){_sm.classList.add('osum');_sm.style.display='block';_sm.style.paddingRig
  const _f=_sm.firstElementChild;if(_f)_f.style.display='flex';if(_f)_f.style.flexWrap='wrap';if(_f)_f.style.alignItems='center';if(_f)_f.style.gap='8px';
  const _ar=_sm.querySelector('i');if(_ar){_ar.style.position='absolute';_ar.style.right='14px';_ar.style.top='12px'}}
 if(_pn)_sm.append($('div',{className:'hint',style:'padding:3px 0 0',textContent:_pn}));
-if(_f){const _cv=$('span',{className:'chev',textContent:d.open?'\u25be':'\u25b8'});_f.insertBefore(_cv,_f.firstChild);d.addEventListener('toggle',()=>{_cv.textContent=d.open?'\u25be':'\u25b8'})}
+const _f2=_sm?_sm.firstElementChild:null;if(_f2){const _cv=$('span',{className:'chev',textContent:d.open?'\u25be':'\u25b8'});_f2.insertBefore(_cv,_f2.firstChild);d.addEventListener('toggle',()=>{_cv.textContent=d.open?'\u25be':'\u25b8'})}
 const _p0=(orderLines(o)[0]||{}).product||'';
 const _img=((P()||[]).find(x=>x.name===_p0)||{}).image||'';
 if(_pn){const _pl=_sm.querySelector('div.hint');if(_pl){_pl.style.display='flex';_pl.style.gap='8px';_pl.style.alignItems='center';if(_img){const _im=$('img',{src:/^(https?:|\/|data:)/.test(_img)?_img:'../'+_img,alt:'',style:'width:38px;height:38px;border-radius:8px;object-fit:cover;background:#f1f1f1;flex:none'});_pl.insertBefore(_im,_pl.firstChild)}}}
