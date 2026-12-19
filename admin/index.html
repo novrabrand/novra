@@ -600,10 +600,10 @@ V.products=pg=>{const arr=P();pg.append(...head('Products',arr.length+' products
  const rows=()=>{hold.innerHTML='';const r=arr.filter(p=>!pq||(p.name+' '+p.category).toLowerCase().includes(pq.toLowerCase()));hold.append(r.length?prodTable(r,true):empty('No products','Press + Add New to add one.'))};rows()};
 const escH=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slipHtml=o=>{const ls=orderLines(o);const rows=ls.map(l=>'<tr><td>'+escH(l.product)+'</td><td>'+escH([l.size,l.color].filter(Boolean).join(' / '))+'</td><td class="c">'+(Number(l.qty)||1)+'</td></tr>').join('')||('<tr><td colspan="3">'+escH(o.items||'')+'</td></tr>');
- const cod=/Cash on/i.test(o.payment||'');const ad=String(o.address||'').split('\n');
+ const cod=/Cash on/i.test(o.payment||'');const adAll=String(o.address||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);const ad=(adAll.length&&o.customer&&adAll[0].toLowerCase().indexOf(String(o.customer).trim().toLowerCase())===0)?adAll.slice(1):adAll;
  return '<div class="slip"><div class="hd"><img src="../logo-mark.png" alt=""><div class="nm"><b>NOVRA</b><span>PACKING SLIP</span></div></div>'
   +'<div class="meta"><div><small>Order</small><b>'+escH(o.id)+'</b></div><div><small>Date</small><b>'+escH(o.date||'')+'</b></div><div><small>Payment</small><b>'+escH(o.payment||'')+'</b></div></div>'
-  +'<div class="addr"><small>SHIP TO</small><b>'+escH(o.customer||'')+'</b><div>'+escH(ad.slice(1).join(', ').replace(/\s*\[[^\]]*\]\s*$/,''))+'</div><div>'+escH(o.phone||'')+'</div></div>'
+  +'<div class="addr"><small>SHIP TO</small><b>'+escH(o.customer||'')+'</b><div>'+escH(ad.join(', ').replace(/\s*\[[^\]]*\]\s*$/,''))+'</div><div>'+escH(o.phone||'')+'</div></div>'
   +'<table><thead><tr><th>Item</th><th>Size / colour</th><th class="c">Qty</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +(cod?'<div class="cod">COLLECT ON DELIVERY: Rs '+(o.cod_due||o.total||0)+'</div>':'<div class="paid">Prepaid. Do not collect money.</div>')
   +'<div class="ft">Thank you for shopping with Novra.</div></div>'};
