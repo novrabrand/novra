@@ -56,11 +56,11 @@ label{display:block;font-size:13px;color:#444;margin-top:12px;font-weight:600}
 .item>summary span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item>summary.osum{display:block;padding-right:30px}
 .chev{display:inline-block;font-size:13px;color:#666}
-.otbl-head{display:grid;grid-template-columns:26px 34px 1.05fr 1.7fr 1fr .75fr .85fr 1.15fr;gap:10px;padding:12px 14px;background:#4c1d95;color:#fff;border-radius:12px;font-size:12px;font-weight:700;letter-spacing:.05em;margin:4px 0 8px}
+.otbl-head{display:grid;grid-template-columns:22px 34px 132px minmax(160px,2fr) minmax(110px,1.1fr) 92px 96px 168px;gap:10px;padding:12px 14px;background:#4c1d95;color:#fff;border-radius:12px;font-size:12px;font-weight:700;letter-spacing:.05em;margin:4px 0 8px}
 .otbl-head span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item>summary.osum{display:grid!important;grid-template-columns:26px 34px 1.05fr 1.7fr 1fr .75fr .85fr 1.15fr;gap:10px;align-items:center;padding:10px 14px}
+.item>summary.osum{display:grid!important;grid-template-columns:22px 34px 132px minmax(160px,2fr) minmax(110px,1.1fr) 92px 96px 168px;gap:10px;align-items:center;padding:10px 14px}
 .item>summary.osum .oc-prod{display:flex;gap:8px;align-items:center;min-width:0;font-weight:600;font-size:13px}
-.item>summary.osum .oc-cust,.item>summary.osum .oc-amt,.item>summary.osum .oc-id{font-size:13px;min-width:0;overflow-wrap:anywhere}
+.item>summary.osum .oc-cust,.item>summary.osum .oc-amt{font-size:13px;min-width:0;overflow-wrap:anywhere}.item>summary.osum .oc-id{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item>summary.osum .oc-amt{font-weight:700}
 @media(max-width:820px){.otbl-head{display:none}.item>summary.osum{grid-template-columns:22px 26px 1fr auto;row-gap:6px}.item>summary.osum .oc-prod,.item>summary.osum .oc-cust,.item>summary.osum .oc-amt,.item>summary.osum .oc-act{grid-column:1/-1}}
 .item>summary.osum span,.item>summary.osum b{flex:0 1 auto;overflow:visible;text-overflow:clip;white-space:normal;word-break:break-word;max-width:100%}.item>summary i{color:#888;font-style:normal;font-size:20px}
@@ -654,7 +654,7 @@ const _idc=$('span',{className:'oc-id',textContent:(/^DEMO/.test(o.payment||'')?
 const _prodc=$('span',{className:'oc-prod'});
 const _custc=$('span',{className:'oc-cust',textContent:o.customer||'-'});
 const _amtc=$('span',{className:'oc-amt',textContent:fmt(o.total)});
-const _stc=$('span',{className:'oc-st'},chip(o));
+const _stc=$('span',{className:'oc-st'},$('span',{textContent:({'Pending Confirmation':'Pending'})[o.status]||o.status,style:'display:inline-block;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;background:'+(SC[o.status]||'#555')}));
 const _actc=$('span',{className:'oc-act'});
 const _ls=orderLines(o);const _pn=_ls.map(l=>l.product+(Number(l.qty)>1?' x'+l.qty:'')).join(', ')||String(o.items||'').split('\n')[0]||'';
 const _p0=(_ls[0]||{}).product||'';const _img=((P()||[]).find(x=>x.name===_p0)||{}).image||'';
