@@ -1322,7 +1322,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b407';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b408';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1731,7 +1731,7 @@ J('returns').then(([r0,d0])=>{if(r0&&d0&&d0.items){(d0.items||[]).forEach(x=>{if
 function openFilters(){
  let el=document.getElementById('ofs');
  if(!el){el=document.createElement('div');el.id='ofs';
-  el.innerHTML='<div class="bd" data-x="1"></div><div class="sh"><div class="tp"><b>Filters</b><div style="display:flex;align-items:center;gap:14px"><button class="ca" type="button" data-clear="1">Clear All</button><button class="cl" type="button" data-x="1">&times;</button></div></div><div class="bd2"><div class="rail"><button type="button" data-tab="st" class="on">Status</button><button type="button" data-tab="tm">Time</button></div><div class="opts" id="ofopts"></div></div><div class="ft"><button type="button" id="ofapply">Show Results</button></div></div>';
+  el.innerHTML='<div class="nofsbd" data-x="1"></div><div class="nofssh"><div class="nofstp"><b>Filters</b><div style="display:flex;align-items:center;gap:16px"><button class="ca" type="button" data-clear="1">Clear All</button><button class="cl" type="button" data-x="1">&times;</button></div></div><div class="nofsbody"><div class="nofsrail"><button type="button" data-tab="st" class="on">Status</button><button type="button" data-tab="tm">Time</button></div><div class="nofsopts" id="ofopts"></div></div><div class="nofsft"><button type="button" id="ofapply">Show Results</button></div></div>';
   document.body.appendChild(el)}
  let stv=window.__ofs||'all', tmv=window.__oft||'all', tab='st';
  const SOPT=[['all','All'],['onway','On the way'],['delivered','Delivered'],['cancelled','Cancelled'],['returned','Returned']];
@@ -2885,21 +2885,21 @@ window.nvWelcome2=function(slowMs){
 @media(min-width:821px){#a2h{display:none!important}}
 #ofs{position:fixed;inset:0;z-index:9500;display:none}
 #ofs.on{display:block}
-#ofs .bd{position:absolute;inset:0;background:rgba(0,0,0,.42)}
-#ofs .sh{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.2);font-family:inherit}
-#ofs .tp{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;border-bottom:1px solid #f0f0f0}
-#ofs .tp b{font-size:17px}
-#ofs .tp .cl{background:none;border:0;font-size:22px;line-height:1;color:#111;padding:4px 6px;cursor:pointer}
-#ofs .tp .ca{background:none;border:0;color:#e11d63;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
-#ofs .bd2{display:flex;min-height:210px;overflow:hidden}
-#ofs .rail{width:38%;border-right:1px solid #f0f0f0;background:#fafafa}
-#ofs .rail button{display:block;width:100%;text-align:left;padding:16px 14px;background:none;border:0;font:inherit;font-size:14px;color:#444;cursor:pointer}
-#ofs .rail button.on{background:#fff;color:#111;font-weight:800;box-shadow:inset 3px 0 0 #e11d63}
-#ofs .opts{flex:1;padding:8px 14px;overflow:auto;max-height:52vh}
-#ofs .opts label{display:flex;align-items:center;gap:10px;padding:13px 0;font-size:14px;color:#222;cursor:pointer}
-#ofs .opts input{width:18px;height:18px;accent-color:#e11d63;margin:0}
-#ofs .ft{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #f0f0f0}
-#ofs .ft button{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:15px;color:#fff;background:#e11d63;cursor:pointer}
+#ofs .nofsbd{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+#ofs .nofssh{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;align-items:stretch;box-shadow:0 -8px 30px rgba(0,0,0,.2);font-family:inherit;width:100%}
+#ofs .nofstp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #f0f0f0}
+#ofs .nofstp b{font-size:17px;flex:1 1 auto}
+#ofs .nofstp .cl{background:none;border:0;font-size:24px;line-height:1;color:#111;padding:0 4px;cursor:pointer}
+#ofs .nofstp .ca{background:none;border:0;color:#e11d63;font:inherit;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+#ofs .nofsbody{display:flex;align-items:stretch;min-height:210px;width:100%}
+#ofs .nofsrail{width:38%;border-right:1px solid #f0f0f0;background:#fafafa;display:block}
+#ofs .nofsrail button{display:block;width:100%;text-align:left;padding:16px 14px;background:none;border:0;font:inherit;font-size:14px;color:#444;cursor:pointer}
+#ofs .nofsrail button.on{background:#fff;color:#111;font-weight:800;box-shadow:inset 3px 0 0 #e11d63}
+#ofs .nofsopts{flex:1 1 auto;padding:8px 14px;overflow:auto;max-height:52vh;display:block}
+#ofs .nofsopts label{display:flex;align-items:center;gap:10px;padding:13px 0;font-size:14px;color:#222;cursor:pointer}
+#ofs .nofsopts input{width:18px;height:18px;accent-color:#e11d63;margin:0}
+#ofs .nofsft{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #f0f0f0;display:block;width:100%}
+#ofs .nofsft button{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:15px;color:#fff;background:#e11d63;cursor:pointer}
 .ofchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .ofchips button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e11d63;background:#fff0f5;color:#b3174f;border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 </style>
