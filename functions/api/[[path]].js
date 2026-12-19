@@ -375,6 +375,8 @@ async function onRequestInner({ request, env, params }) {
           v = JSON.stringify(pr);
         } catch (e) {} }
       }
+      // cost price is admin-only: never send it to a customer
+      if (p[1] === 'products' && v) { try { if (!(await isAuthed(request, env))) { const _p2 = JSON.parse(v); for (const _x of _p2.products || []) { delete _x.cost; delete _x.cost_price; } v = JSON.stringify(_p2); } } catch (e) {} }
       if (v) return new Response(v, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
       const r = await env.ASSETS.fetch(new URL('/content/' + p[1] + '.json', request.url));
       return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
