@@ -165,9 +165,9 @@ const IC={bag:'M6 8h12l-1 12H7L6 8zM9 8a3 3 0 016 0',card:'M3 6h18v12H3zM3 10h18
 const ic=(n,c)=>`<svg viewBox="0 0 24 24"${c?' style="color:'+c+'"':''}><path d="${IC[n]}"/></svg>`;
 const ART={tee:'<path d="M60 22L18 44l14 24 16-8v90h104V60l16 8 14-24-42-22q-10 18-40 18T60 22z"/>',hoodie:'<path d="M62 30L16 54l12 30 18-8v86h108V76l18 8 12-30-46-24q-8 14-38 14T62 30z"/><path d="M80 24q20 30 40 0" fill="none" stroke="#fff6" stroke-width="3"/>',jog:'<path d="M58 20h84l10 160h-42l-10-96-10 96H48z"/>',cap:'<path d="M40 120q0-70 70-70t70 70z"/><path d="M110 118h86q4 14-30 16-40 2-56-16z"/>',tote:'<path d="M50 70h100l8 110H42z"/><path d="M78 70q0-40 22-40t22 40" fill="none" stroke="currentColor" stroke-width="8"/>',shoe:'<path d="M20 120q0-40 30-40l30 20 30-10 40 20q30 6 30 30v10H20z"/>'};
 const art=(t,c)=>`<svg viewBox="0 0 200 200" style="color:${c||'#111'}" fill="${c||'#111'}">${ART[t]||''}</svg>`;
-const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['customers','Customers','users'],['carts','Carts & Wishlists','cart'],['offers','Offers & Fees','tag'],['coins','Coins','tag'],['rewards','Rewards','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['home','Home Sections','grid'],['marketing','Announcement Bar','mega'],['#mk','Marketing'],['coupons','Coupons','tag'],['referrals','Referrals','tag'],['reviews','Reviews & Ratings','tag'],['analytics','Analytics','chart'],['campaigns','Campaigns','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
-const NIC={referrals:'tag',reviews:'chat',campaigns:'send',dashboard:'home',hero:'image',products:'box',brands:'tag',categories:'grid',payments:'card',orders:'cart',customers:'users',carts:'bag',offers:'pct',coupons:'ticket',coins:'coin',rewards:'trophy',inventory:'layers',returns:'undo',support:'chat',notifications:'bell',push:'send',analytics:'chart',home:'layout',marketing:'mega',site:'file',settings:'gear',audit:'clip'};
-const NCOL={referrals:'#0f766e',reviews:'#c026d3',campaigns:'#ea580c',dashboard:'#7c3aed',hero:'#ec4899',products:'#0ea5e9',brands:'#f59e0b',categories:'#14b8a6',payments:'#22c55e',orders:'#ef4444',customers:'#8b5cf6',carts:'#f97316',offers:'#e11d48',coupons:'#06b6d4',coins:'#eab308',rewards:'#d946ef',inventory:'#3b82f6',returns:'#f43f5e',support:'#10b981',notifications:'#fb7185',push:'#6366f1',analytics:'#0891b2',home:'#a855f7',marketing:'#db2777',site:'#64748b',settings:'#475569',audit:'#0d9488'};
+const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['shiptoday','Ship today','box'],['customers','Customers','users'],['carts','Carts & Wishlists','cart'],['offers','Offers & Fees','tag'],['coins','Coins','tag'],['rewards','Rewards','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['home','Home Sections','grid'],['marketing','Announcement Bar','mega'],['#mk','Marketing'],['coupons','Coupons','tag'],['referrals','Referrals','tag'],['reviews','Reviews & Ratings','tag'],['analytics','Analytics','chart'],['campaigns','Campaigns','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
+const NIC={referrals:'tag',reviews:'chat',campaigns:'send',dashboard:'home',hero:'image',products:'box',brands:'tag',categories:'grid',payments:'card',orders:'cart',shiptoday:'box',customers:'users',carts:'bag',offers:'pct',coupons:'ticket',coins:'coin',rewards:'trophy',inventory:'layers',returns:'undo',support:'chat',notifications:'bell',push:'send',analytics:'chart',home:'layout',marketing:'mega',site:'file',settings:'gear',audit:'clip'};
+const NCOL={referrals:'#0f766e',reviews:'#c026d3',campaigns:'#ea580c',dashboard:'#7c3aed',hero:'#ec4899',products:'#0ea5e9',brands:'#f59e0b',categories:'#14b8a6',payments:'#22c55e',orders:'#ef4444',shiptoday:'#0ea5e9',customers:'#8b5cf6',carts:'#f97316',offers:'#e11d48',coupons:'#06b6d4',coins:'#eab308',rewards:'#d946ef',inventory:'#3b82f6',returns:'#f43f5e',support:'#10b981',notifications:'#fb7185',push:'#6366f1',analytics:'#0891b2',home:'#a855f7',marketing:'#db2777',site:'#64748b',settings:'#475569',audit:'#0d9488'};
 const KEYS=['site','hero','categories','products','brands','marketing','orders','coupons','settings'];
 S.products.fields.push({t:'bool',k:'active',l:'Status'});
 S.brands={fields:[{t:'text',k:'name',l:'Brand name'},{t:'img',k:'logo',l:'Logo (optional)'},{t:'area',k:'tagline',l:'Short description (optional)'}]};
@@ -598,6 +598,51 @@ V.products=pg=>{const arr=P();pg.append(...head('Products',arr.length+' products
  if(nc.length)pg.append($('div',{className:'panel',style:'margin-bottom:12px;border-left:4px solid #b45309'},$('b',{textContent:nc.length+' product'+(nc.length==1?'':'s')+' without a cost price'}),$('p',{className:'hint',textContent:'Profit shows "cost not set" for these until you fill the cost price: '+nc.slice(0,10).join(', ')+(nc.length>10?' and '+(nc.length-10)+' more':'')})));
  const hold=$('div',{className:'panel'});pg.append(hold,savebar('products'));
  const rows=()=>{hold.innerHTML='';const r=arr.filter(p=>!pq||(p.name+' '+p.category).toLowerCase().includes(pq.toLowerCase()));hold.append(r.length?prodTable(r,true):empty('No products','Press + Add New to add one.'))};rows()};
+const slipHtml=o=>{const ls=orderLines(o);const rows=ls.map(l=>'<tr><td>'+esc(l.product)+'</td><td>'+esc([l.size,l.color].filter(Boolean).join(' / '))+'</td><td class="c">'+(Number(l.qty)||1)+'</td></tr>').join('')||('<tr><td colspan="3">'+esc(o.items||'')+'</td></tr>');
+ const cod=/Cash on/i.test(o.payment||'');const ad=String(o.address||'').split('\n');
+ return '<div class="slip"><div class="hd"><img src="../logo-mark.png" alt=""><div class="nm"><b>NOVRA</b><span>PACKING SLIP</span></div></div>'
+  +'<div class="meta"><div><small>Order</small><b>'+esc(o.id)+'</b></div><div><small>Date</small><b>'+esc(o.date||'')+'</b></div><div><small>Payment</small><b>'+esc(o.payment||'')+'</b></div></div>'
+  +'<div class="addr"><small>SHIP TO</small><b>'+esc(o.customer||'')+'</b><div>'+esc(ad.slice(1).join(', ').replace(/\s*\[[^\]]*\]\s*$/,''))+'</div><div>'+esc(o.phone||'')+'</div></div>'
+  +'<table><thead><tr><th>Item</th><th>Size / colour</th><th class="c">Qty</th></tr></thead><tbody>'+rows+'</tbody></table>'
+  +(cod?'<div class="cod">COLLECT ON DELIVERY: Rs '+(o.cod_due||o.total||0)+'</div>':'<div class="paid">Prepaid. Do not collect money.</div>')
+  +'<div class="ft">Thank you for shopping with Novra.</div></div>'};
+const printSlips=list=>{if(!list||!list.length){toast('Nothing to print',true);return}const w=window.open('','_blank');if(!w){toast('Allow pop-ups for this site to print',true);return}
+ const css='@page{margin:12mm}body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111;margin:0}'
+  +'.slip{page-break-after:always;padding:0 0 10mm}.slip:last-child{page-break-after:auto}'
+  +'.hd{display:flex;align-items:center;gap:12px;border-bottom:2px solid #111;padding-bottom:10px}.hd img{width:64px}.hd .nm b{display:block;letter-spacing:5px;font-size:20px}.hd .nm span{font-size:11px;letter-spacing:3px;color:#666}'
+  +'.meta{display:flex;gap:24px;margin:14px 0}.meta small,.addr small{display:block;font-size:10px;letter-spacing:2px;color:#777}.meta b{font-size:14px}'
+  +'.addr{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin-bottom:14px}.addr b{display:block;font-size:15px;margin:2px 0}.addr div{font-size:13px;line-height:1.45}'
+  +'table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #e5e5e5;font-size:13px}th{font-size:10px;letter-spacing:2px;color:#777;border-bottom:1px solid #111}.c{text-align:center}'
+  +'.cod{margin-top:14px;border:2px solid #111;border-radius:8px;padding:10px 12px;font-weight:800;font-size:15px}.paid{margin-top:14px;border:1px dashed #999;border-radius:8px;padding:10px 12px;font-size:13px;color:#444}'
+  +'.ft{margin-top:18px;font-size:11px;color:#888;text-align:center}';
+ w.document.write('<!doctype html><html><head><title>Packing slips</title><style>'+css+'</style></head><body>'+list.map(slipHtml).join('')+'</body></html>');
+ w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},450)};
+V.shiptoday=pg=>{
+ pg.append(...head('Ship today','Accepted orders that still have to leave the shop. Oldest first.'));
+ const all=(D.orders.items||[]).filter(o=>/^(Confirmed|Packing)$/.test(o.status)).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const wrap=$('div',{className:'panel'});
+ const bar=$('div',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px'});
+ bar.append($('b',{style:'font-size:15px',textContent:all.length+' order'+(all.length==1?'':'s')+' to pack'}));
+ bar.append($('button',{className:'btn s',type:'button',textContent:'Print all packing slips',on:{click:function(){printSlips(all)}}}));
+ wrap.append(bar);
+ if(!all.length){wrap.append(empty('Nothing to ship','Accepted orders wait here until they are marked shipped.'));}
+ else{
+  all.forEach(function(o){
+   const ls=orderLines(o);
+   const left=$('div',{style:'flex:1;min-width:220px'});
+   left.append($('div',{style:'font-weight:800;font-size:14px',textContent:o.id+'  ·  '+(o.customer||'')}));
+   left.append($('div',{className:'hint',textContent:ls.map(function(l){return l.product+' x'+(l.qty||1)+(l.size?' ('+l.size+')':'')}).join(', ')||String(o.items||'')}));
+   const payTxt=(o.payment||'')+(/Cash on/i.test(o.payment||'')?' to collect':'');
+   left.append($('div',{className:'hint',textContent:(o.date||'')+'  ·  '+payTxt+'  ·  Rs '+(o.total||0)}));
+   const slipBtn=$('button',{className:'btn s',type:'button',textContent:'Packing slip'});
+   slipBtn.onclick=function(){printSlips([o])};
+   const shipBtn=$('button',{className:'btn s g',type:'button',textContent:'Mark shipped'});
+   shipBtn.onclick=function(){api('POST','../api/order-action',JSON.stringify({id:o.id,action:'status',status:'Shipped'})).then(function(){toast(o.id+' marked shipped');go('shiptoday')}).catch(function(e){toast(e.message,true)})};
+   wrap.append($('div',{style:'display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #f1f2f5'},left,slipBtn,shipBtn));
+  });
+ }
+ pg.append(wrap);
+};
 V.orders=pg=>{pg.append(...head('Orders','Accept or decline new orders, then move them step by step. Customers see every change live.'));
 const SC={'Pending Confirmation':'#b45309','Confirmed':'#1d4ed8','Declined':'#b91c1c','Packing':'#7c3aed','Shipped':'#0e7490','Out for Delivery':'#c2410c','Delivered':'#15803d','Cancelled':'#6b7280'};
 const NX={Confirmed:'Packing',Packing:'Shipped',Shipped:'Out for Delivery','Out for Delivery':'Delivered'};
@@ -620,7 +665,8 @@ else if(NX[o.status]){row.append($('button',{className:'btn',type:'button',textC
 else if(o.unpaid)row.append($('span',{className:'hint',style:'color:#991b1b',textContent:(o.status=='Payment Failed'?'PAYMENT FAILED. ':'Waiting for payment. ')+'This is not an order yet: nothing was charged and there is nothing to accept. Stock is held for up to 35 minutes and then released automatically.'}));else row.append($('span',{className:'hint',textContent:o.status=='Delivered'?'Delivered. No more steps.':'Closed.'}));if((o.advance_paid||o.payment=='Cash on Delivery')&&['Out for Delivery','Delivered'].includes(o.status)&&!o.cod_collected)row.append($('button',{className:'btn',type:'button',textContent:'Mark COD collected (Rs '+(o.cod_due||o.total)+')',on:{click:()=>act(o,{action:'cod-collected'},'COD marked as collected')}}));
 if(o.refund_status=='FAILED')row.append($('button',{className:'btn s r',type:'button',textContent:'REFUND FAILED: retry refund',on:{click:()=>act(o,{action:'refund-retry'},'Refund retried')}}));
 if(['Cancelled','Declined'].includes(o.status))row.append($('button',{className:'btn',type:'button',textContent:'Reset cancellation',on:{click:()=>{if(!confirm('Put '+o.id+' back into the live flow?\n\nThe customer will see it as active again, stock is taken from the shelf again, and the cancellation stays in the history.'))return;api('POST','../api/order-reopen',JSON.stringify({id:o.id})).then(r=>{toast('Order is '+r.status+' again');refresh()}).catch(e=>toast(e.message,true))}}}));
-row.append($('button',{className:'btn s r',type:'button',style:'margin-left:auto',textContent:'Delete order',on:{click:()=>{const v=prompt('This removes the order for good and puts the stock back.\nType the order id to confirm:\n'+o.id);if(v===null)return;if(String(v).trim().toUpperCase()!==o.id.toUpperCase())return toast('That does not match the order id',true);api('POST','../api/order-remove',JSON.stringify({id:o.id,confirm:v})).then(()=>{toast('Order '+o.id+' removed');refresh()}).catch(e=>toast(e.message,true))}}}));
+row.append($('button',{className:'btn s',type:'button',style:'margin-left:auto',textContent:'Packing slip',on:{click:()=>printSlips([o])}}));
+row.append($('button',{className:'btn s r',type:'button',textContent:'Delete order',on:{click:()=>{const v=prompt('This removes the order for good and puts the stock back.\nType the order id to confirm:\n'+o.id);if(v===null)return;if(String(v).trim().toUpperCase()!==o.id.toUpperCase())return toast('That does not match the order id',true);api('POST','../api/order-remove',JSON.stringify({id:o.id,confirm:v})).then(()=>{toast('Order '+o.id+' removed');refresh()}).catch(e=>toast(e.message,true))}}}));
 b.append(row);
 if(o.phone){const wtxt='Hi '+(o.customer||'')+', this is Novra. Order '+o.id+' is '+o.status+'.'+(o.items?' Items: '+String(o.items).split('\n').join(', '):'')+' Total: Rs '+(o.total||0)+'.'+(o.tracking?' Tracking: '+o.tracking+(o.tracking_url?' '+o.tracking_url:''):'')+' Thank you.';b.append($('div',{style:'margin:0 0 10px'},$('a',{className:'btn s',href:'https://wa.me/91'+String(o.phone).replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(wtxt),target:'_blank',rel:'noopener',style:'width:auto;padding:9px 14px;display:inline-block;text-decoration:none;background:#25D366;color:#fff;border:0',textContent:'WhatsApp customer'})))}
 if(['Confirmed','Packing','Shipped','Out for Delivery','Delivered'].includes(o.status)){const f={};const mk=(k,l,t)=>{f[k]=$('input',{type:t||'text',value:o[k]??'',placeholder:l,style:'width:100%;margin:4px 0'});return f[k]};b.append($('h4',{textContent:'Shipping details',style:'margin:12px 0 4px'}),mk('courier','Courier partner'),mk('tracking','AWB / tracking number'),mk('tracking_url','Tracking link (optional)'),mk('dispatch','Dispatch date (YYYY-MM-DD)'),mk('shipping','Shipping charge (Rs)','number'),$('button',{className:'btn s g',type:'button',textContent:'Save shipping details',on:{click:()=>act(o,{action:'ship-info',courier:f.courier.value,tracking:f.tracking.value,tracking_url:f.tracking_url.value,dispatch:f.dispatch.value,shipping:f.shipping.value},'Shipping details saved')}}))}
@@ -895,21 +941,22 @@ out.append($('div',{className:'panel',style:'margin-bottom:16px'},$('h3',{textCo
   $('div',{},$('small',{textContent:'Orders with no cost price'}),$('div',{style:'font-weight:800;font-size:22px',color:'',textContent:String(_pr.miss)}),$('small',{style:'color:#888',textContent:_pr.miss?'fill the cost on the Products page':''}))),
  $('p',{className:'hint',textContent:'Profit is what the items sold for minus what they cost you. Fees, shipping and cancelled orders are left out.'})));
 const _pp={};const _cm=costMap();
-live.forEach(o=>{orderLines(o).forEach(l=>{const k=l.product||'(unknown)';const q=Number(l.qty)||1,pr=Number(l.price)||0;const e=_pp[k]=_pp[k]||{u:0,rev:0,cost:0,nc:false};e.u+=q;e.rev+=pr*q;const c=_cm[k];if(c==null)e.nc=true;else e.cost+=c*q})});
+live.forEach(o=>{orderLines(o).forEach(l=>{const k=l.product||'(unknown)';const q=Number(l.qty)||1,pr=Number(l.price)||0;const e=_pp[k]=_pp[k]||{u:0,rev:0,cost:0,nc:false,ord:{}};e.u+=q;e.ord[o.id]=1;e.rev+=pr*q;const c=_cm[k];if(c==null)e.nc=true;else e.cost+=c*q})});
 const _rows=Object.entries(_pp).sort((a,b)=>{const pa=a[1].nc?-1e15:a[1].rev-a[1].cost,pb=b[1].nc?-1e15:b[1].rev-b[1].cost;return pb-pa});
-const _pw=$('div',{className:'panel',style:'margin-bottom:16px'},$('h3',{textContent:'Profit by product'}));
+const _pw=$('div',{className:'panel',style:'margin-bottom:16px'},$('h3',{textContent:'Product-wise sales and profit'}));
 if(!_rows.length)_pw.append($('p',{className:'hint',textContent:'No sales in this period.'}));
 else{
- const t2=$('table',{className:'tbl'});t2.innerHTML='<thead><tr><th>Product</th><th style="text-align:right">Units</th><th style="text-align:right">Sold for</th><th style="text-align:right">Cost</th><th style="text-align:right">Profit</th></tr></thead>';
+ const t2=$('table',{className:'tbl'});t2.innerHTML='<thead><tr><th>Product</th><th style="text-align:right">Orders</th><th style="text-align:right">Units</th><th style="text-align:right">Sold for</th><th style="text-align:right">Cost</th><th style="text-align:right">Profit</th></tr></thead>';
  const tb2=$('tbody');
  _rows.forEach(([k,v])=>{const tr=$('tr');
-  tr.innerHTML='<td></td><td style="text-align:right">'+v.u+'</td><td style="text-align:right">'+fmt(Math.round(v.rev))+'</td><td style="text-align:right">'+(v.nc?'-':fmt(Math.round(v.cost)))+'</td><td style="text-align:right"></td>';
+  tr.innerHTML='<td></td><td style="text-align:right">'+Object.keys(v.ord).length+'</td><td style="text-align:right">'+v.u+'</td><td style="text-align:right">'+fmt(Math.round(v.rev))+'</td><td style="text-align:right">'+(v.nc?'-':fmt(Math.round(v.cost)))+'</td><td style="text-align:right"></td>';
   tr.children[0].textContent=k;
-  const last=tr.children[4];
+  const last=tr.children[5];
   if(v.nc){last.textContent='cost not set';last.style.color='#b45309';last.style.fontWeight='700'}
   else{last.textContent=fmt(Math.round(v.rev-v.cost));last.style.fontWeight='700';last.style.color=(v.rev-v.cost)>=0?'#0f7a3d':'#b00020'}
   tb2.append(tr)});
  t2.append(tb2);_pw.append(t2);
+ _pw.append($('button',{className:'btn s g',type:'button',style:'margin-top:10px',textContent:'Export CSV',on:{click:function(){const rows=[['Product','Orders','Units','Sold for','Cost','Profit']];_rows.forEach(function(e){const v=e[1];rows.push([e[0],Object.keys(v.ord).length,v.u,Math.round(v.rev),v.nc?'':Math.round(v.cost),v.nc?'cost not set':Math.round(v.rev-v.cost)])});dlCsv('novra-product-sales-'+new Date().toISOString().slice(0,10)+'.csv',rows);toast('Product sales exported')}}}));
  const nc=noCostList();
  if(nc.length)_pw.append($('p',{className:'hint',style:'margin-top:10px;color:#b45309',textContent:nc.length+' product'+(nc.length==1?' has':'s have')+' no cost price yet: '+nc.slice(0,10).join(', ')+(nc.length>10?' and '+(nc.length-10)+' more':'')+' . Set it on the Products page so their profit counts.'}),$('button',{className:'btn s',type:'button',style:'margin-top:8px',textContent:'Open Products',on:{click:()=>go('products')}}));
 }
