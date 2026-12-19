@@ -1280,7 +1280,8 @@ setTimeout(function(){if(!el)return;el.style.transition='opacity .25s ease';el.s
 <div id="pd"><div class="ptop"><button class="pb" id="pdb" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 4.8 8 12l7.2 7.2"/></svg></button><div class="ppill" id="ppill" data-voice role="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="vph">Search for products, brands and more</span><button class="hmic" type="button" aria-label="Search by voice" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div><button class="pico" id="pdw" aria-label="Wishlist" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button class="pico" id="pdbag" aria-label="Bag" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><i id="pdbgc" style="display:none"></i></button></div><div class="offr" id="pdoff" hidden></div><div class="pw"><div class="pg"><div class="pm" id="pdm"></div><div class="th" id="pdt"></div></div><div class="pi" id="pdi"></div><div class="rel" id="rel" hidden><h3 id="relt">You May Also Like</h3><div class="relg" id="relg"></div><button class="relva" id="relva" type="button">View All Products</button></div></div></div>
 <script>
 var FEE_SCHED={p:10,c:10};
-(function(){try{if(localStorage.getItem('nvob')==='1')return}catch(e){}
+(function(){try{localStorage.setItem('nvob','1')}catch(e){}return; /* b410: onboarding carousel retired, the site opens straight away */
+ try{if(localStorage.getItem('nvob')==='1')return}catch(e){}
  const ob=document.getElementById('ob'),st=document.getElementById('obslide'),dots=document.getElementById('obdots');
  let i=0;
  // measured on his three drawings: button and terms box as fractions of each picture, plus corner radius / height
@@ -1322,7 +1323,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b409';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b410';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -2747,7 +2748,7 @@ window.nvWelcome=function(name,slowMs){
    }
    d.style.animationDuration=(0.42*slow)+'s';d.style.animationDelay=(1.62*slow)+'s';
   }
-  setTimeout(function(){if(d&&d.parentNode)d.parentNode.removeChild(d)}, slow>1 ? 2200*slow : 2120);
+  setTimeout(function(){if(d&&d.parentNode)d.parentNode.removeChild(d)}, slow>1 ? 1500*slow : 1300);
  }catch(e){}
 };
 (function(){try{
@@ -2813,6 +2814,7 @@ window.allProductsP=function(){
 @media (prefers-reduced-motion:reduce){#nvWel2{display:none}}
 </style>
 <script>
+window.addEventListener('error',function(){try{var a=document.getElementById('nvWel2'),b=document.getElementById('nvWel');if(a&&a.parentNode)a.parentNode.removeChild(a);if(b&&b.parentNode)b.parentNode.removeChild(b)}catch(e){}});
 window.nvWelcome2=function(slowMs){
  try{
   if(document.getElementById('nvWel2'))return;
@@ -2839,7 +2841,7 @@ window.nvWelcome2=function(slowMs){
    }
    d.style.animationDuration=(0.34*slow)+'s';d.style.animationDelay=(1.72*slow)+'s';
   }
-  setTimeout(function(){if(d&&d.parentNode)d.parentNode.removeChild(d)}, slow>1 ? 2200*slow : 2080);
+  setTimeout(function(){if(d&&d.parentNode)d.parentNode.removeChild(d)}, slow>1 ? 1500*slow : 1300);
  }catch(e){}
 };
 (function(){
