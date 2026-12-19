@@ -1359,7 +1359,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b440';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b442';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1689,8 +1689,20 @@ pnb.innerHTML=`<div class="mi" data-a="home">Home</div><div class="mi" data-a="m
 const n=LS.g('nvbag',[]).reduce((a,x)=>a+(x.q||1),0);pnb.querySelector('#mcn').textContent=n?n+' items':'';
 pnb.querySelectorAll('.mi').forEach(e=>e.onclick=()=>{const a=e.dataset.a;if(a=='home')closePnThen(()=>scrollTo({top:0,behavior:'smooth'}));else if(a=='bty')closePnThen(()=>{const x=document.getElementById('beautysec');x&&x.scrollIntoView({behavior:'smooth'})});else if(a=='m'||a=='w')goShop(a);else if(a=='q')closePnThen(()=>window.nvCat(e.dataset.q));else if(a=='help')gate(()=>accP('support'));else if(a=='search')searchP('');else if(a=='cart')bagP();else if(a=='acc'){closePnThen(()=>goAcc())}else if(a=='inst')installApp(pnb)})}
 function searchP(q0){showPn('full','Search');pnb.innerHTML='<input class="fi" id="sq" placeholder="Search products, e.g. hoodie" autocomplete="off"><div id="sres"></div>';const inp=pnb.querySelector('#sq'),res=pnb.querySelector('#sres');inp.value=q0||'';
-const run=()=>{const q=inp.value.trim().toLowerCase();const all=[];['m','b','w'].forEach(g=>D[g].forEach((p,i)=>all.push({p,g,i})));const hit=all.filter(x=>!q||(x.p.name+' '+(x.p.category||'')+' '+(x.p.brand||'')+' '+(x.g=='w'?'women':x.g=='b'?'beauty':'men')).toLowerCase().includes(q));
-res.innerHTML=hit.length?hit.map(x=>`<div class="sr" data-g="${x.g}" data-i="${x.i}"><div class="th">${thumb(x.p)}</div><div class="nm">${esc(x.p.name)}<br><small>${x.p.brand?esc(x.p.brand)+' &middot; ':''}${esc((x.g=='w'?"Women's ":x.g=='b'?'':"Men's ")+(x.p.category||''))} &middot; \u2605 ${esc(x.p.rating)}</small></div><b>${money(x.p.price)}</b></div>`).join(''):'<p class="ds">No products found.</p>';
+const run=()=>{const q=inp.value.trim().toLowerCase();const all=[];['m','b','w'].forEach(g=>D[g].forEach((p,i)=>all.push({p,g,i})));
+const hay=x=>String((x.p.name||'')+' '+(x.p.category||'')+' '+(x.p.brand||'')+' '+(x.g=='w'?'women':x.g=='b'?'beauty':'men')).toLowerCase().replace(/-/g,' ');
+const toks=q?q.replace(/-/g,' ').split(/\s+/).filter(Boolean):[];
+const hit=q?all.filter(x=>toks.every(tk=>hay(x).includes(tk))):all;
+const nm=x=>String(x.p.name||'').toLowerCase().replace(/-/g,' ');
+const sc=x=>{if(!q)return 0;const n=nm(x);if(n.indexOf(q.replace(/-/g,' '))===0)return 0;if(n.indexOf(q.replace(/-/g,' '))>=0)return 1;if(toks.every(tk=>n.includes(tk)))return 2;return 3};
+const main=hit.slice().sort((a,b)=>sc(a)-sc(b));
+let rel=[];
+if(q&&main.length){const cats=new Set(),brs=new Set();main.forEach(x=>{if(x.p.category)cats.add(String(x.p.category).toLowerCase());if(x.p.brand)brs.add(String(x.p.brand).toLowerCase())});
+ rel=all.filter(x=>main.indexOf(x)<0&&((x.p.category&&cats.has(String(x.p.category).toLowerCase()))||(x.p.brand&&brs.has(String(x.p.brand).toLowerCase())))).slice(0,8)
+ if(rel.length<4){rel=rel.concat(all.filter(x=>main.indexOf(x)<0&&rel.indexOf(x)<0).sort((a,b)=>(Number(b.p.sold)||0)-(Number(a.p.sold)||0)).slice(0,8-rel.length))}}
+const row=x=>`<div class="sr" data-g="${x.g}" data-i="${x.i}"><div class="th">${thumb(x.p)}</div><div class="nm">${esc(x.p.name)}<br><small>${x.p.brand?esc(x.p.brand)+' &middot; ':''}${esc((x.g=='w'?"Women's ":x.g=='b'?'':"Men's ")+(x.p.category||''))} &middot; \u2605 ${esc(x.p.rating)}</small></div><b>${money(x.p.price)}</b></div>`;
+res.innerHTML=(main.length?main.map(row).join(''):'<p class="ds">No product matches that search.</p>')
+ +(rel.length?'<div style="font-size:11px;letter-spacing:.12em;font-weight:800;color:#777;padding:16px 4px 4px">YOU MAY ALSO LIKE</div>'+rel.map(row).join(''):'');
 res.querySelectorAll('.sr').forEach(e=>e.onclick=()=>openP(e.dataset.g,+e.dataset.i))};inp.oninput=run;run();if(innerWidth>700)inp.focus()}
 function cartP(){RS({k:'cart'});showPn('full','My bag');const b=LS.g('nvbag',[]).filter(x=>findP(x.n));LS.s('nvbag',b);bagN();
 if(!b.length){pnb.innerHTML='<h1>Your bag is empty</h1><p class="ds">Add something you like from the shop.</p><button class="ab" id="cs">Continue shopping</button>';pnb.querySelector('#cs').onclick=()=>history.back();return}
