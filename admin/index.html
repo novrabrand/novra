@@ -932,7 +932,7 @@ V.coins=pg=>{pg.append(...head('Coins','Customer coin balances'));const w=$('div
   const gb=w.querySelector('#cg_go');gb.onclick=async()=>{const em=w.querySelector('#cg_em').value.trim(),d=Number(w.querySelector('#cg_d').value||0),n=w.querySelector('#cg_n').value.trim();const m=w.querySelector('#cg_msg');if(!em||!d){m.textContent='Enter an email and a coin amount.';return}
    try{const r=await api('POST','../api/coins/grant',JSON.stringify({email:em,delta:d,note:n}));m.textContent='Done. New balance: '+r.balance+' coins.';go('coins')}catch(e){m.textContent='Could not apply: '+e.message}};
  }).catch(()=>{w.innerHTML='<p class="hint">Could not load coins.</p>'})};
-V.rewards=pg=>{pg.append(...head('Rewards','Who is winning the monthly reward'));
+V.rewards=pg=>{pg.append(...head('Rewards','Who is winning the reward'));
  const gv=$('div',{className:'panel',style:'margin-bottom:14px'});pg.append(gv);
  const drawGv=()=>{api('GET','../api/giveaway').then(j=>{gv.innerHTML='';
   gv.append($('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center'},$('b',{textContent:"Giveaway · Rs 2,000"}),$('span',{className:'pill',style:'background:'+(j.given?'#e8f5ec':'#fff4e5')+';color:'+(j.given?'#14532d':'#8a4b00'),textContent:j.given?'Given':'Still owed'})));
