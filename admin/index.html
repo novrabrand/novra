@@ -55,6 +55,7 @@ label{display:block;font-size:13px;color:#444;margin-top:12px;font-weight:600}
 .item>summary{padding:14px;font-weight:600;cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}.item>summary::-webkit-details-marker{display:none}
 .item>summary span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item>summary.osum{display:block;padding-right:30px}
+.chev{display:inline-block;font-size:13px;color:#666;margin-right:2px}
 .item>summary.osum span,.item>summary.osum b{flex:0 1 auto;overflow:visible;text-overflow:clip;white-space:normal;word-break:break-word;max-width:100%}.item>summary i{color:#888;font-style:normal;font-size:20px}
 .body{padding:0 14px 14px;border-top:1px solid #eee}.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .sub{margin-top:14px;padding:10px;background:#f7f7f5;border-radius:12px}.sub h4{margin:0 0 4px;font-size:14px}
@@ -648,9 +649,23 @@ if(_sm){_sm.classList.add('osum');_sm.style.display='block';_sm.style.paddingRig
  const _f=_sm.firstElementChild;if(_f)_f.style.display='flex';if(_f)_f.style.flexWrap='wrap';if(_f)_f.style.alignItems='center';if(_f)_f.style.gap='8px';
  const _ar=_sm.querySelector('i');if(_ar){_ar.style.position='absolute';_ar.style.right='14px';_ar.style.top='12px'}}
 if(_pn)_sm.append($('div',{className:'hint',style:'padding:3px 0 0',textContent:_pn}));
+const _f2=_sm?_sm.firstElementChild:null;if(_f2){const _cv=$('span',{className:'chev',textContent:d.open?'\u25be':'\u25b8'});_f2.insertBefore(_cv,_f2.firstChild);d.addEventListener('toggle',()=>{_cv.textContent=d.open?'\u25be':'\u25b8'})}
+const _p0=(orderLines(o)[0]||{}).product||'';
+const _img=((P()||[]).find(x=>x.name===_p0)||{}).image||'';
+if(_pn){const _pl=_sm.querySelector('div.hint');if(_pl){_pl.style.display='flex';_pl.style.gap='8px';_pl.style.alignItems='center';if(_img){const _im=$('img',{src:/^(https?:|\/|data:)/.test(_img)?_img:'../'+_img,alt:'',style:'width:38px;height:38px;border-radius:8px;object-fit:cover;background:#f1f1f1;flex:none'});_pl.insertBefore(_im,_pl.firstChild)}}}
 if(o.status=='Pending Confirmation'){const _ab=$('div',{style:'display:flex;gap:8px;margin-top:7px'});_ab.append($('button',{className:'btn',type:'button',style:'width:auto;padding:8px 16px;background:#15803d',textContent:'Accept',on:{click:e=>{e.preventDefault();e.stopPropagation();act(o,{action:'accept'},'Order accepted')}}}),$('button',{className:'btn r',type:'button',style:'width:auto;padding:8px 16px',textContent:'Decline',on:{click:e=>{e.preventDefault();e.stopPropagation();declineM(o)}}}));_sm.append(_ab);}
 const b=$('div',{className:'body'});
-b.append($('p',{style:'margin:0 0 8px;font-size:14px'},$('b',{textContent:o.customer||'-'}),$('span',{className:'hint',textContent:(o.phone?' · '+o.phone:'')})));
+{const _g=$('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 12px'});
+ const _bx=(ttl,inner)=>{const w=$('div',{style:'border:1px solid #e8e8ea;border-radius:10px;padding:10px 12px;background:#fbfbfc'},$('b',{textContent:ttl,style:'display:block;font-size:12px;letter-spacing:.04em;color:#555;margin-bottom:6px;text-transform:uppercase'}));w.append(inner);return w};
+ const _kv=(k,v)=>$('div',{style:'font-size:13px;margin:2px 0;line-height:1.45'},$('span',{style:'color:#888',textContent:k+': '}),$('span',{textContent:v||'-'}));
+ _g.append(_bx('Customer details',$('div',{},_kv('Name',o.customer),_kv('Phone',o.phone),_kv('Address',String(o.address||'').replace(/\n/g,', ').replace(/\s*\[(Home|Work|Other)\]\s*$/i,'')))));
+ _g.append(_bx('Order details',$('div',{},_kv('Order id',o.id),_kv('Product',_pn),_kv('Amount',fmt(o.total)),_kv('Order date',o.date||''))));
+ const _sel=$('select',{style:'width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-bottom:6px;font:inherit'});
+ [['','Select status'],['Pending Confirmation','Pending'],['Confirmed','Confirmed'],['Packing','Packing'],['Shipped','Shipped'],['Out for Delivery','Out for delivery'],['Delivered','Delivered'],['Cancelled','Cancelled']].forEach(function(pair){_sel.append($('option',{value:pair[0],textContent:pair[1]}))});
+ _sel.value=['Pending Confirmation','Confirmed','Packing','Shipped','Out for Delivery','Delivered','Cancelled'].indexOf(o.status)>=0?o.status:'';
+ const _ub=$('button',{className:'btn s',type:'button',style:'width:100%;padding:9px',textContent:'Update status',on:{click:function(){if(!_sel.value)return toast('Pick a status first',true);act(o,{action:'status',status:_sel.value},o.id+' is now '+_sel.value)}}});
+ _g.append(_bx('Delivery status',$('div',{},$('div',{style:'margin-bottom:6px'},chip(o)),_sel,_ub)));
+ b.append(_g);}
 b.append($('p',{style:'margin:0 0 8px;font-size:13px;color:'+(/^(Cancelled|Declined)$/.test(o.status)?'#6b7280':pf.ok?'#0f7a3d':'#b45309'),textContent:/^(Cancelled|Declined)$/.test(o.status)?('Profit: not counted, this order is '+String(o.status).toLowerCase()+' (items '+fmt(pf.itemTotal)+')'):(!pf.priced?'Profit: not counted, this old order has no item prices':(pf.ok?('Profit: '+fmt(pf.profit)+' (items '+fmt(pf.itemTotal)+' - cost '+fmt(pf.cost)+')'):('Profit: cost not set for '+(pf.missing.join(', ')||'this order'))))}));
 b.append($('p',{style:'white-space:pre-line;margin:0 0 8px',textContent:(o.items||'')}),$('p',{className:'hint',style:'white-space:pre-line',textContent:(o.address||'')+'\nPhone: '+(o.phone||'')+'\nPayment: '+(o.payment||'')+(o.advance_paid?'\nTotal: Rs '+o.total+' | Advance paid: Rs '+o.advance_paid+' | Collect on delivery: Rs '+o.cod_due+' | Status: '+(o.pay_status||'')+(o.cf_payment_id?' | Cashfree txn '+o.cf_payment_id:''):'')+(o.refund_status?'\nRefund: Rs '+o.refund_amount+' '+o.refund_status+(o.refund_error?' ('+o.refund_error+')':'')+(o.cf_refund_id?' | id '+o.cf_refund_id:''):'')+'\nPlaced: '+(o.date||'')}));
 if(o.decline_reason)b.append($('p',{style:'color:#b91c1c',textContent:'Declined: '+o.decline_reason}));if(o.cancel_reason&&o.status=='Cancelled')b.append($('p',{style:'color:#6b7280',textContent:('Cancelled: '+o.cancel_reason+(o.cancel_note?' - '+o.cancel_note:''))||'Cancelled: '+o.cancel_reason}));
