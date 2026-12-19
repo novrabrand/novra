@@ -1359,7 +1359,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b441';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b442';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1698,7 +1698,8 @@ const sc=x=>{if(!q)return 0;const n=nm(x);if(n.indexOf(q.replace(/-/g,' '))===0)
 const main=hit.slice().sort((a,b)=>sc(a)-sc(b));
 let rel=[];
 if(q&&main.length){const cats=new Set(),brs=new Set();main.forEach(x=>{if(x.p.category)cats.add(String(x.p.category).toLowerCase());if(x.p.brand)brs.add(String(x.p.brand).toLowerCase())});
- rel=all.filter(x=>main.indexOf(x)<0&&((x.p.category&&cats.has(String(x.p.category).toLowerCase()))||(x.p.brand&&brs.has(String(x.p.brand).toLowerCase())))).slice(0,8)}
+ rel=all.filter(x=>main.indexOf(x)<0&&((x.p.category&&cats.has(String(x.p.category).toLowerCase()))||(x.p.brand&&brs.has(String(x.p.brand).toLowerCase())))).slice(0,8)
+ if(rel.length<4){rel=rel.concat(all.filter(x=>main.indexOf(x)<0&&rel.indexOf(x)<0).sort((a,b)=>(Number(b.p.sold)||0)-(Number(a.p.sold)||0)).slice(0,8-rel.length))}}
 const row=x=>`<div class="sr" data-g="${x.g}" data-i="${x.i}"><div class="th">${thumb(x.p)}</div><div class="nm">${esc(x.p.name)}<br><small>${x.p.brand?esc(x.p.brand)+' &middot; ':''}${esc((x.g=='w'?"Women's ":x.g=='b'?'':"Men's ")+(x.p.category||''))} &middot; \u2605 ${esc(x.p.rating)}</small></div><b>${money(x.p.price)}</b></div>`;
 res.innerHTML=(main.length?main.map(row).join(''):'<p class="ds">No product matches that search.</p>')
  +(rel.length?'<div style="font-size:11px;letter-spacing:.12em;font-weight:800;color:#777;padding:16px 4px 4px">YOU MAY ALSO LIKE</div>'+rel.map(row).join(''):'');
