@@ -220,6 +220,16 @@ const ADM_IDLE = 1800, ADM_MAX = 8 * 3600;
 const admCookie = t => `nv=${t}; Path=/; HttpOnly; Secure; SameSite=Strict`;
 async function admStart(env) { const kv = env.NOVRA_KV; const t = rnd(32); const n = Date.now(); await kv.put('as:' + t, JSON.stringify({ c: n, l: n }), { expirationTtl: ADM_IDLE }); return admCookie(t); }
 async function isAuthed(req, env) {
+  // Staging demo: the owner asked for no admin password on staging only. Cloudflare Access still guards the host.
+  // Live is untouched: the exact hostname match means novra.pages.dev can never take this path.
+  // Kill switch without a deploy: put sec:stglock = '1' in KV and staging asks for the password again.
+  try {
+    const host = String(req.headers.get('host') || '').toLowerCase();
+    if (host === 'staging.novra.pages.dev') {
+      const kv0 = env.NOVRA_KV;
+      if (kv0) { const lock = await kv0.get('sec:stglock'); if (lock !== '1') return true; }
+    }
+  } catch (e) {}
   const m = /(?:^|;\s*)nv=([0-9a-f]{64})/.exec(req.headers.get('cookie') || '');
   const kv = env.NOVRA_KV; if (!m || !kv) return false;
   const raw = await kv.get('as:' + m[1]); if (!raw) return false;
