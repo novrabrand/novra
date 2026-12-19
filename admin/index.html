@@ -56,9 +56,9 @@ label{display:block;font-size:13px;color:#444;margin-top:12px;font-weight:600}
 .item>summary span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item>summary.osum{display:block;padding-right:30px}
 .chev{display:inline-block;font-size:13px;color:#666}
-.otbl-head{display:grid;grid-template-columns:22px 34px 132px minmax(160px,2fr) minmax(110px,1.1fr) 92px 96px 168px;gap:10px;padding:12px 14px;background:#4c1d95;color:#fff;border-radius:12px;font-size:12px;font-weight:700;letter-spacing:.05em;margin:4px 0 8px}
+.otbl-head{display:grid;grid-template-columns:18px 22px 34px 132px minmax(160px,2fr) minmax(110px,1.1fr) 92px 96px 168px;gap:10px;padding:12px 14px;background:#4c1d95;color:#fff;border-radius:12px;font-size:12px;font-weight:700;letter-spacing:.05em;margin:4px 0 8px}
 .otbl-head span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item>summary.osum{display:grid!important;grid-template-columns:22px 34px 132px minmax(160px,2fr) minmax(110px,1.1fr) 92px 96px 168px;gap:10px;align-items:center;padding:10px 14px}
+.item>summary.osum{display:grid!important;grid-template-columns:18px 22px 34px 132px minmax(160px,2fr) minmax(110px,1.1fr) 92px 96px 168px;gap:10px;align-items:center;padding:10px 14px}
 .item>summary.osum .oc-prod{display:flex;gap:8px;align-items:center;min-width:0;font-weight:600;font-size:13px}
 .item>summary.osum .oc-cust,.item>summary.osum .oc-amt{font-size:13px;min-width:0;overflow-wrap:anywhere}.item>summary.osum .oc-id{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item>summary.osum .oc-amt{font-weight:700}
@@ -667,8 +667,7 @@ if(o.status=='Pending Confirmation'){
  _actc.append($('span',{className:'hint',style:'font-size:12px',textContent:/^(Cancelled|Declined)$/.test(o.status)?'':(pf.priced&&pf.ok?'Profit '+fmt(pf.profit):'')}));
 }
 _actc.style.display='flex';_actc.style.gap='6px';_actc.style.flexWrap='wrap';
-d.append($('summary',{className:'osum'},_numc,_idc,_prodc,_custc,_amtc,_stc,_actc));
-_chev.style.display='none';
+d.append($('summary',{className:'osum'},_chev,_numc,_idc,_prodc,_custc,_amtc,_stc,_actc));
 d.addEventListener('toggle',()=>{_chev.textContent=d.open?'\u25be':'\u25b8'});
 const b=$('div',{className:'body'});
 {const _g=$('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 12px'});
@@ -720,7 +719,7 @@ const manualOrder=()=>{
   try{const r=await api('POST','../api/manual-order',JSON.stringify({customer:nm.value.trim(),phone:ph.value,address:ad.value,payment:payS.value,status:stS.value,shipping:Number(shp.value)||0,lines:items}));toast('Order '+r.id+' saved');await refresh();return true}catch(e){er.textContent=e.message;return false}});
 };
 const draw=()=>{bar.innerHTML='';const isShip=o=>/^(Confirmed|Packing)$/.test(o.status);const all=filt=='Payment Failed'?(window.__up||[]):(D.orders.items||[]);const cnt=s=>s=='To ship'?(D.orders.items||[]).filter(isShip).length:s=='All'?(D.orders.items||[]).length:s=='Payment Failed'?(window.__up||[]).length:(D.orders.items||[]).filter(o=>o.status==s).length;['All','To ship','Pending Confirmation','Confirmed','Packing','Shipped','Out for Delivery','Delivered','Declined','Cancelled','Payment Failed'].forEach(s=>bar.append($('button',{type:'button',className:'btn s'+(filt==s?'':' g'),style:'margin:0 6px 6px 0;width:auto',textContent:s+' ('+cnt(s)+')',on:{click:()=>{filt=s;draw()}}})));
-box.innerHTML='';const t=q.value.trim().toLowerCase();const L=all.filter(o=>((filt=='All')||(filt=='To ship'?isShip(o):o.status==filt))&&(!t||[o.id,o.customer,o.phone,o.email].some(x=>String(x||'').toLowerCase().includes(t))));window.__lastOrders=L;if(!all.length)box.append(empty('No orders yet','Nothing has been ordered.'));else if(!L.length)box.append(empty('No orders here','Try another filter.'));if(L.length)box.append($('div',{className:'otbl-head'},$('span',{textContent:'#'}),$('span',{textContent:'Order ID'}),$('span',{textContent:'Product name'}),$('span',{textContent:'Customer'}),$('span',{textContent:'Amount'}),$('span',{textContent:'Status'}),$('span',{textContent:'Action'})));L.forEach((o,ix)=>box.append(card(o,ix)))};
+box.innerHTML='';const t=q.value.trim().toLowerCase();const L=all.filter(o=>((filt=='All')||(filt=='To ship'?isShip(o):o.status==filt))&&(!t||[o.id,o.customer,o.phone,o.email].some(x=>String(x||'').toLowerCase().includes(t))));window.__lastOrders=L;if(!all.length)box.append(empty('No orders yet','Nothing has been ordered.'));else if(!L.length)box.append(empty('No orders here','Try another filter.'));if(L.length)box.append($('div',{className:'otbl-head'},$('span',{textContent:''}),$('span',{textContent:'#'}),$('span',{textContent:'Order ID'}),$('span',{textContent:'Product name'}),$('span',{textContent:'Customer'}),$('span',{textContent:'Amount'}),$('span',{textContent:'Status'}),$('span',{textContent:'Action'})));L.forEach((o,ix)=>box.append(card(o,ix)))};
 const loadUp=async()=>{try{const d=await api('GET','../api/unpaid');window.__up=d.items||[]}catch(e){}};const refresh=async()=>{if(busy)return;busy=true;try{await load('orders');await loadUp();if(page=='orders')draw()}catch(e){}busy=false};loadUp().then(()=>{if(page=='orders')draw()});
 pg.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px'},$('button',{className:'btn',type:'button',style:'width:auto;padding:10px 16px',textContent:'+ Manual order',on:{click:()=>manualOrder()}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:10px 16px',textContent:'Export CSV',on:{click:()=>exportOrders()}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:10px 16px',textContent:'Print all packing slips',on:{click:()=>{const L=window.__lastOrders||[];if(!L.length)return toast('Nothing to print here',true);printSlips(L)}}})));
 pg.append(bar,q,box);draw();if(window.__ot)clearInterval(window.__ot);window.__ot=setInterval(()=>{if(page!='orders'){clearInterval(window.__ot);return}if(document.hidden||document.querySelector('.item[open] input:focus,.item[open] textarea:focus'))return;refresh()},15000)};
