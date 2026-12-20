@@ -974,7 +974,7 @@ V.reminders=pg=>{pg.append(...head('Reminder Offers','Write the message once, th
  const smsL=(ph,t)=>'sms:'+String(ph||'').replace(/\D/g,'').slice(-10)+'?body='+encodeURIComponent(t);
  const P0=n=>(P()||[]).find(p=>p.name===n)||null;
  const liveCoupons=()=>((D.coupons&&D.coupons.items)||[]).filter(c=>c&&c.code&&c.active!==false&&(!c.expiry||String(c.expiry)>=new Date().toISOString().slice(0,10)));
- const fill=(name,product)=>{const c=coup.value||'';const base=tpl.value.replace(/\{name\}/g,name||'').replace(/\{product\}/g,product||'').replace(/\{discount\}/g,disc.value).replace(/\{coupon\}/g,c).replace(/\{link\}/g,'https://novra.pages.dev/?p='+encodeURIComponent(product||''));const pl=promo.value.trim();return pl?base+'\n\nSee it here: '+pl:base};
+ const fill=(name,product)=>{const c=coup.value||'';const base=tpl.value.replace(/\{name\}/g,name||'').replace(/\{product\}/g,product||'').replace(/\{discount\}/g,disc.value).replace(/\{coupon\}/g,c).replace(/\{link\}/g,'https://novra.pages.dev/p/'+encodeURIComponent(product||'')+(c?'?coupon='+encodeURIComponent(c):''));const pl=promo.value.trim();return pl?base+'\n\nSee it here: '+pl:base};
  const paintPrev=()=>{prev.textContent=fill('Customer',((tab=='wish'?W:C)[0]||{}).product||'your product')};
  const logFor=(phone,product,kind)=>LOG.filter(x=>x.phone===phone&&x.kind===kind&&(!product||x.product===product));
  const bought=(cid,product)=>(D.orders.items||[]).some(o=>o.cid===cid&&!['Cancelled','Declined'].includes(o.status)&&((o.lines||[]).some(l=>l.product===product)||String(o.items||'').indexOf(product)>=0));

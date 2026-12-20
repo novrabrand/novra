@@ -1376,7 +1376,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b474';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b475';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1741,7 +1741,8 @@ async function nvResume(){if(window.__payRet||window.__payDone)return;let p;try{
 window.nvLite=nvLite;window.nvResume=nvResume;window.nvOrders=()=>{try{accP('orders')}catch(e){}};
 const nvBday=()=>{try{const sec=document.getElementById('bdaysec'),box=document.getElementById('bdayprod'),tt=document.getElementById('bdayt');if(!sec||!box)return;const pr=(ME&&ME.prefs)||{};const dob=String(pr.dob||'');if(!ME||dob.length<10){sec.hidden=true;box.innerHTML='';return}const now=new Date();const md=dob.slice(5,10),today=String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');if(md!==today){sec.hidden=true;box.innerHTML='';return}
  const want=[pr.size_top,pr.size_bottom,pr.size_footwear].filter(Boolean).map(String);
- const all=[],matched=[];['m','b','w'].forEach(g=>{(D[g]||[]).forEach((p,i)=>{if(!p||p.active===false)return;const sz=(p.sizes||[]).map(String);if(sz.length&&want.some(w=>sz.indexOf(w)>=0))matched.push([g,p,i]);all.push([g,p,i])})});
+ const eff=p=>{const sz=(p.sizes||[]).filter(Boolean).map(String);if(sz.length)return sz;const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';return shoe?['6','7','8','9','10']:(/tee|hoodie|bottom|shirt|pant|jogger|polo/i.test(p.category||'')?['S','M','L','XL']:['One size'])};
+ const all=[],matched=[];['m','b','w'].forEach(g=>{(D[g]||[]).forEach((p,i)=>{if(!p||p.active===false)return;const sz=eff(p);if(want.some(w=>sz.indexOf(w)>=0))matched.push([g,p,i]);all.push([g,p,i])})});
  const list=matched.length?matched:all.slice(0,8);
  if(!list.length){sec.hidden=true;box.innerHTML='';return}
  tt.textContent='Happy birthday, '+String(ME.name||'').split(' ')[0]+(matched.length?' - in your size':'');
