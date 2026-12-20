@@ -739,8 +739,8 @@ const NVCSS=`
 .ktabs button{border:1px solid #e3e5e8;background:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:#333}
 .ktabs button.on{background:#111;color:#fff;border-color:#111}
 .ktbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
-.ktbl th{text-align:left;font-size:11px;letter-spacing:.08em;color:#8b8f98;font-weight:800;padding:12px 14px;border-bottom:1px solid #eef0f2;text-transform:uppercase;background:#fff;white-space:nowrap}
-.ktbl td{padding:11px 14px;border-bottom:1px solid #f2f3f5;vertical-align:middle;white-space:nowrap}
+.ktbl th{text-align:left;font-size:11px;letter-spacing:.08em;color:#8b8f98;font-weight:800;padding:11px 10px;border-bottom:1px solid #eef0f2;text-transform:uppercase;background:#fff;white-space:nowrap}
+.ktbl td{padding:10px;border-bottom:1px solid #f2f3f5;vertical-align:middle;white-space:nowrap}
 .ktbl tr.rowc{cursor:pointer}
 .ktbl tr.rowc:hover td{background:#fafbfc}
 .kav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:none;object-fit:cover}
@@ -752,7 +752,7 @@ const NVCSS=`
 .kthumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:#eef0f3;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
 .kthumb svg{width:22px;height:22px;stroke:#9aa0ab;fill:none;stroke-width:1.7}
 .kprod{display:flex;gap:12px;align-items:center}
-.kprod .nm{font-weight:700;display:block;line-height:1.25}
+.kprod .nm{font-weight:700;display:block;line-height:1.25;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kprod .sb{color:#8b8f98;font-size:12px;display:block;margin-top:2px}
 .stk{display:inline-flex;align-items:center;gap:1px;border-radius:999px;padding:3px;background:#e6f5ec}
 .stk.low{background:#fff3df}.stk.out{background:#fde8ea}.stk.na{background:#f1f2f4}
@@ -1130,10 +1130,11 @@ const load=async()=>{
   const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';
   const sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean):(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);
   sz.forEach(s=>{seen[s]=1});
-  cols.forEach(c=>prodRows.push({p,c,sz}));
+  cols.forEach((c,ci)=>{const hasRow=sz.some(s2=>map[p.name+'\u0001'+c+'\u0001'+s2]);if(hasRow||ci===0)prodRows.push({p,c,sz})});
   sz.forEach(s=>cols.forEach(c=>{const r=map[p.name+'\u0001'+c+'\u0001'+s];if(r){if(r.qty==0)out++;else if(r.qty<=lowT)low++;val+=r.qty*(Number(p.price)||0)}}));
  });
  const sizes=ORD.filter(s=>seen[s]).concat(Object.keys(seen).filter(s=>!ORD.includes(s)));
+ prodRows.sort((a,b)=>((b.p.active===false?0:1)-(a.p.active===false?0:1))||((sold[b.p.name]||0)-(sold[a.p.name]||0))||String(a.p.name).localeCompare(String(b.p.name)));
  cards.innerHTML='';
  const mk=(cls,label,n,icon)=>$('div',{className:'kcard '+cls,style:'cursor:default'},$('div',{className:'ic2',innerHTML:ic(icon)}),$('b',{textContent:String(n)}),$('span',{textContent:label}));
  cards.append(mk('reg','Products',P().length,'box'),mk('risk','Out of stock',out,'bell'),mk('vip','Low stock',low,'tag'),mk('new','Stock value',money0(val),'coin'));
@@ -1151,8 +1152,8 @@ const load=async()=>{
   prodRows.forEach(row=>{
    const tr=$('tr');
    const img=row.p.image||(row.p.photos&&row.p.photos[0]&&row.p.photos[0].image)||'';
-   const sub=(row.p.category||'product')+(row.c&&row.c!='#111'?' · '+row.c:'')+(row.p.active===false?' · hidden':'');
-   tr.append($('td',{},$('div',{className:'kprod'},img?$('img',{className:'kthumb',src:img,loading:'lazy'}):$('div',{className:'kthumb',innerHTML:ic('image')}),$('div',{},$('span',{className:'nm',textContent:row.p.name}),$('span',{className:'sb',textContent:sub})))));
+   const sub=(row.p.category||'product')+(row.p.active===false?' · hidden':'');
+   tr.append($('td',{},$('div',{className:'kprod'},img?$('img',{className:'kthumb',src:img,loading:'lazy'}):$('div',{className:'kthumb',innerHTML:ic('image')}),$('div',{style:'min-width:0'},$('span',{className:'nm',textContent:row.p.name}),$('span',{className:'sb'},$('i',{style:'display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #d5d8de;background:'+row.c+';margin-right:6px;vertical-align:middle'}),sub)))));
    tr.append($('td',{className:'knum',textContent:money0(row.p.price)}));
    tr.append($('td',{className:'knum',textContent:String(sold[row.p.name]||0)}));
    sizes.forEach(s=>{
