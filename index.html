@@ -1384,10 +1384,13 @@ header .hrow>img{height:30px!important}
 .hsec .sh a{font:700 13px/1 "Helvetica Neue",Arial,sans-serif!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap!important}
 
 /* hero card refinements */
-.hero .sl img,.hero .sl video{width:56%!important;object-position:45% 50%!important;transform:scale(1.3)!important;transform-origin:50% 50%!important;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.6) 18%,#000 38%,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.6) 18%,#000 38%,#000 84%,transparent 100%)}
+.hero .sl img,.hero .sl video{width:56%!important;object-position:45% 50%!important;transform:scale(1.3)!important;transform-origin:50% 50%!important;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.6) 18%,#000 38%,#000 66%,transparent 88%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.6) 18%,#000 38%,#000 84%,transparent 100%)}
 .hero .sl h2{right:44%!important;font-size:19px!important;letter-spacing:-.01em!important}
 .hero .sl p{right:52%!important}
 .catrow>a span,.catrow>a b,.catrow>a .tile+*{color:var(--ink)!important;font-weight:700!important}
+
+.hsec .sh a{color:var(--ink)!important}
+#bk{width:36px!important;height:36px!important;bottom:96px!important;left:10px!important;padding:7px!important}
 </style>
 </head><body>
 <style>
@@ -1520,7 +1523,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b500';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b501';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -3501,7 +3504,8 @@ boot()})();
 </script>
 <script>
 (function(){function boot(){var bk=document.getElementById('bk');if(!bk)return setTimeout(boot,500);
-function chk(){var r=bk.getBoundingClientRect();if(!r.width)return;var hit=false;['flatbar','feebar','dvbar','catrow'].forEach(function(id){var e=document.getElementById(id);if(!e)return;var b=e.getBoundingClientRect();if(b.height&&r.bottom>b.top&&r.top<b.bottom)hit=true});
+function chk(){var r=bk.getBoundingClientRect();if(!r.width)return;var hit=false;['flatbar','feebar','dvbar','catrow','nvpb'].forEach(function(id){var e=document.getElementById(id);if(!e)return;var b=e.getBoundingClientRect();if(b.height&&r.bottom>b.top&&r.top<b.bottom)hit=true});
+var pcs=document.querySelectorAll('#prod .pc');for(var i=0;i<pcs.length;i++){var pb=pcs[i].getBoundingClientRect();if(pb.height&&r.bottom>pb.top&&r.top<pb.bottom&&r.left<pb.right&&r.right>pb.left){hit=true;break}}
 var nv=document.querySelector('nav');if(nv){var nb=nv.getBoundingClientRect();if(nb.height&&r.bottom>nb.top)hit=true}
 bk.style.transition='opacity .15s';bk.style.opacity=hit?'0':'';bk.style.pointerEvents=hit?'none':''}
 window.addEventListener('scroll',chk,{passive:true});window.addEventListener('resize',chk);setInterval(chk,900);chk()}
