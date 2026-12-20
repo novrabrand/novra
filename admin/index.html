@@ -723,40 +723,152 @@ box.innerHTML='';const t=q.value.trim().toLowerCase();const L=all.filter(o=>((fi
 const loadUp=async()=>{try{const d=await api('GET','../api/unpaid');window.__up=d.items||[]}catch(e){}};const refresh=async()=>{if(busy)return;busy=true;try{await load('orders');await loadUp();if(page=='orders')draw()}catch(e){}busy=false};loadUp().then(()=>{if(page=='orders')draw()});
 pg.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px'},$('button',{className:'btn',type:'button',style:'width:auto;padding:10px 16px',textContent:'+ Manual order',on:{click:()=>manualOrder()}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:10px 16px',textContent:'Export CSV',on:{click:()=>exportOrders()}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:10px 16px',textContent:'Print all packing slips',on:{click:()=>{const L=window.__lastOrders||[];if(!L.length)return toast('Nothing to print here',true);printSlips(L)}}})));
 pg.append(bar,q,box);draw();if(window.__ot)clearInterval(window.__ot);window.__ot=setInterval(()=>{if(page!='orders'){clearInterval(window.__ot);return}if(document.hidden||document.querySelector('.item[open] input:focus,.item[open] textarea:focus'))return;refresh()},15000)};
-V.customers=pg=>{pg.append(...head('Customers','People who signed up on the website. Passwords are never shown.'));
-const tiles=$('div',{className:'stats'});
- const q=$('input',{type:'search',placeholder:'Search name, phone or email...',style:'width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;font:inherit'});const fl=$('select',{style:'padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;font:inherit'});[['all','All customers'],['VIP','VIP'],['New','New'],['Regular','Regular'],['At risk','At risk'],['No orders','No orders yet'],['ordered','Has ordered'],['none','No orders yet']].forEach(([v,l])=>fl.append($('option',{value:v,textContent:l})));
+const NVCSS=`
+.kc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kcard{border-radius:16px;padding:15px 16px 17px;color:#fff;border:0;text-align:left;font:inherit;cursor:pointer;display:block;width:100%;box-shadow:0 4px 14px rgba(20,22,30,.10)}
+.kcard b{font-size:30px;line-height:1;display:block;font-weight:800;letter-spacing:-.5px}
+.kcard span{font-size:12.5px;display:block;margin-top:9px;font-weight:700;opacity:.96}
+.kcard .ic2{margin-bottom:12px;opacity:.95}
+.kcard svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.kcard.vip{background:linear-gradient(135deg,#f9a825,#ef8b13)}
+.kcard.new{background:linear-gradient(135deg,#3bbce4,#1b9cc7)}
+.kcard.risk{background:linear-gradient(135deg,#f4577f,#df2f5d)}
+.kcard.reg{background:linear-gradient(135deg,#8b91a6,#6d7488)}
+.kcard.on{box-shadow:0 0 0 3px #111,0 6px 18px rgba(20,22,30,.18)}
+.ktabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.ktabs button{border:1px solid #e3e5e8;background:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:#333}
+.ktabs button.on{background:#111;color:#fff;border-color:#111}
+.ktbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.ktbl th{text-align:left;font-size:11px;letter-spacing:.08em;color:#8b8f98;font-weight:800;padding:12px 14px;border-bottom:1px solid #eef0f2;text-transform:uppercase;background:#fff;white-space:nowrap}
+.ktbl td{padding:11px 14px;border-bottom:1px solid #f2f3f5;vertical-align:middle;white-space:nowrap}
+.ktbl tr.rowc{cursor:pointer}
+.ktbl tr.rowc:hover td{background:#fafbfc}
+.kav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:none;object-fit:cover}
+.kwho{display:flex;gap:11px;align-items:center}
+.kwho .nm{font-weight:700;display:block}
+.kwho .em{color:#8b8f98;font-size:12.5px;display:block}
+.kseg{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.knum{font-weight:700}
+.kthumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:#eef0f3;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.kthumb svg{width:22px;height:22px;stroke:#9aa0ab;fill:none;stroke-width:1.7}
+.kprod{display:flex;gap:12px;align-items:center}
+.kprod .nm{font-weight:700;display:block;line-height:1.25}
+.kprod .sb{color:#8b8f98;font-size:12px;display:block;margin-top:2px}
+.stk{display:inline-flex;align-items:center;gap:1px;border-radius:999px;padding:3px;background:#e6f5ec}
+.stk.low{background:#fff3df}.stk.out{background:#fde8ea}.stk.na{background:#f1f2f4}
+.stk button{border:0;background:rgba(255,255,255,.8);width:23px;height:23px;border-radius:999px;cursor:pointer;font-weight:800;font-size:14px;line-height:1;color:#2c7a45;padding:0}
+.stk.low button{color:#a06400}.stk.out button{color:#b3243a}.stk.na button{color:#666}
+.stk b{min-width:24px;text-align:center;font-size:13px;cursor:pointer}
+.kbox{background:#fff;border-radius:14px;border:1px solid #e8e9ed;overflow:hidden}
+.kbox .kh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eef0f2}
+.kbox .kh h3{margin:0;font-size:16px;flex:1}
+.kmng{background:none;border:1px solid #dfe2e6;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:#333}
+.kstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.kstat{background:#fff;border:1px solid #e8e9ed;border-radius:12px;padding:12px 14px}
+.kstat small{color:#8b8f98;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;display:block}
+.kstat b{font-size:20px;display:block;margin-top:6px}
+@media(max-width:820px){.kc{grid-template-columns:repeat(2,1fr)}.kstats{grid-template-columns:repeat(2,1fr)}}
+`;
+
+V.customers=pg=>{
+if(!document.getElementById('nvcss')){const st=document.createElement('style');st.id='nvcss';st.textContent=NVCSS;document.head.append(st)}
+const money0=n=>'Rs '+(Number(n)||0).toLocaleString('en-IN');
+const ago=ms=>{if(!ms)return '-';const d=Math.floor((Date.now()-ms)/864e5);if(d<=0)return 'Today';if(d==1)return 'Yesterday';return d+' days ago'};
+const stPill=s=>{s=String(s||'');if(/^(Cancelled|Declined)$/.test(s))return 'background:#fde8ea;color:#b3243a';if(/Fail|not completed/i.test(s))return 'background:#fde8ea;color:#b3243a';if(/Delivered/.test(s))return 'background:#e4f6ea;color:#1c7a3d';if(/Packing|Shipped|Out for Delivery/.test(s))return 'background:#e7effd;color:#1b4fa8';return 'background:#f1f2f4;color:#4a4e57'};
+let L=[],ST={},TAB='all',CARD='';
 const exportCustomers=()=>{if(!L.length){toast('No customers to export',true);return}const rows=[['Name','Phone','Email','Joined','Orders','Spent','Cancelled','Returned','Verified']];L.forEach(c=>{const s=ST[c.id]||{};rows.push([c.name,c.phone,/@phone\.novra$/.test(c.email||'')?'':c.email,c.created,s.orders||0,s.spent||0,s.cancelled||0,s.returned||0,c.verified?'yes':''])});dlCsv('novra-customers-'+new Date().toISOString().slice(0,10)+'.csv',rows);toast('Customers exported')};
-pg.append($('div',{style:'display:flex;gap:10px;flex-wrap:wrap'},q,fl,$('button',{className:'btn s',type:'button',style:'width:auto;padding:10px 16px',textContent:'Export CSV',on:{click:()=>exportCustomers()}})));pg.append(tiles);const box=$('div',{className:'panel'},$('p',{textContent:'Loading...',style:'padding:16px'}));pg.append(box);const det=$('div');pg.append(det);let L=[];let ST={};
-api('GET','../api/custstats').then(j=>{ST=j.stats||{};draw()}).catch(()=>{});
-const draw=()=>{box.innerHTML='';const s=q.value.trim().toLowerCase();const m={};D.orders.items.forEach(o=>{const k=o.cid||(o.email||'').toLowerCase();if(!k)return;const c=m[k]=m[k]||{n:0,sum:0};c.n++;const ot=Date.parse(o.date)||0;if(ot){c.last=Math.max(c.last||0,ot);c.first=Math.min(c.first||ot,ot)}if(!/^(Cancelled|Declined)$/.test(o.status)&&!/^DEMO/.test(o.payment||''))c.sum+=Number(o.total)||0});
+pg.append($('div',{style:'display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap'},$('div',{style:'flex:1;min-width:200px'},...head('Customers','Every buyer, with their full history')),$('button',{className:'btn s',type:'button',style:'margin-bottom:18px',textContent:'Export CSV',on:{click:()=>exportCustomers()}})));
+const cards=$('div',{className:'kc'});pg.append(cards);
+const tabsEl=$('div',{className:'ktabs'});pg.append(tabsEl);
+const q=$('input',{type:'search',placeholder:'Search name, phone or email...',style:'max-width:380px;margin:0 0 14px'});
+pg.append(q);
+const box=$('div',{className:'kbox'});pg.append(box);
+const det=$('div');pg.append(det);
 const SEG=()=>({nw:Number((D.settings||{}).seg_new_days)||30,vipN:Number((D.settings||{}).seg_vip_orders)||3,vipS:Number((D.settings||{}).seg_vip_spend)||5000,risk:Number((D.settings||{}).seg_risk_days)||60});
- const segOf=(c,x)=>{const T=SEG(),now=Date.now(),dy=ms=>(now-ms)/864e5;const joined=Date.parse(c.created)||0;
-  if(!x.n)return joined&&dy(joined)<=T.nw?['New','#1b4fa8','#e8f0ff']:['No orders','#444','#f3f4f6'];
-  const st=ST[c.id]||{};const spent=Number(st.spent!=null?st.spent:x.sum)||0;
-  if(x.n>=T.vipN||spent>=T.vipS)return ['VIP','#8a6d00','#fff4d6'];
-  if(x.last&&dy(x.last)>T.risk)return ['At risk','#a10f0f','#fdeaea'];
-  if((joined&&dy(joined)<=T.nw)||(x.first&&dy(x.first)<=T.nw))return ['New','#1b4fa8','#e8f0ff'];
-  return ['Regular','#0f7a3d','#e7f6ec']};
- if(tiles){const cnt={};L.forEach(c=>{const x=m[c.id]||m[(c.email||'').toLowerCase()]||{n:0};const g=segOf(c,x)[0];cnt[g]=(cnt[g]||0)+1});
-  const newM=L.filter(c=>{const j=Date.parse(c.created)||0;return j&&(Date.now()-j)/864e5<=30}).length;
-  const rep2=L.filter(c=>{const x=m[c.id]||m[(c.email||'').toLowerCase()]||{n:0};return x.n>=2}).length;
-  tiles.innerHTML='';tiles.append(stat('users',String(L.length),'Total customers'),stat('users',String(newM),'New this month'),stat('users',String(rep2),'Repeat customers','2 or more orders'),stat('users',String(cnt['At risk']||0),'At risk','no order in '+SEG().risk+' days'))}
- const R=L.filter(c=>{const x=m[c.id]||m[(c.email||'').toLowerCase()]||{n:0};if(fl.value=='ordered'&&!x.n)return false;if(fl.value=='none'&&x.n)return false;if(['VIP','New','Regular','At risk','No orders'].includes(fl.value)&&segOf(c,x)[0]!=fl.value)return false;return !s||[c.name,c.phone,c.email].join(' ').toLowerCase().includes(s)});
-if(!L.length){box.append(empty('No customers yet','Customers appear here after they sign up on the website.'));return}
-const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Name</th><th>Segment</th><th>Phone</th><th>Email</th><th>Joined</th><th>Orders</th><th>Spent</th><th>Cancelled</th><th>Cancelled value</th><th>Returned</th><th></th></tr></thead>';const tb=$('tbody');
-R.forEach(c=>{const x=m[c.id]||m[(c.email||'').toLowerCase()]||{n:0,sum:0};const s=ST[c.id]||{};const spent=(s.spent!=null?s.spent:x.sum);const tr=$('tr');const sg=segOf(c,x);[c.name+(c.verified?' \u2713 Verified':''),'',c.phone,/@phone\.novra$/.test(c.email||'')?'':c.email,c.created,x.n,fmt(spent),String(s.cancelled||0),fmt(s.cancelledVal||0),String(s.returned||0)].forEach(v=>tr.append($('td',{textContent:v||'-'})));
-const sc2=tr.children[1];if(sc2)sc2.innerHTML='<span class="pill" style="background:'+sg[2]+';color:'+sg[1]+';white-space:nowrap">'+sg[0]+'</span>';
- const td=$('td');td.append($('button',{className:'btn s',type:'button',style:'width:auto;padding:6px 10px;margin:2px',textContent:'View',on:{click:()=>view1(c)}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:6px 10px;margin:2px;background:'+(c.test?'#b00020':'#fff')+';color:'+(c.test?'#fff':'#111')+';border:1px solid #ccc',textContent:c.test?'Test customer':'Mark as test',on:{click:async()=>{try{await api('POST','../api/custtest',{id:c.id,test:!c.test});c.test=!c.test;draw()}catch(e){alert(e.message)}}}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:6px 10px;margin:2px;background:#fff;color:#111;border:1px solid #ccc',textContent:c.verified?'Unverify':'Verify',on:{click:async()=>{try{const r=await api('POST','../api/customers/verify',JSON.stringify({email:c.email,verified:!c.verified}));c.verified=!!r.verified;toast(c.verified?'Marked verified':'Verification removed');draw()}catch(e){toast(e.message,true)}}}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:6px 10px;margin:2px;background:#fff;color:#111;border:1px solid #ccc',textContent:'Reset password',on:{click:async()=>{const p=prompt('New password for '+c.name+' (min 8 characters)');if(!p)return;try{await api('POST','../api/customers/password',JSON.stringify({email:c.email,password:p}));toast('Password changed')}catch(e){toast(e.message,true)}}}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:6px 10px;margin:2px;background:#fff;color:#b00020;border:1px solid #b00020',textContent:'Delete',on:{click:async()=>{if(!confirm('Delete '+c.name+'? Their orders stay.'))return;try{await api('POST','../api/customers/delete',JSON.stringify({email:c.email}));toast('Deleted');L=L.filter(z=>z!=c);draw()}catch(e){toast(e.message,true)}}}}));tr.append(td);tb.append(tr)});
-if(!R.length)tb.append($('tr',{},$('td',{colSpan:11,textContent:'No customers match'})));t.append(tb);t.style.minWidth='1080px';t.querySelectorAll('th,td').forEach(c=>{c.style.whiteSpace='nowrap'});box.append($('div',{style:'overflow-x:auto'},t))};
-const view1=async c=>{det.innerHTML='';const w=$('div',{className:'panel',style:'margin-top:16px'},$('p',{className:'hint',textContent:'Loading...'}));det.append(w);try{const d=await api('GET','../api/customers/detail?email='+encodeURIComponent(c.email));w.innerHTML='';
-w.append($('div',{style:'display:flex;gap:14px;align-items:center'},d.photo?$('img',{src:'../api/customers/photo?id='+encodeURIComponent(d.id)+'&v='+d.photo,style:'width:64px;height:64px;border-radius:50%;object-fit:cover'}):$('div',{style:'width:64px;height:64px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px',textContent:(d.name||'?')[0]}),$('div',{},$('h3',{textContent:d.name}),$('div',{textContent:'Phone '+d.phone+(d.email?' · '+d.email:' · no email')}),$('small',{textContent:'Joined '+(d.created||'-')+' · '+d.orders.length+' orders'}))));
-const _s=ST[c.id]||{};
-w.append($('h4',{textContent:'Purchase figures'}),$('div',{style:'display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 14px'},$('div',{},$('small',{textContent:'Total purchase value'}),$('div',{style:'font-weight:700;font-size:18px',textContent:fmt(_s.spent!=null?_s.spent:0)})),$('div',{},$('small',{textContent:'Orders placed'}),$('div',{style:'font-weight:700;font-size:18px',textContent:String(_s.orders||0)})),$('div',{},$('small',{textContent:'Cancelled'}),$('div',{style:'font-weight:700;font-size:18px',textContent:String(_s.cancelled||0)+(Number(_s.cancelledVal||0)>0?' · '+fmt(_s.cancelledVal):'')})),$('div',{},$('small',{textContent:'Items returned'}),$('div',{style:'font-weight:700;font-size:18px',textContent:String(_s.returned||0)}))),$('p',{className:'hint',textContent:'Purchase value counts money actually earned: cancelled and declined orders are left out and shown as their own counts. Same figures the rewards leaderboard uses.'}));
-w.append($('h4',{textContent:'Saved addresses (for fulfilment)'}));if(!d.addresses.length)w.append($('p',{className:'hint',textContent:'None saved'}));d.addresses.forEach((a,i)=>w.append($('div',{style:'padding:8px 0;border-bottom:1px solid #eee;white-space:pre-line',textContent:(i==0?'[Default] ':'')+a.name+', '+a.phone+(a.alt?' (alt '+a.alt+')':'')+'\n'+[a.house,a.street,a.area,a.landmark?'Near '+a.landmark:'',a.city,a.state].filter(Boolean).join(', ')+' - '+a.pin+' ['+(a.type||'')+']'})));
-w.append($('h4',{textContent:'Order history'}));if(!d.orders.length)w.append($('p',{className:'hint',textContent:'No orders yet'}));d.orders.forEach(o=>w.append($('div',{style:'padding:6px 0;border-bottom:1px solid #eee',textContent:o.id+' · '+o.date+' · '+fmt(o.total)+' · '+o.status+' · '+o.payment})));w.scrollIntoView({behavior:'smooth'})}catch(e){w.textContent=e.message}};
-q.oninput=draw;fl.onchange=draw;
-fetch('../api/customers',{cache:'no-store'}).then(r=>r.json()).then(d=>{L=d.items||[];draw()}).catch(()=>{box.textContent='Could not load customers'})};
+const segOf=(c,x)=>{const T=SEG(),now=Date.now(),dy=ms=>(now-ms)/864e5;const joined=Date.parse(c.created)||0;
+ if(!x.n)return joined&&dy(joined)<=T.nw?['New','#1b4fa8','#e8f0ff']:['No orders','#444','#f3f4f6'];
+ const st=ST[c.id]||{};const spent=Number(st.spent!=null?st.spent:x.sum)||0;
+ if(x.n>=T.vipN||spent>=T.vipS)return ['VIP','#8a6d00','#fff4d6'];
+ if(x.last&&dy(x.last)>T.risk)return ['At risk','#a10f0f','#fdeaea'];
+ if((joined&&dy(joined)<=T.nw)||(x.first&&dy(x.first)<=T.nw))return ['New','#1b4fa8','#e8f0ff'];
+ return ['Regular','#0f7a3d','#e7f6ec']};
+const rowsOf=()=>{const m={};((D.orders&&D.orders.items)||[]).forEach(o=>{const k=o.cid||(o.email||'').toLowerCase();if(!k)return;const c=m[k]=m[k]||{n:0,sum:0};c.n++;const ot=Date.parse(o.date)||0;if(ot){c.last=Math.max(c.last||0,ot);c.first=Math.min(c.first||ot,ot)}if(!/^(Cancelled|Declined)$/.test(o.status||'')&&!/^DEMO/.test(o.payment||''))c.sum+=Number(o.total)||0});
+ return L.map(c=>{const x=m[c.id]||m[(c.email||'').toLowerCase()]||{n:0,sum:0};const st=ST[c.id]||{};return{c,x,sg:segOf(c,x),orders:Number(st.orders!=null?st.orders:x.n)||0,spent:Number(st.spent!=null?st.spent:x.sum)||0,last:x.last||0}})};
+const draw=()=>{
+ const R=rowsOf(),s=q.value.trim().toLowerCase();
+ const cnt={VIP:0,New:0,'At risk':0,Regular:0,'No orders':0};R.forEach(r=>cnt[r.sg[0]]=(cnt[r.sg[0]]||0)+1);
+ cards.innerHTML='';
+ const mk=(cls,label,n,key,icon)=>$('button',{className:'kcard '+cls+(CARD==key?' on':''),type:'button',on:{click:()=>{CARD=(CARD==key?'':key);draw()}}},$('div',{className:'ic2',innerHTML:ic(icon)}),$('b',{textContent:String(n)}),$('span',{textContent:label}));
+ cards.append(mk('vip','VIP customers',cnt.VIP||0,'VIP','trophy'),mk('new','New customers',cnt.New||0,'New','tag'),mk('risk','At risk customers',cnt['At risk']||0,'At risk','bell'),mk('reg','Regular customers',cnt.Regular||0,'Regular','users'));
+ const vipN=cnt.VIP||0,normN=R.length-vipN;
+ tabsEl.innerHTML='';
+ [['all','All ('+R.length+')'],['vip','VIP ('+vipN+')'],['normal','Normal ('+normN+')']].forEach(([k,l])=>{const b=$('button',{type:'button',className:TAB==k?'on':'',textContent:l,on:{click:()=>{TAB=k;CARD='';draw()}}});tabsEl.append(b)});
+ let rows=R.filter(r=>{if(CARD&&r.sg[0]!=CARD)return false;if(TAB=='vip'&&r.sg[0]!='VIP')return false;if(TAB=='normal'&&r.sg[0]=='VIP')return false;return !s||[r.c.name,r.c.phone,r.c.email].join(' ').toLowerCase().includes(s)});
+ rows.sort((a,b)=>(b.sg[0]=='VIP')-(a.sg[0]=='VIP')||b.spent-a.spent);
+ box.innerHTML='';
+ if(!L.length){box.append($('p',{className:'hint',style:'padding:18px',textContent:'No customers yet. Customers appear here after they sign up on the website.'}));return}
+ if(!rows.length){box.append($('p',{className:'hint',style:'padding:18px',textContent:'No customers match'}));return}
+ const t=$('table',{className:'ktbl'});
+ t.innerHTML='<thead><tr><th>Customer</th><th>Phone</th><th>Segment</th><th>Orders</th><th>Lifetime value</th><th>Last order</th></tr></thead>';
+ const tb=$('tbody');
+ rows.forEach(r=>{
+  const tr=$('tr',{className:'rowc'});
+  const av=r.c.photo?$('img',{className:'kav',src:'../api/customers/photo?id='+encodeURIComponent(r.c.id)+'&v='+r.c.photo}):$('div',{className:'kav',style:'background:'+r.sg[1],textContent:(r.c.name||'?').slice(0,1).toUpperCase()});
+  const em=/@phone\.novra$/.test(r.c.email||'')?'':(r.c.email||'');
+  tr.append($('td',{},$('div',{className:'kwho'},av,$('div',{},$('span',{className:'nm',textContent:r.c.name+(r.c.test?' (test)':''),}),$('span',{className:'em',textContent:em||r.c.phone||'-'})))));
+  tr.append($('td',{textContent:r.c.phone||'-'}));
+  tr.append($('td',{},$('span',{className:'kseg',style:'background:'+r.sg[2]+';color:'+r.sg[1],textContent:r.sg[0]})));
+  tr.append($('td',{className:'knum',textContent:String(r.orders)}));
+  tr.append($('td',{className:'knum',textContent:money0(r.spent)}));
+  tr.append($('td',{textContent:ago(r.last)}));
+  tr.onclick=()=>view1(r.c);
+  tb.append(tr);
+ });
+ t.append(tb);box.append($('div',{style:'overflow-x:auto'},t));
+};
+const view1=async c=>{
+ det.innerHTML='';
+ const w=$('div',{className:'kbox',style:'margin-top:16px'},$('p',{className:'hint',style:'padding:16px',textContent:'Loading...'}));det.append(w);
+ try{
+  const d=await api('GET','../api/customers/detail?email='+encodeURIComponent(c.email));
+  const r=rowsOf().find(z=>z.c.id==c.id)||{orders:0,spent:0,last:0,sg:['Regular','#0f7a3d','#e7f6ec']};
+  const s=ST[c.id]||{};
+  const tot=Number(s.orders!=null?s.orders:r.orders)||0,spent=Number(s.spent!=null?s.spent:r.spent)||0,avg=tot?Math.round(spent/tot):0;
+  w.innerHTML='';
+  w.append($('div',{style:'padding:18px 18px 2px;display:flex;gap:14px;align-items:center;flex-wrap:wrap'},
+   d.photo?$('img',{className:'kav',style:'width:62px;height:62px;font-size:23px',src:'../api/customers/photo?id='+encodeURIComponent(d.id)+'&v='+d.photo}):$('div',{className:'kav',style:'width:62px;height:62px;font-size:23px;background:'+r.sg[1],textContent:(d.name||'?').slice(0,1).toUpperCase()}),
+   $('div',{style:'flex:1;min-width:170px'},$('div',{style:'display:flex;align-items:center;gap:9px;flex-wrap:wrap'},$('h2',{style:'margin:0;font-size:22px',textContent:d.name}),$('span',{className:'kseg',style:'background:'+r.sg[2]+';color:'+r.sg[1],textContent:r.sg[0]})),
+    $('div',{style:'color:#5c6068;font-size:13.5px;margin-top:6px',textContent:(d.phone||'-')+(d.email?' · '+d.email:'')+' · joined '+(d.created||'-')})),
+   $('button',{className:'kmng',type:'button',textContent:'Close',on:{click:()=>{det.innerHTML=''}}})
+  ));
+  const st2=$('div',{className:'kstats',style:'padding:0 18px'});
+  const ks=(l,v)=>$('div',{className:'kstat'},$('small',{textContent:l}),$('b',{textContent:v}));
+  st2.append(ks('Total orders',String(tot)),ks('Lifetime value',money0(spent)),ks('Avg. order',avg?money0(avg):'-'),ks('Last order',ago(r.last)));
+  w.append(st2);
+  w.append($('p',{className:'hint',style:'padding:0 18px;margin:0',textContent:'Lifetime value counts money actually earned: cancelled and declined orders are left out.'}));
+  const oh=$('div',{style:'padding:12px 18px 0'},$('h4',{style:'margin:6px 0 4px;font-size:14px',textContent:'Order history'}));
+  if(!d.orders.length)oh.append($('p',{className:'hint',textContent:'No orders yet'}));
+  else{const t=$('table',{className:'ktbl'});t.innerHTML='<thead><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>';const tb=$('tbody');
+   d.orders.forEach(o=>{const tr=$('tr');tr.append($('td',{className:'knum',textContent:o.id}),$('td',{textContent:o.date||'-'}),$('td',{className:'knum',textContent:money0(o.total)}),$('td',{},$('span',{className:'kseg',style:stPill(o.status),textContent:o.status||'-'})));tb.append(tr)});
+   t.append(tb);oh.append($('div',{style:'overflow-x:auto'},t))}
+  w.append(oh);
+  const ad=$('div',{style:'padding:14px 18px 0'},$('h4',{style:'margin:6px 0 4px;font-size:14px',textContent:'Saved addresses'}));
+  if(!d.addresses.length)ad.append($('p',{className:'hint',textContent:'None saved'}));
+  d.addresses.forEach((a,i)=>ad.append($('div',{style:'padding:9px 0;border-bottom:1px solid #f0f1f3;white-space:pre-line;font-size:13.5px;line-height:1.45'},(i==0?'[Default] ':'')+a.name+', '+a.phone+(a.alt?' (alt '+a.alt+')':'')+'\n'+[a.house,a.street,a.area,a.landmark?'Near '+a.landmark:'',a.city,a.state].filter(Boolean).join(', ')+' - '+a.pin+' ['+(a.type||'')+']')));
+  w.append(ad);
+  const ac=$('div',{style:'padding:16px 18px 18px;display:flex;gap:8px;flex-wrap:wrap'});
+  ac.append($('button',{className:'kmng',type:'button',textContent:c.test?'Unmark test customer':'Mark as test customer',on:{click:async()=>{try{await api('POST','../api/custtest',{id:c.id,test:!c.test});c.test=!c.test;draw();view1(c)}catch(e){toast(e.message,true)}}}}));
+  ac.append($('button',{className:'kmng',type:'button',textContent:c.verified?'Remove verification':'Mark verified',on:{click:async()=>{try{const rr=await api('POST','../api/customers/verify',JSON.stringify({email:c.email,verified:!c.verified}));c.verified=!!rr.verified;toast(c.verified?'Marked verified':'Verification removed');draw();view1(c)}catch(e){toast(e.message,true)}}}}));
+  ac.append($('button',{className:'kmng',type:'button',textContent:'Reset password',on:{click:async()=>{const p=prompt('New password for '+c.name+' (min 8 characters)');if(!p)return;try{await api('POST','../api/customers/password',JSON.stringify({email:c.email,password:p}));toast('Password changed')}catch(e){toast(e.message,true)}}}}));
+  ac.append($('button',{className:'kmng',type:'button',style:'color:#b00020;border-color:#f0c9cd',textContent:'Delete customer',on:{click:async()=>{if(!confirm('Delete '+c.name+'? Their orders stay.'))return;try{await api('POST','../api/customers/delete',JSON.stringify({email:c.email}));toast('Deleted');L=L.filter(z=>z!=c);det.innerHTML='';draw()}catch(e){toast(e.message,true)}}}}));
+  w.append(ac);
+  w.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(e){w.innerHTML='';w.append($('p',{className:'hint',style:'padding:16px',textContent:e.message}))}
+};
+q.oninput=draw;
+fetch('../api/customers',{cache:'no-store'}).then(r=>r.json()).then(d=>{L=d.items||[];draw()}).catch(()=>{box.innerHTML='';box.append($('p',{className:'hint',style:'padding:18px',textContent:'Could not load customers'}))});
+api('GET','../api/custstats').then(j=>{ST=j.stats||{};draw()}).catch(()=>{});
+};
 const listPage=(key,title,sub,cols,rowFn,acts)=>pg=>{pg.append(...head(title,sub));const box=$('div',{className:'panel'},$('p',{className:'hint',textContent:'Loading...'}));pg.append(box);
 const load=()=>api('GET','../api/'+key).then(d=>{box.innerHTML='';const L=d.items||[];if(!L.length){box.append(empty('Nothing here yet','Requests from customers appear here.'));return}L.forEach(x=>{const w=$('div',{style:'padding:12px 0;border-bottom:1px solid #eee'});rowFn(x,w,load);box.append(w)})}).catch(e=>{box.textContent=e.message});load()};
 const post=async(u,b)=>{try{await api('POST','../api/'+u,JSON.stringify(b));toast('Saved');return true}catch(e){toast(e.message,true);return false}};
@@ -968,30 +1080,115 @@ V.support=pg=>{pg.append(...head('Customer Support','Every ticket is its own con
 V.coupons=pg=>{const a=D.coupons.items;pg.append(...head('Coupons','Create discount codes. They are saved here and will apply at checkout once payments are connected.'));if(!a.length)pg.append(empty('No coupons yet','Press + Add new below.'));pg.append(listUI('',a,S.coupons.fields,x=>(x.code||'(new)')+' · '+(x.type=='flat'?fmt(x.value):(x.value||0)+'%')+(x.active===false?' · hidden':'')),savebar('coupons'))};
 S.products.fields=S.products.fields.filter(f=>f.t!='stock');
 S.orders.fields.push({t:'num',k:'shipping',l:'Shipping charge (Rs)'},{t:'text',k:'courier',l:'Courier partner (e.g. Delhivery)'},{t:'text',k:'tracking',l:'AWB / tracking number'},{t:'text',k:'tracking_url',l:'Tracking link (optional)'},{t:'text',k:'dispatch',l:'Dispatch date (YYYY-MM-DD)'});
-V.inventory=pg=>{pg.append(...head('Inventory','Stock per product, colour and size. Changes are saved at once and every change is logged.'));
-const box=$('div');pg.append(box);let th=0;
-const load=async()=>{box.innerHTML='<p class="hint">Loading...</p>';let d;try{d=await api('GET','../api/inventory')}catch(e){box.innerHTML='';box.append($('p',{className:'hint',textContent:'Could not load inventory: '+e.message}));return}
-const map={};d.rows.forEach(r=>map[r.product+'\u0001'+r.colour+'\u0001'+r.size]=r);
-box.innerHTML='';const lowT=Number((D.settings&&D.settings.low_stock)||5);
-let low=0,out=0,val=0;const rowsEl=[];
-P().forEach(p=>{const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';const sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean):(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);
-const pn=$('div',{className:'panel',style:'margin-bottom:12px'},$('h3',{textContent:p.name+(p.active===false?' (hidden)':'')}));
-const t=$('table',{className:'tbl'});const bty=p.gender=='beauty';t.innerHTML='<thead><tr>'+(bty?'<th></th><th></th>':'<th>Colour</th><th>Size</th>')+'<th>In stock</th><th>Damaged</th><th></th></tr></thead>';const tb=$('tbody');
-cols.forEach(c=>sz.forEach(s=>{const r=map[p.name+'\u0001'+c+'\u0001'+s];if(r){if(r.qty==0)out++;else if(r.qty<=lowT)low++;val+=r.qty*(Number(p.price)||0)}
-const tr=$('tr');const td=()=>{const x=$('td');tr.append(x);return x};
-const a=td();if(!bty)a.append($('span',{style:'display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #ccc;vertical-align:middle;background:'+c}));
-td().textContent=bty?'':s;const q=td();q.innerHTML=r?'<b style="color:'+(r.qty==0?'#b00020':r.qty<=lowT?'#b45309':'#111')+'">'+r.qty+'</b>'+(r.qty==0?' sold out':r.qty<=lowT?' low':''):'<span class="hint">Unlimited</span>';
-td().textContent=r&&r.damaged?r.damaged:'';const ac=td();
-const call=async(mode,label)=>{const v=prompt(label+(mode=='set'?' (new stock number)':' (how many?)'));if(v===null||v==='')return;const note=mode=='set'||mode=='add'?'':prompt('Note (optional)')||'';try{await api('POST','../api/inventory',JSON.stringify({product:p.name,colour:c,size:s,mode,value:v,note}));toast('Stock updated');load()}catch(e){toast(e.message,true)}};
-const b=(txt,fn)=>ac.append($('button',{className:'btn s',type:'button',style:'margin:2px;width:auto;padding:6px 10px',textContent:txt,on:{click:fn}}));
-b(r?'Set':'Track stock',()=>call('set','Set stock for '+p.name+' '+s));
-if(r){b('+ Add',()=>call('add','Add stock'));b('Damaged',()=>call('damage','Mark damaged'));if(r.damaged)b('Restore',()=>call('undamage','Return damaged units to stock'));b('Unlimited',async()=>{if(confirm('Stop tracking stock for this item?')){await api('POST','../api/inventory',JSON.stringify({product:p.name,colour:c,size:s,mode:'unlimited'}));load()}})}
-tb.append(tr)}));t.append(tb);pn.append(t);rowsEl.push(pn)});
-box.append($('div',{className:'stats'},stat('box',out,'Out of stock','variants'),stat('chart',low,'Low stock','at or below '+lowT),stat('tag',fmt(val),'Stock value','at selling price. Purchase cost comes with Phase 2')));
-box.append($('p',{className:'hint',textContent:'Stock is taken from the shelf the moment a customer places an order (reservation) and returned if the order is cancelled. "Unlimited" means stock is not tracked. Alert limit is set in Settings (Low stock alert).'}));
-rowsEl.forEach(x=>box.append(x));
-const lg=$('div',{className:'panel'},$('h3',{textContent:'Stock history (latest 150)'}));const t2=$('table',{className:'tbl'});t2.innerHTML='<thead><tr><th>When</th><th>Item</th><th>Change</th><th>Balance</th><th>Why</th></tr></thead>';const b2=$('tbody');
-d.log.forEach(l=>{const tr=$('tr');[l.ts,l.product+' '+l.size,(l.delta>0?'+':'')+l.delta,l.bal,l.kind+(l.ref?' '+l.ref:'')+(l.note?' - '+l.note:'')].forEach(x=>tr.append($('td',{textContent:x})));b2.append(tr)});if(!d.log.length)b2.append($('tr',{},$('td',{colSpan:5,textContent:'No changes yet'})));t2.append(b2);lg.append(t2);box.append(lg)};load()};
+V.inventory=pg=>{
+if(!document.getElementById('nvcss')){const st=document.createElement('style');st.id='nvcss';st.textContent=NVCSS;document.head.append(st)}
+const money0=n=>'Rs '+(Number(n)||0).toLocaleString('en-IN');
+pg.append($('div',{style:'display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap'},$('div',{style:'flex:1;min-width:200px'},...head('Inventory','Stock for every product, every size')),$('button',{className:'btn s',type:'button',style:'margin-bottom:18px',textContent:'+ Add product',on:{click:()=>go('products')}})));
+const cards=$('div',{className:'kc'});pg.append(cards);
+const box=$('div',{className:'kbox'});pg.append(box);
+const det=$('div');pg.append(det);
+const hist=$('div');pg.append(hist);
+const call=async(p,c,s,mode,val)=>{let value=val;if(mode=='set'){const v=prompt('Stock for '+p.name+' · '+s);if(v===null||v==='')return;value=v}try{await api('POST','../api/inventory',JSON.stringify({product:p.name,colour:c,size:s,mode,value}));toast('Stock updated');load()}catch(e){toast(e.message,true)}};
+const showDetail=(p,map,lowT)=>{
+ det.innerHTML='';
+ const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);
+ const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';
+ const sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean):(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);
+ const pn=$('div',{className:'kbox',style:'margin-top:16px'});
+ pn.append($('div',{className:'kh'},$('h3',{textContent:p.name+' - colour and size'}),$('button',{className:'kmng',type:'button',textContent:'Close',on:{click:()=>{det.innerHTML=''}}})));
+ const t=$('table',{className:'ktbl'});t.innerHTML='<thead><tr><th>Colour</th><th>Size</th><th>In stock</th><th>Damaged</th><th>Actions</th></tr></thead>';
+ const tb=$('tbody');
+ cols.forEach(c=>sz.forEach(s=>{
+  const r=map[p.name+'\u0001'+c+'\u0001'+s];
+  const tr=$('tr');
+  tr.append($('td',{},$('span',{style:'display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #ccc;background:'+c})));
+  tr.append($('td',{textContent:s}));
+  tr.append($('td',{className:'knum',textContent:r?String(r.qty):'Unlimited'}));
+  tr.append($('td',{textContent:r&&r.damaged?String(r.damaged):''}));
+  const ac=$('td');
+  const b=(txt,fn)=>ac.append($('button',{className:'kmng',type:'button',style:'margin-right:6px',textContent:txt,on:{click:fn}}));
+  b(r?'Set':'Track stock',()=>call(p,c,s,'set'));
+  if(r){b('+ Add',()=>{const v=prompt('Add how many?');if(v===null||v==='')return;call(p,c,s,'add',v)});
+   b('Damaged',()=>{const v=prompt('How many damaged?');if(v===null||v==='')return;call(p,c,s,'damage',v)});
+   if(r.damaged)b('Restore',()=>{const v=prompt('Return how many damaged units to stock?');if(v===null||v==='')return;call(p,c,s,'undamage',v)});
+   b('Stop tracking',()=>{if(confirm('Stop tracking stock for this item?'))call(p,c,s,'unlimited')})}
+  tr.append(ac);tb.append(tr);
+ }));
+ t.append(tb);pn.append($('div',{style:'overflow-x:auto'},t));
+ det.append(pn);det.scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+const load=async()=>{
+ box.innerHTML='';box.append($('p',{className:'hint',style:'padding:16px',textContent:'Loading...'}));
+ let d;try{d=await api('GET','../api/inventory')}catch(e){box.innerHTML='';box.append($('p',{className:'hint',style:'padding:16px',textContent:'Could not load inventory: '+e.message}));return}
+ const map={};d.rows.forEach(r=>map[r.product+'\u0001'+r.colour+'\u0001'+r.size]=r);
+ const lowT=Number((D.settings&&D.settings.low_stock)||5);
+ const sold={};((D.orders&&D.orders.items)||[]).forEach(o=>{if(/^(Cancelled|Declined|Payment Failed)$/.test(o.status||''))return;(o.lines||[]).forEach(l=>{if(l&&l.product)sold[l.product]=(sold[l.product]||0)+(Number(l.qty)||1)})});
+ const ORD=['XS','S','M','L','XL','XXL','Free Size','One size','6','7','8','9','10','11'];
+ const seen={};const prodRows=[];let low=0,out=0,val=0;
+ P().forEach(p=>{
+  const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);
+  const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';
+  const sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean):(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);
+  sz.forEach(s=>{seen[s]=1});
+  cols.forEach(c=>prodRows.push({p,c,sz}));
+  sz.forEach(s=>cols.forEach(c=>{const r=map[p.name+'\u0001'+c+'\u0001'+s];if(r){if(r.qty==0)out++;else if(r.qty<=lowT)low++;val+=r.qty*(Number(p.price)||0)}}));
+ });
+ const sizes=ORD.filter(s=>seen[s]).concat(Object.keys(seen).filter(s=>!ORD.includes(s)));
+ cards.innerHTML='';
+ const mk=(cls,label,n,icon)=>$('div',{className:'kcard '+cls,style:'cursor:default'},$('div',{className:'ic2',innerHTML:ic(icon)}),$('b',{textContent:String(n)}),$('span',{textContent:label}));
+ cards.append(mk('reg','Products',P().length,'box'),mk('risk','Out of stock',out,'bell'),mk('vip','Low stock',low,'tag'),mk('new','Stock value',money0(val),'coin'));
+ box.innerHTML='';
+ box.append($('div',{className:'kh'},$('h3',{textContent:'Stock'}),$('span',{className:'hint',style:'margin:0',textContent:'Tap - or + to change stock. Tap the number to set it.'})));
+ if(!prodRows.length){box.append($('p',{className:'hint',style:'padding:18px',textContent:'No products yet.'}))}
+ else{
+  const t=$('table',{className:'ktbl'});
+  const th=document.createElement('thead');const htr=document.createElement('tr');
+  ['Product','Price','Sold'].forEach(l=>htr.append($('th',{textContent:l})));
+  sizes.forEach(s=>htr.append($('th',{style:'text-align:center',textContent:s})));
+  htr.append($('th',{textContent:''}));
+  th.append(htr);t.append(th);
+  const tb=$('tbody');
+  prodRows.forEach(row=>{
+   const tr=$('tr');
+   const img=row.p.image||(row.p.photos&&row.p.photos[0]&&row.p.photos[0].image)||'';
+   const sub=(row.p.category||'product')+(row.c&&row.c!='#111'?' · '+row.c:'')+(row.p.active===false?' · hidden':'');
+   tr.append($('td',{},$('div',{className:'kprod'},img?$('img',{className:'kthumb',src:img,loading:'lazy'}):$('div',{className:'kthumb',innerHTML:ic('image')}),$('div',{},$('span',{className:'nm',textContent:row.p.name}),$('span',{className:'sb',textContent:sub})))));
+   tr.append($('td',{className:'knum',textContent:money0(row.p.price)}));
+   tr.append($('td',{className:'knum',textContent:String(sold[row.p.name]||0)}));
+   sizes.forEach(s=>{
+    const td=$('td',{style:'text-align:center'});
+    if(row.sz.includes(s)){
+     const r=map[row.p.name+'\u0001'+row.c+'\u0001'+s];
+     if(!r)td.append($('button',{className:'stk na',type:'button',style:'cursor:pointer;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;color:#5a5f68',textContent:'Track',on:{click:()=>call(row.p,row.c,s,'set')}}));
+     else{
+      const q2=Number(r.qty)||0;
+      const wrap=$('div',{className:'stk'+(q2==0?' out':q2<=lowT?' low':'')});
+      wrap.append($('button',{type:'button',textContent:'-',on:{click:()=>call(row.p,row.c,s,'add',-1)}}));
+      wrap.append($('b',{textContent:String(q2),on:{click:()=>call(row.p,row.c,s,'set')}}));
+      wrap.append($('button',{type:'button',textContent:'+',on:{click:()=>call(row.p,row.c,s,'add',1)}}));
+      td.append(wrap);
+     }
+    }
+    tr.append(td);
+   });
+   tr.append($('td',{},$('button',{className:'kmng',type:'button',textContent:'Manage',on:{click:()=>showDetail(row.p,map,lowT)}})));
+   tb.append(tr);
+  });
+  t.append(tb);
+  box.append($('div',{style:'overflow-x:auto'},t));
+ }
+ box.append($('p',{className:'hint',style:'padding:12px 16px 14px;margin:0',textContent:'Stock comes off the shelf the moment an order is placed and returns if it is cancelled. "Track" means that variant is not counted yet. Alert limit is in Settings (Low stock alert, now '+lowT+').'}));
+ hist.innerHTML='';
+ const lg=$('div',{className:'kbox',style:'margin-top:16px'});
+ lg.append($('div',{className:'kh'},$('h3',{textContent:'Stock history (latest 150)'})));
+ const t2=$('table',{className:'ktbl'});t2.innerHTML='<thead><tr><th>When</th><th>Item</th><th>Change</th><th>Balance</th><th>Why</th></tr></thead>';
+ const b2=$('tbody');
+ d.log.forEach(l=>{const tr=$('tr');tr.append($('td',{textContent:l.ts}),$('td',{textContent:l.product+' '+l.size}),$('td',{className:'knum',textContent:(l.delta>0?'+':'')+l.delta}),$('td',{textContent:String(l.bal)}),$('td',{textContent:l.kind+(l.ref?' '+l.ref:'')+(l.note?' - '+l.note:'')}));b2.append(tr)});
+ if(!d.log.length)b2.append($('tr',{},$('td',{colSpan:5,textContent:'No changes yet'})));
+ t2.append(b2);lg.append($('div',{style:'overflow-x:auto'},t2));hist.append(lg);
+};
+load();
+};
 V.audit=pg=>{pg.append(...head('Activity Log','Admin sign-ins and every change made in admin. Passwords and keys are never stored here.'));const box=$('div',{className:'panel'});pg.append(box);
 api('GET','../api/audit').then(d=>{box.innerHTML='';if(!d.items.length)box.append($('p',{className:'hint',textContent:'Nothing yet. Admin sign-ins and changes will be listed here.'}));d.items.forEach(n=>box.append($('div',{style:'padding:10px 0;border-bottom:1px solid #eee;'+(/FAILED/.test(n.action)?'color:#b00020':'')},$('span',{textContent:n.ts+(n.ip?' · IP '+n.ip:'')+' · '+n.status,style:'display:block;font-size:12px;color:#888;font-weight:400'}),$('span',{textContent:n.action+(n.detail?' ('+n.detail+')':''),style:'font-weight:600;word-break:break-word'}))))}).catch(e=>box.append($('p',{className:'hint',textContent:e.message})))};
 V.notifications=pg=>{pg.append(...head('Notifications','New orders, new customers, low and out of stock'));const box=$('div',{className:'panel'});pg.append(box);
