@@ -1341,10 +1341,10 @@ header .hrow>img{height:30px!important}
 
 /* hero banner: its own frame, two-line headline */
 .hero{position:relative!important}
-.hero:before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border:2px solid var(--gold);box-shadow:inset 0 0 0 3px rgba(21,10,36,.92)}
+.hero{outline:2px solid var(--gold)!important;outline-offset:-2px}
 .hero .sl h2{font-size:22px!important;line-height:1.05!important}
 
-.hero .sl:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(21,10,36,.97) 0%,rgba(21,10,36,.9) 34%,rgba(21,10,36,.42) 62%,rgba(21,10,36,.06) 88%)}
+.hero .sl:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(21,10,36,.97) 0%,rgba(21,10,36,.9) 34%,rgba(21,10,36,.62) 66%,rgba(21,10,36,.06) 88%)}
 </style>
 </head><body>
 <style>
@@ -1477,7 +1477,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b492';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b493';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
