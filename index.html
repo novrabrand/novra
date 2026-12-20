@@ -1360,7 +1360,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b454';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b455';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1880,6 +1880,7 @@ else if(tab=='alerts'){B.innerHTML=`<h5>NOTIFICATIONS</h5><div id="nl"><p class=
 else{hcPage(B)}}
 function hcPage(B){
 const sup=(typeof S!=='undefined'&&S&&S.support_email)||'novra.care@gmail.com';
+const JC=async(u,m,b)=>{let r,d;try{r=await fetch('api/cust/'+u,{method:m||'GET',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});d=await r.json().catch(()=>({}))}catch(e){return[{ok:false,status:0},{error:'No connection. Please try again.'}]}if(r.status===401){ME=null;closePn()}return[r,d]};
 const stl=s=>s=='Closed'?'Solved':s;
 const chev='<svg class="hcc" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
 const bub=m=>`<div style="display:flex;justify-content:${m.who=='admin'?'flex-start':'flex-end'};margin:8px 0"><div style="max-width:86%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word;${m.who=='admin'?'background:#1e1e1e;border:1px solid #333;color:#fff':'background:#fff;color:#111'}"><small style="display:block;font-size:11px;opacity:.6;margin-bottom:3px">${m.who=='admin'?'Support':'You'} &middot; ${esc(m.ts)}</small>${esc(m.body)}</div></div>`;
@@ -1925,7 +1926,7 @@ const ILL='<svg viewBox="0 0 132 112" width="106" height="90" aria-hidden="true"
 const CSS='<style>'
 +'.hcw{margin:0 -18px}'
 +'.hci{display:flex;align-items:center;gap:6px;padding:14px 18px 24px;background:#fff}'
-+'.hci .hch{font-size:25px;font-weight:800;color:#111;letter-spacing:-.5px;line-height:1.15}'
++'.hci .hch{font-size:27px;font-weight:800;color:#111;letter-spacing:-.5px;line-height:1.15}'
 +'.hci p{margin:12px 0 0;font-size:14.5px;line-height:1.45;color:#6b6b6b;max-width:196px}'
 +'.hcill{flex:none;margin-left:auto}'
 +'.hcband{height:8px;background:#f2f2f3}'
@@ -1985,7 +1986,7 @@ B.innerHTML=CSS+'<div class="hcw">'
 wireRows(B);
 B.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>hcTopic(B,b.dataset.ht));
 const pur=B.querySelector('#hcpur');
-J('orders').then(([r,d])=>{
+JC('orders').then(([r,d])=>{
  if(!B.querySelector('#hcpur'))return;
  const od=(d&&d.orders)||[];
  const bad=x=>/^(Cancelled|Declined|Payment Failed)$/.test(x.status||'');
@@ -2005,7 +2006,7 @@ J('orders').then(([r,d])=>{
 }).catch(()=>{if(pur)pur.innerHTML='<div class="hcq">Could not load your orders right now.</div>'});
 const paintQ=(all)=>{
  const w=B.querySelector('#hcqw');if(!w)return;
- J('tickets').then(([r,d])=>{
+ JC('tickets').then(([r,d])=>{
   const l=(d&&d.items)||[];
   const cut=Date.now()-30*86400000;
   const ts=x=>{const t=Date.parse(String((x&&x.ts)||'').replace(' ','T'));return isNaN(t)?Date.now():t};
@@ -2021,7 +2022,7 @@ const bn=B.querySelector('#hcnq');if(bn)bn.onclick=()=>hcNew(B);
 function hcOpen(B2,id){
  B2.innerHTML=CSS+'<div class="hcw"><div class="hcth"><button class="hcbk" type="button" id="hcbk">&lsaquo;</button><b>Query</b></div><div class="hcbody"><p class="ds">Loading...</p></div></div>';
  B2.querySelector('#hcbk').onclick=()=>hcPage(B2);
- J('tickets?id='+encodeURIComponent(id)).then(([r,d])=>{
+ JC('tickets?id='+encodeURIComponent(id)).then(([r,d])=>{
   if(!r.ok){hcPage(B2);return}
   const tk=d.ticket||{},closed=tk.status=='Closed';
   B2.innerHTML=CSS+'<div class="hcw"><div class="hcth"><button class="hcbk" type="button" id="hcbk">&lsaquo;</button><b>'+esc(tk.subject||'Query')+'</b></div><div class="hcbody">'
@@ -2032,7 +2033,7 @@ function hcOpen(B2,id){
   B2.querySelector('#hcbk').onclick=()=>hcPage(B2);
   const nt=B2.querySelector('#hcnew');if(nt)nt.onclick=()=>hcNew(B2);
   const ts2=B2.querySelector('#trs');
-  if(ts2)ts2.onclick=async()=>{const m=B2.querySelector('#trm').value;if(!String(m||'').trim()){am('Write a message first');return}const[r2,d2]=await J('tickets','POST',{id:tk.id,message:m});if(r2.ok){am('Message sent.',1);hcOpen(B2,tk.id)}else am((d2&&d2.error)||'Could not send')};
+  if(ts2)ts2.onclick=async()=>{const m=B2.querySelector('#trm').value;if(!String(m||'').trim()){am('Write a message first');return}const[r2,d2]=await JC('tickets','POST',{id:tk.id,message:m});if(r2.ok){am('Message sent.',1);hcOpen(B2,tk.id)}else am((d2&&d2.error)||'Could not send')};
  });
 }
 function hcNew(B2){
@@ -2045,7 +2046,7 @@ function hcNew(B2){
  B2.querySelector('#ss').onclick=async()=>{
   const sj=B2.querySelector('#sj').value,sm=B2.querySelector('#sm').value;
   if(!String(sj||'').trim()||!String(sm||'').trim()){am('Add a subject and a message');return}
-  const[r,d]=await J('tickets','POST',{subject:sj,message:sm,category:(B2.querySelector('#sc')||{}).value||'Raise a ticket'});
+  const[r,d]=await JC('tickets','POST',{subject:sj,message:sm,category:(B2.querySelector('#sc')||{}).value||'Raise a ticket'});
   if(r.ok){am('Query sent. We will reply here.',1);hcPage(B2)}else am((d&&d.error)||'Could not send');
  };
 }
