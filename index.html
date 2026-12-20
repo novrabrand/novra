@@ -1375,7 +1375,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b463';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b464';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1520,7 +1520,7 @@ const nvSeenRender=()=>{try{const box=document.getElementById('rvprod'),sec=docu
 window.addEventListener('hashchange',()=>setTimeout(nvSeenRender,250));
 const BUY={label:'Buy Now',note:'Online payment is not connected yet. Your order is saved and we will contact you to confirm payment.',cta:'Confirm order (pay later)'};const pd=document.getElementById('pd');let pdOpen=false;
 function openP(g,i){RS({k:'prod',g:arguments[0],i:arguments[1]});const p=D[g][i];if(!p)return;
-try{if(URLCOUP){const old=document.getElementById('nvcpstrip');if(old)old.remove();const amt=COUPAMT(),mn=COUPMIN();const strip=document.createElement('div');strip.id='nvcpstrip';strip.style.cssText='margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f4f0ff;color:#3b1d6e;font-size:13px;line-height:1.4';strip.textContent='Coupon '+URLCOUP+' is on your bag'+(amt?' - save '+money(amt):'')+(mn?' on orders above '+money(mn):'')+'.';const host=document.querySelector('#pd .ptop')||document.querySelector('#pd');if(host){host.insertBefore(strip,host.firstChild)}}}catch(e){}try{nvSeenAdd(p.name)}catch(e){}pd.classList.remove('cfm');LS.s('nvrv',[p.name].concat(LS.g('nvrv',[]).filter(x=>x!=p.name)).slice(0,8));const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);let col=cols[0]||null,qty=1;
+try{if(URLCOUP){const old=document.getElementById('nvcpstrip');if(old)old.remove();const amt=COUPAMT(),mn=COUPMIN();const strip=document.createElement('div');strip.id='nvcpstrip';strip.style.cssText='margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f4f0ff;color:#3b1d6e;font-size:13px;line-height:1.4';strip.textContent='Coupon '+URLCOUP+' is on your bag'+(amt?' - save '+money(amt):'')+(mn?' on orders above '+money(mn):'')+'.';const host=document.querySelector('#pd .ptop')||document.querySelector('#pd');if(host){host.insertAdjacentElement('afterend',strip);strip.style.margin='8px 14px 0'}}}catch(e){}try{nvSeenAdd(p.name)}catch(e){}pd.classList.remove('cfm');LS.s('nvrv',[p.name].concat(LS.g('nvrv',[]).filter(x=>x!=p.name)).slice(0,8));const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);let col=cols[0]||null,qty=1;
 const cImgs={};(p.colors||[]).forEach(c=>{if(c&&typeof c=='object'&&Array.isArray(c.images)){const a=c.images.filter(Boolean);if(a.length)cImgs[cHex(c)]=a}});const phAll=[p.image].concat((p.photos||[]).map(x=>x&&x.image)).filter(Boolean);let ph=phAll;
 const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';const sizes=(p.sizes&&p.sizes.length)?p.sizes:(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);let sz=g=='b'?sizes[0]:null;if(g=='b')col=cols[0];const stk=(c,z)=>{const k=c+'|'+z;return p.stock&&p.stock[k]!==undefined&&p.stock[k]!==''&&p.stock[k]!==null?Number(p.stock[k]):null};const mx=()=>{const n=col&&sz?stk(col,sz):null;return n==null?10:Math.max(1,Math.min(10,n))};
 const m=document.getElementById('pdm'),t=document.getElementById('pdt'),inf=document.getElementById('pdi');
@@ -1938,7 +1938,7 @@ can:[
  ['Why was my order cancelled by Novra?','If an item cannot be fulfilled, the order is cancelled and any amount paid is refunded. The reason is shown on the order in My Orders.'],
  ['When will I get my refund after cancellation?','The refund is sent back to your payment method after the cancellation is processed. Your bank can take a few working days to show it.']]
 };
-const ILL='<svg viewBox="0 0 132 112" width="106" height="90" aria-hidden="true"><ellipse cx="66" cy="72" rx="56" ry="34" fill="#fdeef2"/><rect x="20" y="64" width="62" height="34" rx="5" fill="#e9e9ef"/><rect x="26" y="70" width="50" height="22" rx="3" fill="#f7f7fb"/><path d="M14 98h74" stroke="#dcdce4" stroke-width="7" stroke-linecap="round"/><path d="M78 52c0-12 7-20 17-20s17 8 17 20v18c0 5-4 8-9 8H87c-5 0-9-3-9-8z" fill="#f6cdbd"/><path d="M78 56c0-14 7-22 17-22s17 8 17 22c0 3-1 5-3 5v-6c-4 2-9 3-14 3-5 0-10-1-14-3v6c-2 0-3-2-3-5z" fill="#2f3b57"/><path d="M84 70h22v10c0 6-5 10-11 10s-11-4-11-10z" fill="#fff"/><path d="M74 34c-5 1-7 5-7 10s2 9 7 10" stroke="#2f3b57" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="74" cy="44" r="4" fill="#2f3b57"/><path d="M92 26c6 0 10 4 11 10" stroke="#2f3b57" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+const ILL='<svg viewBox="0 0 132 112" width="106" height="90" aria-hidden="true"><ellipse cx="66" cy="74" rx="56" ry="32" fill="#fdeef2"/><rect x="12" y="50" width="48" height="36" rx="5" fill="#e6e6ee"/><rect x="16" y="54" width="40" height="26" rx="2" fill="#f8f8fc"/><rect x="29" y="87" width="14" height="6" rx="2" fill="#d8d8e2"/><rect x="21" y="93" width="30" height="5" rx="2.5" fill="#d8d8e2"/><path d="M84 46c0-11 6-18 15-18s15 7 15 18v16c0 5-4 9-9 9H93c-5 0-9-4-9-9z" fill="#f6cdbd"/><path d="M84 50c0-13 6-21 15-21s15 8 15 21c0 3-1 4-3 4v-5c-3 2-7 3-12 3s-9-1-12-3v5c-2 0-3-1-3-4z" fill="#2f3b57"/><path d="M81 45c0-13 8-22 18-22s18 9 18 22" stroke="#2f3b57" stroke-width="3.4" fill="none" stroke-linecap="round"/><rect x="77" y="43" width="8" height="14" rx="4" fill="#2f3b57"/><rect x="113" y="43" width="8" height="14" rx="4" fill="#2f3b57"/><path d="M86 72h26v11c0 6-6 10-13 10s-13-4-13-10z" fill="#fff"/></svg>';
 const CSS='<style>'
 +'.hcw{margin:0 -18px}'
 +'.hci{display:flex;align-items:center;gap:6px;padding:14px 18px 24px;background:#fff}'
@@ -1979,6 +1979,7 @@ const CSS='<style>'
 +'.hca.on{display:block}'
 +'.hcq{padding:4px 18px 10px;font-size:14px;color:#7c7c7c;line-height:1.5;background:#fff}'
 +'.hcqw{padding:0 18px 18px;background:#fff}'
++'.hccu{background:#fff;border:1px solid #e2e2e4;border-radius:8px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;color:#333;cursor:pointer}'
 +'.hcob{display:block;width:100%;background:#fff;border:1px solid #e2e2e4;padding:14px;font:inherit;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#333;cursor:pointer;margin-top:12px;text-transform:uppercase}'
 +'.hcth{display:flex;align-items:center;gap:10px;padding:14px 18px 12px;background:#fff;border-bottom:1px solid #ededed}'
 +'.hcth b{font-size:16px;font-weight:800;color:#111}'
@@ -2018,11 +2019,12 @@ JC('orders').then(([r,d])=>{
   const f=oFirst(x),b2=oStCls(x)=='bad';
   const ico=b2?'<svg viewBox="0 0 24 24" fill="none" stroke="#3a3a3a" stroke-width="1.7" stroke-linecap="round"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#3a3a3a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h10.5v8.5H3.5z"/><path d="M14 10.5h3.2l2.3 3v2.5H14z"/><circle cx="7" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></svg>';
   return '<div class="hcp"><div class="hcst"><div class="hcsc">'+ico+'</div><div class="hcsl2"><b>'+esc(oStTxt(x)||x.status||'Order')+'</b>'+(oWhenLine(x)?'<small>'+esc(oWhenLine(x))+'</small>':'')+'</div></div>'
-  +'<div class="hcpd" data-hco="'+esc(x.id)+'"><div class="hcpim">'+(x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy">':'')+'</div><div class="hcpb">'+(f.brand?'<div class="b">'+esc(f.brand)+'</div>':'')+'<div class="n">'+esc(f.nm)+(f.n>1?' +'+(f.n-1)+' more':'')+'</div>'+(f.size?'<div class="m">Size: '+esc(f.size)+'</div>':'')+'</div>'+chev+'</div></div>';
+  +'<div class="hcpd" data-hco="'+esc(x.id)+'"><div class="hcpim">'+(x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy">':'')+'</div><div class="hcpb">'+(f.brand?'<div class="b">'+esc(f.brand)+'</div>':'')+'<div class="n">'+esc(f.nm)+(f.n>1?' +'+(f.n-1)+' more':'')+'</div>'+(f.size?'<div class="m">Size: '+esc(f.size)+'</div>':'')+'</div>'+chev+'</div><div style="margin-top:8px"><button class="hccu" type="button" data-hcc="'+esc(x.id)+'">Contact us about this item</button></div></div>';
  };
  pur.innerHTML=ls.slice(0,2).map(one).join('')+(ls.length>2?'<div id="hcpr" style="display:none">'+ls.slice(2).map(one).join('')+'</div><button class="hcmore" type="button" id="hcpm">Show More</button>':'');
  const pm=pur.querySelector('#hcpm');if(pm)pm.onclick=()=>{const w=pur.querySelector('#hcpr');if(w)w.style.display='';pm.remove()};
  pur.querySelectorAll('[data-hco]').forEach(e=>e.onclick=()=>{const x=ls.find(y=>y.id==e.dataset.hco);if(x){try{openOrd(x)}catch(err){}}});
+ pur.querySelectorAll('[data-hcc]').forEach(e=>e.onclick=()=>{const x=ls.find(y=>y.id==e.dataset.hcc);if(x)hcContact(B,x)});
 }).catch(()=>{if(pur)pur.innerHTML='<div class="hcq">Could not load your orders right now.</div>'});
 const paintQ=(all)=>{
  const w=B.querySelector('#hcqw');if(!w)return;
@@ -2055,6 +2057,32 @@ function hcOpen(B2,id){
   const ts2=B2.querySelector('#trs');
   if(ts2)ts2.onclick=async()=>{const m=B2.querySelector('#trm').value;if(!String(m||'').trim()){am('Write a message first');return}const[r2,d2]=await JC('tickets','POST',{id:tk.id,message:m});if(r2.ok){am('Message sent.',1);hcOpen(B2,tk.id)}else am((d2&&d2.error)||'Could not send')};
  });
+}
+function hcContact(B2,x){
+ const f=oFirst(x);
+ const ch='<svg class="hcc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+ const ops=['Size or fit problem','Item damaged or defective','Received a different item','Delivery is delayed','Refund or payment question','Something else'];
+ const open=o=>{
+  B2.querySelectorAll('[data-op]').forEach(r=>r.classList.toggle('on',r.dataset.op==o));
+  const box=B2.querySelector('#hccf');
+  box.innerHTML='<div style="padding:14px 18px 0;background:#fff"><textarea class="fi" id="hcm" rows="4" aria-label="Message"></textarea><button class="ab" id="hcs">Send to support</button><p style="margin:8px 0 0;font-size:12px;color:#8a8a8a;line-height:1.5">We reply in Recent Queries and by email.</p></div>';
+  const ta=box.querySelector('#hcm');
+  ta.value='Order '+x.id+' - '+f.nm+(f.size?' (Size '+f.size+')':'')+' - '+o+'. ';
+  ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+  box.querySelector('#hcs').onclick=async()=>{
+   const m=String(ta.value||'').trim();
+   if(m.length<10){am('Add a line about the problem');return}
+   const[r,d]=await JC('tickets','POST',{subject:'Order '+x.id+' - '+String(f.nm||'').slice(0,60),message:m,category:'Order problem'});
+   if(r.ok){am('Sent. We will reply in Recent Queries.',1);hcPage(B2)}else am((d&&d.error)||'Could not send');
+  };
+ };
+ B2.innerHTML=CSS+'<div class="hcw"><div class="hcth"><button class="hcbk" type="button" id="hcbk">&lsaquo;</button><b>Contact us</b></div><div class="hcbody">'
+  +'<div class="hcpd" style="cursor:default"><div class="hcpim">'+(x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy">':'')+'</div><div class="hcpb"><div class="b">'+esc(f.brand||'NOVRA')+'</div><div class="n">'+esc(f.nm)+(f.n>1?' +'+(f.n-1)+' more':'')+'</div><div class="m">Order '+esc(x.id)+(f.size?' &middot; Size '+esc(f.size):'')+'</div></div></div>'
+  +'<div class="hcah" style="padding-left:0;padding-right:0">What is the problem?</div>'
+  +'<div class="hcfq" style="margin-top:0;border-top:1px solid #ededed;margin-left:-18px;margin-right:-18px">'+ops.map(o=>'<div class="hcr" data-op="'+esc(o)+'"><div class="q">'+esc(o)+'</div>'+ch+'</div>').join('')+'</div>'
+  +'<div id="hccf"></div></div></div>';
+ B2.querySelector('#hcbk').onclick=()=>hcPage(B2);
+ B2.querySelectorAll('[data-op]').forEach(r=>r.onclick=()=>open(r.dataset.op));
 }
 function hcNew(B2){
  B2.innerHTML=CSS+'<div class="hcw"><div class="hcth"><button class="hcbk" type="button" id="hcbk">&lsaquo;</button><b>Raise a query</b></div><div class="hcbody">'
