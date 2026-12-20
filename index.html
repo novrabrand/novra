@@ -1426,6 +1426,8 @@ header .hpill #hm{width:15px!important;height:15px!important;stroke:var(--cream)
 #prod>.pc .bgt{padding:0 12px!important;margin-top:5px!important;color:#8c8c8c!important;font-size:11px!important}
 
 #dvbar{display:none!important}
+#bnav svg{width:25px!important;height:25px!important;overflow:visible!important}
+.pc .im i svg{width:17px;height:17px}
 header .hrow{grid-template-columns:1fr auto 1fr!important;gap:8px!important}
 #dvtop{display:flex!important;align-items:center!important;gap:6px!important;background:transparent!important;border:0!important;padding:0!important;min-width:0!important;justify-self:start!important;cursor:pointer}
 #dvtop svg.pin{width:18px;height:18px;flex:0 0 auto}
@@ -1435,10 +1437,10 @@ header .hrow{grid-template-columns:1fr auto 1fr!important;gap:8px!important}
 #dvtop b{color:var(--cream)!important;font-size:12.5px!important;font-weight:700!important;line-height:1.1;white-space:nowrap}
 #dvtop .dvc{color:rgba(247,242,231,.7);font-size:8px}
 header .hpill #hm{width:15px!important;height:15px!important;stroke:var(--cream)!important;opacity:.8;margin-right:2px;flex:0 0 auto}
-#bnav svg,#bnav a svg{width:25px!important;height:25px!important;stroke:none!important;fill:none!important;overflow:visible!important}
-header .hpill svg,#hmic svg,header .r svg{stroke:none!important;fill:none!important}
+
+
 header .hpill>svg:first-of-type,header .hpill svg.si{width:17px!important;height:17px!important}
-.pc .im i svg{width:17px;height:17px;stroke:none;fill:none}
+
 </style>
 </head><body>
 <style>
@@ -1571,7 +1573,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b507';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b508';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -3563,40 +3565,52 @@ boot()})();
 (function(){function fix(){document.querySelectorAll('.hero .sl').forEach(function(sl){var im=sl.querySelectorAll('img');for(var i=1;i<im.length;i++){im[i].style.setProperty('display','none','important')}})}
 fix();setInterval(fix,700);window.addEventListener('load',fix)})();
 </script>
-<script>var ICONS='<svg id="nvicons" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>\n<linearGradient id="nvpk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3d1"/><stop offset="1" stop-color="#f0558f"/></linearGradient>\n<linearGradient id="nvgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f5a623"/></linearGradient>\n<filter id="nvsh" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0.7" dy="1.2" stdDeviation="0.8" flood-color="#ef7ba6" flood-opacity="0.55"/></filter>\n</defs>\n<symbol id="nvi-home" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2.6 11.4 12 3.4l9.4 8v9.1a1 1 0 0 1-1 1H3.6a1 1 0 0 1-1-1z" fill="url(#nvpk)"/><path d="M9.4 21.5v-4.7a2.6 2.6 0 0 1 5.2 0v4.7" fill="url(#nvgd)"/></g></symbol>\n<symbol id="nvi-grid" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6"><rect x="3" y="3" width="7.6" height="7.6" rx="2" fill="url(#nvpk)"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="2" fill="url(#nvgd)"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="2" fill="url(#nvgd)"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="2" fill="url(#nvpk)"/></g></symbol>\n<symbol id="nvi-bag" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5.4 8.2h13.2l1.1 11.2a1 1 0 0 1-1 1.1H5.3a1 1 0 0 1-1-1.1z" fill="url(#nvgd)"/><path d="M9 8.2V6.4a3 3 0 0 1 6 0v1.8" fill="none"/></g></symbol>\n<symbol id="nvi-user" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="7.8" r="3.7" fill="url(#nvgd)"/><path d="M4.3 21.2c.4-4.2 3.7-6.6 7.7-6.6s7.3 2.4 7.7 6.6z" fill="url(#nvpk)"/></g></symbol>\n<symbol id="nvi-pin" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21.6c4.4-4.8 6.6-8.2 6.6-11.1a6.6 6.6 0 1 0-13.2 0c0 2.9 2.2 6.3 6.6 11.1z" fill="url(#nvpk)"/><circle cx="12" cy="10.1" r="2.7" fill="#fff"/></g></symbol>\n<symbol id="nvi-search" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.7" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.1" fill="#ffe6f0"/><path d="M15.2 15.2 20 20" stroke-width="2.4"/></g></symbol>\n<symbol id="nvi-mic" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.8" width="6" height="11.4" rx="3" fill="url(#nvgd)"/><path d="M6.4 12a5.6 5.6 0 0 0 11.2 0" fill="none"/><path d="M12 17.8V21M8.6 21h6.8" fill="none"/></g></symbol>\n<symbol id="nvi-bell" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2a5.6 5.6 0 0 1 5.6 5.6v4.1l1.7 3.1H4.7l1.7-3.1V8.8A5.6 5.6 0 0 1 12 3.2z" fill="url(#nvgd)"/><path d="M10 19.4a2 2 0 0 0 4 0" fill="none"/></g></symbol>\n<symbol id="nvi-heart" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.6C6.6 16.7 3.6 13.8 3.6 10.4A4.7 4.7 0 0 1 12 7.5a4.7 4.7 0 0 1 8.4 2.9c0 3.4-3 6.3-8.4 10.2z" fill="url(#nvpk)"/></g></symbol>\n<symbol id="nvi-coin" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6"><circle cx="12" cy="12" r="8.4" fill="url(#nvgd)"/><circle cx="12" cy="12" r="5.9" fill="none"/><path d="M12 8.4l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#fff" stroke="none"/></g></symbol>\n</svg>';
+<script>var ICONS='<svg id="nvicons" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>\n<linearGradient id="nvpk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3d1"/><stop offset="1" stop-color="#f0558f"/></linearGradient>\n<linearGradient id="nvgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f5a623"/></linearGradient>\n<filter id="nvsh" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0.7" dy="1.2" stdDeviation="0.8" flood-color="#ef7ba6" flood-opacity="0.55"/></filter>\n</defs>\n<symbol id="nvi-home" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2.6 11.4 12 3.4l9.4 8v9.1a1 1 0 0 1-1 1H3.6a1 1 0 0 1-1-1z" fill="url(#nvpk)"/><path d="M9.4 21.5v-4.7a2.6 2.6 0 0 1 5.2 0v4.7" fill="url(#nvgd)"/></g></symbol>\n<symbol id="nvi-grid" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6"><rect x="3" y="3" width="7.6" height="7.6" rx="2" fill="url(#nvpk)"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="2" fill="url(#nvgd)"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="2" fill="url(#nvgd)"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="2" fill="url(#nvpk)"/></g></symbol>\n<symbol id="nvi-bag" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5.4 8.2h13.2l1.1 11.2a1 1 0 0 1-1 1.1H5.3a1 1 0 0 1-1-1.1z" fill="url(#nvgd)"/><path d="M9 8.2V6.4a3 3 0 0 1 6 0v1.8" fill="none"/></g></symbol>\n<symbol id="nvi-user" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="7.8" r="3.7" fill="url(#nvgd)"/><path d="M4.3 21.2c.4-4.2 3.7-6.6 7.7-6.6s7.3 2.4 7.7 6.6z" fill="url(#nvpk)"/></g></symbol>\n<symbol id="nvi-pin" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21.6c4.4-4.8 6.6-8.2 6.6-11.1a6.6 6.6 0 1 0-13.2 0c0 2.9 2.2 6.3 6.6 11.1z" fill="url(#nvpk)"/><circle cx="12" cy="10.1" r="2.7" fill="#fff"/></g></symbol>\n<symbol id="nvi-search" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.7" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.1" fill="#ffe6f0"/><path d="M15.2 15.2 20 20" stroke-width="2.4"/></g></symbol>\n<symbol id="nvi-mic" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.8" width="6" height="11.4" rx="3" fill="url(#nvgd)"/><path d="M6.4 12a5.6 5.6 0 0 0 11.2 0" fill="none"/><path d="M12 17.8V21M8.6 21h6.8" fill="none"/></g></symbol>\n<symbol id="nvi-bell" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2a5.6 5.6 0 0 1 5.6 5.6v4.1l1.7 3.1H4.7l1.7-3.1V8.8A5.6 5.6 0 0 1 12 3.2z" fill="url(#nvgd)"/><path d="M10 19.4a2 2 0 0 0 4 0" fill="none"/></g></symbol>\n<symbol id="nvi-heart" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.6C6.6 16.7 3.6 13.8 3.6 10.4A4.7 4.7 0 0 1 12 7.5a4.7 4.7 0 0 1 8.4 2.9c0 3.4-3 6.3-8.4 10.2z" fill="url(#nvpk)"/></g></symbol>\n<symbol id="nvi-coin" viewBox="0 0 24 24"><g filter="url(#nvsh)" stroke="#4a1d5f" stroke-width="1.6"><circle cx="12" cy="12" r="8.4" fill="url(#nvgd)"/><circle cx="12" cy="12" r="5.9" fill="none"/><path d="M12 8.4l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#fff" stroke="none"/></g></symbol>\n</svg>';;
 (function(){
- function u(id,cls){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(cls?' class="'+cls+'"':'')+'><use href="#'+id+'"/></svg>'}
- function build(){
-  try{
-   if(!document.getElementById('nvicons')){document.body.insertAdjacentHTML('afterbegin',)}
-   var hrow=document.querySelector('header .hrow');
-   if(hrow){
-    if(!document.getElementById('dvtop')){
+ function U(id,cls){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(cls?' class="'+cls+'"':'')+'><use href="#'+id+'"/></svg>'}
+ function s1(){try{if(!document.getElementById('nvicons')){document.body.insertAdjacentHTML('afterbegin',ICONS)}}catch(e){}}
+ function s2(){try{
+   var hrow=document.querySelector('header .hrow'); if(!hrow)return;
+   if(!document.getElementById('dvtop')){
      var d=document.createElement('div'); d.id='dvtop'; d.setAttribute('role','button'); d.setAttribute('aria-label','Deliver to');
-     d.innerHTML=u('nvi-pin','pin')+'<div class="dvt"><span class="dvl">Deliver to</span><div class="dvr"><b id="dvtp">Enter pincode</b><span class="dvc">&#9662;</span></div></div>';
+     d.innerHTML=U('nvi-pin','pin')+'<div class="dvt"><span class="dvl">Deliver to</span><div class="dvr"><b id="dvtp">Enter pincode</b><span class="dvc">&#9662;</span></div></div>';
      d.onclick=function(){var o=document.getElementById('dvbar'); if(o)o.click()};
      hrow.insertBefore(d,hrow.firstChild);
-    }
-    var src=document.getElementById('dvn'), tp=document.getElementById('dvtp');
-    if(src&&tp&&src.textContent!==tp.textContent)tp.textContent=src.textContent;
-    var hm=document.getElementById('hm'), pill=document.querySelector('header .hpill');
-    if(hm&&pill&&hm.parentNode!==pill){hm.addEventListener('click',function(e){e.stopPropagation()},true);pill.insertBefore(hm,pill.firstChild)}
-    var ps=pill?pill.querySelector('svg:not(#hm)'):null;
-    if(ps&&ps.dataset.nvi!=='1'){ps.dataset.nvi='1';ps.innerHTML='<use href="#nvi-search"/>';ps.setAttribute('viewBox','0 0 24 24')}
-    var mic=document.getElementById('hmic');
-    if(mic&&mic.dataset.nvi!=='1'){mic.dataset.nvi='1';mic.innerHTML='<use href="#nvi-mic"/>';mic.setAttribute('viewBox','0 0 24 24')}
-    var acc=document.getElementById('ha');
-    if(acc&&acc.dataset.nvi!=='1'){acc.dataset.nvi='1';acc.innerHTML='<use href="#nvi-user"/>';acc.setAttribute('viewBox','0 0 24 24')}
    }
+   var src=document.getElementById('dvn'), tp=document.getElementById('dvtp');
+   if(src&&tp&&src.textContent!==tp.textContent)tp.textContent=src.textContent;
+   var hm=document.getElementById('hm'), pill=document.querySelector('header .hpill');
+   if(hm&&pill&&hm.parentNode!==pill){hm.addEventListener('click',function(ev){ev.stopPropagation()},true);pill.insertBefore(hm,pill.firstChild)}
+ }catch(e){}}
+ function s3(){try{
+   var pill=document.querySelector('header .hpill');
+   var ps=pill?pill.querySelector('svg:not(#hm)'):null;
+   if(ps&&ps.dataset.nvi!=='1'){ps.dataset.nvi='1';ps.innerHTML='<use href="#nvi-search"/>';ps.setAttribute('viewBox','0 0 24 24')}
+   var mic=document.getElementById('hmic');
+   if(mic&&mic.dataset.nvi!=='1'){mic.dataset.nvi='1';mic.innerHTML='<use href="#nvi-mic"/>';mic.setAttribute('viewBox','0 0 24 24')}
+   var acc=document.getElementById('ha');
+   if(acc&&acc.dataset.nvi!=='1'){acc.dataset.nvi='1';acc.innerHTML='<use href="#nvi-user"/>';acc.setAttribute('viewBox','0 0 24 24')}
+   var cv=document.getElementById('coinw');
+   if(cv&&cv.dataset.nvi!=='1'){cv.dataset.nvi='1';cv.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" class="nvc2" aria-hidden="true"><use href="#nvi-coin"/></svg>')}
+ }catch(e){}}
+ function s4(){try{
    var map={home:'nvi-home',cat:'nvi-grid',bag:'nvi-bag',me:'nvi-user'};
    document.querySelectorAll('#bnav a[data-n]').forEach(function(a){
      var sv=a.querySelector('svg'); var id=map[a.getAttribute('data-n')]; if(!sv||!id)return;
      if(sv.dataset.nvi!=='1'){sv.dataset.nvi='1';sv.innerHTML='<use href="#'+id+'"/>';sv.setAttribute('viewBox','0 0 24 24')}
    });
-   document.querySelectorAll('#prod .pc .im i').forEach(function(h){if(h.dataset.nvi!=='1'){h.dataset.nvi='1';h.innerHTML=u('nvi-heart')}});
+ }catch(e){}}
+ function s5(){try{
+   document.querySelectorAll('#prod .pc .im i').forEach(function(h){if(h.dataset.nvi!=='1'){h.dataset.nvi='1';h.innerHTML=U('nvi-heart')}});
+ }catch(e){}}
+ function s6(){try{
    var hi=document.querySelector('.hero .sl img.ph');
    if(hi&&/hood-5/.test(hi.getAttribute('src')||'')){hi.src='/images/pv/hood-hero.jpg';hi.style.setProperty('object-position','50% 12%','important');hi.style.setProperty('transform','scale(1.03)','important')}
-  }catch(e){}
- }
- build(); setInterval(build,1200);
-})();</script></body></html>
+ }catch(e){}}
+ function build(){s1();s2();s3();s4();s5();s6()}
+ build();
+ setInterval(build,900);
+ document.addEventListener('DOMContentLoaded',build);
+ window.addEventListener('load',build);
+})();
+</script></body></html>
