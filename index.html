@@ -1463,6 +1463,23 @@ header .r svg{width:24px!important;height:24px!important}
 .hero .hmeta .dots{gap:5px!important}
 .hero .hmeta .dots i{background:rgba(255,255,255,.3)!important;width:16px!important;height:3px!important;border-radius:2px!important}
 .hero .hmeta .dots i.on{background:#e6c67a!important}
+
+/* b514 light pink theme, pink header, magenta hero */
+:root{--cream:#fdf6f9;--line:#f0dbe6;--ink:#2a1030}
+body{background:#fdf6f9!important;color:#2a1030!important}
+#ann{background:#3a0f36!important;color:#fff!important}
+header{background:linear-gradient(180deg,#fff8fc 0%,#fbe9f2 100%)!important;border-bottom:1px solid rgba(226,160,190,.35)!important;padding-bottom:12px!important}
+#dvtop .dvl{color:#9a7386!important}
+#dvtop b{color:#2a1030!important}
+#dvtop .dvc{color:#c08fa8!important}
+header .hpill{background:#fff!important;border:1.5px solid #f2b9d2!important;border-radius:999px!important;box-shadow:0 3px 10px rgba(214,120,160,.12)!important}
+header .hpill span,header .hpill .vph,header .hpill input{color:#a98c9c!important}
+header .hpill #hm{stroke:#8a5a74!important}
+.hero{background:linear-gradient(135deg,#4b0f3f 0%,#7d1450 45%,#c2185b 100%)!important;border-color:rgba(255,255,255,.12)!important}
+.hero .sl{background:transparent!important;background-image:none!important}
+.hero .sl:before{background:linear-gradient(90deg,rgba(75,15,63,.96) 0%,rgba(75,15,63,.72) 44%,rgba(75,15,63,.15) 70%,rgba(75,15,63,0) 84%)!important}
+.catrow{background:transparent!important;border-color:transparent!important}
+.hsec .sh h3,.hsec .sh a{color:#2a1030!important}
 </style>
 </head><body>
 <style>
@@ -1595,7 +1612,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b513';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b514';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
