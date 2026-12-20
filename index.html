@@ -1360,7 +1360,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b453';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b454';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1752,7 +1752,7 @@ const bt=$('#ago');bt.disabled=true;const[r,d]=await post(u,b);
 if(r.ok&&d.user){ME=d.user;try{window.__cartSync&&window.__cartSync(LS.g('nvbag',[]))}catch(e){}try{window.nvWelcome(d.user&&d.user.name)}catch(e){}closePnThen(()=>{if(after)after()})}else{bt.disabled=false;msg(d.error||'Could not continue. Please try again.')}};
 $('#ago').onclick=go;pnb.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')go()})};draw()}
 function accP(tab){tab=tab||'hub';RS({k:'acc',tab});showPn('full','My account');
-const TT={profile:'Personal Information',addr:'Saved Addresses',orders:'My Orders',wish:'Wishlist',security:'Security & Password',support:'Help & Support',track:'Track Order',returns:'Returns & Exchanges',alerts:'Notifications',coins:'My Rewards'};
+const TT={profile:'Personal Information',addr:'Saved Addresses',orders:'My Orders',wish:'Wishlist',security:'Security & Password',support:'Help Center',track:'Track Order',returns:'Returns & Exchanges',alerts:'Notifications',coins:'My Rewards'};
 pnb.innerHTML=`<div class="au"><button class="bkr" id="bkh">&lsaquo; Account</button><h1>${TT[tab]||''}</h1><div id="tb"></div><div class="msg" id="amsg"></div></div>`;
 const B=pnb.querySelector('#tb'),$=q=>pnb.querySelector(q);{const bk=pnb.querySelector('#bkh');if(bk)bk.onclick=()=>accP('hub')}
 const am=(t,ok)=>{const m=$('#amsg');if(m){m.textContent=t||'';m.style.color=ok?'#15803d':''}};
@@ -1877,16 +1877,187 @@ const w=(ME.wish||[]).filter(n=>findP(n));$('#wl').innerHTML=w.length?w.map(n=>c
 const rv=LS.g('nvrv',[]).filter(n=>findP(n));$('#rv').innerHTML=rv.length?rv.map(n=>card(n,0)).join('')+'<p class="ds" style="font-size:12px">Recently viewed is saved on this device only.</p>':'<p class="ds">Products you open will show here.</p>';
 pnb.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{wish(e.dataset.r,false);accP('wish')});pnb.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>{const f=findP(e.dataset.n);if(f)closePnThen(()=>openP(f.g,f.i))})}
 else if(tab=='alerts'){B.innerHTML=`<h5>NOTIFICATIONS</h5><div id="nl"><p class="ds">Loading...</p></div><p class="ds" style="font-size:12px">Alerts appear here in the app. Email or SMS alerts are not sent yet.</p>`;J('notifications').then(([r,d])=>{const l=d.items||[];$('#nl').innerHTML=l.length?l.map(x=>`<div class="ci" style="display:block;${x.seen?'color:#777':'font-weight:600'}"><small style="font-weight:400;color:#888">${esc(x.ts)}</small><br>${esc(x.text)}</div>`).join(''):'<p class="ds">No notifications yet.</p>';if(d.unseen)J('notifications','POST',{})})}
-else{const sup=(typeof S!='undefined'&&S&&S.support_email)||'novra.care@gmail.com';const stl=s=>s=='Closed'?'Solved':s;
+else{hcPage(B)}}
+function hcPage(B){
+const sup=(typeof S!=='undefined'&&S&&S.support_email)||'novra.care@gmail.com';
+const stl=s=>s=='Closed'?'Solved':s;
+const chev='<svg class="hcc" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
 const bub=m=>`<div style="display:flex;justify-content:${m.who=='admin'?'flex-start':'flex-end'};margin:8px 0"><div style="max-width:86%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word;${m.who=='admin'?'background:#1e1e1e;border:1px solid #333;color:#fff':'background:#fff;color:#111'}"><small style="display:block;font-size:11px;opacity:.6;margin-bottom:3px">${m.who=='admin'?'Support':'You'} &middot; ${esc(m.ts)}</small>${esc(m.body)}</div></div>`;
-const ld=()=>J('tickets').then(([r,d])=>{const l=d.items||[];const tl=$('#tl');if(!tl)return;tl.innerHTML=l.length?l.map(x=>`<div class="ci" data-t="${esc(x.id)}" style="display:block;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.subject)}</b><span class="tg">${esc(stl(x.status))}</span></div><small>${esc(x.ts)} &middot; ${esc(x.id)}</small><div class="ds" style="font-size:13px;margin:4px 0 0;opacity:.8">Tap to open the conversation &rsaquo;</div></div>`).join(''):'<p class="ds">No tickets yet.</p>';tl.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>openT(e.dataset.t))});
-const listV=()=>{B.innerHTML=`<h5>CUSTOMER SUPPORT</h5><p class="ds" style="font-size:13px">You can also email us at ${esc(sup)}</p><select class="fi" id="sc" aria-label="What is this about?"><option>Raise a ticket</option><option>Refund</option><option>Order problem</option><option>Return or exchange</option><option>Other</option></select><input class="fi" id="sj" placeholder="Subject" maxlength="100"><textarea class="fi" id="sm" rows="4" placeholder="How can we help? Include your order ID if it is about an order."></textarea><button class="ab" id="ss">Raise new ticket</button><h5 style="margin-top:22px">MY TICKETS</h5><div id="tl"><p class="ds">Loading...</p></div>`;ld();
-$('#ss').onclick=async()=>{const[r,d]=await J('tickets','POST',{subject:$('#sj').value,message:$('#sm').value,category:($('#sc')?$('#sc').value:'Raise a ticket')});if(r.ok){am('Ticket raised. We will reply here.',1);$('#sj').value=$('#sm').value='';ld()}else am(d.error||'Could not send')}};
-const openT=async id=>{am('');B.innerHTML='<p class="ds">Loading...</p>';const[r,d]=await J('tickets?id='+encodeURIComponent(id));if(!r.ok){listV();am(d.error||'Could not open ticket');return}
-const tk=d.ticket,closed=tk.status=='Closed';B.innerHTML=`<button class="bkr" id="tbk" style="margin-bottom:8px">&lsaquo; All tickets</button><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">${esc(tk.subject)}</b><span class="tg">${esc(stl(tk.status))}</span></div><small style="opacity:.6">${esc(tk.id)}</small><div id="tmsgs" style="margin:10px 0">${(d.msgs||[]).map(bub).join('')}</div>${closed?`<p class="ds" style="font-size:13px;margin:12px 0">This ticket is solved, so no more messages can be added. If you still need help, raise a new ticket.</p><button class="ab" id="tnew">Raise a new ticket</button>`:`<textarea class="fi" id="trm" rows="3" placeholder="Write your message"></textarea><button class="ab" id="trs">Send message</button><button class="ab" id="tnew" style="background:transparent;color:#fff;border:1px solid #666;margin-top:10px">Raise a new ticket instead</button>`}`;
-$('#tbk').onclick=()=>{am('');listV()};$('#tnew').onclick=()=>{am('');listV();const s=$('#sj');if(s)s.focus()};
-if(!closed)$('#trs').onclick=async()=>{const m=$('#trm').value;const[r2,d2]=await J('tickets','POST',{id:tk.id,message:m});if(r2.ok){am('Message sent.',1);openT(tk.id)}else am(d2.error||'Could not send')}};
-listV()}}
+const ICON={
+ acc:'<circle cx="9" cy="8" r="3.1"/><path d="M3.6 18.6c.6-3 2.8-4.8 5.4-4.8s4.8 1.8 5.4 4.8"/><circle cx="17" cy="9.2" r="2.5"/><path d="M14.7 18.6c.3-2.2 1.5-3.5 3.2-3.5 1.6 0 2.8 1.2 3 3.5"/>',
+ ret:'<path d="M19.6 12a7.6 7.6 0 1 1-2.2-5.4"/><path d="M19.8 4.6v4.2h-4.2"/>',
+ off:'<circle cx="12" cy="12" r="8.4"/><path d="M9 15l6-6"/><circle cx="9.6" cy="9.6" r="1" fill="#111" stroke="none"/><circle cx="14.4" cy="14.4" r="1" fill="#111" stroke="none"/>',
+ pay:'<rect x="3" y="6.4" width="18" height="12" rx="2.6"/><path d="M3 10.6h18"/><circle cx="16.4" cy="14.4" r="1.1" fill="#111" stroke="none"/>',
+ can:'<path d="M4.6 8.4h14.8v9.8a1.6 1.6 0 0 1-1.6 1.6H6.2a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M8.6 8.4V6.2a1.6 1.6 0 0 1 1.6-1.6h3.6a1.6 1.6 0 0 1 1.6 1.6v2.2"/><path d="M12 11.4v4.4M10.2 12.6h3.6"/>'
+};
+const HCT=[['acc','Account','#fde8ee'],['ret','Returns & Exchanges','#f0f0f2'],['off','Offers','#fdf1dd'],['pay','Payments','#e6f2ea'],['can','Cancellations & Charges','#fbe9e2']];
+const HCQ={
+acc:[
+ ['How do I login to my Novra account?','Open the menu and tap Login. Enter your mobile number and the 6-digit code, or use your number and password if you have set one. Your orders, wishlist and coins stay in the same account.'],
+ ['I am not able to login to my Novra account.','Check that you are using the same mobile number you signed up with. If the code is not accepted, wait for the timer and ask for a new one. If it still does not work, raise a query below and we will help you get in.'],
+ ['Why am I not getting an OTP?','Check the number is correct and you have network signal. Wait for the resend timer, then tap Resend. If the code still does not arrive, raise a query and we will find another way to verify you.'],
+ ['I am not getting the Forgot Password link.','Novra resets passwords with a code on your registered mobile number, not with an email link. Open Login, tap Forgot password, and enter your number to get the code.'],
+ ['How do I change my password?','Go to Account, open Security & Password, and enter your current password and the new one twice. Use at least 8 characters.'],
+ ['How do I delete my account?','Open Account, then Security & Password, then Delete my account. This removes your login, saved addresses and wishlist. Your past orders stay in the store records.']],
+ret:[
+ ['How long do I have to return an item?','7 days from the day it is delivered. The item must be unused, unwashed and have its tags on.'],
+ ['How do I return or exchange an item?','Open My Orders, tap the delivered order and choose Return / Exchange. Pick Return or Exchange, choose a reason, and add the size you want for an exchange.'],
+ ['Can I exchange for a different size?','Yes, within the 7-day window, if that size is in stock. Choose Exchange when you raise the request and tell us the size you need.'],
+ ['How do I track my return or exchange?','Open Account, then Returns & Exchanges. Every request you raised shows there with its status and any note from the store.'],
+ ['When will I get my refund?','After the item is picked up and checked by the store. The money goes back to the payment method you paid with; your bank can take a few working days to show it. For Cash on Delivery orders we ask for your UPI or bank details to send the refund.']],
+off:[
+ ['How do I use a coupon code?','Enter the code in the coupon box at checkout and tap Apply. The discount is shown in the price breakup before you pay.'],
+ ['Why is my coupon not applying?','The code may have expired or your cart may not meet its minimum order value. Only one coupon can be used on an order.'],
+ ['What are Novra coins?','Coins you earn on your orders. At checkout you can use them for a discount, up to the limit shown in My Rewards.'],
+ ['Where do I see my coins?','Open Account, then My Rewards. It shows your balance and every earn and use, with the date.']],
+pay:[
+ ['Which payment methods can I use?','UPI, cards and netbanking through our payment partner, and Cash on Delivery where it is available for your PIN code.'],
+ ['Is Cash on Delivery available?','Cash on Delivery is shown at checkout when it is available for your address. Any handling fee is shown before you place the order.'],
+ ['My payment failed but money was deducted.','A failed payment is reversed by your bank, usually within a few working days. If the order shows Payment not completed you can retry the payment from My Orders.'],
+ ['Is it safe to pay on Novra?','Payments are handled by our payment partner. Novra never sees or stores your card or UPI details.']],
+can:[
+ ['How do I cancel an order?','Open My Orders and tap Cancel Item within 1 hour of placing the order. After that, contact us and we will try to stop it before it is dispatched.'],
+ ['Will I be charged for cancelling?','No. A cancelled order is refunded in full to the payment method you paid with. For Cash on Delivery orders no payment was taken.'],
+ ['Why was my order cancelled by Novra?','If an item cannot be fulfilled, the order is cancelled and any amount paid is refunded. The reason is shown on the order in My Orders.'],
+ ['When will I get my refund after cancellation?','The refund is sent back to your payment method after the cancellation is processed. Your bank can take a few working days to show it.']]
+};
+const ILL='<svg viewBox="0 0 132 112" width="106" height="90" aria-hidden="true"><ellipse cx="66" cy="72" rx="56" ry="34" fill="#fdeef2"/><rect x="20" y="64" width="62" height="34" rx="5" fill="#e9e9ef"/><rect x="26" y="70" width="50" height="22" rx="3" fill="#f7f7fb"/><path d="M14 98h74" stroke="#dcdce4" stroke-width="7" stroke-linecap="round"/><path d="M78 52c0-12 7-20 17-20s17 8 17 20v18c0 5-4 8-9 8H87c-5 0-9-3-9-8z" fill="#f6cdbd"/><path d="M78 56c0-14 7-22 17-22s17 8 17 22c0 3-1 5-3 5v-6c-4 2-9 3-14 3-5 0-10-1-14-3v6c-2 0-3-2-3-5z" fill="#2f3b57"/><path d="M84 70h22v10c0 6-5 10-11 10s-11-4-11-10z" fill="#fff"/><path d="M74 34c-5 1-7 5-7 10s2 9 7 10" stroke="#2f3b57" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="74" cy="44" r="4" fill="#2f3b57"/><path d="M92 26c6 0 10 4 11 10" stroke="#2f3b57" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+const CSS='<style>'
++'.hcw{margin:0 -18px}'
++'.hci{display:flex;align-items:center;gap:6px;padding:14px 18px 24px;background:#fff}'
++'.hci .hch{font-size:25px;font-weight:800;color:#111;letter-spacing:-.5px;line-height:1.15}'
++'.hci p{margin:12px 0 0;font-size:14.5px;line-height:1.45;color:#6b6b6b;max-width:196px}'
++'.hcill{flex:none;margin-left:auto}'
++'.hcband{height:8px;background:#f2f2f3}'
++'.hcsec{background:#fff}'
++'.hcsl{font-size:11.5px;font-weight:800;letter-spacing:.07em;color:#111;padding:16px 18px 4px;text-transform:uppercase}'
++'.hcp{padding:14px 18px 16px;border-top:1px solid #ededed}'
++'.hcp:first-child{border-top:0}'
++'.hcst{display:flex;gap:11px;align-items:flex-start}'
++'.hcsc{width:40px;height:40px;border-radius:50%;background:#ededee;display:flex;align-items:center;justify-content:center;flex:none}'
++'.hcsc svg{width:21px;height:21px}'
++'.hcsl2 b{font-size:15px;font-weight:700;color:#111;display:block;line-height:1.3}'
++'.hcsl2 small{font-size:14px;color:#7c7c7c;line-height:1.35;display:block;margin-top:3px}'
++'.hcpd{display:flex;gap:10px;align-items:center;background:#f6f6f7;border-radius:6px;padding:9px 10px;margin-top:11px;cursor:pointer}'
++'.hcpim{width:60px;height:78px;flex:none;background:#e9e9ec;border-radius:2px;overflow:hidden}'
++'.hcpim img{width:100%;height:100%;object-fit:cover;display:block}'
++'.hcpb{min-width:0;flex:1}'
++'.hcpb .b{font-size:13px;font-weight:700;color:#111;line-height:1.3}'
++'.hcpb .n{font-size:13px;color:#2f2f2f;margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
++'.hcpb .m{font-size:13px;color:#5c5c5c;margin-top:3px}'
++'.hcpd .hcc{width:17px;height:17px;flex:none;margin-left:2px}'
++'.hcmore{display:block;width:100%;background:#fff;border:0;border-top:1px solid #ededed;padding:15px;font:inherit;font-size:14px;font-weight:700;color:#5267c4;cursor:pointer}'
++'.hcbh{font-size:19px;font-weight:800;color:#1c1c28;padding:20px 18px 13px;letter-spacing:-.2px}'
++'.hcg{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px}'
++'.hct{border:1px solid #e6e6e7;border-radius:8px;padding:13px 11px;display:flex;align-items:center;gap:9px;background:#fff;cursor:pointer;text-align:left;min-height:74px;font:inherit}'
++'.hct .ci2{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}'
++'.hct .ci2 svg{width:21px;height:21px;fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'
++'.hct span{font-size:13.5px;font-weight:700;color:#111;line-height:1.28}'
++'.hcfq{margin-top:10px;border-top:1px solid #ededed}'
++'.hcr{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #ededed;font-size:15px;color:#111;cursor:pointer;background:#fff}'
++'.hcr .q{flex:1;line-height:1.35}'
++'.hcr .hcc{width:17px;height:17px;flex:none;transition:transform .15s}'
++'.hcr.on .hcc{transform:rotate(90deg)}'
++'.hca{display:none;padding:0 18px 16px;border-bottom:1px solid #ededed;font-size:14px;line-height:1.55;color:#5a5a5a;background:#fff}'
++'.hca.on{display:block}'
++'.hcq{padding:4px 18px 10px;font-size:14px;color:#7c7c7c;line-height:1.5;background:#fff}'
++'.hcqw{padding:0 18px 18px;background:#fff}'
++'.hcob{display:block;width:100%;background:#fff;border:1px solid #e2e2e4;padding:14px;font:inherit;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#333;cursor:pointer;margin-top:12px;text-transform:uppercase}'
++'.hcth{display:flex;align-items:center;gap:10px;padding:14px 18px 12px;background:#fff;border-bottom:1px solid #ededed}'
++'.hcth b{font-size:16px;font-weight:800;color:#111}'
++'.hcbk{background:#fff;border:0;font:inherit;font-size:24px;line-height:1;color:#111;cursor:pointer;padding:0 2px}'
++'.hcbody{padding:14px 18px 24px;background:#fff}'
++'.hcsup{padding:2px 18px 16px;font-size:12px;color:#8a8a8a;line-height:1.5;background:#fff}'
++'</style>';
+const row=(q,a)=>'<div class="hcr"><div class="q">'+esc(q)+'</div>'+chev+'</div><div class="hca">'+esc(a)+'</div>';
+const wireRows=root=>{root.querySelectorAll('.hcr').forEach(r=>{r.onclick=()=>{const a=r.nextElementSibling;if(!a)return;const on=r.classList.toggle('on');a.classList.toggle('on',on)}})};
+B.innerHTML=CSS+'<div class="hcw">'
++'<div class="hci"><div><div class="hch">Help Center</div><p>Please get in touch and we will be happy to help you</p></div><div class="hcill">'+ILL+'</div></div>'
++'<div class="hcband"></div>'
++'<div class="hcsec"><div class="hcsl">Need help with recent purchases?</div><div id="hcpur"><p class="ds" style="padding:0 18px 16px;margin:0">Loading...</p></div></div>'
++'<div class="hcband"></div>'
++'<div class="hcsec"><div class="hcbh">Browse Topics</div><div class="hcg">'
++HCT.map(t=>'<button class="hct" type="button" data-ht="'+t[0]+'"><span class="ci2" style="background:'+t[2]+'"><svg viewBox="0 0 24 24">'+ICON[t[0]]+'</svg></span><span>'+esc(t[1])+'</span></button>').join('')
++'</div><div class="hcfq">'+HCQ.acc.slice(0,4).map(x=>row(x[0],x[1])).join('')+'</div></div>'
++'<div class="hcband"></div>'
++'<div class="hcsec"><div class="hcbh">Recent Queries</div><div id="hcqw"><div class="hcq">Loading...</div></div><div class="hcqw"><button class="hcob" type="button" id="hcoq">Show older queries</button><button class="hcob" type="button" id="hcnq">Raise a new query</button></div><div class="hcsup">You can also write to us at '+esc(sup)+'</div></div>'
++'</div>';
+wireRows(B);
+B.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>hcTopic(B,b.dataset.ht));
+const pur=B.querySelector('#hcpur');
+J('orders').then(([r,d])=>{
+ if(!B.querySelector('#hcpur'))return;
+ const od=(d&&d.orders)||[];
+ const bad=x=>/^(Cancelled|Declined|Payment Failed)$/.test(x.status||'');
+ const ret=x=>/Return/i.test(x.status||'');
+ const pri=x=>ret(x)?0:bad(x)?1:2;
+ const ls=od.slice().sort((a,b)=>pri(a)-pri(b)||((Number(b.created_ms)||0)-(Number(a.created_ms)||0)));
+ if(!ls.length){pur.innerHTML='<div class="hcq">No orders on this account yet.</div>';return}
+ const one=x=>{
+  const f=oFirst(x),b2=oStCls(x)=='bad';
+  const ico=b2?'<svg viewBox="0 0 24 24" fill="none" stroke="#3a3a3a" stroke-width="1.7" stroke-linecap="round"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#3a3a3a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h10.5v8.5H3.5z"/><path d="M14 10.5h3.2l2.3 3v2.5H14z"/><circle cx="7" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></svg>';
+  return '<div class="hcp"><div class="hcst"><div class="hcsc">'+ico+'</div><div class="hcsl2"><b>'+esc(oStTxt(x)||x.status||'Order')+'</b>'+(oWhenLine(x)?'<small>'+esc(oWhenLine(x))+'</small>':'')+'</div></div>'
+  +'<div class="hcpd" data-hco="'+esc(x.id)+'"><div class="hcpim">'+(x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy">':'')+'</div><div class="hcpb">'+(f.brand?'<div class="b">'+esc(f.brand)+'</div>':'')+'<div class="n">'+esc(f.nm)+(f.n>1?' +'+(f.n-1)+' more':'')+'</div>'+(f.size?'<div class="m">Size: '+esc(f.size)+'</div>':'')+'</div>'+chev+'</div></div>';
+ };
+ pur.innerHTML=ls.slice(0,2).map(one).join('')+(ls.length>2?'<div id="hcpr" style="display:none">'+ls.slice(2).map(one).join('')+'</div><button class="hcmore" type="button" id="hcpm">Show More</button>':'');
+ const pm=pur.querySelector('#hcpm');if(pm)pm.onclick=()=>{const w=pur.querySelector('#hcpr');if(w)w.style.display='';pm.remove()};
+ pur.querySelectorAll('[data-hco]').forEach(e=>e.onclick=()=>{const x=ls.find(y=>y.id==e.dataset.hco);if(x){try{openOrd(x)}catch(err){}}});
+}).catch(()=>{if(pur)pur.innerHTML='<div class="hcq">Could not load your orders right now.</div>'});
+const paintQ=(all)=>{
+ const w=B.querySelector('#hcqw');if(!w)return;
+ J('tickets').then(([r,d])=>{
+  const l=(d&&d.items)||[];
+  const cut=Date.now()-30*86400000;
+  const ts=x=>{const t=Date.parse(String((x&&x.ts)||'').replace(' ','T'));return isNaN(t)?Date.now():t};
+  const rec=l.filter(x=>ts(x)>=cut),old=l.filter(x=>ts(x)<cut);
+  const list=all?old:rec;
+  w.innerHTML=list.length?list.map(x=>'<div class="hcr" data-tq="'+esc(x.id)+'"><div class="q"><b style="font-size:14px">'+esc(x.subject)+'</b><br><small style="color:#7c7c7c;font-size:12.5px">'+esc(x.ts)+' &middot; '+esc(stl(x.status))+'</small></div>'+chev+'</div>').join(''):'<div class="hcq">'+(all?'There are no older queries.':'There are no recent queries raised in last 30 days.')+'</div>';
+  w.querySelectorAll('[data-tq]').forEach(e=>e.onclick=()=>hcOpen(B,e.dataset.tq));
+ }).catch(()=>{const w=B.querySelector('#hcqw');if(w)w.innerHTML='<div class="hcq">Could not load your queries right now.</div>'});
+};
+paintQ(false);
+const bo=B.querySelector('#hcoq');if(bo)bo.onclick=()=>paintQ(true);
+const bn=B.querySelector('#hcnq');if(bn)bn.onclick=()=>hcNew(B);
+function hcOpen(B2,id){
+ B2.innerHTML=CSS+'<div class="hcw"><div class="hcth"><button class="hcbk" type="button" id="hcbk">&lsaquo;</button><b>Query</b></div><div class="hcbody"><p class="ds">Loading...</p></div></div>';
+ B2.querySelector('#hcbk').onclick=()=>hcPage(B2);
+ J('tickets?id='+encodeURIComponent(id)).then(([r,d])=>{
+  if(!r.ok){hcPage(B2);return}
+  const tk=d.ticket||{},closed=tk.status=='Closed';
+  B2.innerHTML=CSS+'<div class="hcw"><div class="hcth"><button class="hcbk" type="button" id="hcbk">&lsaquo;</button><b>'+esc(tk.subject||'Query')+'</b></div><div class="hcbody">'
+   +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 10px"><span class="tg">'+esc(stl(tk.status))+'</span><small style="color:#8a8a8a;font-size:12px">'+esc(tk.id||'')+'</small></div>'
+   +'<div id="tmsgs">'+((d.msgs||[]).map(bub).join('')||'<p class="ds">No messages yet.</p>')+'</div>'
+   +(closed?'<p class="ds" style="font-size:13px;margin:14px 0 0">This query is solved, so no more messages can be added. Raise a new query if you still need help.</p><button class="hcob" type="button" id="hcnew">Raise a new query</button>':'<textarea class="fi" id="trm" rows="3" placeholder="Write a message"></textarea><button class="ab" id="trs">Send message</button>')
+   +'</div></div>';
+  B2.querySelector('#hcbk').onclick=()=>hcPage(B2);
+  const nt=B2.querySelector('#hcnew');if(nt)nt.onclick=()=>hcNew(B2);
+  const ts2=B2.querySelector('#trs');
+  if(ts2)ts2.onclick=async()=>{const m=B2.querySelector('#trm').value;if(!String(m||'').trim()){am('Write a message first');return}const[r2,d2]=await J('tickets','POST',{id:tk.id,message:m});if(r2.ok){am('Message sent.',1);hcOpen(B2,tk.id)}else am((d2&&d2.error)||'Could not send')};
+ });
+}
+function hcNew(B2){
+ B2.innerHTML=CSS+'<div class="hcw"><div class="hcth"><button class="hcbk" type="button" id="hcbk">&lsaquo;</button><b>Raise a query</b></div><div class="hcbody">'
+  +'<select class="fi" id="sc" aria-label="What is this about?"><option>Raise a ticket</option><option>Refund</option><option>Order problem</option><option>Return or exchange</option><option>Other</option></select>'
+  +'<input class="fi" id="sj" placeholder="Subject" maxlength="100">'
+  +'<textarea class="fi" id="sm" rows="4" placeholder="How can we help? Include your order ID if it is about an order."></textarea>'
+  +'<button class="ab" id="ss">Send query</button></div></div>';
+ B2.querySelector('#hcbk').onclick=()=>hcPage(B2);
+ B2.querySelector('#ss').onclick=async()=>{
+  const sj=B2.querySelector('#sj').value,sm=B2.querySelector('#sm').value;
+  if(!String(sj||'').trim()||!String(sm||'').trim()){am('Add a subject and a message');return}
+  const[r,d]=await J('tickets','POST',{subject:sj,message:sm,category:(B2.querySelector('#sc')||{}).value||'Raise a ticket'});
+  if(r.ok){am('Query sent. We will reply here.',1);hcPage(B2)}else am((d&&d.error)||'Could not send');
+ };
+}
+function hcTopic(B2,k){
+ const t=HCT.find(x=>x[0]==k)||HCT[0],qs=HCQ[k]||[];
+ B2.innerHTML=CSS+'<div class="hcw"><div class="hcth"><button class="hcbk" type="button" id="hcbk">&lsaquo;</button><b>'+esc(t[1])+'</b></div><div class="hcsec"><div class="hcfq" style="margin-top:0;border-top:0">'+qs.map(x=>row(x[0],x[1])).join('')+'</div></div><div class="hcband"></div><div class="hcsec"><div class="hcqw" style="padding-top:16px"><button class="hcob" type="button" id="hcnq2" style="margin-top:0">Raise a new query</button></div></div></div>';
+ B2.querySelector('#hcbk').onclick=()=>hcPage(B2);
+ B2.querySelector('#hcnq2').onclick=()=>hcNew(B2);
+ wireRows(B2);
+}
+}
+
 function wish(n,on){if(!ME){authP(()=>wish(n,on));return}let w=(ME.wish||[]).filter(x=>x!=n);if(on)w.unshift(n);ME.wish=w;fetch('api/cust/wishlist',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({wish:w})}).catch(()=>{})}
 function saveAd(l){if(!ME)return;ME.addresses=l;fetch('api/cust/addresses',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({addresses:l})}).catch(()=>{})}
 const INS=['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu and Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'];
