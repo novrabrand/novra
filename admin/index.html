@@ -1158,7 +1158,7 @@ const load=async()=>{
    const img=row.p.image||(row.p.photos&&row.p.photos[0]&&row.p.photos[0].image)||'';
    const one=row.cols.length<=1;const dot=one?'<i style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #d5d8de;background:'+row.cols[0]+';margin-right:6px;vertical-align:middle"></i>':'';
    const sub=(row.p.category||'product')+(one?'':' · '+row.cols.length+' colours')+(row.p.active===false?' · hidden':'');
-   tr.append($('td',{},$('div',{className:'kprod'},img?$('img',{className:'kthumb',src:img,loading:'lazy'}):$('div',{className:'kthumb',innerHTML:ic('image')}),$('div',{style:'min-width:0'},$('span',{className:'nm',textContent:row.p.name}),$('span',{className:'sb'},{html:dot},sub)))));
+   tr.append($('td',{},$('div',{className:'kprod'},img?$('img',{className:'kthumb',src:img,loading:'lazy'}):$('div',{className:'kthumb',innerHTML:ic('image')}),$('div',{style:'min-width:0'},$('span',{className:'nm',textContent:row.p.name}),$('span',{className:'sb',html:dot},sub)))));
    tr.append($('td',{className:'knum',textContent:money0(row.p.price)}));
    tr.append($('td',{className:'knum',textContent:String(sold[row.p.name]||0)}));
    sizes.forEach(s=>{
