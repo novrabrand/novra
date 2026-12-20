@@ -293,7 +293,7 @@ async function custFrom(req, kv) {
 const cleanAd = a => ({ name: cln(a.name, 80), phone: cln(a.phone, 20).replace(/[^0-9+]/g, ''), alt: cln(a.alt, 20).replace(/[^0-9+]/g, ''), pin: cln(a.pin, 10).replace(/\D/g, ''), house: cln(a.house, 100), street: cln(a.street, 120), area: cln(a.area, 120), landmark: cln(a.landmark, 100), city: cln(a.city, 60), district: cln(a.district, 60), state: cln(a.state, 60), type: ['Home', 'Work', 'Other'].includes(a.type) ? a.type : 'Home' });
 const fmtAd = a => [a.house, a.street, a.area].filter(Boolean).join(', ') + (a.landmark ? ', Near ' + a.landmark : '') + ', ' + a.city + ', ' + a.state + ' - ' + a.pin;
 const NOMAIL = '@phone.novra';
-const pubU = u => ({ id: u.id, name: u.name, email: u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), photo: u.photo || 0, phone: u.phone, pin: u.pin || '', addresses: u.addresses || [], wish: u.wish || [], created: u.created, verified: !!(u.verified || u.otpv), refcode: u.refcode || '' });
+const pubU = u => ({ id: u.id, prefs: u.prefs || {}, name: u.name, email: u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), photo: u.photo || 0, phone: u.phone, pin: u.pin || '', addresses: u.addresses || [], wish: u.wish || [], created: u.created, verified: !!(u.verified || u.otpv), refcode: u.refcode || '' });
 // OTP provider switch. 'demo' = code is returned to the browser and shown on screen (NO SMS is sent, NOT secure).
 // Later: 'sms' / 'email' provider that sends the code and never returns it.
 const OTP_MODE = 'demo'; // 'demo' | 'email' (email needs env.RESEND_API_KEY and env.MAIL_FROM, a sender on a domain verified in Resend)
@@ -619,7 +619,14 @@ async function onRequestInner({ request, env, params }) {
       if (act === 'profile' && method === 'PUT') {
         const b = await request.json().catch(() => ({})); const nm = cln(b.name, 80); if (nm.length < 2) return J({ error: 'Please enter your name' }, 400);
         const em = cln(b.email, 120).toLowerCase(); if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return J({ error: 'Please enter a valid email or leave it empty' }, 400);
-        u.name = nm; u.contact = em; await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
+        u.name = nm; u.contact = em;
+        if (b.prefs && typeof b.prefs === 'object') {
+          const ok = ['gender','dob','height','weight','body_shape','size_top','size_bottom','size_footwear','brand_pref','fit_pref','body_type','skin_type','hair_type','skin_concern','fit_notes'];
+          const np = Object.assign({}, u.prefs || {});
+          for (const k of ok) { if (b.prefs[k] !== undefined) { const v = cln(b.prefs[k], 60); if (v) np[k] = v; else delete np[k]; } }
+          u.prefs = np;
+        }
+        await kv.put('u:' + u.email, JSON.stringify(u)); return J({ user: pubU(u) });
       }
       if (act === 'photo') {
         if (method === 'GET') { const r = await kv.getWithMetadata('pf:' + u.id, 'arrayBuffer'); if (!r.value) return new Response('', { status: 404 }); return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'private, max-age=60' } }); }
@@ -1275,7 +1282,7 @@ async function onRequestInner({ request, env, params }) {
     if (p[0] === 'customers' && p[1] === 'detail' && method === 'GET') {
       const em = cln(new URL(request.url).searchParams.get('email') || '', 120).toLowerCase(); const raw = await kv.get('u:' + em); if (!raw) return J({ error: 'No such customer' }, 404);
       const u = JSON.parse(raw); const od = (await ordList(env, kv));
-      return J({ id: u.id, name: u.name, phone: u.phone, email: u.contact !== undefined ? u.contact : (em.endsWith(NOMAIL) ? '' : em), photo: u.photo || 0, created: u.created, verified: !!(u.verified || u.otpv), vlog: u.vlog || [], addresses: u.addresses || [], orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).map(o => ({ id: o.id, date: o.date, total: o.total, status: o.status, payment: o.payment })) });
+      return J({ id: u.id, prefs: u.prefs || {}, name: u.name, phone: u.phone, email: u.contact !== undefined ? u.contact : (em.endsWith(NOMAIL) ? '' : em), photo: u.photo || 0, created: u.created, verified: !!(u.verified || u.otpv), vlog: u.vlog || [], addresses: u.addresses || [], orders: (od.items || []).filter(o => o.cid === u.id || (o.email && o.email === u.email)).map(o => ({ id: o.id, date: o.date, total: o.total, status: o.status, payment: o.payment })) });
     }
     if (p[0] === 'customers' && p[1] === 'photo' && method === 'GET') { const r = await kv.getWithMetadata('pf:' + (new URL(request.url).searchParams.get('id') || ''), 'arrayBuffer'); if (!r.value) return new Response('', { status: 404 }); return new Response(r.value, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg' } }); }
     if (p[0] === 'audit' && method === 'GET') { const db = await getDb(env); if (!db) return J({ items: [] }); return J({ items: (await db.prepare('SELECT id,ts,ip,action,status,detail FROM audit WHERE path NOT LIKE "/api/cust/%" ORDER BY id DESC LIMIT 200').all()).results || [] }); }
