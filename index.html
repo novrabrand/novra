@@ -1667,7 +1667,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b521';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b522';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -3697,6 +3697,19 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
  function s5(){try{
    document.querySelectorAll('#prod .pc .im i').forEach(function(h){if(h.dataset.nvi!=='1'){h.dataset.nvi='1';h.innerHTML=U('nvi-heart')}});
  }catch(e){}}
+ function s11(){try{
+   var cur=document.querySelector('.hero .sl.cur')||document.querySelector('.hero .sl');
+   if(cur&&!cur.querySelector('.nvshop')){
+     var a=document.createElement('a');a.className='nvshop';a.href='#prod';a.textContent='SHOP NOW \u2192';
+     a.style.cssText='position:absolute;left:16px;bottom:46px;background:#ffd76a;color:#3a1020;border-radius:999px;padding:8px 14px;font:800 11px Inter,Arial,sans-serif;letter-spacing:.4px;text-decoration:none;z-index:6;box-shadow:0 4px 12px #0003';
+     cur.appendChild(a);
+   }
+   var ft=document.getElementById('ft');
+   if(ft){var sec=ft.closest('.hsec')||ft.parentElement.parentElement;
+     var row=sec?sec.querySelector('.fch'):null;
+     if(row){var box=row.parentElement;if(box&&box.children.length<=5)box.style.display='none'}
+   }
+ }catch(e){}}
  function s10(){try{
    var ft=document.getElementById('ft');
    if(ft&&ft.textContent.trim()!=='Trending Now')ft.textContent='Trending Now';
@@ -3760,7 +3773,7 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
    var hi=document.querySelector('.hero .sl img.ph');
    if(hi&&/hood-5/.test(hi.getAttribute('src')||'')){hi.src='/images/pv/hood-hero.jpg';hi.style.setProperty('object-position','50% 0%','important');hi.style.setProperty('transform','scale(1.03)','important')}
  }catch(e){}}
- function build(){s1();s2();s3();s4();s5();s6();s7();s8();s9();s10()}
+ function build(){s1();s2();s3();s4();s5();s6();s7();s8();s9();s10();s11()}
  build();
  setInterval(build,900);
  document.addEventListener('DOMContentLoaded',build);
