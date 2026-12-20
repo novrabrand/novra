@@ -1356,6 +1356,32 @@ header .hrow>img{height:30px!important}
 
 /* back button: clear of the coupon strip and bottom nav */
 #bk{bottom:92px!important;left:14px!important;background:var(--ink)!important;stroke:var(--gold2)!important;box-shadow:0 3px 12px rgba(21,10,36,.45)!important;border:1px solid rgba(201,162,39,.5)!important}
+
+/* rounded card language (reference): hero card, tiles, bars */
+.hero{background:var(--ink)!important;border-radius:18px!important;overflow:hidden!important;border:1px solid rgba(201,162,39,.4)!important;margin:12px 12px 0!important;box-shadow:0 10px 26px rgba(21,10,36,.14)!important}
+.hero .sl{outline:none!important;height:320px!important;min-height:280px!important;max-height:340px!important;border-radius:18px!important;overflow:hidden!important}
+.hero .sl img,.hero .sl video{left:auto!important;right:0!important;top:0!important;width:52%!important;height:100%!important;object-fit:cover!important;object-position:left center!important;transform:scale(1.5)!important;transform-origin:0% 50%!important}
+.hero .sl:before{background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 44%,rgba(21,10,36,.6) 60%,rgba(21,10,36,0) 76%)!important}
+.hero .sl .eb{top:26px!important;bottom:auto!important;left:20px!important;font-size:10px!important;letter-spacing:.28em!important}
+.hero .sl h2{top:44px!important;bottom:auto!important;left:20px!important;right:50%!important;font-size:21px!important;line-height:1.06!important}
+.hero .sl p{top:104px!important;bottom:auto!important;left:20px!important;right:56%!important;font-size:13px!important}
+.hero .sl .pill{bottom:24px!important;left:20px!important;border-radius:4px!important;padding:13px 20px!important}
+.hero .sl .ha{border-radius:50%!important;background:rgba(21,10,36,.5)!important;width:34px!important;height:34px!important}
+/* category tiles */
+.catrow{background:transparent!important;border:0!important;padding:16px 12px 8px!important;gap:11px!important;display:flex!important;align-items:flex-start!important}
+.catrow>a{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;border:0!important;background:transparent!important;color:var(--ink)!important;font:700 12px/1.1 "Helvetica Neue",Arial,sans-serif!important}
+.catrow .tile{width:100%!important;aspect-ratio:1/1!important;border-radius:16px!important;background:#fff!important;border:2px solid rgba(226,215,195,.9)!important;box-shadow:0 3px 10px rgba(21,10,36,.06)!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.catrow>a.on .tile{border-color:#d4517d!important;box-shadow:0 4px 14px rgba(212,81,125,.18)!important}
+.catrow .tile svg{width:78%!important;height:auto!important}
+/* bars as rounded cards */
+#nvpb{background:#fff!important;border:1px solid var(--line)!important;border-radius:14px!important;margin:8px 12px!important}
+.feebar{border-radius:14px!important;margin:8px 12px!important}
+.flatbar{border-radius:14px!important;margin:8px 12px!important}
+/* section heading row */
+.hsec .sh{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 14px!important;margin:22px 0 10px!important}
+.hsec .sh h3{font:800 19px/1.15 "Arial Black","Helvetica Neue",Arial,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--ink)!important;padding:0!important}
+.hsec .sh h3:after{display:none!important}
+.hsec .sh a{font:700 13px/1 "Helvetica Neue",Arial,sans-serif!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap!important}
 </style>
 </head><body>
 <style>
@@ -1488,7 +1514,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b496';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b497';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
