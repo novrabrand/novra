@@ -1375,7 +1375,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b461';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b462';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1519,7 +1519,8 @@ const nvSeenAdd=n=>{try{if(!n)return;let a=nvSeen().filter(x=>x.n!==n);a.unshift
 const nvSeenRender=()=>{try{const box=document.getElementById('rvprod'),sec=document.getElementById('rvsec');if(!box||!sec)return;const out=[];nvSeen().forEach(x=>{for(const g of ['m','b','w']){const i=(D[g]||[]).findIndex(p=>p.name===x.n);if(i>=0){out.push([g,D[g][i],i]);return}}});if(!out.length){sec.hidden=true;box.innerHTML='';return}box.innerHTML=out.map(([g,p,i])=>cardH(g,p,i)).join('');sec.hidden=false;box.querySelectorAll('.sw span').forEach(sp=>{sp.onclick=()=>{const card=sp.closest('.pc'),pp=D[card.dataset.g][card.dataset.i];const sv=card.querySelector('.im svg');if(sv)sv.outerHTML=art(pp.art||'tee',sp.dataset.c)}})}catch(e){}};
 window.addEventListener('hashchange',()=>setTimeout(nvSeenRender,250));
 const BUY={label:'Buy Now',note:'Online payment is not connected yet. Your order is saved and we will contact you to confirm payment.',cta:'Confirm order (pay later)'};const pd=document.getElementById('pd');let pdOpen=false;
-function openP(g,i){RS({k:'prod',g:arguments[0],i:arguments[1]});const p=D[g][i];if(!p)return;try{nvSeenAdd(p.name)}catch(e){}pd.classList.remove('cfm');LS.s('nvrv',[p.name].concat(LS.g('nvrv',[]).filter(x=>x!=p.name)).slice(0,8));const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);let col=cols[0]||null,qty=1;
+function openP(g,i){RS({k:'prod',g:arguments[0],i:arguments[1]});const p=D[g][i];if(!p)return;
+try{if(URLCOUP){const old=document.getElementById('nvcpstrip');if(old)old.remove();const amt=COUPAMT(),mn=COUPMIN();const strip=document.createElement('div');strip.id='nvcpstrip';strip.style.cssText='margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f4f0ff;color:#3b1d6e;font-size:13px;line-height:1.4';strip.textContent='Coupon '+URLCOUP+' is on your bag'+(amt?' - save '+money(amt):'')+(mn?' on orders above '+money(mn):'')+'.';const host=document.querySelector('#pd .ptop')||document.querySelector('#pd');if(host){host.insertBefore(strip,host.firstChild)}}}catch(e){}try{nvSeenAdd(p.name)}catch(e){}pd.classList.remove('cfm');LS.s('nvrv',[p.name].concat(LS.g('nvrv',[]).filter(x=>x!=p.name)).slice(0,8));const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);let col=cols[0]||null,qty=1;
 const cImgs={};(p.colors||[]).forEach(c=>{if(c&&typeof c=='object'&&Array.isArray(c.images)){const a=c.images.filter(Boolean);if(a.length)cImgs[cHex(c)]=a}});const phAll=[p.image].concat((p.photos||[]).map(x=>x&&x.image)).filter(Boolean);let ph=phAll;
 const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';const sizes=(p.sizes&&p.sizes.length)?p.sizes:(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);let sz=g=='b'?sizes[0]:null;if(g=='b')col=cols[0];const stk=(c,z)=>{const k=c+'|'+z;return p.stock&&p.stock[k]!==undefined&&p.stock[k]!==''&&p.stock[k]!==null?Number(p.stock[k]):null};const mx=()=>{const n=col&&sz?stk(col,sz):null;return n==null?10:Math.max(1,Math.min(10,n))};
 const m=document.getElementById('pdm'),t=document.getElementById('pdt'),inf=document.getElementById('pdi');
@@ -2330,6 +2331,7 @@ const FEEV=()=>{const o={p:FEE_SCHED.p,c:FEE_SCHED.c};try{const fl=Array.isArray
 const COUPCODE=()=>String((S&&S.flat_code)||'').trim().toUpperCase();
 const COUPAMT=()=>Number(String((S&&S.flat_offer)||'').replace(/[^0-9.]/g,''))||0;
 const COUPMIN=()=>Number(String((S&&S.flat_min)||'').replace(/[^0-9.]/g,''))||0;
+const URLCOUP=(function(){try{const v=String(new URLSearchParams(location.search).get('coupon')||'').trim().toUpperCase();if(!v)return '';const code=String((S&&S.flat_code)||'').trim().toUpperCase();return (code&&v===code)?v:''}catch(e){return ''}})();
 let PCOUP='';
 let COINBAL=0,COINCAP=10;
 const coupCheck=(code,amount)=>{const c=String(code||'').trim().toUpperCase();if(!c)return {ok:false,msg:''};if(!COUPCODE()||c!==COUPCODE())return {ok:false,msg:'That code is not valid.'};if(COUPMIN()>0&&Number(amount)<COUPMIN())return {ok:false,msg:'This code needs an order of '+money(COUPMIN())+' or more.'};return {ok:true,msg:'',code:c,off:Math.min(COUPAMT(),Number(amount))}};
@@ -2483,7 +2485,7 @@ meP.then(()=>setTimeout(()=>window.nvResume&&window.nvResume(),4000));setTimeout
 function bagP(){RS({k:'cart'});showPn('full','My Bag');
 const B=LS.g('nvbag',[]).filter(x=>findP(x.n));LS.s('nvbag',B);bagN();
 if(!B.length){pnb.innerHTML='<div id="bagp"><div class="bge"><b>Your bag is empty</b><p>Add something you like from the shop.</p><button class="bgo" id="bgempty">Continue shopping</button></div></div>';document.getElementById('bgempty').onclick=()=>history.back();return}
-let SEL=B.map(()=>1),coup='',msg='';
+let SEL=B.map(()=>1),coup=URLCOUP,msg='';
 const P=k=>findP(B[k].n).p,q=k=>B[k].q||1,pr=k=>Number(P(k).price||0),mr=k=>Number(P(k).mrp||0)||pr(k);
 const szOf=p=>{const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';return (p.sizes&&p.sizes.length)?p.sizes:(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size'])};
 B.forEach(x=>{const f=findP(x.n);if(f&&f.p.gender!='beauty'&&!x.s){x.s=szOf(f.p)[0];LS.s('nvbag',B)}});
