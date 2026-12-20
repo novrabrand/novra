@@ -1616,6 +1616,8 @@ body #hm{display:none!important}
 .hero .hmeta .dots i.on{background:#E8507D!important;width:7px!important;height:7px!important}
 .hero .hmeta #hcount{display:none!important}
 header .hrow .r svg#ha{width:22px!important;height:22px!important;stroke-width:1.8!important}
+
+.hero .hmeta{left:16px!important;right:auto!important;bottom:12px!important;width:auto!important;top:auto!important;padding:0!important;z-index:7!important}
 </style>
 </head><body>
 <style>
@@ -1748,7 +1750,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b537';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b538';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -3979,4 +3981,5 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
  },true);
 })();
 </script>
+<script>(function(){function mv(){var h=document.querySelector('.hero');if(!h)return;var m=h.querySelector('.hmeta');if(m&&m.parentElement!==h){h.appendChild(m)}}mv();setInterval(mv,700)})();</script>
 </body></html>
