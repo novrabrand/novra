@@ -1527,6 +1527,10 @@ header .hpill #hm{display:none!important}
 #flatbar:before,#flatbar:after{display:none!important}
 .wrap .sh h3#cth{font:800 19px/1.15 'Archivo Black','Arial Black',sans-serif!important;letter-spacing:-.01em!important;color:#2a1030!important}
 .wrap .sh a#va{font:600 12.5px/1 Inter,Arial,sans-serif!important;color:#2a1030!important}
+
+.catrow .tart{width:100%!important;height:100%!important;display:block!important;border-radius:12px!important;overflow:hidden!important;background:#fbf7f4}
+.catrow .tart img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;border-radius:12px!important}
+.catrow .tile{padding:0!important;overflow:hidden!important;background:#fff!important}
 </style>
 </head><body>
 <style>
@@ -1659,7 +1663,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b517';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b518';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -3689,6 +3693,33 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
  function s5(){try{
    document.querySelectorAll('#prod .pc .im i').forEach(function(h){if(h.dataset.nvi!=='1'){h.dataset.nvi='1';h.innerHTML=U('nvi-heart')}});
  }catch(e){}}
+ function s9(){try{
+   var tiles=document.querySelectorAll('.catrow>a');
+   var imgs=['fashion','beauty','footwear','accessories'];
+   for(var i=0;i<tiles.length;i++){
+     var a=tiles[i], t=a.querySelector('.tart');
+     if(t&&imgs[i]&&!t.querySelector('img')){
+       t.innerHTML='<img src="/images/tiles/'+imgs[i]+'.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:12px">';
+     }
+     if(i===0&&a.dataset.fx!=='1'){
+       a.dataset.fx='1';
+       a.addEventListener('click',function(ev){
+         ev.preventDefault();ev.stopImmediatePropagation();
+         try{
+           var catp=document.getElementById('catp'),cpg=document.getElementById('cpg'),cpt=document.getElementById('cpt');
+           if(!catp||!cpg)return;
+           var L='';
+           if(typeof D!=='undefined'&&D.m){L=D.m.map(function(p,k){return cardH('m',p,k)}).join('')}
+           cpt.textContent='Fashion';
+           cpg.innerHTML=L||'<p style="padding:24px 4px;color:#777">No products here yet.</p>';
+           catp.scrollTop=0;catp.classList.add('on');document.body.style.overflow='hidden';
+         }catch(e){}
+       },true);
+     }
+   }
+   var circ=document.getElementById('circles');
+   if(circ){var sec=circ.closest('.hsec')||circ.parentElement;if(sec)sec.style.display='none'}
+ }catch(e){}}
  function s8(){try{
    var dv=document.getElementById('dvtop'), hm=document.getElementById('hm');
    if(dv&&hm&&!dv.contains(hm)){
@@ -3708,7 +3739,7 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
    var hi=document.querySelector('.hero .sl img.ph');
    if(hi&&/hood-5/.test(hi.getAttribute('src')||'')){hi.src='/images/pv/hood-hero.jpg';hi.style.setProperty('object-position','50% 0%','important');hi.style.setProperty('transform','scale(1.03)','important')}
  }catch(e){}}
- function build(){s1();s2();s3();s4();s5();s6();s7();s8()}
+ function build(){s1();s2();s3();s4();s5();s6();s7();s8();s9()}
  build();
  setInterval(build,900);
  document.addEventListener('DOMContentLoaded',build);
