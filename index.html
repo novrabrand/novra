@@ -1581,7 +1581,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b509';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b510';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -3581,7 +3581,7 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
    var hrow=document.querySelector('header .hrow'); if(!hrow)return;
    if(!document.getElementById('dvtop')){
      var d=document.createElement('div'); d.id='dvtop'; d.setAttribute('role','button'); d.setAttribute('aria-label','Deliver to');
-     d.innerHTML=U('nvi-pin','pin')+'<div class="dvt"><span class="dvl">Deliver to</span><div class="dvr"><b id="dvtp">Enter pincode</b><span class="dvc">&#9662;</span></div></div>';
+     d.innerHTML='<svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s6.6-7.1 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.9 12 22 12 22z" fill="url(#nvpk)" stroke="#4a1d5f" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10.4" r="2.6" fill="#fff" stroke="#4a1d5f" stroke-width="1.3"/></svg>'+'<div class="dvt"><span class="dvl">Deliver to</span><div class="dvr"><b id="dvtp">Enter pincode</b><span class="dvc">&#9662;</span></div></div>';
      d.onclick=function(){var o=document.getElementById('dvbar'); if(o)o.click()};
      hrow.insertBefore(d,hrow.firstChild);
    }
@@ -3613,7 +3613,7 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
  }catch(e){}}
  function s6(){try{
    var hi=document.querySelector('.hero .sl img.ph');
-   if(hi&&/hood-5/.test(hi.getAttribute('src')||'')){hi.src='/images/pv/hood-hero.jpg';hi.style.setProperty('object-position','50% 26%','important');hi.style.setProperty('transform','scale(1.03)','important')}
+   if(hi&&/hood-5/.test(hi.getAttribute('src')||'')){hi.src='/images/pv/hood-hero.jpg';hi.style.setProperty('object-position','50% 2%','important');hi.style.setProperty('transform','scale(1.03)','important')}
  }catch(e){}}
  function build(){s1();s2();s3();s4();s5();s6()}
  build();
