@@ -15,6 +15,7 @@
 <meta name="twitter:image" content="https://novra.pages.dev/og.png">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){try{if(!/[?&]pay=/.test(location.search))return;var id=new URLSearchParams(location.search).get('pay')||'';
 if(window.top!==window.self){window.stop();document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap"></noscript>
 </head><body style="margin:0;font-family:Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;color:#111;text-align:center"><div><b>Checking your payment</b><br><small>Please wait...</small></div>
 </body>';window.__stopPage=1;return}
 window.__payRet=1;if(!/^NV[A-Z0-9]+$/.test(id))return;try{localStorage.nvPend=JSON.stringify({id:id,t:Date.now()})}catch(e){}
@@ -1480,6 +1481,31 @@ header .hpill #hm{stroke:#8a5a74!important}
 .hero .sl:before{background:linear-gradient(90deg,rgba(75,15,63,.96) 0%,rgba(75,15,63,.72) 44%,rgba(75,15,63,.15) 70%,rgba(75,15,63,0) 84%)!important}
 .catrow{background:transparent!important;border-color:transparent!important}
 .hsec .sh h3,.hsec .sh a{color:#2a1030!important}
+
+/* b515 exact proportions from Masud's reference */
+body,header .hpill span,.hsec .sh a{font-family:Inter,'Helvetica Neue',Arial,sans-serif}
+.hero{height:205px!important;min-height:0!important;max-height:none!important;margin:12px!important;border-radius:22px!important}
+.hero .slides{height:205px!important}
+.hero .sl{height:205px!important;min-height:0!important;max-height:205px!important;border-radius:22px!important}
+.hero .sl .eb{top:14px!important;bottom:auto!important;font-size:9px!important;letter-spacing:.26em!important}
+.hero .sl h2{top:30px!important;bottom:auto!important;font-size:19px!important;line-height:1.06!important;right:50%!important;font-family:'Archivo Black','Arial Black',sans-serif!important;letter-spacing:0!important}
+.hero .sl p{top:92px!important;bottom:auto!important;left:16px!important;right:auto!important;font-size:11px!important;color:#fff!important;background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.16)!important;padding:4px 10px!important;border-radius:999px!important;display:flex!important;align-items:center!important;gap:5px!important}
+.hero .sl .pill{bottom:26px!important;left:14px!important;height:27px!important;line-height:27px!important;padding:0 15px!important;border-radius:8px!important;font-size:10.5px!important;background:#f7cc6d!important;color:#2a1030!important;letter-spacing:.08em!important}
+.hero .sl img,.hero .sl video{width:52%!important}
+.hero .hmeta{right:auto!important;left:50%!important;transform:translateX(-50%)!important;bottom:4px!important;gap:0!important}
+.hero .hmeta #hcount{display:none!important}
+.hero .hmeta .dots i{width:16px!important;height:4px!important;border-radius:3px!important}
+.hero .hmeta .dots i.on{background:#f06292!important;width:22px!important}
+header .hpill #hm{width:14px!important;height:14px!important;opacity:.5!important;stroke:#b08fa0!important}
+#nvpb{background:#fdf1f6!important;border:1px solid #f8cbdd!important;border-radius:12px!important}
+nav#bnav{background:#fff!important;border-top:1px solid #f4e3ea!important;box-shadow:0 -2px 12px rgba(200,140,170,.08)!important}
+#bnav a{color:#a2919b!important}
+#bnav a.on,#bnav a[aria-current]{color:#e8558f!important}
+.catrow{gap:12px!important;padding:14px 12px 6px!important}
+.catrow>a{flex:0 0 78px!important;max-width:78px!important;gap:6px!important}
+.catrow .tile{width:78px!important;height:78px!important;border-radius:14px!important}
+.catrow>a span,.catrow>a b{font-size:11px!important;font-weight:600!important;color:#2a1030!important}
+.hsec .sh{margin:14px 0 8px!important}
 </style>
 </head><body>
 <style>
@@ -1612,7 +1638,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b514';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b515';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
