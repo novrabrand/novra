@@ -1331,6 +1331,14 @@ body{padding:4px!important}
 #prod>.pc{flex:0 0 calc(50% - 6px)!important;width:calc(50% - 6px)!important;min-width:0!important;scroll-snap-align:none!important}
 #prod>.pc img{width:100%!important;height:auto!important}
 #nvmore{display:block;width:100%;margin:16px 0 8px;background:transparent;border:1px solid var(--ink);color:var(--ink);font:800 11px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;padding:14px}
+
+/* hero: two-line headline, crop the photo's own baked-in text */
+.hero .sl{height:52vh!important;min-height:330px!important;max-height:470px!important;overflow:hidden!important}
+.hero .sl img,.hero .sl video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:left center!important;transform:scale(1.55)!important;transform-origin:0% 50%!important}
+.hero .sl h2{font-size:26px!important;line-height:1.02!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;bottom:104px!important}
+.hero .sl .eb{bottom:150px!important}
+.hero .sl p{bottom:80px!important}
+.hero .sl .pill{bottom:24px!important}
 </style>
 </head><body>
 <style>
@@ -1463,7 +1471,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b486';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b487';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
