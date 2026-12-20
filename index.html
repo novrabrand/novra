@@ -1535,6 +1535,15 @@ header .hpill #hm{display:none!important}
 header{position:relative!important}
 body #hm{position:absolute!important;left:14px!important;top:6px!important;width:20px!important;height:20px!important;opacity:1!important;z-index:9!important;color:#2b0f2e!important;stroke:#2b0f2e!important;stroke-width:2.2!important}
 header #dvtop{margin-top:22px!important}
+
+.hero{height:205px!important;overflow:hidden!important}
+.hero .slides,.hero .sl{height:205px!important;max-height:205px!important}
+.hero .sl img.ph{height:205px!important;width:auto!important;max-width:none!important;object-fit:cover!important}
+.hero .sl .eb{top:14px!important;left:16px!important}
+.hero .sl h2{top:30px!important;left:16px!important;font-size:21px!important;line-height:1.05!important;max-width:206px!important}
+.hero .sl p{top:90px!important;left:16px!important;position:absolute!important;background:rgba(255,255,255,.18)!important;border-radius:999px!important;padding:5px 12px!important;font-size:12px!important;color:#fff!important;margin:0!important}
+.hero .sl .pill{top:128px!important;left:16px!important;display:inline-block!important}
+.hero .sl .nvshop{display:none!important}
 </style>
 </head><body>
 <style>
@@ -1667,7 +1676,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b523';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b524';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -3703,6 +3712,9 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
    if(h){h.click()}else{location.hash=''}
    setTimeout(function(){window.scrollTo(0,0)},60);
  }
+ function s13(){try{
+   document.querySelectorAll('.nvshop').forEach(function(e){e.remove()});
+ }catch(e){}}
  function s12(){try{
    if(window.__nvBack)return; window.__nvBack=1;
    try{ history.back=function(){nvHome()} }catch(e){}
@@ -3797,7 +3809,7 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
    var hi=document.querySelector('.hero .sl img.ph');
    if(hi&&/hood-5/.test(hi.getAttribute('src')||'')){hi.src='/images/pv/hood-hero.jpg';hi.style.setProperty('object-position','50% 0%','important');hi.style.setProperty('transform','scale(1.03)','important')}
  }catch(e){}}
- function build(){s1();s2();s3();s4();s5();s6();s7();s8();s9();s10();s11();s12()}
+ function build(){s1();s2();s3();s4();s5();s6();s7();s8();s9();s10();s11();s12();s13()}
  build();
  setInterval(build,900);
  document.addEventListener('DOMContentLoaded',build);
