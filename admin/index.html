@@ -1134,7 +1134,7 @@ const load=async()=>{
   d.rows.forEach(r=>{if(r.product===p.name&&r.size&&sz.indexOf(r.size)<0)sz.push(r.size)});
   if(!sz.length)sz=shoe?['6','7','8','9','10']:/t shirt|tee|hoodie|bottom|polo|shirt/i.test(p.category||'')?['S','M','L','XL']:['One size'];
   sz.forEach(s=>{seen[s]=1});
-  cols.forEach((c,ci)=>{const hasRow=sz.some(s2=>map[p.name+'\u0001'+c+'\u0001'+s2]);if(hasRow||ci===0)prodRows.push({p,c,sz})});
+  prodRows.push({p,cols,sz});
   sz.forEach(s=>cols.forEach(c=>{const r=map[p.name+'\u0001'+c+'\u0001'+s];if(r){if(r.qty==0)out++;else if(r.qty<=lowT)low++;val+=r.qty*(Number(p.price)||0)}}));
  });
  const sizes=ORD.filter(s=>seen[s]).concat(Object.keys(seen).filter(s=>!ORD.includes(s)));
@@ -1156,22 +1156,31 @@ const load=async()=>{
   prodRows.forEach(row=>{
    const tr=$('tr');
    const img=row.p.image||(row.p.photos&&row.p.photos[0]&&row.p.photos[0].image)||'';
-   const sub=(row.p.category||'product')+(row.p.active===false?' · hidden':'');
-   tr.append($('td',{},$('div',{className:'kprod'},img?$('img',{className:'kthumb',src:img,loading:'lazy'}):$('div',{className:'kthumb',innerHTML:ic('image')}),$('div',{style:'min-width:0'},$('span',{className:'nm',textContent:row.p.name}),$('span',{className:'sb'},$('i',{style:'display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #d5d8de;background:'+row.c+';margin-right:6px;vertical-align:middle'}),sub)))));
+   const one=row.cols.length<=1;const dot=one?'<i style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #d5d8de;background:'+row.cols[0]+';margin-right:6px;vertical-align:middle"></i>':'';
+   const sub=(row.p.category||'product')+(one?'':' · '+row.cols.length+' colours')+(row.p.active===false?' · hidden':'');
+   tr.append($('td',{},$('div',{className:'kprod'},img?$('img',{className:'kthumb',src:img,loading:'lazy'}):$('div',{className:'kthumb',innerHTML:ic('image')}),$('div',{style:'min-width:0'},$('span',{className:'nm',textContent:row.p.name}),$('span',{className:'sb'},{html:dot},sub)))));
    tr.append($('td',{className:'knum',textContent:money0(row.p.price)}));
    tr.append($('td',{className:'knum',textContent:String(sold[row.p.name]||0)}));
    sizes.forEach(s=>{
     const td=$('td',{style:'text-align:center'});
     if(row.sz.includes(s)){
-     const r=map[row.p.name+'\u0001'+row.c+'\u0001'+s];
-     if(!r)td.append($('button',{className:'stk na',type:'button',style:'cursor:pointer;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;color:#5a5f68',textContent:'Track',on:{click:()=>call(row.p,row.c,s,'set')}}));
-     else{
-      const q2=Number(r.qty)||0;
-      const wrap=$('div',{className:'stk'+(q2==0?' out':q2<=lowT?' low':'')});
-      wrap.append($('button',{type:'button',textContent:'-',on:{click:()=>call(row.p,row.c,s,'add',-1)}}));
-      wrap.append($('b',{textContent:String(q2),on:{click:()=>call(row.p,row.c,s,'set')}}));
-      wrap.append($('button',{type:'button',textContent:'+',on:{click:()=>call(row.p,row.c,s,'add',1)}}));
-      td.append(wrap);
+     if(!one){
+      let tot=0,tracked=false;
+      row.cols.forEach(c=>{const rr=map[row.p.name+'\u0001'+c+'\u0001'+s];if(rr){tracked=true;tot+=Number(rr.qty)||0}});
+      const pill=$('div',{className:'stk'+(tot==0?' out':tot<=lowT?' low':''),style:'cursor:pointer',title:'Total across '+row.cols.length+' colours. Tap to edit each colour.',on:{click:()=>showDetail(row.p,map,lowT)}});
+      pill.append($('b',{style:'min-width:34px',textContent:tracked?String(tot):'—'}));
+      td.append(pill);
+     }else{
+      const r=map[row.p.name+'\u0001'+row.cols[0]+'\u0001'+s];
+      if(!r)td.append($('button',{className:'stk na',type:'button',style:'cursor:pointer;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;color:#5a5f68',textContent:'Track',on:{click:()=>call(row.p,row.cols[0],s,'set')}}));
+      else{
+       const q2=Number(r.qty)||0;
+       const wrap=$('div',{className:'stk'+(q2==0?' out':q2<=lowT?' low':'')});
+       wrap.append($('button',{type:'button',textContent:'-',on:{click:()=>call(row.p,row.cols[0],s,'add',-1)}}));
+       wrap.append($('b',{textContent:String(q2),on:{click:()=>call(row.p,row.cols[0],s,'set')}}));
+       wrap.append($('button',{type:'button',textContent:'+',on:{click:()=>call(row.p,row.cols[0],s,'add',1)}}));
+       td.append(wrap);
+      }
      }
     }
     tr.append(td);
