@@ -528,9 +528,10 @@ V.payments=pg=>{pg.append(...head('Payments','Money in and money due: online pay
  const isCod=o=>o.payment=='Cash on Delivery';
  const amtOf=o=>Number(o.cod_due)||Number(o.total)||0;
  const paidOf=o=>Number(o.advance_paid)||Number(o.total)||0;
- const codDone=all.filter(o=>isCod(o)&&o.cod_collected);
- const codOpen=all.filter(o=>isCod(o)&&!o.cod_collected&&['Delivered','Out for Delivery'].includes(o.status));
- const online=all.filter(o=>!isCod(o));
+ const dead=o=>/^(Cancelled|Declined|Payment Failed)$/i.test(String(o.status||''));
+ const codDone=all.filter(o=>isCod(o)&&o.cod_collected&&!dead(o));
+ const codOpen=all.filter(o=>isCod(o)&&!o.cod_collected&&!dead(o)&&['Delivered','Out for Delivery'].includes(o.status));
+ const online=all.filter(o=>!isCod(o)&&!dead(o));
  const onlineSum=online.reduce((s,o)=>s+paidOf(o),0);
  const codDoneSum=codDone.reduce((s,o)=>s+amtOf(o),0);
  const codOpenSum=codOpen.reduce((s,o)=>s+amtOf(o),0);
@@ -545,7 +546,7 @@ V.payments=pg=>{pg.append(...head('Payments','Money in and money due: online pay
  const refChip=o=>{if(!o.refund_status)return null;const m={SUCCESS:['Refunded','#dcf5e3','#13803a'],PENDING:['Refund pending','#fef3c7','#92400e'],Starting:['Refund starting','#fef3c7','#92400e'],FAILED:['Refund failed','#fde4e4','#b00020']};const c=m[o.refund_status]||['Refund '+o.refund_status,'#eee','#555'];return chip(c[0],c[1],c[2])};
  let method='All',status='All',from='',to='',q='';
  const sts=[...new Set(all.map(o=>o.status).filter(Boolean))].sort();
- const cards=$('div',{className:'stats'},stat('card',fmt(onlineSum),'Online collected','Cashfree payments received'),stat('cart',fmt(codDoneSum),'COD collected','Cash marked collected'),stat('box',fmt(codOpenSum),'COD pending','Delivered, cash not marked'),stat('tag',fmt(refSum),'Refunds this month',refThis.length+' refund'+(refThis.length==1?'':'s')));
+ const cards=$('div',{className:'stats'},stat('card',fmt(onlineSum),'Online collected','Cashfree payments received, cancelled orders excluded'),stat('cart',fmt(codDoneSum),'COD collected','Cash marked collected'),stat('box',fmt(codOpenSum),'COD pending','Delivered, cash not marked'),stat('tag',fmt(refSum),'Refunds this month',refThis.length+' refund'+(refThis.length==1?'':'s')+', cancelled orders excluded from sales'));
  const L=()=>all.filter(o=>{if(method=='Cashfree'&&isCod(o))return false;if(method=='COD'&&!isCod(o))return false;if(status!='All'&&o.status!=status)return false;const d=String(o.date||'').slice(0,10);if(from&&d&&d<from)return false;if(to&&d&&d>to)return false;if(q){const hay=[o.id,o.phone,o.customer].map(x=>String(x||'').toLowerCase()).join(' ');if(hay.indexOf(q)<0)return false}return true});
  const qIn=$('input',{placeholder:'Order ID or phone',style:'max-width:210px',on:{input:e=>{q=e.target.value.trim().toLowerCase();draw()}}});
  const mkSel=(opts,val,cb)=>$('select',{style:'max-width:165px',on:{change:e=>{cb(e.target.value);draw()}}},opts.map(o=>$('option',{value:o,textContent:o,selected:o==val})));
