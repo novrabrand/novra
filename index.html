@@ -1441,6 +1441,14 @@ header .hpill #hm{width:15px!important;height:15px!important;stroke:var(--cream)
 
 header .hpill>svg:first-of-type,header .hpill svg.si{width:17px!important;height:17px!important}
 
+
+#dvtop svg.pin{width:20px!important;height:20px!important;flex:0 0 auto}
+header #hs{width:18px!important;height:18px!important;flex:0 0 auto}
+#hmic{background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center}
+#hmic svg{width:20px!important;height:20px!important;display:block}
+header .r svg{width:22px!important;height:22px!important}
+#coinw svg.nvc2{width:20px!important;height:20px!important;display:block}
+#bnav svg{width:26px!important;height:26px!important}
 </style>
 </head><body>
 <style>
@@ -1573,7 +1581,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b508';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b509';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -3587,11 +3595,11 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
    var ps=pill?pill.querySelector('svg:not(#hm)'):null;
    if(ps&&ps.dataset.nvi!=='1'){ps.dataset.nvi='1';ps.innerHTML='<use href="#nvi-search"/>';ps.setAttribute('viewBox','0 0 24 24')}
    var mic=document.getElementById('hmic');
-   if(mic&&mic.dataset.nvi!=='1'){mic.dataset.nvi='1';mic.innerHTML='<use href="#nvi-mic"/>';mic.setAttribute('viewBox','0 0 24 24')}
+   if(mic&&mic.dataset.nvi!=='1'){mic.dataset.nvi='1';mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nvi-mic"/></svg>'}
    var acc=document.getElementById('ha');
    if(acc&&acc.dataset.nvi!=='1'){acc.dataset.nvi='1';acc.innerHTML='<use href="#nvi-user"/>';acc.setAttribute('viewBox','0 0 24 24')}
    var cv=document.getElementById('coinw');
-   if(cv&&cv.dataset.nvi!=='1'){cv.dataset.nvi='1';cv.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" class="nvc2" aria-hidden="true"><use href="#nvi-coin"/></svg>')}
+   if(cv&&cv.dataset.nvi!=='1'){cv.dataset.nvi='1';var old=cv.querySelector('svg.nvc');if(old)old.style.display='none';cv.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" class="nvc2" aria-hidden="true"><use href="#nvi-coin"/></svg>')}
  }catch(e){}}
  function s4(){try{
    var map={home:'nvi-home',cat:'nvi-grid',bag:'nvi-bag',me:'nvi-user'};
@@ -3605,7 +3613,7 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
  }catch(e){}}
  function s6(){try{
    var hi=document.querySelector('.hero .sl img.ph');
-   if(hi&&/hood-5/.test(hi.getAttribute('src')||'')){hi.src='/images/pv/hood-hero.jpg';hi.style.setProperty('object-position','50% 12%','important');hi.style.setProperty('transform','scale(1.03)','important')}
+   if(hi&&/hood-5/.test(hi.getAttribute('src')||'')){hi.src='/images/pv/hood-hero.jpg';hi.style.setProperty('object-position','50% 26%','important');hi.style.setProperty('transform','scale(1.03)','important')}
  }catch(e){}}
  function build(){s1();s2();s3();s4();s5();s6()}
  build();
