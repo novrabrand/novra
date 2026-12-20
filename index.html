@@ -1360,7 +1360,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b457';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b458';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -1969,6 +1969,8 @@ const CSS='<style>'
 +'.hcbk{background:#fff;border:0;font:inherit;font-size:24px;line-height:1;color:#111;cursor:pointer;padding:0 2px}'
 +'.hcbody{padding:14px 18px 24px;background:#fff}'
 +'.hcsup{padding:2px 18px 16px;font-size:12px;color:#8a8a8a;line-height:1.5;background:#fff}'
++'.hcah{font-size:11.5px;font-weight:800;letter-spacing:.07em;color:#111;padding:18px 18px 6px;text-transform:uppercase;background:#fff}'
++'.hcad{padding:0 18px 4px;font-size:13.5px;color:#5c5c5c;line-height:1.55;background:#fff}'
 +'</style>';
 const row=(q,a)=>'<div class="hcr"><div class="q">'+esc(q)+'</div>'+chev+'</div><div class="hca">'+esc(a)+'</div>';
 const wireRows=root=>{root.querySelectorAll('.hcr').forEach(r=>{r.onclick=()=>{const a=r.nextElementSibling;if(!a)return;const on=r.classList.toggle('on');a.classList.toggle('on',on)}})};
@@ -1982,6 +1984,8 @@ B.innerHTML=CSS+'<div class="hcw">'
 +'</div><div class="hcfq">'+HCQ.acc.slice(0,4).map(x=>row(x[0],x[1])).join('')+'</div></div>'
 +'<div class="hcband"></div>'
 +'<div class="hcsec"><div class="hcbh">Recent Queries</div><div id="hcqw"><div class="hcq">Loading...</div></div><div class="hcqw"><button class="hcob" type="button" id="hcoq">Show older queries</button><button class="hcob" type="button" id="hcnq">Raise a new query</button></div><div class="hcsup">You can also write to us at '+esc(sup)+'</div></div>'
++'<div class="hcband"></div>'
++'<div class="hcsec"><div class="hcah">Returns Processing Facility</div><div class="hcad">Novra Pvt. Ltd<br>Lakhipur Hospital Road, Lakhipur Town, Goalpara, Assam,<br>Goalpara - 783129, India</div><div class="hcah">Corporate Office</div><div class="hcad">Novra Pvt. Ltd<br>Lakhipur Hospital Road, Lakhipur Town, Goalpara, Assam,<br>Goalpara - 783129, India</div><div class="hcsup">Both are the same address right now. Send a return only after the store approves the request in My Orders.</div></div>'
 +'</div>';
 wireRows(B);
 B.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>hcTopic(B,b.dataset.ht));

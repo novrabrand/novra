@@ -1093,7 +1093,9 @@ const showDetail=(p,map,lowT)=>{
  det.innerHTML='';
  const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);
  const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';
- const sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean):(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);
+ let sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean).slice():[];
+ Object.keys(map).forEach(k=>{const q=k.split('\u0001');if(q[0]===p.name&&q[2]&&sz.indexOf(q[2])<0)sz.push(q[2])});
+ if(!sz.length)sz=shoe?['6','7','8','9','10']:/t shirt|tee|hoodie|bottom|polo|shirt/i.test(p.category||'')?['S','M','L','XL']:['One size'];
  const pn=$('div',{className:'kbox',style:'margin-top:16px'});
  pn.append($('div',{className:'kh'},$('h3',{textContent:p.name+' - colour and size'}),$('button',{className:'kmng',type:'button',textContent:'Close',on:{click:()=>{det.innerHTML=''}}})));
  const t=$('table',{className:'ktbl'});t.innerHTML='<thead><tr><th>Colour</th><th>Size</th><th>In stock</th><th>Damaged</th><th>Actions</th></tr></thead>';
@@ -1128,7 +1130,9 @@ const load=async()=>{
  P().forEach(p=>{
   const cols=(p.colors&&p.colors.length?p.colors:['#111']).map(cHex);
   const shoe=/foot|shoe/i.test(p.category||'')||p.art=='shoe';
-  const sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean):(shoe?['6','7','8','9','10']:/tee|hoodie|bottom/i.test(p.category||'')?['S','M','L','XL']:['One size']);
+  let sz=(p.sizes&&p.sizes.filter(Boolean).length)?p.sizes.filter(Boolean).slice():[];
+  d.rows.forEach(r=>{if(r.product===p.name&&r.size&&sz.indexOf(r.size)<0)sz.push(r.size)});
+  if(!sz.length)sz=shoe?['6','7','8','9','10']:/t shirt|tee|hoodie|bottom|polo|shirt/i.test(p.category||'')?['S','M','L','XL']:['One size'];
   sz.forEach(s=>{seen[s]=1});
   cols.forEach((c,ci)=>{const hasRow=sz.some(s2=>map[p.name+'\u0001'+c+'\u0001'+s2]);if(hasRow||ci===0)prodRows.push({p,c,sz})});
   sz.forEach(s=>cols.forEach(c=>{const r=map[p.name+'\u0001'+c+'\u0001'+s];if(r){if(r.qty==0)out++;else if(r.qty<=lowT)low++;val+=r.qty*(Number(p.price)||0)}}));
