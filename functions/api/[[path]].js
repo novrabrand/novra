@@ -903,6 +903,7 @@ async function onRequestInner({ request, env, params }) {
       const h = await stfHash(pass);
       if (h !== rec.pass) return J({ error: 'Wrong username or password.' }, 401);
       const tok = rnd(32);
+      try { rec.last = nowS(); const l2 = await stfList(kv); const ix2 = l2.findIndex(x => x && x.user === rec.user); if (ix2 >= 0) { l2[ix2] = rec; await kv.put('stf:list', JSON.stringify(l2)); } } catch (e) {}
       await kv.put('ss:' + tok, JSON.stringify({ user: rec.user, role: rec.role, name: rec.name || rec.user, at: Date.now() }), { expirationTtl: 43200 });
       return J({ ok: true, name: rec.name || rec.user, role: rec.role }, 200, { 'set-cookie': 'nvs=' + tok + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=43200' });
     }

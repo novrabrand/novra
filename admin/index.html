@@ -1288,6 +1288,13 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
   const usel=$('select',{style:'max-width:220px;margin:0',on:{change:e=>{FILT.user=e.target.value;load()}}});
   usel.append($('option',{value:'',textContent:'All members'}));ITEMS.forEach(m=>usel.append($('option',{value:m.user,textContent:m.name?m.name+' ('+m.user+')':m.user,selected:FILT.user===m.user})));
   f.append(day,usel);actBox.append(f);
+  const todayKey=(function(){const t2=new Date();return t2.getFullYear()+'-'+String(t2.getMonth()+1).padStart(2,'0')+'-'+String(t2.getDate()).padStart(2,'0')})();
+  const pres=$('div',{style:'margin:6px 0 14px'});
+  pres.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin-bottom:6px'},'Who was active on '+FILT.day));
+  const pt=$('table',{className:'tbl'});pt.innerHTML='<thead><tr><th>Name and ID</th><th>Last login</th><th>Active on this day</th></tr></thead>';
+  const ptb=$('tbody');pt.append(ptb);
+  ITEMS.forEach(m=>{const tr2=$('tr');const last=String(m.last||'');const act=last.slice(0,10)===FILT.day?$('span',{className:'pill on',textContent:'Yes'}):$('span',{className:'pill off',textContent:'No'});tr2.append($('td',{},$('div',{style:'font-weight:700;font-size:13px',textContent:m.name||'-'}),$('div',{style:'font:800 13px/1.4 Arial,Helvetica,sans-serif;letterSpacing:1px',textContent:String(m.user||'').toUpperCase()})),$('td',{textContent:last||'never'}),$('td',{},act));ptb.append(tr2)});
+  pres.append(pt);actBox.append(pres);
   if(!rows.length){actBox.append($('p',{className:'hint',textContent:'Nothing logged for this day.'}));return}
   const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>When</th><th>Member</th><th>Did</th><th>Screen</th><th>Result</th><th>Fix</th></tr></thead>';
   const tb=$('tbody');t.append(tb);
@@ -1769,6 +1776,22 @@ function loginUI(){const a=document.getElementById('app');a.innerHTML='';const e
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('nav button'))setTimeout(setAcc,30)},true);
  setInterval(setAcc,900);
  setAcc();
+})();
+</script>
+
+<script>
+/* nv csv: every page with a table gets a clean UTF-8 download that opens in Google Sheets */
+(function(){
+ function esc2(v){var t=String(v==null?'':v).replace(/\s+/g,' ').trim();return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
+ function save(name,rows){try{var csv='\ufeff'+rows.map(function(r){return r.map(esc2).join(',')}).join('\r\n');var b=new Blob([csv],{type:'text/csv;charset=utf-8;'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){alert('Could not build the file')}}
+ function stamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function pageName(){var on=document.querySelector('nav button.on');return on?String(on.textContent||'').trim():'page'}
+ function tableCSV(){var tables=[].slice.call(document.querySelectorAll('table.tbl'));if(!tables.length)return false;tables.sort(function(a,b){return b.rows.length-a.rows.length});var t=tables[0];var rows=[].slice.call(t.rows).map(function(r){return [].slice.call(r.cells).map(function(c){return c.innerText})});save(pageName().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+stamp()+'.csv',rows);return rows.length}
+ window.nvTableCSV=tableCSV;
+ var btn=document.createElement('button');btn.type='button';btn.textContent='CSV';btn.title='Download what this page shows as a CSV file';
+ btn.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;background:#111;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:800 13px Arial,Helvetica,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer';
+ btn.onclick=function(){var n=tableCSV();if(!n)alert('This page has no table to download. Open Orders, Customers, Returns, Support, Staff, Coming Soon, Trash or Stock View.')};
+ setTimeout(function(){try{document.body.appendChild(btn)}catch(e){}},1200);
 })();
 </script>
 </body></html>

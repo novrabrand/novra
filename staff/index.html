@@ -137,5 +137,26 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
  (async function(){try{var me=await api('GET','/api/staff-me');if(me&&me.ok){S.me=me;S.sec=(me.sections||[])[0]||'orders';show();go()}}catch(e){}})();
 })();
 </script>
+
+<script>
+(function(){
+ function esc2(v){var s=String(v==null?'':v).replace(/\s+/g,' ').trim();return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+ function save(name,rows){var csv='\ufeff'+rows.map(function(r){return r.map(esc2).join(',')}).join('\r\n');var b=new Blob([csv],{type:'text/csv;charset=utf-8;'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+ function stamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function rowsNow(){
+  var v=document.getElementById('view');if(!v)return null;
+  var tb=v.querySelector('table');if(tb){return [].slice.call(tb.rows).map(function(r){return [].slice.call(r.cells).map(function(c){return c.innerText})})}
+  var rows=[].slice.call(v.querySelectorAll('.row'));if(!rows.length)return null;
+  var head=[];rows.forEach(function(r){var l1=r.querySelector('.l1');if(l1&&!head.length){head=[].slice.call(l1.children).map(function(c){return c.textContent.trim()})}});
+  var out=[head.length?head:['Detail']];
+  rows.forEach(function(r){var l1=r.querySelector('.l1');var cells=l1?[].slice.call(l1.children).map(function(c){return c.textContent.trim()}):[r.textContent.trim()];var sm=r.querySelector('small');if(sm)cells.push(sm.textContent.trim());out.push(cells)});
+  return out;
+ }
+ var btn=document.createElement('button');btn.type='button';btn.textContent='CSV';btn.title='Download this list as a CSV file';
+ btn.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#111;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:800 13px Arial,Helvetica,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer';
+ btn.onclick=function(){var rows=rowsNow();if(!rows||rows.length<1){alert('Nothing to download on this screen.');return}save((document.getElementById('who').textContent||'staff').split(' ')[0].toLowerCase()+'-'+(new URLSearchParams(location.search).get('k')||'list')+'-'+stamp()+'.csv',rows)};
+ setTimeout(function(){try{if(document.getElementById('app'))document.body.appendChild(btn)}catch(e){}},1200);
+})();
+</script>
 </body>
 </html>
