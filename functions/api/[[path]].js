@@ -47,6 +47,7 @@ const ensureHt = async (db) => { try { await db.prepare('CREATE TABLE IF NOT EXI
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN email TEXT').run(); } catch (e) {}
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN fwd_ts TEXT').run(); } catch (e) {}
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN resolution TEXT').run(); } catch (e) {}
+  try { await db.prepare('ALTER TABLE htickets ADD COLUMN department TEXT').run(); } catch (e) {}
   try { await db.prepare('CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user TEXT, customer TEXT, phone TEXT, order_id TEXT, direction TEXT, outcome TEXT, note TEXT)').run(); } catch (e) {} };
 // Mirror a customer/staff ticket into the helpdesk queue so admin and staff work one queue.
 const htAdd = async (db, kv, o) => { try { await ensureHt(db); const id = String(o.id || '').slice(0, 30); if (!id) return; const ex = await db.prepare('SELECT id FROM htickets WHERE id=?1').bind(id).first();
@@ -1799,7 +1800,9 @@ async function onRequestInner({ request, env, params }) {
           const st0 = esc ? 'New' : 'Open';
           const asg1 = esc ? '' : asg0;
           const att = Array.isArray(b.attach) ? JSON.stringify(b.attach.filter(x => /^\/api\/img\/[a-z0-9]+$/i.test(String(x))).slice(0, 6)) : '';
-          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by,category,source,attach) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, st0, asg1, who4, c4(b.category, 60), src0, att).run();
+          const DEPTS = ['Customer Support', 'Packing Team', 'Manager', 'Delivery Team', 'Other Staff'];
+          const dept = DEPTS.includes(b.department) ? b.department : (esc ? (String(stf4 && stf4.role || '') === 'packer' ? 'Packing Team' : 'Customer Support') : '');
+          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by,category,source,attach,department) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, st0, asg1, who4, c4(b.category, 60), src0, att, dept).run();
           if (b.email) { try { await db.prepare('UPDATE htickets SET email=?2 WHERE id=?1').bind(id, c4(b.email, 120)).run(); } catch (e) {} }
           if (esc) { const note = c4(b.staffNote, 1500); if (note) await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, 'internal', note).run(); }
           await stfAudit(db, request, who4, esc ? 'escalation_create' : 'ticket_create', id + ' ' + subject);
@@ -1814,6 +1817,7 @@ async function onRequestInner({ request, env, params }) {
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, act4 === 'note' ? 'internal' : 'reply', body3).run();
           await db.prepare('UPDATE htickets SET updated=?2, status=?3 WHERE id=?1').bind(id, nowS(), act4 === 'note' ? t.status : 'Pending').run();
           await stfAudit(db, request, who4, act4 === 'note' ? 'ticket_note' : 'ticket_reply', id);
+          if (act4 === 'reply' && String(t.source || '') === 'escalation' && t.created_by) { try { await notify(db, 'support', 'Owner replied on your issue ' + id, id); } catch (e) {} }
           if (act4 === 'reply') { try { const tkr = await db.prepare('SELECT * FROM tickets WHERE id=?1').bind(id).first();
             if (tkr) { await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(id, nowS(), 'admin', body3).run();
               await db.prepare('UPDATE tickets SET reply=?2,status=?3,updated=?4 WHERE id=?1').bind(id, body3, 'Answered', nowS()).run();

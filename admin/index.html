@@ -1143,15 +1143,34 @@ V.returns=pg=>{pg.append(...head('Returns & Exchanges','Only the product the cus
  }).catch(e=>{box.textContent=e.message})};
  draw();
 };
-V.stickets=pg=>{pg.append(...head('Staff Issues','Problems your staff raise from their own panel. Customer tickets stay in Support.'));
+V.stickets=pg=>{pg.append(...head('Staff Issues','Every issue your staff forward to you: support, packing, manager, delivery. Customer tickets stay in Support.'));
  if(!STAFF){const _b=$('div',{style:'margin-bottom:10px'});pg.append(_b);_b.append($('button',{className:'btn s g',type:'button',style:'width:auto',textContent:'← Customer Support',on:{click:()=>go('support')}}));}
  const box=$('div');pg.append(box);
- const esc2=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const draw=async()=>{let items=[];try{const r=await api('GET','../api/stickets');items=r.items||[]}catch(e){box.innerHTML='<div class="panel">Could not load staff issues.</div>';return}
-  if(!items.length){box.innerHTML='<div class="panel"><b>Nothing raised</b><div style="color:#777;font-size:13px;margin-top:6px">When a staff member reports a problem, it appears here.</div></div>';return}
-  box.innerHTML=items.map(x=>'<div class="panel" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><b style="font-size:14px">'+esc2(x.subject)+'</b><span style="font-size:12px;color:#777">'+esc2(x.ts)+' · '+esc2(String(x.user||'').toUpperCase())+' · '+esc2(x.status)+'</span></div>'+(x.order_id?'<div style="font-size:12px;color:#555;margin-top:3px">Order '+esc2(x.order_id)+'</div>':'')+'<div style="font-size:13px;color:#333;margin-top:6px;white-space:pre-line">'+esc2(x.body)+'</div>'+(x.reply?'<div style="font-size:13px;color:#0b5d2b;background:#f2fbf5;border:1px solid #bfe6cb;border-radius:8px;padding:8px 10px;margin-top:8px;white-space:pre-line">Owner: '+esc2(x.reply)+'</div>':'')+'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn s" data-st="'+x.id+'" data-do="reply">Reply</button><button class="btn s g" data-st="'+x.id+'" data-do="close">Close</button></div></div>').join('');
-  box.querySelectorAll('button[data-st]').forEach(b=>{b.onclick=async()=>{const id=b.getAttribute('data-st'),doing=b.getAttribute('data-do');try{if(doing==='close'){await api('POST','../api/stickets',JSON.stringify({action:'close',id}));toast('Closed')}else{const rp=prompt('Reply to the staff member');if(rp===null||!rp.trim())return;await api('POST','../api/stickets',JSON.stringify({action:'reply',id,reply:rp.trim()}));toast('Reply sent')}draw()}catch(e){toast(e.message,true)}}});};
- draw();};
+ const E=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const DEPTS=[['All Staff Issues',''],['Support Issues','Customer Support'],['Packer Issues','Packing Team'],['Manager Requests','Manager'],['Delivery Issues','Delivery Team'],['Other Staff Issues','Other Staff']];
+ let dept='',pri='',q='';
+ const draw=async()=>{box.innerHTML='<div style="padding:14px;color:#777;font-size:13px">Loading...</div>';
+  let items=[];try{const r=await api('GET','../api/ht');items=(r.items||[]).filter(x=>String(x.source||'')==='escalation')}catch(e){box.innerHTML='<div class="panel">'+E(e.message)+'</div>';return}
+  const all=items.slice();
+  if(dept)items=items.filter(x=>String(x.department||'')===dept);
+  if(pri)items=items.filter(x=>String(x.priority||'')===pri);
+  if(q){const ql=q.toLowerCase();items=items.filter(x=>String(x.id).toLowerCase().includes(ql)||String(x.created_by||'').toLowerCase().includes(ql)||String(x.customer||'').toLowerCase().includes(ql)||String(x.subject||'').toLowerCase().includes(ql))}
+  let html='<div class="panel" style="margin-bottom:12px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">';
+  DEPTS.forEach(d=>{const n=d[1]?all.filter(x=>String(x.department||'')===d[1]).length:all.length;
+   html+='<button class="btn s'+(dept===d[1]?'':' g')+'" data-d="'+E(d[1])+'" type="button" style="width:auto">'+E(d[0])+' ('+n+')</button>'});
+  html+='</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="spr" style="width:auto;padding:8px"><option value="">All priorities</option>'+['low','normal','high','urgent'].map(x=>'<option value="'+x+'"'+(pri===x?' selected':'')+'>'+x+'</option>').join('')+'</select>'
+   +'<input id="spq" placeholder="Ticket ID or staff name" value="'+E(q)+'" style="max-width:260px;padding:8px"><button class="btn s" id="spgo" type="button" style="width:auto">Search</button></div></div>';
+  if(!items.length)html+='<div class="panel" style="text-align:center;color:#777"><b>Nothing here</b><div style="font-size:13px;margin-top:6px">When a staff member forwards an issue it appears here.</div></div>';
+  items.forEach(t=>{html+='<div class="panel" data-si="'+E(t.id)+'" style="margin-bottom:8px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:14px">'+E(t.subject||'')+'</b><span style="font-size:11px;font-weight:800;color:#fff;background:'+(t.priority==='urgent'?'#dc2626':t.priority==='high'?'#f59e0b':'#0ea5e9')+';border-radius:99px;padding:2px 8px;text-transform:uppercase">'+E(t.priority||'normal')+'</span></div>'
+   +'<div style="font-size:12.5px;color:#555;margin-top:4px">'+E(t.id)+' · '+E(String(t.created_by||'').toUpperCase())+' · '+E(t.department||'-')+' · '+E(t.customer||'')+'</div>'
+   +'<div style="font-size:12px;color:#777;margin-top:3px">'+E(t.status||'')+' · '+E(t.updated||'')+'</div></div>'});
+  box.innerHTML=html;
+  box.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{dept=b.getAttribute('data-d');draw()});
+  const g2=box.querySelector('#spgo');if(g2)g2.onclick=()=>{q=(box.querySelector('#spq')||{}).value||'';pri=(box.querySelector('#spr')||{}).value||'';draw()};
+  box.querySelectorAll('div[data-si]').forEach(el=>el.onclick=()=>{const id=el.getAttribute('data-si');go('helpdesk');setTimeout(()=>{try{window.__hdOpen&&window.__hdOpen(id)}catch(e){}},400)});
+ };
+ draw();
+};
 V.helpdesk=pg=>{pg.append(...head('Helpdesk','Every customer conversation in one place: queue, priority, assign, replies and internal notes.'));
  if(!STAFF){const _b=$('div',{style:'margin-bottom:10px'});pg.append(_b);_b.append($('button',{className:'btn s g',type:'button',style:'width:auto',textContent:'← Customer Support',on:{click:()=>go('support')}}));}
  const E=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1175,7 +1194,7 @@ V.helpdesk=pg=>{pg.append(...head('Helpdesk','Every customer conversation in one
   const body=$('textarea',{placeholder:'What does the customer need?',style:'width:100%;min-height:80px;margin:4px 0;padding:10px;border:1px solid #ddd;border-radius:8px;font:14px inherit'});
   const pr=$('select',{style:'width:100%;margin:4px 0;padding:10px;border:1px solid #ddd;border-radius:8px;font:14px inherit'},...['low','normal','high','urgent'].map(x=>$('option',{value:x,textContent:x})));
   modal('New ticket',[mkf('customer','Customer name'),mkf('phone','Mobile number','tel'),mkf('order','Order ID (optional)'),mkf('subject','Subject'),pr,body],'Create',async er=>{try{await api2('POST','../api/ht',{action:'create',customer:f.customer.value,phone:f.phone.value,order:f.order.value,subject:f.subject.value,body:body.value,priority:pr.value});toast('Ticket created');drawList();return true}catch(e){er.textContent=e.message;return false}})};
- const openTicket=async(id)=>{cur=id;box.innerHTML='<div style="padding:14px;color:#777;font-size:13px">Loading...</div>';
+ const openTicket=async(id)=>{cur=id;box.innerHTML='<div style="padding:14px;color:#777;font-size:13px">Loading...</div>';window.__hdOpen=openTicket;
   let d={};try{d=await api2('GET','../api/ht?id='+encodeURIComponent(id))}catch(e){box.innerHTML='<div class="panel">'+E(e.message)+'</div>';return}
   const t=d.ticket||{};
   let html='<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn s g" data-back="1" type="button" style="width:auto">← Queue</button><button class="btn s" data-assign="1" type="button" style="width:auto">Assign to me</button></div>';
