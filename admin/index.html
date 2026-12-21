@@ -1215,7 +1215,7 @@ V.staff=pg=>{
   sel.onchange=()=>{
    const v=sel.value;
    if(v==='__new'){nameIn.style.display='';cur={id:'r'+Math.random().toString(36).slice(2,6),name:'',sections:[],actions:[]}}
-   else{const r=ROLES.find(x=>x.id===v)||ROLES[0]||{};nameIn.style.display='none';cur={id:r.id||'staff',name:r.name||'Staff',sections:[],actions:[]}}
+   else{const r=ROLES.find(x=>x.id===v)||ROLES[0]||{};nameIn.style.display='none';cur={id:r.id||'staff',name:r.name||'Staff',sections:(r.sections||[]).slice(),actions:(r.actions||[]).slice()}}
    drawR();
   };
   nameIn.oninput=()=>{cur.name=nameIn.value};
