@@ -93,8 +93,10 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
   try{
    if(S.sec==='orders'){
     var d=await api('GET','/api/c/orders');var items=(d.items||[]).slice(0,60);
+    var canToday=(S.me.actions||[]).indexOf('see_today_sales')>=0;
+    var todaySum=0;if(canToday){var td=new Date();var key=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');(d.items||[]).forEach(function(o){var s2=String(o.date||o.created||'');if(s2.slice(0,10)===key)todaySum+=Number(o.total||0)})}
     var can=(S.me.actions||[]).indexOf('order_status')>=0;
-    v.innerHTML='<div class="card"><h3>'+ic('orders')+'Orders ('+items.length+')</h3>'+items.map(function(o,i){
+    v.innerHTML=(canToday?'<div class="card" style="background:rgba(124,58,237,.09)"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6d28d9;font-weight:800">Today&rsquo;s sales</div><div style="font:800 24px/1.3 Arial,Helvetica,sans-serif;color:#4c1d95">'+money(todaySum)+'</div><div class="hint" style="margin-top:2px">Today only. Totals and profit are not shown here.</div></div>':'')+'<div class="card"><h3>'+ic('orders')+'Orders ('+items.length+')</h3>'+items.map(function(o,i){
       return '<div class="row"><div class="l1"><b>'+esc(o.id)+'</b><span class="chip" style="background:'+(COL[o.status]||'#555')+'">'+esc(o.status)+'</span></div>'
       +'<small>'+esc(o.customer||'')+' · '+esc(o.phone||'')+' · '+money(o.total)+' · '+esc(o.date||'')+'</small>'
       +(can?'<div class="acts"><button class="btn s" data-acc="'+esc(o.id)+'">Accept</button><button class="btn s g" data-ship="'+esc(o.id)+'">Shipped</button><button class="btn s g" data-del="'+esc(o.id)+'">Delivered</button></div>':'')
