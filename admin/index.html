@@ -2054,7 +2054,7 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
  };
  const drawAct=(rows)=>{
   actBox.innerHTML='';
-  actBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('grid')+' Staff activity'}),$('span',{className:'hint',textContent:'Grouped by team. Each line is one action; the owner can edit a line.'})));
+  actBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('grid')+' Staff activity'}),$('span',{className:'hint',textContent:'Grouped by team. Each line is one action; the owner can edit a line. Page loads and lookups are kept in the technical log at the bottom.'})));
   const f=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px'});
   const day=$('input',{type:'date',value:FILT.day,style:'max-width:170px;margin:0',on:{change:e=>{FILT.day=e.target.value;load()}}});
   const usel=$('select',{style:'max-width:220px;margin:0',on:{change:e=>{FILT.user=e.target.value;load()}}});
@@ -2068,31 +2068,44 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
   pres.append(pt);actBox.append(pres);
   if(!rows.length){actBox.append($('p',{className:'hint',textContent:'Nothing logged for this day.'}));return}
   const who=x=>{const m2=String(x.action||'').match(/\[([a-z0-9._-]+)\]/i);return m2?m2[1]:'system'};
+  const keyOf=x=>String(x.action||'').replace(/^STAFF\s*/i,'').replace(/\[[^\]]*\]\s*$/,'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+  const TECH=new Set(['order_view','order_search','manager_stats','manager_team_view','pack_order_view','customer_lookup','staff_list','staff_view','ticket_list','stickets_view','dashboard_view','stock_view','inventory_view','returns_view','customers_view','wanted_view','notifications_view','fraud_view']);
+  const isTech=x=>TECH.has(keyOf(x));
   const groupOf=x=>{const u=who(x);if(u==='admin')return 'Owner (main admin)';const rec=ITEMS.filter(z=>String(z.user)===u)[0];const r=rec?String(rec.role):'';if(!rec)return 'Other';return RLAB[r]||'Other'};
   const order=['Support','Packer','Manager','Owner (main admin)','Other'];
-  const groups={};rows.forEach(x=>{const g=groupOf(x);(groups[g]=groups[g]||[]).push(x)});
   const pretty=s2=>String(s2||'').replace(/^STAFF /,'').replace(/_/g,' ');
-  const shown=Object.keys(groups).sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?9:ia)-(ib<0?9:ib)});
-  shown.forEach(g=>{
-   const list=groups[g];
-   const box=$('div',{style:'border:1px solid #efefef;border-radius:12px;margin-bottom:10px;overflow:hidden'});
-   box.append($('div',{style:'display:flex;align-items:center;gap:8px;padding:9px 12px;background:#faf7ff;border-bottom:1px solid #f0eafb'},$('div',{style:'font-weight:800;font-size:12.5px',textContent:g}),$('span',{className:'pill on',style:'margin-left:auto',textContent:String(list.length)+' actions'})));
-   list.forEach(x=>{
-    const u=who(x);const rec=ITEMS.filter(z=>String(z.user)===u)[0];const nm=rec?(rec.name||rec.user):(u==='admin'?'Owner':u);
-    const row=$('div',{style:'display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #f6f2fd;align-items:flex-start'});
-    const av=$('div',{style:'width:30px;height:30px;border-radius:50%;flex:none;background:'+(rec&&rec.photo?'#f0eefb':'linear-gradient(135deg,#7c3aed,#a78bfa)')+';color:#fff;display:flex;align-items:center;justify-content:center;font:800 12px Arial;background-size:cover;background-position:center'+(rec&&rec.photo?';background-image:url('+rec.photo+')':''),textContent:rec&&rec.photo?'':String(nm||'?').slice(0,1).toUpperCase()});
-    const mid=$('div',{style:'flex:1;min-width:0'});
-    mid.append($('div',{style:'font-weight:700;font-size:12.5px',textContent:pretty(x.action)+' · '+String(nm)}),$('div',{style:'font-size:11.5px;color:#6b6b76;margin-top:2px;word-break:break-word',textContent:(x.detail||'no detail')+(x.edited?' (edited '+x.edited+')':'')}),$('div',{style:'font-size:11px;color:#a5a5b0;margin-top:2px',textContent:'Screen: '+(x.path||'-')}));
-    const right=$('div',{style:'text-align:right;flex:none'});
-    right.append($('div',{style:'font-size:11px;color:#8b8b96',textContent:String(x.ts||'')}),$('div',{style:'margin-top:4px;display:flex;gap:6px;justify-content:flex-end'},$('span',{className:'pill '+(String(x.status)==='200'?'on':'off'),textContent:String(x.status||'-')}),$('button',{className:'btn s',style:'width:auto;padding:4px 9px',textContent:'Edit',on:{click:()=>{
-      const cur=prompt('Edit this activity line. The change is marked as edited by the owner.',String(x.detail||''));
-      if(cur===null)return;
-      (async()=>{try{await api('POST','../api/staff-activity',JSON.stringify({action:'edit',id:x.id,detail:cur}));toast('Activity line updated');load()}catch(e){toast(e.message,true)}})();
-    }}})));
-    row.append(av,mid,right);box.append(row);
+  const renderGroups=(list,target)=>{
+   const groups={};list.forEach(x=>{const g=groupOf(x);(groups[g]=groups[g]||[]).push(x)});
+   const shown=Object.keys(groups).sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?9:ia)-(ib<0?9:ib)});
+   shown.forEach(g=>{
+    const gl=groups[g];
+    const box=$('div',{style:'border:1px solid #efefef;border-radius:12px;margin-bottom:10px;overflow:hidden'});
+    box.append($('div',{style:'display:flex;align-items:center;gap:8px;padding:9px 12px;background:#faf7ff;border-bottom:1px solid #f0eafb'},$('div',{style:'font-weight:800;font-size:12.5px',textContent:g}),$('span',{className:'pill on',style:'margin-left:auto',textContent:String(gl.length)+' actions'})));
+    gl.forEach(x=>{
+     const u=who(x);const rec=ITEMS.filter(z=>String(z.user)===u)[0];const nm=rec?(rec.name||rec.user):(u==='admin'?'Owner':u);
+     const row=$('div',{style:'display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #f6f2fd;align-items:flex-start'});
+     const av=$('div',{style:'width:30px;height:30px;border-radius:50%;flex:none;background:'+(rec&&rec.photo?'#f0eefb':'linear-gradient(135deg,#7c3aed,#a78bfa)')+';color:#fff;display:flex;align-items:center;justify-content:center;font:800 12px Arial;background-size:cover;background-position:center'+(rec&&rec.photo?';background-image:url('+rec.photo+')':''),textContent:rec&&rec.photo?'':String(nm||'?').slice(0,1).toUpperCase()});
+     const mid=$('div',{style:'flex:1;min-width:0'});
+     mid.append($('div',{style:'font-weight:700;font-size:12.5px',textContent:pretty(x.action)+' · '+String(nm)}),$('div',{style:'font-size:11.5px;color:#6b6b76;margin-top:2px;word-break:break-word',textContent:(x.detail||'no detail')+(x.edited?' (edited '+x.edited+')':'')}),$('div',{style:'font-size:11px;color:#a5a5b0;margin-top:2px',textContent:'Screen: '+(x.path||'-')}));
+     const right=$('div',{style:'text-align:right;flex:none'});
+     right.append($('div',{style:'font-size:11px;color:#8b8b96',textContent:String(x.ts||'')}),$('div',{style:'margin-top:4px;display:flex;gap:6px;justify-content:flex-end'},$('span',{className:'pill '+(String(x.status)==='200'?'on':'off'),textContent:String(x.status||'-')}),$('button',{className:'btn s',style:'width:auto;padding:4px 9px',textContent:'Edit',on:{click:()=>{
+       const cur=prompt('Edit this activity line. The change is marked as edited by the owner.',String(x.detail||''));
+       if(cur===null)return;
+       (async()=>{try{await api('POST','../api/staff-activity',JSON.stringify({action:'edit',id:x.id,detail:cur}));toast('Activity line updated');load()}catch(e){toast(e.message,true)}})();
+     }}})));
+     row.append(av,mid,right);box.append(row);
+    });
+    target.append(box);
    });
-   actBox.append(box);
-  });
+  };
+  const real=rows.filter(x=>!isTech(x)),tech=rows.filter(isTech);
+  if(real.length)renderGroups(real,actBox);else actBox.append($('p',{className:'hint',textContent:'No staff actions logged for this day. Only page loads and lookups, kept in the technical log below.'}));
+  if(tech.length){
+   const tbox=$('div',{style:'display:none;margin-top:10px'});
+   const tg=$('button',{className:'btn s',style:'width:auto',textContent:'Show technical log ('+tech.length+')'});
+   tg.addEventListener('click',()=>{const open=tbox.style.display!=='none';tbox.style.display=open?'none':'block';tg.textContent=(open?'Show':'Hide')+' technical log ('+tech.length+')';if(!open&&!tbox.childElementCount)renderGroups(tech,tbox)});
+   actBox.append($('div',{style:'margin-top:6px'},tg),tbox);
+  }
  };
  const load=async()=>{
   let d;try{d=await api('GET','../api/staff')}catch(e){toast(e.message,true);return}
