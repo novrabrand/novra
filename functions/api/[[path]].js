@@ -136,7 +136,7 @@ try { const pl = await (await fetch(c.base + '/orders/' + encodeURIComponent(id)
   await ppDrop(kv, id);
   if (r && r.meta && r.meta.changes) { try { const cu0 = Number(rec.coins_used) || 0; if (cu0 > 0) await coinAdd(db, rec.cid, -cu0, 'redeem', id, 'Redeemed on ' + id); } catch (e) {} }
   if (r && r.meta && r.meta.changes && rec.coupon) { try { await cpnAdd(kv, rec.coupon, 1); } catch (e) {} }
-  if (r && r.meta && r.meta.changes) await notify(db, 'order', 'New order ' + id + ' from ' + rec.customer + ' (Rs ' + rec.total + ', ' + (rec.live_payment ? 'ONLINE paid' : 'ONLINE TEST payment') + ')', id);
+  if (r && r.meta && r.meta.changes) { await notify(db, 'order', 'New order ' + id + ' from ' + rec.customer + ' (Rs ' + rec.total + ', Paid online)', id); try { await tgSend(kv, tgOrderText(id, rec.customer, rec.total, false, 'https://novra.pages.dev')); } catch (e) {} }
   return { paid: true, rec };
 };
 const sweepPP = async (env, kv) => {
@@ -214,6 +214,7 @@ const stfList = async kv => { try { const a = JSON.parse((await kv.get('stf:list
 const stfRoles = async kv => { try { const a = JSON.parse((await kv.get('stf:roles')) || '[]'); return Array.isArray(a) && a.length ? a : DEFROLES; } catch (e) { return DEFROLES; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
 const STF_ALLOW = new Set(['c/orders', 'order-action', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
+const tgOrderText = (id, name, total, cod, base) => 'NOVRA - New order\nOrder: ' + String(id) + '\nCustomer: ' + String(name || '') + '\nAmount: Rs ' + String(total) + '\nPayment: ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\nAdmin: ' + String(base || 'https://novra.pages.dev') + '/admin/?order=' + encodeURIComponent(String(id));
 const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, ''); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
 const blkList = async kv => { try { const a = JSON.parse((await kv.get('blk:idx')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const blkFind = async (kv, phone) => { const p10 = String(phone || '').replace(/\D/g, '').slice(-10); if (p10.length < 10) return null; const l = await blkList(kv); return l.find(x => x && x.phone === p10) || null; };
@@ -875,9 +876,9 @@ async function onRequestInner({ request, env, params }) {
       try { const sm0 = JSON.parse((await kv.get('c:sold3')) || '{}'); if (!isTestCust(cu || { phone: phone, name: name })) for (const l of olines) { const k = String(l.product || ''); if (k) sm0[k] = Number(sm0[k] || 0) + Number(l.qty || 1); } await kv.put('c:sold3', JSON.stringify(sm0)); } catch (e) {}
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
-      if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'COD' : 'DEMO payment') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
+      if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'Cash on Delivery' : 'Paid online') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
       { const base = (() => { try { const u = new URL(request.url); return u.origin; } catch (e) { return 'https://novra.pages.dev'; } })();
-        await tgSend(kv, 'New order ' + id + '\n' + name + ' - Rs ' + total + ' - ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\n' + base + '/admin/?order=' + encodeURIComponent(id)); }
+        await tgSend(kv, tgOrderText(id, name, total, cod, base)); }
       return J(out);
     }
     if (p[0] === 'track' && method === 'POST') {
