@@ -1794,8 +1794,7 @@ function loginUI(){const a=document.getElementById('app');a.innerHTML='';const e
   var p2=pageName();
   try{
    if(/^products$/i.test(p2)){
-    var r1=await fetch('../api/products',{credentials:'include'}).then(function(x){return x.json()}).catch(function(){return null});
-    var list=(r1&&(r1.products||r1.items))||[];
+    var list=[];try{list=(D.products.products||[])}catch(e){list=[]}
     if(!list.length){var r2=await fetch('/api/c/products').then(function(x){return x.json()}).catch(function(){return null});list=(r2&&r2.products)||[]}
     if(!list.length){alert('No products loaded yet. Open the page again and retry.');return}
     var rows=[['Name','Category','Brand','Price','MRP','Stock','Hidden']];
@@ -1811,8 +1810,7 @@ function loginUI(){const a=document.getElementById('app');a.innerHTML='';const e
     save('carts-and-wishlists-'+stamp()+'.csv',rows2);return;
    }
    if(/^coupons$/i.test(p2)){
-    var q=await fetch('../api/coupons',{credentials:'include'}).then(function(x){return x.json()}).catch(function(){return {}});
-    var cl=(q&&(q.items||q.coupons))||[];
+    var cl=[];try{cl=(D.coupons.items||[])}catch(e){cl=[]}
     var rows3=[['Code','Type','Value','Min order','Active','Expiry']];
     cl.forEach(function(c){rows3.push([c.code||'',c.type||'',c.value||'',c.min||'',c.active===false?'no':'yes',c.expiry||''])});
     save('coupons-'+stamp()+'.csv',rows3);return;
