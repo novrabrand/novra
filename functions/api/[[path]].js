@@ -39,7 +39,11 @@ const nowS = () => new Date(Date.now() + 19800000).toISOString().slice(0, 16).re
 const ik = (p, c, s) => p + '\u0001' + c + '\u0001' + s;
 const logSt = (db, k, delta, kind, ref, note, who) => db.prepare("INSERT INTO inv_log(ts,k,product,colour,size,delta,bal,kind,ref,note,who) SELECT ?1,k,product,colour,size,?3,qty,?4,?5,?6,?7 FROM inv WHERE k=?2").bind(nowS(), k, delta, kind, ref || '', note || '', who || '');
 const notify = async (db, type, text, ref) => { try { await db.prepare('INSERT INTO notif(ts,type,text,ref) VALUES(?1,?2,?3,?4)').bind(nowS(), type, text, ref || '').run(); } catch (e) {} };
-const ensureHt = async (db) => { try { await db.prepare('CREATE TABLE IF NOT EXISTS htickets(id TEXT PRIMARY KEY, ts TEXT, updated TEXT, customer TEXT, phone TEXT, order_id TEXT, subject TEXT, priority TEXT, status TEXT, assignee TEXT, created_by TEXT)').run(); await db.prepare('CREATE TABLE IF NOT EXISTS hmessages(id INTEGER PRIMARY KEY AUTOINCREMENT, tid TEXT, ts TEXT, who TEXT, kind TEXT, body TEXT)').run(); } catch (e) {} };
+const ensureHt = async (db) => { try { await db.prepare('CREATE TABLE IF NOT EXISTS htickets(id TEXT PRIMARY KEY, ts TEXT, updated TEXT, customer TEXT, phone TEXT, order_id TEXT, subject TEXT, priority TEXT, status TEXT, assignee TEXT, created_by TEXT)').run(); await db.prepare('CREATE TABLE IF NOT EXISTS hmessages(id INTEGER PRIMARY KEY AUTOINCREMENT, tid TEXT, ts TEXT, who TEXT, kind TEXT, body TEXT)').run(); } catch (e) {}
+  try { await db.prepare('ALTER TABLE htickets ADD COLUMN category TEXT').run(); } catch (e) {}
+  try { await db.prepare('ALTER TABLE htickets ADD COLUMN source TEXT').run(); } catch (e) {}
+  try { await db.prepare('ALTER TABLE htickets ADD COLUMN resolution_ts TEXT').run(); } catch (e) {}
+  try { await db.prepare('CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user TEXT, customer TEXT, phone TEXT, order_id TEXT, direction TEXT, outcome TEXT, note TEXT)').run(); } catch (e) {} };
 // Mirror a customer/staff ticket into the helpdesk queue so admin and staff work one queue.
 const htAdd = async (db, kv, o) => { try { await ensureHt(db); const id = String(o.id || '').slice(0, 30); if (!id) return; const ex = await db.prepare('SELECT id FROM htickets WHERE id=?1').bind(id).first();
   if (!ex) { let asg = ''; try { if (o.created_by === 'staff' && o.who && o.who !== 'customer' && o.who !== 'admin') asg = String(o.who).slice(0, 60); else if (kv) asg = await stfPick(db, kv); } catch (e) {}
@@ -226,6 +230,9 @@ const stfActive = async kv => { try { const l = await stfList(kv); const roles =
   for (const rec of l) { if (!rec || !rec.user || rec.suspended) continue; const role = roles.find(r => r.id === rec.role) || { actions: [] };
     if (!(role.actions || []).includes('ticket_reply')) continue; if (await kv.get('stf:seen:' + rec.user)) out.push(rec.user); }
   return out.sort(); } catch (e) { return []; } };
+// Every support action that touches a customer, an order or a ticket is written to the audit log.
+const stfAudit = async (db, request, user, action, detail) => { try { const ip = String(request.headers.get('cf-connecting-ip') || '').slice(0, 40);
+  await db.prepare('INSERT INTO audit(ts,ip,action,path,status,detail) VALUES(?1,?2,?3,?4,?5,?6)').bind(nowS(), ip, 'STAFF ' + action + ' [' + String(user || '').slice(0, 40) + ']', 'api/sp', 200, String(detail || '').slice(0, 300)).run(); } catch (e) {} };
 // Load balance: the active support member with the fewest open tickets wins; ties go to the one who handled fewer overall.
 const stfPick = async (db, kv) => { try { const act = await stfActive(kv); if (!act.length) return '';
   const rows = ((await db.prepare("SELECT assignee, SUM(CASE WHEN status<>'Resolved' THEN 1 ELSE 0 END) AS o, COUNT(*) AS a FROM htickets WHERE assignee<>'' GROUP BY assignee").all()).results) || [];
@@ -234,7 +241,7 @@ const stfPick = async (db, kv) => { try { const act = await stfActive(kv); if (!
   for (const u of act) { const st = m[u] || { o: 0, a: 0 }; if (st.o < bo || (st.o === bo && st.a < ba)) { best = u; bo = st.o; ba = st.a; } }
   return best; } catch (e) { return ''; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
-const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'ticket-new', 'stickets', 'cust-lookup', 'ht', 'qreplies', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
+const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'ticket-new', 'stickets', 'cust-lookup', 'ht', 'qreplies', 'sp', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
 const tgOrderText = (id, name, total, cod, base) => 'NOVRA - New order\nOrder: ' + String(id) + '\nCustomer: ' + String(name || '') + '\nAmount: Rs ' + String(total) + '\nPayment: ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\nAdmin: ' + String(base || 'https://novra.pages.dev') + '/admin/?order=' + encodeURIComponent(String(id));
 const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, ''); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
 const blkList = async kv => { try { const a = JSON.parse((await kv.get('blk:idx')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -1781,7 +1788,8 @@ async function onRequestInner({ request, env, params }) {
           if (subject.length < 2 || body2.length < 2) return J({ error: 'Enter a subject and what the customer needs.' }, 400);
           const id = 'H' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100).toString().padStart(2, '0');
           const asg0 = isAdm4 ? await stfPick(db, kv) : who4;
-          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, 'Open', asg0, who4).run();
+          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by,category,source) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, 'Open', asg0, who4, c4(b.category, 60), ['chat', 'whatsapp', 'email', 'call', 'request'].includes(b.source) ? b.source : 'chat').run();
+          await stfAudit(db, request, who4, 'ticket_create', id + ' ' + subject);
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, 'reply', body2).run();
           try { await notify(db, 'support', 'Ticket ' + id + ' for ' + customer + ' (' + priority + ')', id); } catch (e) {}
           return J({ ok: true, id });
@@ -1792,6 +1800,7 @@ async function onRequestInner({ request, env, params }) {
           const body3 = c4(b.body, 3000); if (body3.length < 1) return J({ error: 'Write something first.' }, 400);
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, act4 === 'note' ? 'internal' : 'reply', body3).run();
           await db.prepare('UPDATE htickets SET updated=?2, status=?3 WHERE id=?1').bind(id, nowS(), act4 === 'note' ? t.status : 'Pending').run();
+          await stfAudit(db, request, who4, act4 === 'note' ? 'ticket_note' : 'ticket_reply', id);
           if (act4 === 'reply') { try { const tkr = await db.prepare('SELECT * FROM tickets WHERE id=?1').bind(id).first();
             if (tkr) { await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(id, nowS(), 'admin', body3).run();
               await db.prepare('UPDATE tickets SET reply=?2,status=?3,updated=?4 WHERE id=?1').bind(id, body3, 'Answered', nowS()).run();
@@ -1799,14 +1808,115 @@ async function onRequestInner({ request, env, params }) {
           } catch (e) {} try { await notify(db, 'support', 'Reply on ' + id + ' by ' + who4, id); } catch (e) {} }
           return J({ ok: true });
         }
-        if (act4 === 'status') { const s2 = ['Open', 'Pending', 'Resolved'].includes(b.status) ? b.status : t.status; await db.prepare('UPDATE htickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2, nowS()).run();
+        if (act4 === 'status') { const s2 = ['Open', 'In Progress', 'Pending', 'Waiting for Customer', 'Escalated', 'Resolved'].includes(b.status) ? b.status : t.status; await db.prepare('UPDATE htickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2, nowS()).run();
           try { const tkr2 = await db.prepare('SELECT id,reply FROM tickets WHERE id=?1').bind(id).first(); if (tkr2) await db.prepare('UPDATE tickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2 === 'Resolved' ? 'Closed' : (tkr2.reply ? 'Answered' : 'Open'), nowS()).run(); } catch (e) {}
+          await stfAudit(db, request, who4, 'ticket_status', id + ' -> ' + s2);
           return J({ ok: true, status: s2 }); }
         if (act4 === 'priority') { const pr = ['low', 'normal', 'high', 'urgent'].includes(b.priority) ? b.priority : t.priority; await db.prepare('UPDATE htickets SET priority=?2,updated=?3 WHERE id=?1').bind(id, pr, nowS()).run(); return J({ ok: true, priority: pr }); }
         if (act4 === 'delete') { if (!isAdm4) return J({ error: 'Only the owner can delete a ticket.' }, 403); await db.prepare('DELETE FROM hmessages WHERE tid=?1').bind(id).run(); await db.prepare('DELETE FROM htickets WHERE id=?1').bind(id).run();
           try { await db.prepare('DELETE FROM tmsgs WHERE tid=?1').bind(id).run(); await db.prepare('DELETE FROM tickets WHERE id=?1').bind(id).run(); } catch (e) {}
           return J({ ok: true }); }
-        if (act4 === 'assign') { const as = c4(b.assignee, 60) || who4; await db.prepare('UPDATE htickets SET assignee=?2,updated=?3 WHERE id=?1').bind(id, as, nowS()).run(); return J({ ok: true, assignee: as }); }
+        if (act4 === 'assign') { const as = c4(b.assignee, 60) || who4; await db.prepare('UPDATE htickets SET assignee=?2,updated=?3 WHERE id=?1').bind(id, as, nowS()).run(); await stfAudit(db, request, who4, 'ticket_assign', id + ' -> ' + as); return J({ ok: true, assignee: as }); }
+        if (act4 === 'escalate') { await db.prepare("UPDATE htickets SET status='Escalated',priority='urgent',updated=?2 WHERE id=?1").bind(id, nowS()).run(); await stfAudit(db, request, who4, 'ticket_escalate', id); try { await notify(db, 'support', 'Ticket ' + id + ' escalated by ' + who4, id); } catch (e) {} return J({ ok: true, status: 'Escalated' }); }
+        if (act4 === 'category') { const cat2 = c4(b.category, 60); await db.prepare('UPDATE htickets SET category=?2,updated=?3 WHERE id=?1').bind(id, cat2, nowS()).run(); await stfAudit(db, request, who4, 'ticket_category', id + ' -> ' + cat2); return J({ ok: true, category: cat2 }); }
+        return J({ error: 'Unknown action' }, 400);
+      }
+      return J({ error: 'Not found' }, 404);
+    }
+    if (p[0] === 'sp') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const isAdm6 = await isAuthed(request, env);
+      const stf6 = isAdm6 ? null : await stfFrom(request, env);
+      if (!isAdm6 && !stf6) return J({ error: 'Login needed' }, 401);
+      const me6 = isAdm6 ? 'admin' : String(stf6.user);
+      await ensureHt(db);
+      if (stf6 && kv) await stfSeen(kv, me6);
+      const u6 = new URL(request.url);
+      const view = String(u6.searchParams.get('view') || 'stats');
+      const C6 = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+      const today = nowS().slice(0, 10);
+      const normS = s2 => (s2 === 'Pending' ? 'In Progress' : (s2 || 'Open'));
+      const aud6 = (a, d) => stfAudit(db, request, me6, a, d);
+      if (method === 'GET' && view === 'stats') {
+        const rows = ((await db.prepare("SELECT t.id,t.subject,t.customer,t.phone,t.status,t.priority,t.assignee,t.category,t.source,t.created_by,t.ts,t.updated,(SELECT who FROM hmessages WHERE tid=t.id ORDER BY id DESC LIMIT 1) AS last_who,(SELECT body FROM hmessages WHERE tid=t.id ORDER BY id DESC LIMIT 1) AS last_body FROM htickets t ORDER BY t.updated DESC LIMIT 400").all()).results) || [];
+        const open = rows.filter(x => normS(x.status) !== 'Resolved');
+        const pending = open.filter(x => x.last_who === 'customer');
+        const resolvedToday = rows.filter(x => normS(x.status) === 'Resolved' && String(x.updated || '').slice(0, 10) === today);
+        const urgent = open.filter(x => x.priority === 'urgent' || x.status === 'Escalated');
+        let act = []; try { act = ((await db.prepare("SELECT ts,action,detail FROM audit WHERE action LIKE 'STAFF %' ORDER BY id DESC LIMIT 12").all()).results) || []; } catch (e) {}
+        return J({ counts: { open: open.length, pending: pending.length, resolved_today: resolvedToday.length, urgent: urgent.length },
+          recent: open.slice(0, 6).map(x => ({ id: x.id, subject: x.subject, customer: x.customer, phone: x.phone, status: normS(x.status), priority: x.priority, updated: x.updated, last_who: x.last_who, last_body: String(x.last_body || '').slice(0, 140), assignee: x.assignee })),
+          activity: act, me: me6 });
+      }
+      if (method === 'GET' && view === 'cust') {
+        const q = C6(u6.searchParams.get('q'), 60); const digits = q.replace(/\D/g, '');
+        const all = await ordList(env, kv); const oitems = all.items || [];
+        let phone = digits.length >= 10 ? digits.slice(-10) : ''; let email = ''; let name = '';
+        const byId = oitems.find(o => String(o.id).toUpperCase() === q.toUpperCase());
+        if (byId) { phone = String(byId.phone || '').replace(/\D/g, '').slice(-10) || phone; email = String(byId.email || ''); name = byId.customer || ''; }
+        if (!email && q.includes('@')) { const raw0 = await kv.get('u:' + q.toLowerCase()); if (raw0) { const uu = JSON.parse(raw0); phone = uu.phone; email = uu.email; } }
+        if (phone && !email) { const e2 = await kv.get('ph:' + phone); if (e2) email = e2; }
+        let cust = null; if (email) { const raw = await kv.get('u:' + email); if (raw) cust = JSON.parse(raw); }
+        if (!cust && q && !digits) { const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const hit = ix.find(c => String(c.name || '').toLowerCase().includes(q.toLowerCase())); if (hit) { email = hit.email; phone = String(hit.phone || ''); const raw = await kv.get('u:' + email); if (raw) cust = JSON.parse(raw); } }
+        const orders = oitems.filter(o => (phone && String(o.phone || '').replace(/\D/g, '').slice(-10) === phone) || (email && String(o.email || '') === email)).slice(0, 40);
+        const tks = phone ? (((await db.prepare('SELECT id,ts,updated,subject,status,priority,category,source FROM htickets WHERE phone=?1 ORDER BY ts DESC LIMIT 20').bind(phone).all()).results) || []) : [];
+        const cls = phone ? (((await db.prepare('SELECT id,ts,user,customer,phone,order_id,direction,outcome,note FROM calls WHERE phone=?1 ORDER BY id DESC LIMIT 20').bind(phone).all()).results) || []) : [];
+        const live = orders.filter(o => !/^(Cancelled|Declined)$/.test(String(o.status || '')));
+        const spent = live.reduce((a, o) => a + (Number(o.total) || 0), 0);
+        const addr = (cust && (cust.addresses || [])[0]) || (orders[0] && orders[0].address) || '';
+        const addrText = typeof addr === 'string' ? addr : [addr.line1 || addr.line, addr.area, addr.city, addr.state, addr.pin].filter(Boolean).join(', ');
+        const found = !!(cust || orders.length || tks.length);
+        if (q.length >= 3) await aud6('customer_lookup', q + ' -> ' + (found ? ((cust && cust.name) || (orders[0] && orders[0].customer) || 'found') : 'not found'));
+        return J({ found, query: q,
+          customer: { name: (cust && cust.name) || name || (orders[0] && orders[0].customer) || '', phone, email: (cust && cust.email) || email, address: addrText, since: (cust && cust.created) || '', total_orders: orders.length, total_spent: spent, complaints: tks.length },
+          orders: orders.map(o => ({ id: o.id, date: o.date, status: o.status, total: o.total, payment: o.payment, paid: !!o.pay_ref, tracking: o.tracking || '', courier: o.courier || '', items: o.items || '' })),
+          tickets: tks.map(t => ({ id: t.id, subject: t.subject, status: normS(t.status), priority: t.priority, category: t.category || '', ts: t.ts })), calls: cls });
+      }
+      if (method === 'GET' && view === 'orders') {
+        const q = C6(u6.searchParams.get('q'), 60); const dg = q.replace(/\D/g, '');
+        const all = await ordList(env, kv); let list = all.items || [];
+        if (q) list = list.filter(o => String(o.id).toUpperCase().includes(q.toUpperCase()) || (dg.length >= 4 && String(o.phone || '').includes(dg.slice(-10))) || String(o.customer || '').toLowerCase().includes(q.toLowerCase()));
+        await aud6('order_search', q || 'all');
+        return J({ count: list.length, items: list.slice(0, 60).map(o => ({ id: o.id, date: o.date, customer: o.customer, phone: o.phone, status: o.status, total: o.total, payment: o.payment, paid: !!o.pay_ref, tracking: o.tracking || '', courier: o.courier || '' })) });
+      }
+      if (method === 'GET' && view === 'order') {
+        const id = C6(u6.searchParams.get('id'), 40).toUpperCase();
+        const all = await ordList(env, kv); const o = (all.items || []).find(x => String(x.id).toUpperCase() === id);
+        if (!o) return J({ error: 'Order not found' }, 404);
+        let dd = ''; try { const st = JSON.parse((await kv.get('c:site')) || '{}'); dd = st.delivery_days || ''; } catch (e) {}
+        let exp = ''; if (dd && o.date) { const m = String(dd).match(/(\d+)\s*-\s*(\d+)/); const d0 = new Date(String(o.date).slice(0, 10) + 'T00:00:00');
+          const add = n => { const x = new Date(d0); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+          exp = m ? add(Number(m[1])) + ' to ' + add(Number(m[2])) : (String(dd) + ' days from order'); }
+        await aud6('order_view', id);
+        return J({ order: { id: o.id, date: o.date, customer: o.customer, phone: o.phone, email: o.email || '', address: o.address || '', status: o.status, total: o.total, payment: o.payment, paid: !!o.pay_ref, advance: o.advance_paid || 0, cod_due: o.cod_due || 0, items: o.items || '', lines: o.lines || [], tracking: o.tracking || '', courier: o.courier || '', tracking_url: o.tracking_url || '', history: o.history || [], expected: exp, delivery_days: dd } });
+      }
+      if (method === 'GET' && view === 'calls') {
+        const rows = ((await db.prepare('SELECT id,ts,user,customer,phone,order_id,direction,outcome,note FROM calls ORDER BY id DESC LIMIT 80').all()).results) || [];
+        return J({ items: rows });
+      }
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({})); const a = String(b.action || '');
+        if (a === 'call') {
+          const customer = C6(b.customer, 60), phone = C6(b.phone, 20).replace(/\D/g, '').slice(-10), order = C6(b.order_id, 40), dir = b.direction === 'out' ? 'out' : 'in', outcome = C6(b.outcome, 40), note = C6(b.note, 800);
+          if (!customer || phone.length < 10) return J({ error: 'Enter the customer name and mobile number.' }, 400);
+          await db.prepare('INSERT INTO calls(ts,user,customer,phone,order_id,direction,outcome,note) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)').bind(nowS(), me6, customer, phone, order, dir, outcome, note).run();
+          await aud6('call_log', customer + ' ' + phone + ' ' + dir + ' ' + outcome);
+          return J({ ok: true });
+        }
+        if (a === 'request') {
+          const kind = ['cancel', 'return', 'refund'].includes(b.kind) ? b.kind : 'cancel';
+          const oid = C6(b.order_id, 40).toUpperCase(); const note = C6(b.note, 800);
+          const all = await ordList(env, kv); const o = (all.items || []).find(x => String(x.id).toUpperCase() === oid);
+          if (!o) return J({ error: 'Order not found' }, 404);
+          const cat = kind === 'cancel' ? 'Order Cancellation' : kind === 'return' ? 'Return & Exchange' : 'Refund Issues';
+          const id = 'H' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100).toString().padStart(2, '0');
+          const asg = await stfPick(db, kv);
+          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by,category,source) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)').bind(id, nowS(), nowS(), String(o.customer || ''), String(o.phone || '').replace(/\D/g, '').slice(-10), oid, cat + ' request - ' + oid, 'high', 'Open', asg, me6, cat, 'request').run();
+          await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), me6, 'note', (note || (cat + ' requested for order ' + oid)) + ' (request only - the owner approves it)').run();
+          await aud6(kind + '_request', oid + ' ' + note);
+          try { await notify(db, 'support', cat + ' request by ' + me6 + ' for ' + oid, id); } catch (e) {}
+          return J({ ok: true, id });
+        }
         return J({ error: 'Unknown action' }, 400);
       }
       return J({ error: 'Not found' }, 404);

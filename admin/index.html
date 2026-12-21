@@ -1915,6 +1915,7 @@ function loginUI(){const a=document.getElementById('app');a.innerHTML='';const e
 function stfCan(a){if(!STAFF)return true;try{return (STAFF.actions||[]).indexOf(a)>=0}catch(e){return false}}
 function STAFFPAGES(){try{const p=(STAFF.sections||[]).map(k=>STAFFMAP[k]).filter(Boolean);if((STAFF.sections||[]).includes('support')&&p.indexOf('helpdesk')<0)p.unshift('helpdesk');return p}catch(e){return []}}
 async function staffBoot(me){
+ try { location.replace('/staff/'); return; } catch (e) {}
  STAFF=me;
  try{document.body.classList.add('nvsup');if(!document.getElementById('nvsupcss')){const st=document.createElement('style');st.id='nvsupcss';st.textContent='body.nvsup{background:#eef4f8!important}body.nvsup .panel{background:#fff;border:1px solid #dbe7ef!important;border-radius:16px!important;box-shadow:0 2px 10px rgba(15,60,90,.06)!important}body.nvsup h1{color:#0b4f6c!important;font-size:22px!important}body.nvsup .ph h3,body.nvsup h3{color:#0b4f6c}body.nvsup .btn{background:#0b6b6b!important;border-radius:11px!important}body.nvsup .btn.g{background:#e6eff4!important;color:#0b4f6c!important}body.nvsup .btn.r{background:#b42318!important}body.nvsup nav button.on{background:#0b6b6b!important;color:#fff!important}body.nvsup .stat,body.nvsup .kc{filter:none}body.nvsup .head,body.nvsup header{background:#0b4f6c!important}body.nvsup input,body.nvsup select,body.nvsup textarea{border-radius:11px!important;border:1px solid #cfdee8!important}';document.head.append(st)}}catch(e){}
 
