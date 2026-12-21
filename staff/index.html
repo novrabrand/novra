@@ -93,8 +93,10 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
   try{
    if(S.sec==='orders'){
     var d=await api('GET','/api/c/orders');var items=(d.items||[]).slice(0,60);
+    var canToday=(S.me.actions||[]).indexOf('see_today_sales')>=0;
+    var todaySum=0;if(canToday){var td=new Date();var key=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');(d.items||[]).forEach(function(o){var s2=String(o.date||o.created||'');if(s2.slice(0,10)===key)todaySum+=Number(o.total||0)})}
     var can=(S.me.actions||[]).indexOf('order_status')>=0;
-    v.innerHTML='<div class="card"><h3>'+ic('orders')+'Orders ('+items.length+')</h3>'+items.map(function(o,i){
+    v.innerHTML=(canToday?'<div class="card" style="background:rgba(124,58,237,.09)"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6d28d9;font-weight:800">Today&rsquo;s sales</div><div style="font:800 24px/1.3 Arial,Helvetica,sans-serif;color:#4c1d95">'+money(todaySum)+'</div><div class="hint" style="margin-top:2px">Today only. Totals and profit are not shown here.</div></div>':'')+'<div class="card"><h3>'+ic('orders')+'Orders ('+items.length+')</h3>'+items.map(function(o,i){
       return '<div class="row"><div class="l1"><b>'+esc(o.id)+'</b><span class="chip" style="background:'+(COL[o.status]||'#555')+'">'+esc(o.status)+'</span></div>'
       +'<small>'+esc(o.customer||'')+' · '+esc(o.phone||'')+' · '+money(o.total)+' · '+esc(o.date||'')+'</small>'
       +(can?'<div class="acts"><button class="btn s" data-acc="'+esc(o.id)+'">Accept</button><button class="btn s g" data-ship="'+esc(o.id)+'">Shipped</button><button class="btn s g" data-del="'+esc(o.id)+'">Delivered</button></div>':'')
@@ -119,7 +121,9 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
     v.innerHTML='<div class="card"><h3>'+ic(S.sec)+esc(LBL[S.sec]||S.sec)+'</h3><p class="hint">This section is ticked for you, but the staff panel does not have a screen for it yet. Ask the owner to give you that screen, or to take this tick off.</p></div>';
    }
   }catch(e){v.innerHTML='<div class="card"><p class="hint">'+esc(e.message)+'</p></div>'}
+  scrub()
  }
+ function scrub(){try{var v=document.getElementById('view');if(!v)return;var all=v.querySelectorAll('*');for(var i=all.length-1;i>=0;i--){var e=all[i];if(e.children.length===0&&/total sales|profit|revenue/i.test(e.textContent||'')){var card=e.closest('.stat div, .stat, .row');var t=card||e.parentNode;if(t&&t.parentNode)t.parentNode.removeChild(t)}}}catch(e){}}
  async function act(id,action,status){
   try{await api('POST','/api/order-action',JSON.stringify({id:id,action:action,status:status}));go()}catch(e){alert(e.message)}
  }
@@ -131,6 +135,27 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
  };
  document.getElementById('out').onclick=async function(){try{await api('POST','/api/staff-logout','{}')}catch(e){}location.reload()};
  (async function(){try{var me=await api('GET','/api/staff-me');if(me&&me.ok){S.me=me;S.sec=(me.sections||[])[0]||'orders';show();go()}}catch(e){}})();
+})();
+</script>
+
+<script>
+(function(){
+ function esc2(v){var s=String(v==null?'':v).replace(/\s+/g,' ').trim();return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+ function save(name,rows){var csv='\ufeff'+rows.map(function(r){return r.map(esc2).join(',')}).join('\r\n');var b=new Blob([csv],{type:'text/csv;charset=utf-8;'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+ function stamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function rowsNow(){
+  var v=document.getElementById('view');if(!v)return null;
+  var tb=v.querySelector('table');if(tb){return [].slice.call(tb.rows).map(function(r){return [].slice.call(r.cells).map(function(c){return c.innerText})})}
+  var rows=[].slice.call(v.querySelectorAll('.row'));if(!rows.length)return null;
+  var head=[];rows.forEach(function(r){var l1=r.querySelector('.l1');if(l1&&!head.length){head=[].slice.call(l1.children).map(function(c){return c.textContent.trim()})}});
+  var out=[head.length?head:['Detail']];
+  rows.forEach(function(r){var l1=r.querySelector('.l1');var cells=l1?[].slice.call(l1.children).map(function(c){return c.textContent.trim()}):[r.textContent.trim()];var sm=r.querySelector('small');if(sm)cells.push(sm.textContent.trim());out.push(cells)});
+  return out;
+ }
+ var btn=document.createElement('button');btn.type='button';btn.textContent='CSV';btn.title='Download this list as a CSV file';
+ btn.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#111;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:800 13px Arial,Helvetica,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer';
+ btn.onclick=function(){var rows=rowsNow();if(!rows||rows.length<1){alert('Nothing to download on this screen.');return}save((document.getElementById('who').textContent||'staff').split(' ')[0].toLowerCase()+'-'+(new URLSearchParams(location.search).get('k')||'list')+'-'+stamp()+'.csv',rows)};
+ setTimeout(function(){try{if(document.getElementById('app'))document.body.appendChild(btn)}catch(e){}},1200);
 })();
 </script>
 </body>
