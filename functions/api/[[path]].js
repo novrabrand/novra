@@ -1195,6 +1195,34 @@ async function onRequestInner({ request, env, params }) {
       await kv.put('stf:list', JSON.stringify(l));
       return J({ ok: true, suspended: rec.suspended });
     }
+    if (p[0] === 'staff-msg') {
+      const kv = env.NOVRA_KV;
+      const isAdm7 = await isAuthed(request, env);
+      const stf7 = isAdm7 ? null : await stfFrom(request, env);
+      if (method === 'GET') {
+        if (!stf7) return J({ items: [] });
+        let list7 = []; try { list7 = JSON.parse((await kv.get('stfmsg:' + stf7.user)) || '[]'); } catch (e) {}
+        if (!Array.isArray(list7)) list7 = [];
+        return J({ items: list7.slice(-30).reverse() });
+      }
+      const b7 = await request.json().catch(() => ({}));
+      if (!isAdm7) {
+        if (!stf7) return J({ error: 'Login needed' }, 401);
+        let list8 = []; try { list8 = JSON.parse((await kv.get('stfmsg:' + stf7.user)) || '[]'); } catch (e) {}
+        if (!Array.isArray(list8)) list8 = [];
+        list8 = list8.map(x => ({ ...x, read: true }));
+        await kv.put('stfmsg:' + stf7.user, JSON.stringify(list8));
+        return J({ ok: true });
+      }
+      const user7 = String(b7.user || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 30);
+      const text7 = String(b7.text || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 800);
+      if (!user7 || text7.length < 1) return J({ error: 'Pick a member and write a message.' }, 400);
+      let list9 = []; try { list9 = JSON.parse((await kv.get('stfmsg:' + user7)) || '[]'); } catch (e) {}
+      if (!Array.isArray(list9)) list9 = [];
+      list9.push({ id: 'M' + Date.now().toString(36).toUpperCase(), text: text7, ts: nowS(), by: 'owner', read: false });
+      await kv.put('stfmsg:' + user7, JSON.stringify(list9.slice(-60)));
+      return J({ ok: true });
+    }
     if (p[0] === 'staff-remove' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
       const user = cln(b.user, 60).toLowerCase();
