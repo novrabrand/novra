@@ -48,6 +48,7 @@ textarea{min-height:90px}input[type=color]{padding:2px;height:42px;width:70px}in
 .pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;background:#e6f0ff;color:#1b4fa8}.pill.Hoodie{background:#efe6ff;color:#5b2bb0}.pill.Bottoms{background:#e0f5e6;color:#1a7a3a}.pill.Accessory{background:#ffefd9;color:#a35a00}.pill.Footwear{background:#e0f2f5;color:#0d6b78}
 .pill.on{background:#dcf5e3;color:#13803a}.pill.off{background:#eee;color:#666}
 .ib{background:none;border:0;cursor:pointer;padding:5px;border-radius:6px}.ib:hover{background:#eee}.ib svg{width:18px;height:18px;stroke:#222;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ib.del svg{stroke:#d3202f}
+.btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.panel .ph h3 svg{width:18px;height:18px;vertical-align:-3px;margin-right:7px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.tb .btn,.tb select,.tb input{margin:0;width:auto}.tb input{min-width:180px}
 .tabs2{display:flex;gap:4px;background:#f1f2f4;border-radius:10px;padding:3px;overflow-x:auto;margin-bottom:12px}.tabs2 button{flex:1;border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;font-weight:600;color:#444}.tabs2 button.on{background:#111;color:#fff}
 label{display:block;font-size:13px;color:#444;margin-top:12px;font-weight:600}
@@ -175,9 +176,9 @@ const IC={bag:'M6 8h12l-1 12H7L6 8zM9 8a3 3 0 016 0',card:'M3 6h18v12H3zM3 10h18
 const ic=(n,c)=>`<svg viewBox="0 0 24 24"${c?' style="color:'+c+'"':''}><path d="${IC[n]}"/></svg>`;
 const ART={tee:'<path d="M60 22L18 44l14 24 16-8v90h104V60l16 8 14-24-42-22q-10 18-40 18T60 22z"/>',hoodie:'<path d="M62 30L16 54l12 30 18-8v86h108V76l18 8 12-30-46-24q-8 14-38 14T62 30z"/><path d="M80 24q20 30 40 0" fill="none" stroke="#fff6" stroke-width="3"/>',jog:'<path d="M58 20h84l10 160h-42l-10-96-10 96H48z"/>',cap:'<path d="M40 120q0-70 70-70t70 70z"/><path d="M110 118h86q4 14-30 16-40 2-56-16z"/>',tote:'<path d="M50 70h100l8 110H42z"/><path d="M78 70q0-40 22-40t22 40" fill="none" stroke="currentColor" stroke-width="8"/>',shoe:'<path d="M20 120q0-40 30-40l30 20 30-10 40 20q30 6 30 30v10H20z"/>'};
 const art=(t,c)=>`<svg viewBox="0 0 200 200" style="color:${c||'#111'}" fill="${c||'#111'}">${ART[t]||''}</svg>`;
-const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['wanted','Wanted','bell'],['reminders','Reminder Offers','send'],['customers','Customers','users'],['carts','Carts & Wishlists','cart'],['offers','Offers & Fees','tag'],['coins','Coins','tag'],['rewards','Rewards','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['home','Home Sections','grid'],['marketing','Announcement Bar','mega'],['#mk','Marketing'],['coupons','Coupons','tag'],['referrals','Referrals','tag'],['reviews','Reviews & Ratings','tag'],['analytics','Analytics','chart'],['campaigns','Campaigns','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit']];
+const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['wanted','Wanted','bell'],['reminders','Reminder Offers','send'],['customers','Customers','users'],['carts','Carts & Wishlists','cart'],['offers','Offers & Fees','tag'],['coins','Coins','tag'],['rewards','Rewards','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['home','Home Sections','grid'],['marketing','Announcement Bar','mega'],['#mk','Marketing'],['coupons','Coupons','tag'],['referrals','Referrals','tag'],['reviews','Reviews & Ratings','tag'],['analytics','Analytics','chart'],['campaigns','Campaigns','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit'],['protection','Fake Order Protection','gear'],['fraud','Fraud Check','users'],['stockview','Stock View','chart'],['trash','Order Trash','undo'],['content','Content Editor','file']];
 const NIC={referrals:'tag',reviews:'chat',campaigns:'send',dashboard:'home',hero:'image',products:'box',brands:'tag',categories:'grid',payments:'card',orders:'cart',wanted:'bell',reminders:'send',customers:'users',carts:'bag',offers:'pct',coupons:'ticket',coins:'coin',rewards:'trophy',inventory:'layers',returns:'undo',support:'chat',notifications:'bell',push:'send',analytics:'chart',home:'layout',marketing:'mega',site:'file',settings:'gear',audit:'clip'};
-const NCOL={referrals:'#0f766e',reviews:'#c026d3',campaigns:'#ea580c',dashboard:'#7c3aed',hero:'#ec4899',products:'#0ea5e9',brands:'#f59e0b',categories:'#14b8a6',payments:'#22c55e',orders:'#ef4444',wanted:'#b91c1c',reminders:'#7c3aed',customers:'#8b5cf6',carts:'#f97316',offers:'#e11d48',coupons:'#06b6d4',coins:'#eab308',rewards:'#d946ef',inventory:'#3b82f6',returns:'#f43f5e',support:'#10b981',notifications:'#fb7185',push:'#6366f1',analytics:'#0891b2',home:'#a855f7',marketing:'#db2777',site:'#64748b',settings:'#475569',audit:'#0d9488'};
+const NCOL={referrals:'#0f766e',reviews:'#c026d3',campaigns:'#ea580c',dashboard:'#7c3aed',hero:'#ec4899',products:'#0ea5e9',brands:'#f59e0b',categories:'#14b8a6',payments:'#22c55e',orders:'#ef4444',wanted:'#b91c1c',reminders:'#7c3aed',customers:'#8b5cf6',carts:'#f97316',offers:'#e11d48',coupons:'#06b6d4',coins:'#eab308',rewards:'#d946ef',inventory:'#3b82f6',returns:'#f43f5e',support:'#10b981',notifications:'#fb7185',push:'#6366f1',analytics:'#0891b2',home:'#a855f7',marketing:'#db2777',site:'#64748b',settings:'#475569',audit:'#0d9488',protection:'#dc2626',fraud:'#7c3aed',stockview:'#0891b2',trash:'#64748b',content:'#0d9488',};
 const KEYS=['site','hero','categories','products','brands','marketing','orders','coupons','settings'];
 S.products.fields.push({t:'bool',k:'active',l:'Status'});
 S.brands={fields:[{t:'text',k:'name',l:'Brand name'},{t:'img',k:'logo',l:'Logo (optional)'},{t:'area',k:'tagline',l:'Short description (optional)'}]};
@@ -679,6 +680,7 @@ const _numc=$('span',{className:'oc-num',textContent:String((Number(ix)||0)+1)})
 const _idc=$('span',{className:'oc-id',textContent:(/^DEMO/.test(o.payment||'')?'[DEMO] ':'')+o.id});
 const _prodc=$('span',{className:'oc-prod'});
 const _custc=$('span',{className:'oc-cust',textContent:o.customer||'-'});
+ try{nvFraudBadge(_custc,o)}catch(e){}
 const _amtc=$('span',{className:'oc-amt',textContent:fmt(o.total)});
 const _stc=$('span',{className:'oc-st'},$('span',{textContent:({'Pending Confirmation':'Pending'})[o.status]||o.status,style:'display:inline-block;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;background:'+(SC[o.status]||'#555')}));
 const _actc=$('span',{className:'oc-act'});
@@ -749,6 +751,9 @@ box.innerHTML='';const t=q.value.trim().toLowerCase();const L=all.filter(o=>((fi
 const loadUp=async()=>{try{const d=await api('GET','../api/unpaid');window.__up=d.items||[]}catch(e){}};const refresh=async()=>{if(busy)return;busy=true;try{await load('orders');await loadUp();if(page=='orders')draw()}catch(e){}busy=false};loadUp().then(()=>{if(page=='orders')draw()});
 pg.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px'},$('button',{className:'btn',type:'button',style:'width:auto;padding:10px 16px',textContent:'+ Manual order',on:{click:()=>manualOrder()}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:10px 16px',textContent:'Export CSV',on:{click:()=>exportOrders()}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:10px 16px',textContent:'Print all packing slips',on:{click:()=>{const L=window.__lastOrders||[];if(!L.length)return toast('Nothing to print here',true);printSlips(L)}}})));
 pg.append(bar,q,box);draw();if(window.__ot)clearInterval(window.__ot);window.__ot=setInterval(()=>{if(page!='orders'){clearInterval(window.__ot);return}if(document.hidden||document.querySelector('.item[open] input:focus,.item[open] textarea:focus'))return;refresh()},15000)};
+let NVFRAUD=null,NVFRAUDP=null;
+const nvFraudLoad=()=>{if(!NVFRAUDP)NVFRAUDP=api('GET','../api/fraud').then(d=>{NVFRAUD={};(d.items||[]).forEach(m=>{if(m&&m.phone)NVFRAUD[m.phone]=m});return NVFRAUD}).catch(()=>{NVFRAUD={};return NVFRAUD});return NVFRAUDP};
+const nvFraudBadge=(host,o)=>{nvFraudLoad().then(map=>{const ph=String(o.phone||'').replace(/\D/g,'').slice(-10);const m=map[ph];if(!m||!m.orders)return;const safe=m.safe,can=m.cancel_rate;const col=safe>=80?'#13803a':safe>=50?'#b45309':'#b00020';const sm=document.createElement('small');sm.style.cssText='display:block;font-size:11px;font-weight:700;margin-top:3px;color:'+col;sm.textContent=safe+'% safe \u00b7 '+can+'% cancel \u00b7 '+m.orders+' order'+(m.orders>1?'s':'');host.appendChild(sm)})};
 const NVCSS=`
 .kc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
 .kcard{border-radius:16px;padding:15px 16px 17px;color:#fff;border:0;text-align:left;font:inherit;cursor:pointer;display:block;width:100%;box-shadow:0 4px 14px rgba(20,22,30,.10)}
@@ -1114,6 +1119,128 @@ V.support=pg=>{pg.append(...head('Customer Support','Every ticket is its own con
 V.coupons=pg=>{const a=D.coupons.items;pg.append(...head('Coupons','Create discount codes. They are saved here and will apply at checkout once payments are connected.'));if(!a.length)pg.append(empty('No coupons yet','Press + Add new below.'));pg.append(listUI('',a,S.coupons.fields,x=>(x.code||'(new)')+' · '+(x.type=='flat'?fmt(x.value):(x.value||0)+'%')+(x.active===false?' · hidden':'')),savebar('coupons'))};
 S.products.fields=S.products.fields.filter(f=>f.t!='stock');
 S.orders.fields.push({t:'num',k:'shipping',l:'Shipping charge (Rs)'},{t:'text',k:'courier',l:'Courier partner (e.g. Delhivery)'},{t:'text',k:'tracking',l:'AWB / tracking number'},{t:'text',k:'tracking_url',l:'Tracking link (optional)'},{t:'text',k:'dispatch',l:'Dispatch date (YYYY-MM-DD)'});
+
+V.protection=pg=>{
+ pg.append(...head('Fake Order Protection','Block a customer with a reason, and cap how many orders one mobile number or one network can place in an hour. Blocked attempts are logged below.'));
+ const top=$('div',{className:'grid2'});pg.append(top);
+ const limBox=$('div',{className:'panel'}), blkBox=$('div',{className:'panel'});top.append(limBox,blkBox);
+ const listBox=$('div',{className:'panel'});listBox.style.marginTop='16px';pg.append(listBox);
+ const logBox=$('div',{className:'panel'});logBox.style.marginTop='16px';pg.append(logBox);
+ const load=async()=>{
+  let d;try{d=await api('GET','../api/protection')}catch(e){toast(e.message,true);return}
+  const L=d.limits||{mobile:3,ip:5};
+  limBox.innerHTML='';limBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('gear')+' Order limits per hour'})),
+   $('label',{textContent:'Orders allowed per mobile number, per hour'}),
+   $('input',{id:'limm',type:'number',min:'1',max:'50',value:String(L.mobile)}),
+   $('label',{textContent:'Orders allowed per network (IP), per hour'}),
+   $('input',{id:'limi',type:'number',min:'1',max:'50',value:String(L.ip)}),
+   $('button',{className:'btn',innerHTML:ic('gear')+' Save limits',on:{click:async e=>{e.preventDefault();try{await api('POST','../api/protection-limits',JSON.stringify({mobile:$('#limm').value,ip:$('#limi').value}));toast('Limits saved')}catch(x){toast(x.message,true)}}}}));
+  blkBox.innerHTML='';blkBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Block a customer'})),
+   $('label',{textContent:'Mobile number (10 digits)'}),$('input',{id:'blkp',inputmode:'numeric',maxlength:'10',placeholder:'9000000000'}),
+   $('label',{textContent:'Reason (only you see this)'}),$('input',{id:'blkr',placeholder:'Repeated fake COD orders'}),
+   $('button',{className:'btn',innerHTML:ic('gear')+' Block this number',on:{click:async e=>{e.preventDefault();const ph=($('#blkp').value||'').replace(/\D/g,'');if(ph.length!==10){toast('Enter a 10 digit mobile number',true);return}try{await api('POST','../api/protection-add',JSON.stringify({phone:ph,reason:$('#blkr').value}));toast('Number blocked');load()}catch(x){toast(x.message,true)}}}}));
+  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Mobile</th><th>Reason</th><th>Blocked on</th><th></th></tr></thead>';
+  const tb=$('tbody');t.append(tb);
+  (d.items||[]).forEach(x=>{const tr=$('tr');tr.append($('td',{textContent:x.phone}),$('td',{textContent:x.reason||''}),$('td',{textContent:x.at||''}),
+   $('td',{},$('button',{className:'btn s g',innerHTML:ic('undo')+' Unblock',on:{click:async()=>{try{await api('POST','../api/protection-remove',JSON.stringify({phone:x.phone}));toast('Unblocked');load()}catch(e){toast(e.message,true)}}}})));tb.append(tr)});
+  listBox.innerHTML='';listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Blocked numbers ('+(d.items||[]).length+')'})));
+  if(!(d.items||[]).length)listBox.append($('p',{className:'hint',textContent:'No number is blocked right now.'}));else listBox.append(t);
+  const lt=$('table',{className:'tbl'});lt.innerHTML='<thead><tr><th>When</th><th>Mobile</th><th>Network</th><th>Why it was stopped</th></tr></thead>';
+  const ltb=$('tbody');lt.append(ltb);
+  (d.log||[]).forEach(x=>{const tr=$('tr');tr.append($('td',{textContent:x.ts||''}),$('td',{textContent:x.phone||'-'}),$('td',{textContent:x.ip||'-'}),$('td',{textContent:(x.kind==='blocked'?'Blocked number: ':'Limit: ')+(x.reason||'')}));ltb.append(tr)});
+  logBox.innerHTML='';logBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('bell')+' Blocked attempts'})),$('p',{className:'hint',textContent:'Every order that was stopped by a block or a limit, newest first.'}));
+  logBox.append((d.log||[]).length?lt:$('p',{className:'hint',textContent:'Nothing has been blocked yet.'}));
+ };
+ load();
+};
+
+V.fraud=pg=>{
+ pg.append(...head('Fraud Check','Built from your own order history, not courier data. Delivered versus cancelled tells you whether to accept a cash on delivery order.'));
+ const box=$('div',{className:'panel'});pg.append(box);
+ api('GET','../api/fraud').then(d=>{
+  box.innerHTML='';
+  const items=d.items||[];
+  if(!items.length){box.append($('p',{className:'hint',textContent:'No orders yet, so there is nothing to check.'}));return}
+  box.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Customers by cancel rate ('+items.length+')'}),$('span',{className:'hint',textContent:'Highest cancel rate first'})));
+  const t=$('table',{className:'tbl'});
+  t.innerHTML='<thead><tr><th>Customer</th><th>Mobile</th><th>Orders</th><th>Delivered</th><th>Cancelled</th><th>Safe rate</th><th>Last order</th><th>Value</th></tr></thead>';
+  const tb=$('tbody');t.append(tb);
+  items.forEach(m=>{const tr=$('tr');tr.style.cursor='pointer';
+   const rate=m.safe+'%';const col=m.safe>=80?'#13803a':m.safe>=50?'#b45309':'#b00020';
+   tr.append($('td',{textContent:m.name||'-'}),$('td',{textContent:m.phone||'-'}),$('td',{textContent:String(m.orders)}),$('td',{textContent:String(m.delivered)}),$('td',{textContent:String(m.cancelled)}),
+    $('td',{},$('b',{textContent:rate,style:'color:'+col})),$('td',{textContent:m.last||''}),$('td',{textContent:fmt(m.value)}));
+   if(m.blocked)tr.append($('td',{textContent:'blocked'}));
+   const det=$('tr');const cell=$('td',{colSpan:'9'});cell.style.display='none';cell.style.background='#f8f9fb';det.append(cell);
+   tr.onclick=()=>{if(cell.style.display==='none'){cell.style.display='';cell.innerHTML='<b>Recent orders</b>'+(m.orders_list||[]).map(o=>'<div style="padding:4px 0;border-bottom:1px solid #eee">'+o.id+' · '+(o.date||'')+' · '+o.status+' · '+fmt(o.total)+'</div>').join('')}else cell.style.display='none'};
+   tb.append(tr,det)});
+  box.append(t);
+ });
+};
+
+V.trash=pg=>{
+ pg.append(...head('Order Trash','Deleted orders stay here for 29 days and can be put back. Stock and coins were already returned when the order was deleted.'));
+ const box=$('div',{className:'panel'});pg.append(box);
+ const load=async()=>{
+  let d;try{d=await api('GET','../api/trash')}catch(e){toast(e.message,true);return}
+  box.innerHTML='';
+  const items=d.items||[];
+  if(!items.length){box.append($('p',{className:'hint',textContent:'The trash is empty. Deleted orders will show here for 29 days.'}));return}
+  box.append($('div',{className:'ph'},$('h3',{innerHTML:ic('undo')+' Deleted orders ('+items.length+')'}),$('span',{className:'hint',textContent:'Kept 29 days'})));
+  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Order</th><th>Deleted on</th><th>Customer</th><th>Mobile</th><th>Total</th><th>Status</th><th></th></tr></thead>';
+  const tb=$('tbody');t.append(tb);
+  items.forEach(o=>{const tr=$('tr');
+   tr.append($('td',{textContent:o.id}),$('td',{textContent:o.ts||''}),$('td',{textContent:o.customer||'-'}),$('td',{textContent:o.phone||'-'}),$('td',{textContent:fmt(o.total)}),$('td',{textContent:o.status||''}),
+    $('td',{},$('button',{className:'btn s',innerHTML:ic('undo')+' Restore',on:{click:async()=>{if(!confirm('Restore order '+o.id+'?'))return;try{await api('POST','../api/trash-restore',JSON.stringify({id:o.id}));toast('Order restored');load()}catch(e){toast(e.message,true)}}}})));
+   tb.append(tr)});
+  box.append(t);
+ };
+ load();
+};
+
+V.stockview=pg=>{
+ pg.append(...head('Stock View','Dead stock, best sellers, reorder quantity from the last 30 days of sales, days of stock left, and what the stock is worth at cost and at sale price.'));
+ const stats=$('div',{className:'stats'});pg.append(stats);
+ const rBox=$('div',{className:'panel'});rBox.style.marginTop='16px';pg.append(rBox);
+ const dBox=$('div',{className:'panel'});dBox.style.marginTop='16px';pg.append(dBox);
+ const bBox=$('div',{className:'panel'});bBox.style.marginTop='16px';pg.append(bBox);
+ const money=n=>'Rs '+Math.round(Number(n)||0).toLocaleString('en-IN');
+ api('GET','../api/stock-view').then(d=>{
+  const T=d.totals||{};
+  stats.innerHTML='';
+  stats.append(stat('layers',String(T.skus||0),'Stock lines','every product, colour and size'),
+   stat('box',String(T.units||0),'Units in stock','all sizes together'),
+   stat('chart',money(T.value_cost),'Stock value at cost','what you paid for it'),
+   stat('coin',money(T.value_sale),'Stock value at sale price','what it sells for'));
+  const tbl=(rows,cols,empty)=>{if(!rows.length)return $('p',{className:'hint',textContent:empty});const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead>';const tb=$('tbody');t.append(tb);rows.forEach(r=>{const tr=$('tr');cols.forEach(c=>tr.append($('td',{textContent:String(c[1](r))})));tb.append(tr)});return t};
+  const items=d.items||[];
+  rBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('cart')+' Reorder now ('+(T.reorder||0)+')'}),$('span',{className:'hint',textContent:'Sold more in 30 days than you hold'})),
+   tbl(items.filter(x=>x.reorder>0).sort((a,b)=>b.reorder-a.reorder),[['Product',x=>x.product],['Size',x=>x.size||'-'],['Colour',x=>x.colour||'-'],['In stock',x=>x.qty],['Sold in 30 days',x=>x.sold30],['Days left',x=>x.days==null?'-':x.days],['Reorder',x=>x.reorder]],'Nothing needs reordering right now.'));
+  dBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('box')+' Dead stock ('+(T.dead||0)+')'}),$('span',{className:'hint',textContent:'In stock, zero sales in 30 days'})),
+   tbl(items.filter(x=>x.dead).sort((a,b)=>b.qty-a.qty),[['Product',x=>x.product],['Size',x=>x.size||'-'],['Colour',x=>x.colour||'-'],['In stock',x=>x.qty],['Value at cost',x=>x.value_cost==null?'-':money(x.value_cost)]],'No dead stock. Everything in stock sold at least once in 30 days.'));
+  bBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('chart')+' Best sellers, last 30 days'}),$('span',{className:'hint',textContent:'Units sold'})),
+   tbl((d.best||[]),[['Product',x=>x.product],['Units sold',x=>x.sold30]],'No sales in the last 30 days.'));
+ });
+};
+
+V.content=pg=>{
+ pg.append(...head('Content Editor','Every text on the site in one place: header strip, hero, sections, buttons, footer. Legal pages (about, terms, privacy, shipping, refund) are separate files and are not edited here.'));
+ const box=$('div',{className:'panel'});pg.append(box);
+ const keys=['site','marketing'];
+ const short=t=>String(t).length<=70;
+ box.append($('p',{className:'hint',textContent:'Change a text and press Save. Empty boxes are left out of the site.'}));
+ keys.forEach(k=>{
+  const d=D[k];if(!d)return;
+  box.append($('h3',{textContent:k==='site'?'Site texts and footer':'Marketing texts',style:'margin:18px 0 6px'}));
+  Object.keys(d).forEach(f=>{
+   const v=d[f];if(typeof v!=='string')return;
+   const id='cf_'+k+'_'+f;
+   box.append($('label',{textContent:f.replace(/_/g,' ')}));
+   box.append(short(v)?$('input',{id:id,value:v,on:{input:e=>{D[k][f]=e.target.value;dirty=true}}}):$('textarea',{id:id,value:v,on:{input:e=>{D[k][f]=e.target.value;dirty=true}}}));
+  });
+ });
+ box.append($('button',{className:'btn',innerHTML:ic('edit')+' Save all texts',on:{click:async()=>{try{await save('site');await save('marketing');toast('Texts saved')}catch(e){toast(e.message,true)}}}}));
+};
+
 V.inventory=pg=>{
 if(!document.getElementById('nvcss')){const st=document.createElement('style');st.id='nvcss';st.textContent=NVCSS;document.head.append(st)}
 const money0=n=>'Rs '+(Number(n)||0).toLocaleString('en-IN');

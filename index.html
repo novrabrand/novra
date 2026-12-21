@@ -1806,7 +1806,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b548';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b549';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -3045,7 +3045,7 @@ const cl=R.querySelector('#bgclr');if(cl)cl.onclick=()=>{if(confirm('Remove all 
 const w=R.querySelector('#bgwish');if(w)w.onclick=()=>{if(!ME){toast(R,'Log in to save items to your wishlist.');return}B.forEach(x=>{try{wish(x.n,true)}catch(e){}});toast(R,'Saved '+B.length+' item'+(B.length>1?'s':'')+' to your wishlist.',1)};
 const ci=R.querySelector('#bgcin'),cb=R.querySelector('#bgcapp');
 if(cb)cb.onclick=()=>{const v=String(ci.value||'').trim().toUpperCase(),m=R.querySelector('#bgcmsg');if(!v){coup='';msg='';draw();return}if(!COUPCODE()||v!==COUPCODE()){coup='';msg='That code is not valid.';draw();return}if(COUPMIN()>0&&sub()<COUPMIN()){coup='';msg='This code needs an order of '+money(COUPMIN())+' or more.';draw();return}coup=v;msg='';draw()};
-const go=R.querySelector('#bggo');if(go)go.onclick=()=>{const its=ks().map(k=>({p:P(k),col:B[k].c,sz:B[k].s,qty:q(k)}));if(!its.length){toast(R,'Select at least one item.');return}const bad=its.find(x=>stkOf(x.p,x.col,x.sz)===0);if(bad){toast(R,bad.p.name+' is out of stock. Remove it to continue.');return}RS({k:'checkout',src:'cart'});gateShop(()=>checkout(pnb,its,()=>bagP(),()=>closePn(),()=>{LS.s('nvbag',[]);bagN()}))};
+const go=R.querySelector('#bggo');if(go)go.onclick=()=>{const its=ks().map(k=>({p:P(k),col:B[k].c,sz:B[k].s,qty:q(k)}));if(!its.length){toast(R,'Select at least one item.');return}const bad=its.find(x=>stkOf(x.p,x.col,x.sz)===0);if(bad){toast(R,bad.p.name+' is out of stock. Remove it to continue.');return}RS({k:'checkout',src:'cart'});(ME?(function(){checkout(pnb,its,()=>bagP(),()=>closePn(),()=>{LS.s('nvbag',[]);bagN()})}):(function(){nvGuest(its)}))()};
 };
 pnb.innerHTML='<div id="bagp"></div>';draw();}
 
@@ -4039,4 +4039,91 @@ fix();setInterval(fix,700);window.addEventListener('load',fix)})();
 </script>
 <script>(function(){function mv(){var h=document.querySelector('.hero');if(!h)return;var m=h.querySelector('.hmeta');if(m&&m.parentElement!==h){h.appendChild(m)}}mv();setInterval(mv,700)})();</script>
 <script>(function(){function b(){document.querySelectorAll('.hero .sl p').forEach(function(p){if(p.querySelector('.nvb'))return;var tx=p.textContent.trim();if(tx.charAt(0)!=='\u20b9')return;var rest=tx.slice(1).trim();p.innerHTML='<i class="nvb">\u20b9</i>'+rest})}b();setInterval(b,600)})();</script>
+
+<script>
+/* Guest checkout + track link. No account, no OTP, no SMS. */
+(function(){
+ var CSS='#nvg{position:fixed;inset:0;z-index:9998;background:#FAF3EA;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:inherit}'
+ +'#nvg.on{display:block}'
+ +'#nvg .gh{position:sticky;top:0;background:#FAF3EA;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #EADFD2;z-index:2}'
+ +'#nvg .gh b{font-size:17px;font-weight:800;color:#1e1410;letter-spacing:-.2px}'
+ +'#nvg .gx{width:34px;height:34px;border-radius:50%;background:#2A0A22;color:#fff;border:0;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 3px}'
+ +'#nvg .gb{padding:14px 18px 30px}'
+ +'#nvg .gcard{background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(90,60,30,.10);padding:14px;margin-bottom:12px}'
+ +'#nvg .gcard h4{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#8b7d70;font-weight:700}'
+ +'#nvg .gitem{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#3a2f28;padding:4px 0}'
+ +'#nvg .gsum{display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:#1e1410;border-top:1px solid #EFE6DC;margin-top:8px;padding-top:10px}'
+ +'#nvg label{display:block;font-size:12.5px;font-weight:700;color:#6b5a52;margin:10px 0 4px}'
+ +'#nvg input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #E2D5C7;border-radius:10px;background:#fff;font-size:14px;color:#1e1410}'
+ +'#nvg input:focus{outline:2px solid #C86A9B;outline-offset:0;border-color:#C86A9B}'
+ +'#nvg .gtwo{display:flex;gap:10px}#nvg .gtwo>div{flex:1;min-width:0}'
+ +'#nvg .gbtn{width:100%;margin-top:16px;height:52px;border-radius:999px;background:#1B0A18;color:#fff;border:0;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}'
+ +'#nvg .gbtn[disabled]{opacity:.55}'
+ +'#nvg .gerr{margin-top:10px;background:#fff1f4;color:#b00020;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;display:none}'
+ +'#nvg .gnote{font-size:11.5px;color:#8b7d70;line-height:1.5;margin-top:10px}'
+ +'#nvg .gok{text-align:center;padding:26px 4px 6px}#nvg .gtick{width:64px;height:64px;border-radius:50%;background:#13803a;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}'
+ +'#nvg .gok h3{margin:0 0 6px;font-size:20px;color:#1e1410}#nvg .gok p{margin:0 0 4px;color:#5b4a42;font-size:14px}'
+ +'#nvg .gid{font-size:17px;font-weight:800;letter-spacing:.04em;color:#1e1410;margin:10px 0 4px}'
+ +'#nvg .glink{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:999px;background:#fff;border:1px solid #C86A9B;color:#B23A72;font-weight:700;font-size:13.5px;text-decoration:none}'
+ +'.nvtrk{display:block;margin:10px 18px 0;padding:11px 14px;border-radius:12px;background:#fff;border:1px solid #EADFD2;color:#6b4a5a;font-size:13px;font-weight:700;text-decoration:none}';
+ var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+ var el=document.createElement('div');el.id='nvg';document.body.appendChild(el);
+ var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var money=function(n){return '\u20b9 '+Number(n||0).toLocaleString('en-IN')};
+ function close(){el.classList.remove('on');document.body.style.overflow=''}
+ function open(){el.classList.add('on');document.body.style.overflow='hidden';el.scrollTop=0}
+ function saved(){try{return JSON.parse(localStorage.nvguest||'{}')}catch(e){return {}}}
+ function persist(a){try{localStorage.nvguest=JSON.stringify(a)}catch(e){}}
+ window.nvGuest=function(items){
+  var sub=items.reduce(function(a,x){return a+Number(x.p&&x.p.price||0)*x.qty},0);
+  var s=saved();
+  el.innerHTML='<div class="gh"><b>Checkout</b><button class="gx" id="gx" aria-label="Close">\u00d7</button></div>'
+   +'<div class="gb"><div class="gcard"><h4>Your order</h4>'
+   +items.map(function(x){return '<div class="gitem"><span>'+esc(x.p.name)+(x.sz?' \u00b7 '+esc(x.sz):'')+' \u00d7 '+x.qty+'</span><b>'+money(Number(x.p.price||0)*x.qty)+'</b></div>'}).join('')
+   +'<div class="gsum"><span>Subtotal</span><span>'+money(sub)+'</span></div></div>'
+   +'<div class="gcard"><h4>Delivery address</h4>'
+   +'<label>Full name</label><input id="gn" value="'+esc(s.name||'')+'" autocomplete="name">'
+   +'<label>Mobile number</label><input id="gp" inputmode="numeric" maxlength="10" value="'+esc(s.phone||'')+'" autocomplete="tel">'
+   +'<div class="gtwo"><div><label>PIN code</label><input id="gpin" inputmode="numeric" maxlength="6" value="'+esc(s.pin||'')+'" autocomplete="postal-code"></div>'
+   +'<div><label>City</label><input id="gc" value="'+esc(s.city||'')+'" autocomplete="address-level2"></div></div>'
+   +'<label>House / flat / building</label><input id="gh1" value="'+esc(s.house||'')+'" autocomplete="address-line1">'
+   +'<label>Street / area</label><input id="gs" value="'+esc(s.street||'')+'" autocomplete="address-line2">'
+   +'<label>State</label><input id="gst" value="'+esc(s.state||'')+'" autocomplete="address-level1">'
+   +'<div class="gerr" id="ge"></div>'
+   +'<button class="gbtn" id="gsub">Place order \u00b7 Cash on Delivery</button>'
+   +'<div class="gnote">No account and no OTP needed. We use this number only to call you about this order. Cash on Delivery is paid to the delivery person.</div>'
+   +'</div></div>';
+  open();
+  document.getElementById('gx').onclick=close;
+  document.getElementById('gsub').onclick=async function(){
+   var g=function(id){return (document.getElementById(id).value||'').trim()};
+   var err=document.getElementById('ge');var show=function(t){err.textContent=t;err.style.display='block'};
+   var addr={name:g('gn'),phone:g('gp').replace(/\D/g,''),pin:g('gpin').replace(/\D/g,''),house:g('gh1'),street:g('gs'),city:g('gc'),state:g('gst'),area:g('gs'),type:'Home'};
+   if(addr.name.length<2)return show('Please enter your full name.');
+   if(addr.phone.length!==10)return show('Please enter a 10 digit mobile number.');
+   if(addr.pin.length!==6)return show('Please enter your 6 digit PIN code.');
+   if(!addr.house||!addr.street||!addr.city||!addr.state)return show('Please fill the full delivery address.');
+   err.style.display='none';var bt=document.getElementById('gsub');bt.disabled=true;bt.textContent='Placing order...';
+   try{
+    var r=await fetch('api/order',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:items.map(function(x){return {product:x.p.name,color:x.col,size:x.sz,qty:x.qty}}),addr:addr,pay:'cod',idem:'G'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),policy:false,website:'',coupon:'',coins:0})});
+    var d=await r.json().catch(function(){return {}});
+    if(!r.ok||!d.id){bt.disabled=false;bt.textContent='Place order \u00b7 Cash on Delivery';return show(d&&d.error?d.error:'Could not place the order. Please try again.')}
+    persist(addr);
+    try{localStorage.removeItem('nvbag')}catch(e){}
+    el.innerHTML='<div class="gh"><b>Order placed</b><button class="gx" id="gx2" aria-label="Close">\u00d7</button></div><div class="gb"><div class="gcard gok">'
+     +'<div class="gtick"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>'
+     +'<h3>Order confirmed</h3><p>We will call you on '+esc(addr.phone)+' to confirm.</p>'
+     +'<div class="gid">'+esc(d.id)+'</div><p>Total '+money(d.total)+' \u00b7 Cash on Delivery</p>'
+     +'<a class="glink" href="/track.html?id='+encodeURIComponent(d.id)+'">Track this order</a>'
+     +'<div class="gnote">Keep this order id. You can track it any time with your order id and mobile number.</div>'
+     +'</div><button class="gbtn" id="gdone">Continue shopping</button></div>';
+    document.getElementById('gx2').onclick=function(){location.href='/'};
+    document.getElementById('gdone').onclick=function(){location.href='/'};
+   }catch(e){bt.disabled=false;bt.textContent='Place order \u00b7 Cash on Delivery';show('Could not reach the server. Please check your connection and try again.')}
+  };
+ };
+ function trackLink(){try{var b=document.getElementById('bagp');if(!b||b.querySelector('.nvtrk'))return;if(!b.children.length)return;var a=document.createElement('a');a.className='nvtrk';a.href='/track.html';a.textContent='Already ordered? Track your order \u2192';b.appendChild(a)}catch(e){}}
+ setInterval(trackLink,1200);
+})();
+</script>
 </body></html>
