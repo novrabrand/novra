@@ -959,9 +959,7 @@ async function onRequestInner({ request, env, params }) {
       if (!tok || !chat) return J({ error: 'Add the bot token and chat id in Settings first.' }, 400);
       let ok = false, desc = '';
       try {
-        const r = await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: 'NOVRA test alert
-New order NVEXAMPLE01 - Rs 1,299 - Cash on Delivery
-Open in admin: ' + (() => { try { return new URL(request.url).origin; } catch (e) { return 'https://novra.pages.dev'; } })() + '/admin/?order=NVEXAMPLE01', disable_web_page_preview: true }) });
+        const r = await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: 'NOVRA test alert\nNew order NVEXAMPLE01 - Rs 1,299 - Cash on Delivery\nOpen in admin: ' + (() => { try { return new URL(request.url).origin; } catch (e) { return 'https://novra.pages.dev'; } })() + '/admin/?order=NVEXAMPLE01', disable_web_page_preview: true }) });
         const j = await r.json().catch(() => ({}));
         ok = !!(j && j.ok); desc = (j && (j.description || (j.result && j.result.message_id ? 'sent' : ''))) || '';
       } catch (e) { desc = String(e && e.message || e).slice(0, 120); }
