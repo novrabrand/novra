@@ -390,6 +390,7 @@ function show(){document.getElementById('login').style.display='none';document.g
  document.getElementById('who').textContent=S.me.name||S.me.user;
  var _pk=String(S.me.role)==='packer';
  document.getElementById('who2').textContent=(_pk?'Picker · ':((S.me.role==='support'?'Support Staff · ':'Staff · ')))+String(S.me.user||'').toUpperCase();
+ var _gq=document.getElementById('gq'); if(_gq&&_pk)_gq.placeholder='Search by Order ID or Customer Name...';
  var _sub=document.querySelector('.logo span'); if(_sub)_sub.textContent=_pk?'Pick · Pack · Ship':'Customer Support';
  var _hc=document.querySelector('.foot b'); if(_hc)_hc.textContent=_pk?'Great Work!':"We're here to help!";
  var _hs=document.querySelector('.foot span'); if(_hs)_hs.textContent=_pk?'Keep it up':"Customer First Always";
@@ -441,7 +442,7 @@ async function packerDash(){
  html+='<div class="pstats">'+pStat(c.pending||0,'Pending Orders','box',['#f5f3ff','#7c3aed'])+pStat(c.picked_today||0,'Picked Today','check',['#f0fdf4','#16a34a'])+pStat(c.in_packing||0,'In Packing','up',['#eff6ff','#3b82f6'])+pStat(c.ready||0,'Ready to Ship','truck',['#fff7ed','#f97316'])+'</div>';
  html+='<div class="pbody"><div class="pleft"><div class="ptabs">'+pTabs(PTAB)+'</div><div class="plist" id="plist">';
  if(!items.length)html+='<div class="empty">No orders in this tab.</div>';
- items.forEach(function(o){html+='<div class="prow'+(PSEL===o.id?' sel':'')+'" data-ord="'+esc(o.id)+'"><div><b>#'+esc(o.id)+'</b><div class="pmeta">'+esc(when(o.date))+'</div></div><div><div class="pcust">'+esc(o.customer||'-')+'</div><div class="pmeta">'+esc(o.phone||'')+'</div></div><div><span class="chip">'+esc(o.items||0)+' items</span> <span class="chip '+(o.priority==='urgent'?'bad':o.priority==='high'?'warn':'mut')+'">'+esc(o.priority||'normal')+'</span></div><div><button class="pv" data-ord="'+esc(o.id)+'">View Details</button></div></div>'});
+ items.forEach(function(o){html+='<div class="prow'+(PSEL===o.id?' sel':'')+'" data-ord="'+esc(o.id)+'"><div><b>#'+esc(o.id)+'</b><div class="pmeta">'+esc(when(o.date))+'</div></div><div><div class="pcust">'+esc(o.customer||'-')+'</div><div class="pmeta">'+esc(o.phone||'')+'</div></div><div><span class="chip">'+esc(o.items||0)+(Number(o.items)===1?' item':' items')+'</span> <span class="chip '+(o.priority==='urgent'?'bad':o.priority==='high'?'warn':'mut')+'">'+esc(o.priority||'normal')+'</span></div><div><button class="pv" data-ord="'+esc(o.id)+'">View Details</button></div></div>'});
  html+='</div></div><div class="pright" id="pdet">'+(PSEL?'':'<div class="card"><div class="empty">Select an order to start picking and packing.</div></div>')+'</div></div></div>';
  v().innerHTML=html;
  var go2=document.getElementById('pgo'); if(go2)go2.onclick=function(){S.q=(document.getElementById('pq')||{}).value||'';render()};
@@ -463,7 +464,7 @@ async function packerOrder(id){
  var tl=[['Order Placed',true],['Packed',['Packing','Shipped','Out for Delivery','Delivered'].indexOf(st)>=0],['Ready for Ship',['Shipped','Out for Delivery','Delivered'].indexOf(st)>=0],['Out for Delivery',['Out for Delivery','Delivered'].indexOf(st)>=0]];
  var h='<div class="card pdet"><div class="phd">Order Details <span>#'+esc(o.id)+'</span></div>';
  h+='<div class="pcustbox"><div class="pav">'+esc(String(o.customer||'?').slice(0,1).toUpperCase())+'</div><div><b>'+esc(o.customer||'-')+'</b><div class="pmeta">'+esc(o.phone||'')+'</div><div class="paddr">'+esc(o.address||'No address on record')+'</div></div><div style="margin-left:auto">'+stChip(st)+'</div></div>';
- h+='<div class="psec">Products in This Order ('+(o.lines||[]).length+' items)</div>';
+ h+='<div class="psec">Products in This Order ('+(o.lines||[]).length+((o.lines||[]).length===1?' item':' items')+')</div>';
  (o.lines||[]).forEach(function(l){h+='<div class="pline"><div class="pimg">'+ic('box')+'</div><div style="flex:1"><b>'+esc(l.product||'Item')+'</b><div class="pmeta">Size: '+esc(l.size||'-')+' · Colour: '+esc(l.color||'-')+'</div></div><div class="pqty">Qty: '+esc(l.qty||1)+'</div></div>'});
  if(o.instructions)h+='<div class="pnote">Packing instructions: '+esc(o.instructions)+'</div>';
  h+='<div class="ptl">'+tl.map(function(x){return '<div class="pstep'+(x[1]?' done':'')+'"><i></i><span>'+esc(x[0])+'</span></div>'}).join('')+'</div>';
