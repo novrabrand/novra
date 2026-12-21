@@ -387,7 +387,7 @@ var I={
  stock:'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',plus:'M12 5v14M5 12h14',back:'M15 18l-6-6 6-6',send:'M3 11l18-8-8 18-2-7z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6',
  note:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5',up:'M12 19V5M6 11l6-6 6 6',check:'M4 12l5 5L20 6',box:'M8 3L3 7l3 3v11h12V10l3-3-5-4a4 4 0 01-8 0z',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14'};
 I.calls=I.call;I.settings=I.gear;I.settings2=I.gear;I.briefcase='M3 8h18v11H3zM8 8V6a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18';I.approve='M9 12l2 2 4-4M12 3l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V7z';
-var LBL={pdash:'Picker Dashboard',porders:'My Orders',phist:'Packing History',pnotif:'Notifications',dash:'Dashboard',customers:'Customers',orders:'Order Lookup',tickets:'Support Tickets',chat:'Live Chat & Inbox',wa:'WhatsApp Support',calls:'Call History',follow:'Pending Follow-ups',esc:'Escalated Issues',escalate:'Staff Issue Management',perf:'Performance',settings:'My Settings',stock:'Stock',returns:'Returns',support:'Support',mdash:'Dashboard',mteam:'Team Management',mreq:'Staff Requests',mappr:'Approvals',mops:'Operations',mrep:'Reports',mnotif:'Notifications',myreq:'My Requests'};
+var LBL={pdash:'Picker Dashboard',porders:'My Orders',phist:'Packing History',pnotif:'Notifications',dash:'Dashboard',customers:'Customers',orders:'Order Lookup',tickets:'Support Tickets',chat:'Live Chat & Inbox',wa:'WhatsApp Support',calls:'Call History',follow:'Pending Follow-ups',esc:'Escalated Issues',escalate:'Staff Issue Management',perf:'Performance',settings:'My Settings',stock:'Stock',returns:'Returns',support:'Support',mdash:'Dashboard',mteam:'Team Management',mreq:'Staff Requests',mappr:'Approvals',mops:'Operations',mrep:'Reports',mnotif:'Notifications',myreq:'My Requests',packer:'Packer',manager:'Manager',delivery:'Delivery',admin:'Owner'};
 var MLBL={settings:'My Profile',escalate:'Help & Support',myreq:'My Requests'};
 var S={me:null,page:'dash',q:'',cust:null,ticket:null,order:null,filter:'Open',cache:{}};
 function $(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
@@ -423,7 +423,8 @@ function show(){document.getElementById('login').style.display='none';document.g
  document.getElementById('who').textContent=S.me.name||S.me.user;
  var _pk=String(S.me.role)==='packer';
  document.getElementById('who2').textContent=(_pk?'Picker · ':(String(S.me.role)==='manager'?'Manager · ':((S.me.role==='support'?'Support Staff · ':'Staff · '))))+String(S.me.user||'').toUpperCase();
- var _gq=document.getElementById('gq'); if(_gq&&_pk)_gq.placeholder='Search by Order ID or Customer Name...';
+ var _mg2=String(S.me.role)==='manager';
+ var _gq=document.getElementById('gq'); if(_gq&&_pk)_gq.placeholder='Search by Order ID or Customer Name...'; if(_gq&&_mg2)_gq.placeholder='Search staff by name or ID...';
  var _mg=String(S.me.role)==='manager';
  var _sub=document.querySelector('.logo span'); if(_sub)_sub.textContent=_pk?'Pick · Pack · Ship':(_mg?'Manager Panel':'Customer Support');
  var _hc=document.querySelector('.foot b'); if(_hc)_hc.textContent=_pk?'Great Work!':(_mg?'Manager Access':"We're here to help!");
@@ -561,7 +562,7 @@ async function pnotifPage(){
 
 /* ---------------- manager portal ---------------- */
 var MDEP=function(r){r=String(r||'');return r==='support'?'Customer Support':r==='packer'?'Packing Team':r==='manager'?'Operations':r==='delivery'?'Delivery':'Other'};
-var MICO={support:'call',packer:'box',manager:'customers',delivery:'up',Other:'stock'};
+var MICO={support:'customers',packer:'box',manager:'briefcase',delivery:'up',Other:'stock'};
 function mIco(name,size,col){return '<svg viewBox="0 0 24 24" style="width:'+(size||19)+'px;height:'+(size||19)+'px;stroke:'+(col||'#7c3aed')+';fill:none;stroke-width:1.9"><path d="'+(I[name]||I.dash)+'"/></svg>'}
 function mStat(bg,fg,icon,num,label){return '<div class="mstat"><div class="mi" style="background:'+bg+'">'+mIco(icon,20,fg)+'</div><div><b>'+esc(num)+'</b><span>'+esc(label)+'</span></div></div>'}
 function mHead(title,icon,right){return '<div class="phead"><h2 style="display:flex;align-items:center;gap:10px;margin:0"><span style="width:36px;height:36px;border-radius:11px;background:#7c3aed;display:inline-flex;align-items:center;justify-content:center">'+mIco(icon,20,'#fff')+'</span>'+esc(title)+'</h2><div style="margin-left:auto;display:flex;gap:8px;align-items:center">'+(right||'')+'</div></div>'}
@@ -1230,7 +1231,7 @@ document.getElementById('go').onclick=async function(){
 };
 document.getElementById('p').addEventListener('keydown',function(ev){if(ev.key==='Enter')document.getElementById('go').click()});
 document.getElementById('out').onclick=logout;
-document.getElementById('gs').onsubmit=function(ev){ev.preventDefault();var q=document.getElementById('gq').value.trim();if(!q)return;S.q=q;go(String((S.me||{}).role)==='packer'?'porders':'customers',{q:q})};
+document.getElementById('gs').onsubmit=function(ev){ev.preventDefault();var q=document.getElementById('gq').value.trim();if(!q)return;S.q=q;go(String((S.me||{}).role)==='packer'?'porders':(String((S.me||{}).role)==='manager'?'mteam':'customers'),{q:q})};
 document.getElementById('bellbtn').onclick=function(){go('tickets');document.getElementById('bellbadge').style.display='none'};
 (async function(){
  try{var me=await api('GET','/api/staff-me');if(me&&me.ok){S.me=me;S.page=String(me.role)==='packer'?'pdash':(String(me.role)==='manager'?'mdash':((me.sections||[]).indexOf('support')>=0?'dash':navFor()[0]));show();render();}}catch(e){}
