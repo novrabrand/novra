@@ -119,7 +119,9 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
     v.innerHTML='<div class="card"><h3>'+ic(S.sec)+esc(LBL[S.sec]||S.sec)+'</h3><p class="hint">This section is ticked for you, but the staff panel does not have a screen for it yet. Ask the owner to give you that screen, or to take this tick off.</p></div>';
    }
   }catch(e){v.innerHTML='<div class="card"><p class="hint">'+esc(e.message)+'</p></div>'}
+  scrub()
  }
+ function scrub(){try{var v=document.getElementById('view');if(!v)return;var all=v.querySelectorAll('*');for(var i=all.length-1;i>=0;i--){var e=all[i];if(e.children.length===0&&/total sales|profit|revenue/i.test(e.textContent||'')){var card=e.closest('.stat div, .stat, .row');var t=card||e.parentNode;if(t&&t.parentNode)t.parentNode.removeChild(t)}}}catch(e){}}
  async function act(id,action,status){
   try{await api('POST','/api/order-action',JSON.stringify({id:id,action:action,status:status}));go()}catch(e){alert(e.message)}
  }
