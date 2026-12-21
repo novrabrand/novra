@@ -429,7 +429,7 @@ function show(){document.getElementById('login').style.display='none';document.g
  var _sub=document.querySelector('.logo span'); if(_sub)_sub.textContent=_pk?'Pick · Pack · Ship':(_mg?'Manager Panel':'Customer Support');
  var _hc=document.querySelector('.foot b'); if(_hc)_hc.textContent=_pk?'Great Work!':(_mg?'Manager Access':"We're here to help!");
  var _hs=document.querySelector('.foot span'); if(_hs)_hs.textContent=_pk?'Keep it up':(_mg?'v2.0 · Powered by NOVRA':"Customer First Always");
- document.getElementById('av').textContent=String(S.me.name||S.me.user||'S').slice(0,1).toUpperCase();
+ var _av=document.getElementById('av');_av.textContent=String(S.me.name||S.me.user||'S').slice(0,1).toUpperCase();if(S.me.photo){_av.textContent='';_av.style.backgroundImage='url('+S.me.photo+')';_av.style.backgroundSize='cover';_av.style.backgroundPosition='center'}else{_av.style.backgroundImage=''}
  var rl=document.getElementById('rolelbl');if(rl)rl.textContent=(S.me.role==='support'?'Customer Support':(LBL[S.me.role]||S.me.role||'Staff'));
  paintNav();}
 function go(p,opt){S.page=p;if(opt&&opt.q!=null)S.q=opt.q;paintNav();render();window.scrollTo(0,0)}
