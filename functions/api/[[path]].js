@@ -943,8 +943,11 @@ async function onRequestInner({ request, env, params }) {
     if (p[0] === 'logout') { try { const kv = env.NOVRA_KV; const m = /(?:^|;\s*)nv=([0-9a-f]{64})/.exec(request.headers.get('cookie') || ''); if (m) { await kv.delete('as:' + m[1]); } } catch (e) {} }
     if (p[0] === 'logout') return J({ ok: true }, 200, { 'set-cookie': 'nv=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
-    if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
-    const _stf = await stfFrom(request, env);
+    const _ck = request.headers.get('cookie') || '';
+    const _admCookie = /(?:^|;\s*)nv=[0-9a-f]{64}/.test(_ck);
+    const _isAdm = await isAuthed(request, env);
+    const _stf = _admCookie ? null : await stfFrom(request, env);
+    if (!_isAdm && !_stf) return J({ error: 'Login needed' }, 401);
     if (_stf) {
       const _route = p.join('/');
       if (!STF_ALLOW.has(_route)) return J({ error: 'Your role does not allow this.' }, 403);

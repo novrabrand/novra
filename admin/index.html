@@ -1223,9 +1223,9 @@ V.staff=pg=>{
   drawAct(a.rows||[]);
  };
  const FILT={day:(function(){const t=new Date();return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10)})(),user:''};
+ bar.append($('button',{className:'btn',style:'width:auto',innerHTML:ic('users')+' Add Member',on:{click:()=>openForm()}}));
  bar.append($('span',{className:'hint',textContent:'Members log in at /staff with their own username and password.'}));
  pg.append(bar,formBox,listBox,actBox);
- bar.querySelector('button').onclick=openForm;
  load();
 };
 
