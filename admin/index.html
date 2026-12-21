@@ -1224,7 +1224,7 @@ V.staff=pg=>{
   let createdId='';
   w.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'},
    $('button',{className:'btn',style:'width:auto','data-gen':'1',innerHTML:ic('tag')+' Generate ID',on:{click:async()=>{
-     const gb=document.querySelector('[data-gen]');
+     const gb=[...document.querySelectorAll('.sfm button')].filter(x=>/Generate ID|ID generated/.test(x.textContent))[0]||null;
      if(gb&&gb.disabled)return;
      if(createdId){toast('This member already has an ID: '+createdId);return}
      const miss=[];if(!String((document.getElementById('sfn')||{}).value||'').trim())miss.push('name');if(!String((document.getElementById('sfp')||{}).value||'').trim())miss.push('password');if(sel.value==='__new'&&!String(nameIn.value||'').trim())miss.push('role name');
