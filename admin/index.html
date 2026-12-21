@@ -1176,7 +1176,7 @@ V.staff=pg=>{
   ['trash','Order Trash',[['trash_restore','Restore orders']]],
   ['content','Content Editor',[['content_edit','Edit content']]],
   ['comingsoon','Coming Soon',[['comingsoon_view','See requests']]]];
- let ROLES=[],ITEMS=[];
+ let ROLES=[],ITEMS=[],LISTF='';
  const es=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const chk=(on,label,fn)=>{const w=$('label',{style:'display:inline-flex;align-items:center;gap:7px;background:'+(on?'#dcf5e3':'#f3f4f6')+';border:1px solid '+(on?'#13803a':'#e3e5e8')+';color:'+(on?'#0b5d2b':'#555')+';border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;width:auto'},$('input',{type:'checkbox',checked:on,style:'width:16px;height:16px;margin:0',on:{change:e=>fn(e.target.checked)}}),label);return w};
  const waNum=c=>{const d=String(c||'').replace(/\D/g,'');if(d.length<10)return '';return d.length===10?'91'+d:d};
@@ -1253,11 +1253,18 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
  };
  const drawList=()=>{
   listBox.innerHTML='';
-  listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Members ('+ITEMS.length+')'})));
+  const groups=ROLES.map(r=>({id:r.id,name:r.name}));groups.push({id:'__other',name:'Others'});
+  const cnt=id=>ITEMS.filter(m=>id==='__other'?!ROLES.some(r=>r.id===m.role):m.role===id).length;
+  const curF=LISTF||(groups[0]||{id:'__other'}).id;
+  const tabBar=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px'});
+  groups.forEach(g=>{const on=curF===g.id;tabBar.append($('button',{className:'btn s'+(on?'':''),style:on?'background:#111;color:#fff':'background:#eef0f4;color:#333',innerHTML:es(g.name)+' <span style="opacity:.75">('+cnt(g.id)+')</span>',on:{click:()=>{LISTF=g.id;drawList()}}}))});
+  listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Members ('+ITEMS.length+')'})),tabBar);
+  const rowsAll=ITEMS.filter(m=>curF==='__other'?!ROLES.some(r=>r.id===m.role):m.role===curF);
   if(!ITEMS.length){listBox.append($('p',{className:'hint',textContent:'No members yet. Tap Add Member to make the first one.'}));return}
+  if(!rowsAll.length){listBox.append($('p',{className:'hint',textContent:'Nobody in this group yet.'}));return}
   const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Name and ID</th><th>Mobile</th><th>Role</th><th>Can open</th><th>Status</th><th>Link and actions</th></tr></thead>';
   const tb=$('tbody');t.append(tb);
-  ITEMS.forEach(m=>{
+  rowsAll.forEach(m=>{
    const role=ROLES.find(r=>r.id===m.role)||{};
    const tr=$('tr');
    tr.append($('td',{},$('div',{style:'font-weight:700;font-size:13px',textContent:m.name||'-'}),$('div',{style:'font:800 13px/1.4 Arial,Helvetica,sans-serif;letter-spacing:1px',textContent:String(m.user||'').toUpperCase()})),$('td',{textContent:m.contact||'-'}),$('td',{textContent:role.name||m.role||'-'}),
