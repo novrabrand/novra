@@ -1176,10 +1176,13 @@ V.staff=pg=>{
   ['trash','Order Trash',[['trash_restore','Restore orders']]],
   ['content','Content Editor',[['content_edit','Edit content']]],
   ['comingsoon','Coming Soon',[['comingsoon_view','See requests']]]];
- let ROLES=[],ITEMS=[];
+ let ROLES=[],ITEMS=[],LISTF='';
  const es=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const chk=(on,label,fn)=>{const w=$('label',{style:'display:inline-flex;align-items:center;gap:7px;background:'+(on?'#dcf5e3':'#f3f4f6')+';border:1px solid '+(on?'#13803a':'#e3e5e8')+';color:'+(on?'#0b5d2b':'#555')+';border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;width:auto'},$('input',{type:'checkbox',checked:on,style:'width:16px;height:16px;margin:0',on:{change:e=>fn(e.target.checked)}}),label);return w};
- const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.writeText(t);toast('ID copied')}catch(e){toast('Copy it by hand: '+t,true)}};
+ const waNum=c=>{const d=String(c||'').replace(/\D/g,'');if(d.length<10)return '';return d.length===10?'91'+d:d};
+const waLink=c=>{const n=waNum(c);return n?'https://wa.me/'+n:''};
+const telLink=c=>{const n=waNum(c);return n?'tel:+'+n:''};
+const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.writeText(t);toast('ID copied')}catch(e){toast('Copy it by hand: '+t,true)}};
  const openForm=()=>{
   if(formBox.querySelector('.sfm')){formBox.querySelector('.sfm').remove();return}
   const w=$('div',{className:'panel sfm',style:'border:1.5px solid #111;margin-bottom:16px'});
@@ -1231,7 +1234,18 @@ V.staff=pg=>{
      if(miss.length){const msg='Fill these first: '+miss.join(', ');toast(msg,true);let w2=out.querySelector('.sfwarn');if(!w2){w2=$('div',{className:'sfwarn',style:'color:#b00020;background:#fdecef;border:1px solid #f5c2cb;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px;margin-top:10px'});out.append(w2)}w2.textContent=msg;return}
      const body={name:(document.getElementById('sfn')||{}).value||'',contact:(document.getElementById('sfc')||{}).value||'',pass:(document.getElementById('sfp')||{}).value||'',role:cur.id,roleName:(sel.value==='__new'?nameIn.value:cur.name),rights:{sections:cur.sections,actions:cur.actions}};
      if(gb){gb.disabled=true;gb.style.opacity='.6'}
-     try{const d=await api('POST','../api/staff-save',JSON.stringify(body));createdId=d.id||String(d.user||'').toUpperCase();toast(d.existed?'This member already exists':'Saved');const sid=String(d.id||String(d.user||'').toUpperCase()),spw=String(body.pass||'');out.innerHTML='<div style="border:1px solid #13803a;background:#f2fbf5;border-radius:10px;padding:14px"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Staff ID</div><div id="sfid" style="font:800 26px/1.2 Arial,Helvetica,sans-serif;letter-spacing:2px;margin:4px 0 10px">'+es(sid)+'</div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Password you set</div><div id="sfpw" style="font:700 17px/1.3 Arial,Helvetica,sans-serif;margin:4px 0 10px;word-break:break-all">'+es(spw||'(not shown, reset it from the list)')+'</div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Share</div></div>';const card=out.querySelector('div');const shareTxt='Nøvra staff login\nID: '+sid+'\nPassword: '+spw+'\nOpen: '+location.origin+'/staff';const bar2=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},$('button',{className:'btn s',innerHTML:ic('send')+' Share',on:{click:()=>{try{if(navigator.share){navigator.share({title:'Nøvra staff login',text:shareTxt})}else{navigator.clipboard.writeText(shareTxt);toast('Copied, paste it to them')}}catch(e){toast('Copy it by hand',true)}}}}),$('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',on:{click:()=>copyId(sid)}}),$('button',{className:'btn s',innerHTML:ic('copy')+' Copy both',on:{click:()=>{try{navigator.clipboard.writeText(shareTxt);toast('Copied')}catch(e){toast('Copy it by hand',true)}}}}));card.append(bar2);load();if(gb){gb.innerHTML=ic('tag')+' ID generated'}}catch(e){toast(e.message,true);if(gb){gb.disabled=false;gb.style.opacity=''}}
+     try{const d=await api('POST','../api/staff-save',JSON.stringify(body));createdId=d.id||String(d.user||'').toUpperCase();toast(d.existed?'This member already exists':'Saved');const sid=String(d.id||String(d.user||'').toUpperCase()),spw=String(body.pass||'');out.innerHTML='<div style="border:1px solid #13803a;background:#f2fbf5;border-radius:10px;padding:14px"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Staff ID</div><div id="sfid" style="font:800 26px/1.2 Arial,Helvetica,sans-serif;letter-spacing:2px;margin:4px 0 10px">'+es(sid)+'</div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Password you set</div><div id="sfpw" style="font:700 17px/1.3 Arial,Helvetica,sans-serif;margin:4px 0 10px;word-break:break-all">'+es(spw||'(not shown, reset it from the list)')+'</div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Share</div></div>';const card=out.querySelector('div');const shareTxt='Nøvra staff login\nID: '+sid+'\nPassword: '+spw+'\nOpen: '+location.origin+'/staff';const bar2=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},$('button',{className:'btn s',innerHTML:ic('send')+' Share',on:{click:()=>{try{if(navigator.share){navigator.share({title:'Nøvra staff login',text:shareTxt})}else{navigator.clipboard.writeText(shareTxt);toast('Copied, paste it to them')}}catch(e){toast('Copy it by hand',true)}}}}),$('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',on:{click:()=>copyId(sid)}}),$('button',{className:'btn s',innerHTML:ic('copy')+' Copy both',on:{click:()=>{try{navigator.clipboard.writeText(shareTxt);toast('Copied')}catch(e){toast('Copy it by hand',true)}}}}));card.append(bar2);
+     const det=$('div',{style:'margin-top:14px;border-top:1px dashed #bfe3cb;padding-top:12px'});
+     det.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800;margin-bottom:8px'},'Details'));
+     const rowD=(k,v2)=>det.append($('div',{style:'display:flex;gap:10px;font-size:13px;padding:4px 0'},$('span',{style:'color:#4b5563;min-width:96px;flex:none',textContent:k}),$('b',{style:'font-weight:700',textContent:v2})));
+     rowD('Name',body.name||'-');rowD('Mobile',body.contact||'-');rowD('Role',cur.name||'-');rowD('Staff ID',sid);rowD('Password',spw||'-');
+     rowD('Can open',(cur.sections||[]).map(k=>((SECT.find(x=>x[0]===k)||[])[1]||k)).join(', ')||'nothing ticked');
+     const actNames=(cur.actions||[]).map(k=>{for(const row of SECT){const f2=(row[2]||[]).filter(x=>x[0]===k)[0];if(f2)return row[1]+': '+f2[1]}return k});
+     rowD('Can manage',actNames.join(', ')||'nothing ticked');
+     const wl=waLink(body.contact),tl=telLink(body.contact);
+     if(wl||tl){const lk=$('div',{style:'display:flex;gap:8px;margin-top:10px'});if(wl)lk.append($('a',{href:wl,target:'_blank',rel:'noopener',className:'btn s',style:'text-decoration:none;background:#25D366;color:#fff;padding:8px 12px;border-radius:9px;font-weight:700;font-size:13px'},'WhatsApp'));if(tl)lk.append($('a',{href:tl,className:'btn s',style:'text-decoration:none;background:#111;color:#fff;padding:8px 12px;border-radius:9px;font-weight:700;font-size:13px'},'Call'));det.append(lk)}
+     card.append(det);
+     load();if(gb){gb.innerHTML=ic('tag')+' ID generated'}}catch(e){toast(e.message,true);if(gb){gb.disabled=false;gb.style.opacity=''}}
    }}})),
    $('button',{className:'btn s g',innerHTML:ic('del')+' Cancel',on:{click:()=>w.remove()}}));
   w.append(out);
@@ -1239,17 +1253,24 @@ V.staff=pg=>{
  };
  const drawList=()=>{
   listBox.innerHTML='';
-  listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Members ('+ITEMS.length+')'})));
+  const groups=ROLES.map(r=>({id:r.id,name:r.name}));groups.push({id:'__other',name:'Others'});
+  const cnt=id=>ITEMS.filter(m=>id==='__other'?!ROLES.some(r=>r.id===m.role):m.role===id).length;
+  const curF=LISTF||(groups[0]||{id:'__other'}).id;
+  const tabBar=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px'});
+  groups.forEach(g=>{const on=curF===g.id;tabBar.append($('button',{className:'btn s'+(on?'':''),style:on?'background:#111;color:#fff':'background:#eef0f4;color:#333',innerHTML:es(g.name)+' <span style="opacity:.75">('+cnt(g.id)+')</span>',on:{click:()=>{LISTF=g.id;drawList()}}}))});
+  listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Members ('+ITEMS.length+')'})),tabBar);
+  const rowsAll=ITEMS.filter(m=>curF==='__other'?!ROLES.some(r=>r.id===m.role):m.role===curF);
   if(!ITEMS.length){listBox.append($('p',{className:'hint',textContent:'No members yet. Tap Add Member to make the first one.'}));return}
+  if(!rowsAll.length){listBox.append($('p',{className:'hint',textContent:'Nobody in this group yet.'}));return}
   const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Name and ID</th><th>Mobile</th><th>Role</th><th>Can open</th><th>Status</th><th>Link and actions</th></tr></thead>';
   const tb=$('tbody');t.append(tb);
-  ITEMS.forEach(m=>{
+  rowsAll.forEach(m=>{
    const role=ROLES.find(r=>r.id===m.role)||{};
    const tr=$('tr');
    tr.append($('td',{},$('div',{style:'font-weight:700;font-size:13px',textContent:m.name||'-'}),$('div',{style:'font:800 13px/1.4 Arial,Helvetica,sans-serif;letter-spacing:1px',textContent:String(m.user||'').toUpperCase()})),$('td',{textContent:m.contact||'-'}),$('td',{textContent:role.name||m.role||'-'}),
     $('td',{textContent:(role.sections||[]).map(k=>((SECT.find(x=>x[0]===k)||[])[1]||k)).join(', ')||'nothing ticked'}),
     $('td',{},$('span',{className:'pill '+(m.suspended?'off':'on'),textContent:m.suspended?'Suspended':'Active'})),
-    $('td',{},$('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',on:{click:()=>copyId(m.user)}}),$('button',{className:'btn s',innerHTML:ic('edit')+' Reset password',style:'margin-left:6px',on:{click:async()=>{const np=prompt('New password for '+String(m.user).toUpperCase()+' (at least 6 characters)');if(!np)return;if(String(np).length<6){toast('At least 6 characters',true);return}try{await api('POST','../api/staff-save',JSON.stringify({user:m.user,name:m.name,contact:m.contact,role:m.role,pass:np}));toast('Password changed')}catch(e){toast(e.message,true)}}}}),
+    $('td',{},(function(){const w=waLink(m.contact),t=telLink(m.contact);const box=$('div',{style:'display:flex;gap:6px;flex-wrap:wrap;align-items:center'});if(w){box.append($('a',{href:w,target:'_blank',rel:'noopener',className:'btn s',style:'text-decoration:none;background:#25D366;color:#fff',innerHTML:'WhatsApp'}))}if(t){box.append($('a',{href:t,className:'btn s',style:'text-decoration:none;background:#111;color:#fff',innerHTML:'Call'}))}box.append($('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',on:{click:()=>copyId(m.user)}}));return box})(),$('button',{className:'btn s',innerHTML:ic('edit')+' Reset password',style:'margin-left:6px',on:{click:async()=>{const np=prompt('New password for '+String(m.user).toUpperCase()+' (at least 6 characters)');if(!np)return;if(String(np).length<6){toast('At least 6 characters',true);return}try{await api('POST','../api/staff-save',JSON.stringify({user:m.user,name:m.name,contact:m.contact,role:m.role,pass:np}));toast('Password changed')}catch(e){toast(e.message,true)}}}}),
       $('button',{className:'btn s '+(m.suspended?'':'g'),innerHTML:ic(m.suspended?'up':'down')+(m.suspended?' Unsuspend':' Suspend'),style:'margin-left:6px',on:{click:async()=>{try{await api('POST','../api/staff-suspend',JSON.stringify({user:m.user,suspended:!m.suspended}));toast(m.suspended?'Unsuspended':'Suspended');load()}catch(e){toast(e.message,true)}}}}),
       $('button',{className:'btn s g',innerHTML:ic('del')+' Remove',style:'margin-left:6px',on:{click:async()=>{if(!confirm('Remove '+m.user+'?'))return;try{await api('POST','../api/staff-remove',JSON.stringify({user:m.user}));toast('Removed');load()}catch(e){toast(e.message,true)}}}})));
    tb.append(tr);
