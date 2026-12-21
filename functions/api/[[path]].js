@@ -477,9 +477,13 @@ async function onRequestInner({ request, env, params }) {
       const ts = request.headers.get('x-webhook-timestamp') || '', sig = request.headers.get('x-webhook-signature') || '';
       const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(c.secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
       const mac = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(ts + raw)))));
-      if (!(await same(mac, sig))) return J({ error: 'bad signature' }, 401);
+      const okSig = await same(mac, sig);
       let j = {}; try { j = JSON.parse(raw); } catch (e) {} const oid = j.data && j.data.order && j.data.order.order_id;
-      if (oid && /^NV[A-Z0-9]+$/.test(oid)) await finalizePaid(env, kv, oid);
+      const evt = String(j.type || j.event || '').slice(0, 60);
+      let fin = '';
+      if (okSig && oid && /^NV[A-Z0-9]+$/.test(oid)) { try { const f = await finalizePaid(env, kv, oid); fin = f && f.paid ? 'paid' : (f && f.gone ? 'no pending record' : 'status ' + (f && f.status)); } catch (e) { fin = 'error'; } }
+      try { const db = await getDb(env); if (db) { await db.prepare('CREATE TABLE IF NOT EXISTS cfhook(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, order_id TEXT, event TEXT, sig TEXT, result TEXT)').run(); await db.prepare('INSERT INTO cfhook(ts,order_id,event,sig,result) VALUES(?1,?2,?3,?4,?5)').bind(nowS(), String(oid || ''), evt, okSig ? 'ok' : 'bad', fin || '-').run(); } } catch (e) {}
+      if (!okSig) return J({ error: 'bad signature' }, 401);
       return J({ ok: true });
     }
     if (p[0] === 'cust') {
@@ -1303,6 +1307,21 @@ async function onRequestInner({ request, env, params }) {
       } catch (e) { return J({ error: 'Could not add the passkey. ' + String(e.message || '').slice(0, 80) }, 400); } }
     }
     if (p[0] === 'pp-release' && method === 'POST') { const b = await request.json().catch(() => ({})); const db = await getDb(env); const ix = JSON.parse((await kv.get('pp:idx')) || '[]'); const done = []; for (const x of ix) { if (b.only && !b.only.includes(x.id)) continue; const raw = await kv.get('pp:' + x.id); if (!raw) continue; const pp = JSON.parse(raw); if (!(pp.rec && pp.rec.test_payment)) continue; const dup = await db.prepare("SELECT 1 AS d FROM inv_log WHERE ref=?1 AND kind='cancel' LIMIT 1").bind(x.id).first(); if (!dup) await restock(db, pp.olines, x.id, 'cancel', 'Test payment released'); await ppDrop(kv, x.id); done.push(x.id); } return J({ ok: true, released: done }); }
+    if (p[0] === 'cf-order' && method === 'GET') {
+      const id = String(new URL(request.url).searchParams.get('id') || '').replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 40);
+      if (!id) return J({ error: 'Missing id' }, 400);
+      const c = await cfCfg(env, kv); if (!c) return J({ error: 'Cashfree is not configured' }, 400);
+      let o = null, pl = null, st = 0;
+      try { const r = await fetch(c.base + '/orders/' + encodeURIComponent(id), { headers: cfH(c) }); st = r.status; o = await r.json().catch(() => null); } catch (e) { return J({ error: 'Could not reach Cashfree' }, 502); }
+      try { const r2 = await fetch(c.base + '/orders/' + encodeURIComponent(id) + '/payments', { headers: cfH(c) }); pl = await r2.json().catch(() => null); } catch (e) {}
+      return J({ mode: c.live ? 'live' : 'sandbox', http: st, order: o, payments: Array.isArray(pl) ? pl.map(x => ({ payment_id: x.cf_payment_id, status: x.payment_status, amount: x.payment_amount, method: x.payment_group || x.payment_method, at: x.payment_time })) : pl });
+    }
+    if (p[0] === 'cf-hooks' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      try { await db.prepare('CREATE TABLE IF NOT EXISTS cfhook(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, order_id TEXT, event TEXT, sig TEXT, result TEXT)').run(); } catch (e) {}
+      const rows = (await db.prepare('SELECT ts,order_id,event,sig,result FROM cfhook ORDER BY id DESC LIMIT 50').all()).results || [];
+      return J({ items: rows });
+    }
     if (p[0] === 'cf-keys') {
       if (method === 'GET') { const c = await cfCfg(env, kv); return J({ configured: !!c, mode: c && c.live ? 'live' : 'sandbox', live_keys_saved: !!(await kv.get('sec:cfl')), test_keys_saved: !!(await kv.get('sec:cf')) }); }
       if (method === 'POST') {
