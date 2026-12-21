@@ -1247,6 +1247,8 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
      const wl=waLink(body.contact),tl=telLink(body.contact);
      if(wl||tl){const lk=$('div',{style:'display:flex;gap:8px;margin-top:10px'});if(wl)lk.append($('a',{href:wl,target:'_blank',rel:'noopener',className:'btn s',style:'text-decoration:none;background:#25D366;color:#fff;padding:8px 12px;border-radius:9px;font-weight:700;font-size:13px'},'WhatsApp'));if(tl)lk.append($('a',{href:tl,className:'btn s',style:'text-decoration:none;background:#111;color:#fff;padding:8px 12px;border-radius:9px;font-weight:700;font-size:13px'},'Call'));det.append(lk)}
      card.append(det);
+     const done=$('div',{className:'panel',style:'border:1.5px solid #13803a;margin-bottom:16px'});
+     try{done.append(out);formBox.insertBefore(done,formBox.firstChild);if(w&&w.parentNode)w.remove()}catch(e){}
      load();if(gb){gb.innerHTML=ic('tag')+' ID generated'}}catch(e){toast(e.message,true);if(gb){gb.disabled=false;gb.style.opacity=''}}
    }}})),
    $('button',{className:'btn s g',innerHTML:ic('del')+' Cancel',on:{click:()=>w.remove()}}));
