@@ -1247,6 +1247,8 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
      const wl=waLink(body.contact),tl=telLink(body.contact);
      if(wl||tl){const lk=$('div',{style:'display:flex;gap:8px;margin-top:10px'});if(wl)lk.append($('a',{href:wl,target:'_blank',rel:'noopener',className:'btn s',style:'text-decoration:none;background:#25D366;color:#fff;padding:8px 12px;border-radius:9px;font-weight:700;font-size:13px'},'WhatsApp'));if(tl)lk.append($('a',{href:tl,className:'btn s',style:'text-decoration:none;background:#111;color:#fff;padding:8px 12px;border-radius:9px;font-weight:700;font-size:13px'},'Call'));det.append(lk)}
      card.append(det);
+     const done=$('div',{className:'panel',style:'border:1.5px solid #13803a;margin-bottom:16px'});
+     try{done.append(out);formBox.insertBefore(done,formBox.firstChild);if(w&&w.parentNode)w.remove()}catch(e){}
      load();if(gb){gb.innerHTML=ic('tag')+' ID generated'}}catch(e){toast(e.message,true);if(gb){gb.disabled=false;gb.style.opacity=''}}
    }}})),
    $('button',{className:'btn s g',innerHTML:ic('del')+' Cancel',on:{click:()=>w.remove()}}));
@@ -1790,7 +1792,35 @@ function loginUI(){const a=document.getElementById('app');a.innerHTML='';const e
  window.nvTableCSV=tableCSV;
  var btn=document.createElement('button');btn.type='button';btn.textContent='CSV';btn.title='Download what this page shows as a CSV file';
  btn.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;background:#111;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:800 13px Arial,Helvetica,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer';
- btn.onclick=function(){var n=tableCSV();if(!n)alert('This page has no table to download. Open Orders, Customers, Returns, Support, Staff, Coming Soon, Trash or Stock View.')};
+ btn.onclick=async function(){
+  var p2=pageName();
+  try{
+   if(/^products$/i.test(p2)){
+    var list=[];try{list=(D.products.products||[])}catch(e){list=[]}
+    if(!list.length){var r2=await fetch('/api/c/products').then(function(x){return x.json()}).catch(function(){return null});list=(r2&&r2.products)||[]}
+    if(!list.length){alert('No products loaded yet. Open the page again and retry.');return}
+    var rows=[['Name','Category','Brand','Price','MRP','Stock','Hidden']];
+    list.forEach(function(p){var st=0;if(p.stock&&typeof p.stock==='object'){Object.keys(p.stock).forEach(function(k){st+=Number(p.stock[k])||0})}rows.push([p.name||'',p.category||'',p.brand||'',p.price||'',p.mrp||'',st,p.hidden?'yes':'no'])});
+    save('products-'+stamp()+'.csv',rows);return;
+   }
+   if(/^carts/i.test(p2)){
+    var c1=await fetch('../api/carts',{credentials:'include'}).then(function(x){return x.json()}).catch(function(){return {}});
+    var w1=await fetch('../api/wishlists',{credentials:'include'}).then(function(x){return x.json()}).catch(function(){return {}});
+    var rows2=[['Type','Customer','Mobile','Product','When']];
+    ((c1&&c1.items)||[]).forEach(function(x){(x.items||[]).forEach(function(i){rows2.push(['In bag',x.name||'',x.phone||'',i.product||'',x.ts||x.date||''])})});
+    ((w1&&w1.items)||[]).forEach(function(x){(x.wish||[]).forEach(function(n){rows2.push(['Wishlist',x.name||'',x.phone||'',n||'',''])})});
+    save('carts-and-wishlists-'+stamp()+'.csv',rows2);return;
+   }
+   if(/^coupons$/i.test(p2)){
+    var cl=[];try{cl=(D.coupons.items||[])}catch(e){cl=[]}
+    var rows3=[['Code','Type','Value','Min order','Active','Expiry']];
+    cl.forEach(function(c){rows3.push([c.code||'',c.type||'',c.value||'',c.min||'',c.active===false?'no':'yes',c.expiry||''])});
+    save('coupons-'+stamp()+'.csv',rows3);return;
+   }
+  }catch(e){}
+  var n=tableCSV();
+  if(!n)alert('This screen has no list to download yet.');
+ };
  setTimeout(function(){try{document.body.appendChild(btn)}catch(e){}},1200);
 })();
 </script>
