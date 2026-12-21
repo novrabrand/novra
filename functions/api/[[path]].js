@@ -41,8 +41,9 @@ const logSt = (db, k, delta, kind, ref, note, who) => db.prepare("INSERT INTO in
 const notify = async (db, type, text, ref) => { try { await db.prepare('INSERT INTO notif(ts,type,text,ref) VALUES(?1,?2,?3,?4)').bind(nowS(), type, text, ref || '').run(); } catch (e) {} };
 const ensureHt = async (db) => { try { await db.prepare('CREATE TABLE IF NOT EXISTS htickets(id TEXT PRIMARY KEY, ts TEXT, updated TEXT, customer TEXT, phone TEXT, order_id TEXT, subject TEXT, priority TEXT, status TEXT, assignee TEXT, created_by TEXT)').run(); await db.prepare('CREATE TABLE IF NOT EXISTS hmessages(id INTEGER PRIMARY KEY AUTOINCREMENT, tid TEXT, ts TEXT, who TEXT, kind TEXT, body TEXT)').run(); } catch (e) {} };
 // Mirror a customer/staff ticket into the helpdesk queue so admin and staff work one queue.
-const htAdd = async (db, o) => { try { await ensureHt(db); const id = String(o.id || '').slice(0, 30); if (!id) return; const ex = await db.prepare('SELECT id FROM htickets WHERE id=?1').bind(id).first();
-  if (!ex) await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, o.ts || nowS(), o.ts || nowS(), String(o.customer || '').slice(0, 60), String(o.phone || '').replace(/\D/g, '').slice(-10), String(o.order_id || '').slice(0, 40), String(o.subject || '').slice(0, 140), 'normal', o.status || 'Open', '', o.created_by || 'customer').run();
+const htAdd = async (db, kv, o) => { try { await ensureHt(db); const id = String(o.id || '').slice(0, 30); if (!id) return; const ex = await db.prepare('SELECT id FROM htickets WHERE id=?1').bind(id).first();
+  if (!ex) { let asg = ''; try { if (o.created_by === 'staff' && o.who && o.who !== 'customer' && o.who !== 'admin') asg = String(o.who).slice(0, 60); else if (kv) asg = await stfPick(kv); } catch (e) {}
+    await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, o.ts || nowS(), o.ts || nowS(), String(o.customer || '').slice(0, 60), String(o.phone || '').replace(/\D/g, '').slice(-10), String(o.order_id || '').slice(0, 40), String(o.subject || '').slice(0, 140), 'normal', o.status || 'Open', asg, o.created_by || 'customer').run(); }
   else await db.prepare('UPDATE htickets SET updated=?2, status=?3 WHERE id=?1').bind(id, o.ts || nowS(), o.status || 'Open').run();
   if (o.body) await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, o.ts || nowS(), o.who || 'customer', o.kind || 'reply', String(o.body).slice(0, 3000)).run();
 } catch (e) {} };
@@ -219,6 +220,14 @@ const DEFROLES = [{ id: 'manager', name: 'Manager', sections: ['orders', 'stock'
 const stfHash = async p => { const d = await crypto.subtle.digest('SHA-256', enc.encode('novra:' + String(p || ''))); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); };
 const stfList = async kv => { try { const a = JSON.parse((await kv.get('stf:list')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const stfRoles = async kv => { try { const a = JSON.parse((await kv.get('stf:roles')) || '[]'); return Array.isArray(a) && a.length ? a : DEFROLES; } catch (e) { return DEFROLES; } };
+// Presence: a support member is active when their panel pinged the server in the last 5 minutes.
+const stfSeen = async (kv, user) => { try { await kv.put('stf:seen:' + user, String(Date.now()), { expirationTtl: 300 }); } catch (e) {} };
+const stfActive = async kv => { try { const l = await stfList(kv); const roles = await stfRoles(kv); const out = [];
+  for (const rec of l) { if (!rec || !rec.user || rec.suspended) continue; const role = roles.find(r => r.id === rec.role) || { actions: [] };
+    if (!(role.actions || []).includes('ticket_reply')) continue; if (await kv.get('stf:seen:' + rec.user)) out.push(rec.user); }
+  return out.sort(); } catch (e) { return []; } };
+// Round robin over active support members. Empty string when nobody is active.
+const stfPick = async kv => { try { const act = await stfActive(kv); if (!act.length) return ''; const n = Number((await kv.get('stf:rr')) || 0) || 0; const who = act[n % act.length]; await kv.put('stf:rr', String((n + 1) % 100000)); return who; } catch (e) { return ''; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
 const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'ticket-new', 'stickets', 'cust-lookup', 'ht', 'qreplies', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
 const tgOrderText = (id, name, total, cod, base) => 'NOVRA - New order\nOrder: ' + String(id) + '\nCustomer: ' + String(name || '') + '\nAmount: Rs ' + String(total) + '\nPayment: ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\nAdmin: ' + String(base || 'https://novra.pages.dev') + '/admin/?order=' + encodeURIComponent(String(id));
@@ -697,12 +706,12 @@ async function onRequestInner({ request, env, params }) {
             const rc = 'tm:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 40) return J({ error: 'Too many messages today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
             if (tk.reply && !(await db.prepare('SELECT 1 x FROM tmsgs WHERE tid=?1 AND who=?2').bind(tk.id, 'admin').first())) await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, tk.updated || tk.ts, 'admin', tk.reply).run();
             await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, nowS(), 'customer', m).run(); await db.prepare('UPDATE tickets SET status=?2,updated=?3 WHERE id=?1').bind(tk.id, 'Open', nowS()).run();
-            await htAdd(db, { id: tk.id, customer: tk.customer || u.name, phone: tk.phone || u.phone, subject: tk.subject, body: m, who: 'customer', kind: 'reply', status: 'Open' });
+            await htAdd(db, kv, { id: tk.id, customer: tk.customer || u.name, phone: tk.phone || u.phone, subject: tk.subject, body: m, who: 'customer', kind: 'reply', status: 'Open' });
             await notify(db, 'support', 'New message from ' + u.name + ' on "' + tk.subject + '"', tk.id); return J({ ok: true }); }
           if (act === 'tickets') { const sub = cln(b.subject, 100), msg = cln(b.message, 1500); const CATS = ['Raise a ticket', 'Refund', 'Order problem', 'Return or exchange', 'Other']; const cat = CATS.includes(b.category) ? b.category : 'Raise a ticket'; if (sub.length < 3 || msg.length < 5) return J({ error: 'Please write a subject and a message' }, 400);
             const rc = 'tr:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 5) return J({ error: 'Too many requests today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
             await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated,category) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)').bind(id, nowS(), u.id, u.name, u.phone, u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), sub, msg, 'Open', '', nowS(), cat).run();
-            await htAdd(db, { id, customer: u.name, phone: u.phone, subject: sub, body: msg, who: 'customer', kind: 'reply', created_by: 'customer' });
+            await htAdd(db, kv, { id, customer: u.name, phone: u.phone, subject: sub, body: msg, who: 'customer', kind: 'reply', created_by: 'customer' });
             await notify(db, 'support', 'New support message from ' + u.name + ': ' + sub, id); return J({ ok: true, id }); }
           const od = (await ordList(env, kv)); const o = (od.items || []).find(x => x.id === b.order_id && (x.cid === u.id || (x.email && x.email === u.email)));
           if (!o) return J({ error: 'Order not found' }, 404); if (o.status !== 'Delivered') return J({ error: 'Return or exchange can be requested after the order is delivered.' }, 400);
@@ -924,6 +933,7 @@ async function onRequestInner({ request, env, params }) {
     if (p[0] === 'staff-me') {
       const s = await stfFrom(request, env);
       if (!s) return J({ ok: false }, 200);
+      if (kv) await stfSeen(kv, s.user);
       return J({ ok: true, user: s.user, name: s.name, role: s.role, sections: s.sections, actions: s.actions });
     }
     if (p[0] === 'staff-logout') {
@@ -1764,7 +1774,8 @@ async function onRequestInner({ request, env, params }) {
           if (customer.length < 2 || phone.replace(/\D/g, '').length < 10) return J({ error: 'Enter the customer name and mobile number.' }, 400);
           if (subject.length < 2 || body2.length < 2) return J({ error: 'Enter a subject and what the customer needs.' }, 400);
           const id = 'H' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100).toString().padStart(2, '0');
-          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, 'Open', who4, who4).run();
+          const asg0 = isAdm4 ? await stfPick(kv) : who4;
+          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, 'Open', asg0, who4).run();
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, 'reply', body2).run();
           try { await notify(db, 'support', 'Ticket ' + id + ' for ' + customer + ' (' + priority + ')', id); } catch (e) {}
           return J({ ok: true, id });
@@ -1836,7 +1847,7 @@ async function onRequestInner({ request, env, params }) {
       const p10 = phone.replace(/\D/g, '').slice(-10);
       await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), '', customer, p10, '', subject, (order ? 'Order: ' + order + '\n' : '') + message + '\n\nOpened by staff ' + String(stf.user).toUpperCase(), 'Open', '', nowS()).run();
       try { await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(id, nowS(), 'staff', message).run(); } catch (e) {}
-      await htAdd(db, { id, customer, phone: p10, order_id: order, subject, body: message, who: 'staff', kind: 'reply', created_by: 'staff' });
+      await htAdd(db, kv, { id, customer, phone: p10, order_id: order, subject, body: message, who: 'staff', kind: 'reply', created_by: 'staff' });
       try { await notify(db, 'support', 'Ticket ' + id + ' opened by staff ' + String(stf.user).toUpperCase() + ' for ' + customer, id); } catch (e) {}
       return J({ ok: true, id });
     }

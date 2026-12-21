@@ -135,6 +135,7 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
  };
  document.getElementById('out').onclick=async function(){try{await api('POST','/api/staff-logout','{}')}catch(e){}location.reload()};
  (async function(){try{var me=await api('GET','/api/staff-me');if(me&&me.ok){S.me=me;S.sec=(me.sections||[])[0]||'orders';show();go()}}catch(e){}})();
+ setInterval(function(){try{api('GET','/api/staff-me')}catch(e){}},60000);
 })();
 </script>
 
