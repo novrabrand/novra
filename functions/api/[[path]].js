@@ -1130,7 +1130,7 @@ async function onRequestInner({ request, env, params }) {
     }
     // ---- Staff: separate panel logins, roles with per-section and per-action ticks, suspend, activity ----
     if (p[0] === 'staff' && method === 'GET') {
-      const list = (await stfList(kv)).map(x => ({ user: x.user, name: x.name || '', contact: x.contact || '', role: x.role, suspended: !!x.suspended, created: x.created || '', last: x.last || '' }));
+      const list = (await stfList(kv)).map(x => ({ user: x.user, name: x.name || '', contact: x.contact || '', role: x.role, suspended: !!x.suspended, created: x.created || '', last: x.last || '', photo: x.photo || '' }));
       const roles = await stfRoles(kv);
       let act = []; try { const db = await getDb(env); if (db) act = (await db.prepare("SELECT ts,ip,action,path,status,detail FROM audit WHERE action LIKE 'STAFF %' ORDER BY id DESC LIMIT 80").all()).results || []; } catch (e) {}
       return J({ items: list, roles, activity: act });
