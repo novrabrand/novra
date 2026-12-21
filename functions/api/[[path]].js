@@ -953,6 +953,20 @@ async function onRequestInner({ request, env, params }) {
       if (_route === 'order-action' && !_stf.actions.includes('order_status')) return J({ error: 'Your role cannot change orders.' }, 403);
       if (_route === 'inventory' && !_stf.actions.includes('stock_update')) return J({ error: 'Your role cannot change stock.' }, 403);
     }
+    if (p[0] === 'tg-test' && method === 'POST') {
+      let st = {}; try { st = JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) {}
+      const tok = String(st.tg_token || '').trim(), chat = String(st.tg_chat || '').trim();
+      if (!tok || !chat) return J({ error: 'Add the bot token and chat id in Settings first.' }, 400);
+      let ok = false, desc = '';
+      try {
+        const r = await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: 'NOVRA test alert
+New order NVEXAMPLE01 - Rs 1,299 - Cash on Delivery
+Open in admin: ' + (() => { try { return new URL(request.url).origin; } catch (e) { return 'https://novra.pages.dev'; } })() + '/admin/?order=NVEXAMPLE01', disable_web_page_preview: true }) });
+        const j = await r.json().catch(() => ({}));
+        ok = !!(j && j.ok); desc = (j && (j.description || (j.result && j.result.message_id ? 'sent' : ''))) || '';
+      } catch (e) { desc = String(e && e.message || e).slice(0, 120); }
+      return J({ ok, description: desc });
+    }
     // ---- Staff: separate panel logins, roles with per-section and per-action ticks, suspend, activity ----
     if (p[0] === 'staff' && method === 'GET') {
       const list = (await stfList(kv)).map(x => ({ user: x.user, name: x.name || '', contact: x.contact || '', role: x.role, suspended: !!x.suspended, created: x.created || '', last: x.last || '' }));
