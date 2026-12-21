@@ -1159,6 +1159,7 @@ async function onRequestInner({ request, env, params }) {
       rec.contact = cln(b.contact, 80) || rec.contact || '';
       rec.role = cln(b.role, 30) || rec.role || 'packer';
       if (String(b.pass || '').length >= 6) rec.pass = await stfHash(b.pass);
+      if (typeof b.photo === 'string' && /^data:image\//.test(b.photo) && b.photo.length < 90000) rec.photo = b.photo;
       if (b.rights && typeof b.rights === 'object') {
         const roles = await stfRoles(kv);
         const rid = rec.role;
@@ -1169,7 +1170,7 @@ async function onRequestInner({ request, env, params }) {
       }
       if (ix >= 0) l[ix] = rec; else l.push(rec);
       await kv.put('stf:list', JSON.stringify(l));
-      return J({ ok: true, user: rec.user, id: rec.user.toUpperCase(), items: l.map(x => ({ user: x.user, name: x.name, contact: x.contact, role: x.role, suspended: !!x.suspended, created: x.created || '' })) });
+      return J({ ok: true, user: rec.user, id: rec.user.toUpperCase(), items: l.map(x => ({ user: x.user, name: x.name, contact: x.contact, role: x.role, suspended: !!x.suspended, created: x.created || '', photo: x.photo || '' })) });
     }
     if (p[0] === 'staff-activity' && method === 'POST') {
       const b = await request.json().catch(() => ({}));

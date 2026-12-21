@@ -1592,6 +1592,88 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
   msgBox.append(ta,sb);p.append(msgBox);
   detailBox.append(p);
  };
+ const openCreate=()=>{
+  const old=formBox.querySelector('.igw');if(old)old.remove();
+  const st={step:1,name:'',user:'',pass:'',role:(ROLES[0]||{id:'support'}).id,photo:'',contact:''};
+  const w=$('div',{className:'igw',style:'max-width:440px;margin:0 auto 16px;border:1px solid #dbdbdb;border-radius:16px;background:#fff;overflow:hidden'});
+  const head2=$('div',{style:'display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #efefef'});
+  const closeB=$('button',{className:'btn s',style:'width:auto;padding:4px 9px',textContent:'✕',on:{click:()=>w.remove()}});
+  head2.append(closeB,$('div',{style:'font:800 15px Arial;letter-spacing:.5px',textContent:'NØVRA'}),$('div',{style:'margin-left:auto;font-size:11.5px;color:#8e8e8e',textContent:'Create staff account'}));
+  w.append(head2);
+  const body=$('div',{style:'padding:22px 22px 18px;text-align:center'});
+  w.append(body);
+  const dots=()=>{const d=$('div',{style:'display:flex;gap:5px;justify-content:center;margin-bottom:16px'});for(let i=1;i<=5;i++){d.append($('div',{style:'width:26px;height:3px;border-radius:2px;background:'+(i<=st.step?'#7c3aed':'#efefef')}))}return d};
+  const field=(ph,type,val,oninput)=>{const inp=$('input',{type:type||'text',placeholder:ph,value:val||'',style:'width:100%;padding:12px 14px;border:1px solid #dbdbdb;border-radius:10px;font:14px Arial;background:#fafafa;margin-bottom:10px',on:{input:e=>oninput(e.target.value)}});return inp};
+  const nextBtn=(label,fn,off)=>{const b=$('button',{className:'btn',style:'width:100%;background:'+(off?'#b9a6f5':'#7c3aed')+';color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800',textContent:label||'Next',on:{click:()=>{if(off)return;fn()}}});return b};
+  const draw=()=>{
+   body.innerHTML='';body.append(dots());
+   if(st.step===1){
+    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:'Add a photo'}));
+    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'A face on the account makes the team easier to spot.'}));
+    const av=$('div',{style:'width:104px;height:104px;border-radius:50%;margin:0 auto 16px;background:'+(st.photo?'#fff':'#f0eefb')+';display:flex;align-items:center;justify-content:center;font:800 40px Arial;color:#7c3aed;overflow:hidden;border:1px solid #efefef',textContent:st.photo?'':(st.name?st.name.slice(0,1).toUpperCase():'')});
+    if(st.photo)av.style.backgroundImage='url('+st.photo+')',av.style.backgroundSize='cover',av.style.backgroundPosition='center';
+    const file=$('input',{type:'file',accept:'image/*',style:'display:none',on:{change:e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const cx=c.getContext('2d');const m=Math.min(im.width,im.height);cx.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);st.photo=c.toDataURL('image/jpeg',0.72);draw()};im.src=r.result};r.readAsDataURL(f)}}});
+    body.append(av,file,$('button',{className:'btn s',style:'width:100%;background:#f0eefb;color:#7c3aed;border:0;margin-bottom:8px',textContent:st.photo?'Change photo':'Upload photo',on:{click:()=>file.click()}}));
+    if(st.photo)body.append($('button',{className:'btn s',style:'width:100%;background:#fff;color:#e11d48;border:1px solid #efefef;margin-bottom:8px',textContent:'Remove photo',on:{click:()=>{st.photo='';draw()}}}));
+    body.append(nextBtn('Next',()=>{st.step=2;draw()}));
+    body.append($('button',{className:'btn s',style:'width:100%;background:#fff;border:0;color:#8e8e8e;margin-top:8px',textContent:'Skip for now',on:{click:()=>{st.photo='';st.step=2;draw()}}}));
+   } else if(st.step===2){
+    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:"What's the full name?"}));
+    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'This is what the team sees.'}));
+    body.append(field('Full name',null,st.name,v=>{st.name=v}));
+    body.append(field('Mobile number (for WhatsApp login share)',null,st.contact,v=>{st.contact=String(v||'').replace(/\D/g,'').slice(0,10)}));
+    body.append(nextBtn('Next',()=>{if(st.name.trim().length<2){toast('Write the full name',true);return}if(!st.user)st.user=suggestUser(st.name);st.step=3;draw()}));
+   } else if(st.step===3){
+    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:'Pick a staff ID'}));
+    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'They use this ID with the password to sign in at /staff.'}));
+    const inp=field('staff id',null,st.user,v=>{st.user=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20)});
+    body.append(inp);
+    const hint=$('div',{style:'font-size:12px;margin:2px 0 12px;min-height:16px'});
+    const check=()=>{const u=String(st.user||'');const taken=ITEMS.some(m=>String(m.user)===u);if(!u){hint.textContent='';hint.style.color='#8e8e8e';return}if(taken){hint.textContent='That ID is already taken';hint.style.color='#e11d48'}else if(u.length<3){hint.textContent='At least 3 characters';hint.style.color='#e11d48'}else{hint.textContent='Available';hint.style.color='#16a34a'}};
+    inp.addEventListener('input',check);check();
+    body.append(hint);
+    body.append(nextBtn('Next',()=>{const u=String(st.user||'');if(u.length<3){toast('At least 3 characters',true);return}if(ITEMS.some(m=>String(m.user)===u)){toast('That ID is already taken',true);return}st.step=4;draw()}));
+    body.append($('button',{className:'btn s',style:'width:100%;background:#fff;border:0;color:#7c3aed;margin-top:6px',textContent:'Use a suggested ID',on:{click:()=>{st.user=suggestUser(st.name);draw()}}}));
+   } else if(st.step===4){
+    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:'Create a password'}));
+    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'At least 6 characters. Share it only over a call, never in a public chat.'}));
+    const wrap=$('div',{style:'position:relative'});
+    const inp=$('input',{type:'password',placeholder:'Password',value:st.pass||'',style:'width:100%;padding:12px 44px 12px 14px;border:1px solid #dbdbdb;border-radius:10px;font:14px Arial;background:#fafafa;margin-bottom:10px',on:{input:e=>{st.pass=e.target.value;strength()}}});
+    const eye=$('button',{type:'button',className:'btn s',style:'position:absolute;right:6px;top:6px;width:auto;background:#fff;border:0;padding:6px 8px',textContent:'Show',on:{click:()=>{const p=inp.type==='password';inp.type=p?'text':'password';eye.textContent=p?'Hide':'Show'}}});
+    wrap.append(inp,eye);
+    const s2=$('div',{style:'font-size:12px;min-height:16px;margin-bottom:8px'});
+    const strength=()=>{const v=String(st.pass||'');s2.textContent=v.length<6?'Too short':(v.length<10?'Okay':'Strong');s2.style.color=v.length<6?'#e11d48':(v.length<10?'#f59e0b':'#16a34a')};
+    body.append(wrap,s2);
+    body.append(nextBtn('Next',()=>{if(String(st.pass||'').length<6){toast('At least 6 characters',true);return}st.step=5;draw()}));
+   } else if(st.step===5){
+    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:'Choose the role'}));
+    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:14px',textContent:'What this member can open. You can change it later.'}));
+    const roles=(ROLES.length?ROLES:[{id:'support',name:'Support'},{id:'packer',name:'Packer'}]);
+    roles.forEach(r=>{const on=st.role===r.id;body.append($('button',{className:'btn s',style:'width:100%;margin-bottom:8px;text-align:left;background:'+(on?'#f0eefb':'#fff')+';border:1.5px solid '+(on?'#7c3aed':'#efefef')+';color:#262626;border-radius:10px;padding:12px 14px',on:{click:()=>{st.role=r.id;draw()}}},$('b',{textContent:RLAB[String(r.id)]||r.name}),$('div',{style:'font-size:11.5px;color:#8e8e8e',textContent:(r.sections||[]).join(', ')||'basic access'})))});
+    body.append($('div',{style:'display:flex;align-items:center;gap:10px;margin:14px 0;padding:10px;background:#fafafa;border-radius:10px;text-align:left'},$('div',{style:'width:40px;height:40px;border-radius:50%;background:#f0eefb;display:flex;align-items:center;justify-content:center;font:800 16px Arial;color:#7c3aed;background-image:'+(st.photo?'url('+st.photo+')':'none')+';background-size:cover',textContent:st.photo?'':String(st.name||'?').slice(0,1).toUpperCase()}),$('div',{},$('div',{style:'font-weight:800;font-size:13px',textContent:st.name||'-'}),$('div',{style:'font-size:11.5px;color:#8e8e8e',textContent:'#'+String(st.user||'').toUpperCase()+' · '+(RLAB[String(st.role)]||st.role)}))));
+    const b=nextBtn('Create account',async()=>{
+      b.disabled=true;b.textContent='Creating...';
+      try{const d=await api('POST','../api/staff-save',JSON.stringify({user:st.user,name:st.name,contact:st.contact,pass:st.pass,role:st.role,photo:st.photo}));
+        const sid=String(d.id||String(d.user||'').toUpperCase());
+        body.innerHTML='';body.append(dots());
+        body.append($('div',{style:'font:800 18px Arial;margin-bottom:4px',textContent:'Account created'}),$('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'Share these two things with '+st.name+'.'}));
+        body.append($('div',{style:'background:#fafafa;border:1px solid #efefef;border-radius:12px;padding:14px;text-align:left;margin-bottom:12px'},$('div',{style:'font-size:11px;color:#8e8e8e;font-weight:800;text-transform:uppercase',textContent:'Staff ID'}),$('div',{style:'font:800 22px Arial;letter-spacing:2px;margin-bottom:10px',textContent:sid}),$('div',{style:'font-size:11px;color:#8e8e8e;font-weight:800;text-transform:uppercase',textContent:'Password'}),$('div',{style:'font:700 16px Arial;word-break:break-all',textContent:st.pass})));
+        const wa=$('button',{className:'btn',style:'width:100%;background:#25D366;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;margin-bottom:8px',textContent:'Send on WhatsApp',on:{click:()=>{const n=waNum(st.contact);const txt='Novra staff login\nID: '+sid+'\nPassword: '+st.pass+'\nOpen: '+location.origin+'/staff';window.open('https://wa.me/'+(n||'')+'?text='+encodeURIComponent(txt),'_blank')}}});
+        body.append(wa,$('button',{className:'btn s',style:'width:100%;background:#fff;border:1px solid #efefef;border-radius:10px;padding:11px;font-weight:700',textContent:'Done',on:{click:()=>{w.remove();load()}}}));
+        load();
+      }catch(e){b.disabled=false;b.textContent='Create account';toast(e.message,true)}
+    });
+    body.append(b);
+   }
+  };
+  draw();formBox.insertBefore(w,formBox.firstChild);
+ };
+ const suggestUser=(name)=>{
+  const base=String(name||'staff').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12)||'staff';
+  let u='nv'+base.slice(0,10),i=1;
+  while(ITEMS.some(m=>String(m.user)===u)){u='nv'+base.slice(0,8)+i;i++}
+  return u;
+ };
  const drawList=()=>{
   listBox.innerHTML='';
   const groups=[{id:'__all',name:'All Staff'}].concat(ROLES.map(r=>({id:r.id,name:RLAB[String(r.id)]||r.name}))).concat([{id:'__other',name:'Other'}]);
@@ -1667,7 +1749,7 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
   ACTROWS=a.rows||[];drawAct(a.rows||[]);if(SEL)drawDetail();
  };
  const FILT={day:(function(){const t=new Date();return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10)})(),user:''};
- bar.append($('button',{className:'btn',style:'width:auto',innerHTML:ic('users')+' Add Member',on:{click:()=>openForm()}}));
+ bar.append($('button',{className:'btn',style:'width:auto',innerHTML:ic('users')+' Add Member',on:{click:()=>openCreate()}}));
  bar.append($('span',{className:'hint',textContent:'Members log in at /staff with their own ID and password.'}));
  const gridBox=$('div',{className:'stfgrid',style:'display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start'});
  const leftCol=$('div'),rightCol=$('div');leftCol.append(listBox,actBox);rightCol.append(detailBox);gridBox.append(leftCol,rightCol);
