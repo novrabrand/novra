@@ -1181,12 +1181,21 @@ async function onRequestInner({ request, env, params }) {
       let rows = [];
       try {
         const db = await getDb(env); if (db) {
-          const sql = "SELECT ts,action,path,status,detail FROM audit WHERE action LIKE 'STAFF %'" + (day ? " AND ts LIKE ?1" : "") + (who ? " AND detail LIKE ?2" : "") + " ORDER BY id DESC LIMIT 300";
-          const st = db.prepare(sql);
-          const bound = day && who ? st.bind(day + '%', '%who=' + who + '%') : (day ? st.bind(day + '%') : (who ? st.bind('%who=' + who + '%') : st));
-          rows = (await bound.all()).results || [];
+          let sql = "SELECT id,ts,action,path,status,detail,edited FROM audit WHERE action LIKE 'STAFF %'" + (day ? " AND ts LIKE ?1" : "") + (who ? " AND detail LIKE ?2" : "") + " ORDER BY id DESC LIMIT 300";
+          const runIt = async q2 => { const st = db.prepare(q2); const bound = day && who ? st.bind(day + '%', '%who=' + who + '%') : (day ? st.bind(day + '%') : (who ? st.bind('%who=' + who + '%') : st)); return (await bound.all()).results || []; };
+          try { rows = await runIt(sql); } catch (e2) { rows = await runIt(sql.replace(',edited', '')); }
         }
       } catch (e) {}
+      if (String(b.action) === 'edit') {
+        const isAdm9 = await isAuthed(request, env);
+        if (!isAdm9) return J({ error: 'Only the owner can edit activity.' }, 403);
+        const id9 = Number(b.id) || 0; const det9 = cln(b.detail, 300);
+        if (!id9) return J({ error: 'Missing entry' }, 400);
+        const db9 = await getDb(env); if (!db9) return J({ error: 'Database not connected' }, 500);
+        try { await db9.prepare('ALTER TABLE audit ADD COLUMN edited TEXT').run(); } catch (e) {}
+        await db9.prepare('UPDATE audit SET detail=?2, edited=?3 WHERE id=?1').bind(id9, det9, nowS() + ' by admin').run();
+        return J({ ok: true });
+      }
       return J({ rows });
     }
     if (p[0] === 'staff-suspend' && method === 'POST') {
