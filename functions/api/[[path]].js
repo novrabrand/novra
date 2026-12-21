@@ -29,7 +29,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS offers(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, phone TEXT, name TEXT, product TEXT, channel TEXT, kind TEXT, coupon TEXT, discount TEXT, note TEXT)',
   'CREATE UNIQUE INDEX IF NOT EXISTS rv_cp ON reviews(cid,product)',
   'CREATE TABLE IF NOT EXISTS otrash(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, json TEXT)',
-  'CREATE TABLE IF NOT EXISTS blocklog(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, ip TEXT, phone TEXT, reason TEXT, kind TEXT)'
+  'CREATE TABLE IF NOT EXISTS blocklog(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, ip TEXT, phone TEXT, reason TEXT, kind TEXT)',
+  'CREATE TABLE IF NOT EXISTS catwant(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cat TEXT, phone TEXT)'
 ];
 let dbReady = false;
 const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); try { await env.DB.prepare('ALTER TABLE returns ADD COLUMN photo TEXT').run(); } catch (e) {}
@@ -977,6 +978,24 @@ async function onRequestInner({ request, env, params }) {
         (j.result || []).forEach(u => { const c = (u.message && u.message.chat) || (u.edited_message && u.edited_message.chat) || (u.my_chat_member && u.my_chat_member.chat); if (c && c.id != null) seen[c.id] = { id: String(c.id), type: c.type || '', name: [c.first_name, c.last_name].filter(Boolean).join(' ') || c.title || c.username || '' }; });
         return J({ ok: true, chats: Object.values(seen) });
       } catch (e) { return J({ ok: false, description: String(e && e.message || e).slice(0, 120) }, 200); }
+    }
+    if (p[0] === 'catwant' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const cat = cln(b.cat, 40); if (!cat) return J({ error: 'Category missing' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      const ip = String(request.headers.get('cf-connecting-ip') || 'x');
+      try { if (kv && await rlHit(kv, 'rl:cw:' + ip, 30, 3600)) return J({ error: 'Too many requests. Please try again later.' }, 429); } catch (e) {}
+      const ph = String(b.phone || '').replace(/\D/g, '').slice(-10);
+      try { await db.prepare('INSERT INTO catwant(ts,cat,phone) VALUES(?1,?2,?3)').bind(nowS(), cat, ph).run(); } catch (e) {}
+      let n = 0; try { const r = await db.prepare('SELECT COUNT(*) AS n FROM catwant WHERE cat=?1').bind(cat).first(); n = (r && r.n) || 0; } catch (e) {}
+      return J({ ok: true, count: n });
+    }
+    if (p[0] === 'catwant-list' && method === 'POST') {
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      let cats = [], recent = [];
+      try { cats = (await db.prepare('SELECT cat, COUNT(*) AS n, MAX(ts) AS last FROM catwant GROUP BY cat ORDER BY n DESC').all()).results || []; } catch (e) {}
+      try { recent = (await db.prepare('SELECT ts,cat,phone FROM catwant ORDER BY id DESC LIMIT 60').all()).results || []; } catch (e) {}
+      return J({ cats: cats, recent: recent });
     }
     // ---- Staff: separate panel logins, roles with per-section and per-action ticks, suspend, activity ----
     if (p[0] === 'staff' && method === 'GET') {
