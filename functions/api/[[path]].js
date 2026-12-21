@@ -1008,6 +1008,31 @@ async function onRequestInner({ request, env, params }) {
       try { await db.prepare('DELETE FROM catwant WHERE id=?1').bind(id).run(); } catch (e) {}
       return J({ ok: true });
     }
+    if (p[0] === 'refund-log') {
+      const db = await getDb(env);
+      if (method === 'GET') {
+        let items = [];
+        try { items = JSON.parse((await kv.get('c:refundlog')) || '[]'); } catch (e) {}
+        return J({ items });
+      }
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const add = Array.isArray(b.items) ? b.items : [b];
+        let list = [];
+        try { list = JSON.parse((await kv.get('c:refundlog')) || '[]'); } catch (e) {}
+        for (const x of add.slice(0, 200)) {
+          if (!x) continue;
+          const ref = String(x.ref == null ? '' : x.ref).replace(/[^0-9A-Za-z_\-]/g, '').slice(0, 40);
+          const order = String(x.order == null ? '' : x.order).replace(/[^0-9A-Za-z]/g, '').slice(0, 24);
+          if (!ref && !order) continue;
+          if (list.some(y => y && y.ref === ref && y.order === order && ref)) continue;
+          list.push({ id: 'R' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1000), order, ref, amount: Number(x.amount) || 0, status: cln(x.status, 20) || 'SUCCESS', when: cln(x.when, 24), note: cln(x.note, 200) });
+        }
+        await kv.put('c:refundlog', JSON.stringify(list.slice(-400)));
+        return J({ ok: true, count: list.length });
+      }
+      return J({ error: 'Not found' }, 404);
+    }
     if (p[0] === 'purge-test' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
       if (String(b.confirm || '') !== 'DELETE-TEST-DATA') return J({ error: 'Confirm string missing' }, 400);
