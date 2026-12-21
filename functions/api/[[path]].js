@@ -213,7 +213,7 @@ const stfHash = async p => { const d = await crypto.subtle.digest('SHA-256', enc
 const stfList = async kv => { try { const a = JSON.parse((await kv.get('stf:list')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const stfRoles = async kv => { try { const a = JSON.parse((await kv.get('stf:roles')) || '[]'); return Array.isArray(a) && a.length ? a : DEFROLES; } catch (e) { return DEFROLES; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
-const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
+const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'ticket-new', 'stickets', 'cust-lookup', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
 const tgOrderText = (id, name, total, cod, base) => 'NOVRA - New order\nOrder: ' + String(id) + '\nCustomer: ' + String(name || '') + '\nAmount: Rs ' + String(total) + '\nPayment: ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\nAdmin: ' + String(base || 'https://novra.pages.dev') + '/admin/?order=' + encodeURIComponent(String(id));
 const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, ''); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
 const blkList = async kv => { try { const a = JSON.parse((await kv.get('blk:idx')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -1713,6 +1713,76 @@ async function onRequestInner({ request, env, params }) {
         if (mode === 'undamage') { if (val > cur.damaged) return J({ error: 'Only ' + cur.damaged + ' damaged' }, 400); await db.batch([db.prepare('UPDATE inv SET qty=qty+?2, damaged=damaged-?2, updated=?3 WHERE k=?1').bind(k, val, nowS()), logSt(db, k, val, 'restored', '', note || 'Damaged unit passed inspection', 'admin')]); return J({ ok: true }); }
         return J({ error: 'Bad request' }, 400);
       }
+    }
+    if (p[0] === 'cust-lookup' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const q = String(new URL(request.url).searchParams.get('q') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
+      if (q.length < 4) return J({ error: 'Type a phone number or an order ID.' }, 400);
+      const p10 = q.replace(/\D/g, '').slice(-10);
+      const all = await ordList(env, kv);
+      let orders = [];
+      if (/^NV[A-Z0-9]+$/i.test(q)) { const hit = (all.items || []).find(o => o.id === q.toUpperCase()); if (hit) orders = (all.items || []).filter(o => (hit.cid && o.cid === hit.cid) || (o.phone && o.phone === hit.phone)); if (!orders.length && hit) orders = [hit]; }
+      if (!orders.length && p10.length === 10) orders = (all.items || []).filter(o => String(o.phone || '').replace(/\D/g, '').slice(-10) === p10);
+      orders = orders.slice(0, 25);
+      const one = orders[0] || null;
+      const phone = one ? String(one.phone || '') : (p10.length === 10 ? p10 : '');
+      let cust = null;
+      try { const ix = JSON.parse((await kv.get('idx:cust')) || '[]'); const c = ix.find(x => x && (x.phone === phone || (one && one.cid && x.id === one.cid))); if (c) cust = { id: c.id, name: c.name || '', phone: c.phone || '', email: c.email || '', joined: c.created || '' }; } catch (e) {}
+      let tickets = [];
+      try { tickets = ((await db.prepare('SELECT id,ts,subject,message,status,reply,updated FROM tickets WHERE phone=?1 ORDER BY ts DESC LIMIT 25').bind(phone).all()).results || []); } catch (e) {}
+      return J({ found: !!(orders.length || cust || tickets.length), phone, customer: cust, orders: orders.map(o => ({ id: o.id, date: o.date, status: o.status, total: o.total, payment: o.payment, paid: !!o.pay_ref, advance: o.advance_paid || 0, cod_due: o.cod_due || 0, items: o.items, courier: o.courier || '', tracking: o.tracking || '', tracking_url: o.tracking_url || '' })), tickets });
+    }
+    if (p[0] === 'ticket-new' && method === 'POST') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const stf = await isAuthed(request, env) ? null : await stfFrom(request, env);
+      if (!stf) return J({ error: 'Login needed' }, 401);
+      if (!stf.actions.includes('ticket_reply')) return J({ error: 'Your role cannot open tickets.' }, 403);
+      const b = await request.json().catch(() => ({}));
+      const c2 = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+      const customer = c2(b.customer, 60), phone = c2(b.phone, 20), order = c2(b.order, 40), subject = c2(b.subject, 120), message = c2(b.message, 2000);
+      if (customer.length < 2 || phone.replace(/\D/g, '').length < 10) return J({ error: 'Enter the customer name and mobile number.' }, 400);
+      if (subject.length < 2 || message.length < 2) return J({ error: 'Enter a subject and what the customer needs.' }, 400);
+      if (order && !/^NV[A-Z0-9]+$/.test(order)) return J({ error: 'Order ID looks wrong. It starts with NV.' }, 400);
+      const id = 'T' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100).toString().padStart(2, '0');
+      const p10 = phone.replace(/\D/g, '').slice(-10);
+      await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), '', customer, p10, '', subject, (order ? 'Order: ' + order + '\n' : '') + message + '\n\nOpened by staff ' + String(stf.user).toUpperCase(), 'Open', '', nowS()).run();
+      try { await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(id, nowS(), 'staff', message).run(); } catch (e) {}
+      try { await notify(db, 'support', 'Ticket ' + id + ' opened by staff ' + String(stf.user).toUpperCase() + ' for ' + customer, id); } catch (e) {}
+      return J({ ok: true, id });
+    }
+    if (p[0] === 'stickets') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      try { await db.prepare('CREATE TABLE IF NOT EXISTS stickets(id TEXT PRIMARY KEY, ts TEXT, user TEXT, subject TEXT, body TEXT, order_id TEXT, status TEXT, reply TEXT, updated TEXT)').run(); } catch (e) {}
+      const isAdm3 = await isAuthed(request, env);
+      const stf3 = isAdm3 ? null : await stfFrom(request, env);
+      if (!isAdm3 && !stf3) return J({ error: 'Login needed' }, 401);
+      if (method === 'GET') {
+        const rows = isAdm3
+          ? ((await db.prepare('SELECT * FROM stickets ORDER BY ts DESC LIMIT 200').all()).results || [])
+          : ((await db.prepare('SELECT * FROM stickets WHERE user=?1 ORDER BY ts DESC LIMIT 50').bind(stf3.user).all()).results || []);
+        return J({ items: rows });
+      }
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const c3 = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+        const act3 = String(b.action || 'raise');
+        if (act3 === 'raise') {
+          if (!stf3 && !isAdm3) return J({ error: 'Login needed' }, 401);
+          const subject = c3(b.subject, 120), body2 = c3(b.body, 2000), order = c3(b.order, 40);
+          if (subject.length < 2 || body2.length < 2) return J({ error: 'Write a subject and what you need help with.' }, 400);
+          const id = 'S' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100).toString().padStart(2, '0');
+          await db.prepare('INSERT INTO stickets(id,ts,user,subject,body,order_id,status,reply,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)').bind(id, nowS(), isAdm3 ? 'admin' : stf3.user, subject, body2, order, 'Open', '', nowS()).run();
+          try { await notify(db, 'support', 'Staff problem ' + id + ' from ' + String(isAdm3 ? 'admin' : stf3.user).toUpperCase() + ': ' + subject, id); } catch (e) {}
+          return J({ ok: true, id });
+        }
+        if (!isAdm3) return J({ error: 'Only the owner can reply or close.' }, 403);
+        const id = c3(b.id, 30); if (!id) return J({ error: 'Missing ticket' }, 400);
+        const row = await db.prepare('SELECT * FROM stickets WHERE id=?1').bind(id).first(); if (!row) return J({ error: 'Not found' }, 404);
+        if (act3 === 'close') { await db.prepare("UPDATE stickets SET status='Closed',updated=?2 WHERE id=?1").bind(id, nowS()).run(); return J({ ok: true }); }
+        if (act3 === 'reply') { const reply = c3(b.reply, 2000); if (reply.length < 1) return J({ error: 'Write a reply.' }, 400); await db.prepare("UPDATE stickets SET reply=?2,status='Answered',updated=?3 WHERE id=?1").bind(id, reply, nowS()).run(); return J({ ok: true }); }
+        return J({ error: 'Unknown action' }, 400);
+      }
+      return J({ error: 'Not found' }, 404);
     }
     if (p[0] === 'returns' || p[0] === 'tickets') {
       const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500); const t = p[0];
