@@ -1063,6 +1063,9 @@ async function onRequestInner({ request, env, params }) {
         const pidx = JSON.parse((await kv.get('pp:idx')) || '[]');
         for (const x of pidx) { if (x && x.id) { try { await kv.delete('pp:' + x.id); pp++; } catch (e) {} } }
         await kv.put('pp:idx', '[]');
+        const fidx = JSON.parse((await kv.get('pf:idx')) || '[]');
+        for (const x of fidx) { if (x && x.id) { try { await kv.delete('pf:' + x.id); pp++; } catch (e) {} } }
+        await kv.put('pf:idx', '[]');
         for (const pre of ['pp:', 'ppi:']) {
           let cur;
           do {
