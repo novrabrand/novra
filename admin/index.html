@@ -1132,15 +1132,13 @@ V.staff=pg=>{
  let ROLES=[],ITEMS=[];
  const es=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const chk=(on,label,fn)=>{const w=$('label',{style:'display:inline-flex;align-items:center;gap:7px;background:'+(on?'#dcf5e3':'#f3f4f6')+';border:1px solid '+(on?'#13803a':'#e3e5e8')+';color:'+(on?'#0b5d2b':'#555')+';border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;width:auto'},$('input',{type:'checkbox',checked:on,style:'width:16px;height:16px;margin:0',on:{change:e=>fn(e.target.checked)}}),label);return w};
- const linkOf=u=>location.origin+'/staff/?k='+encodeURIComponent(u);
- const copyLink=u=>{const l=linkOf(u);try{navigator.clipboard.writeText(l);toast('Link copied')}catch(e){toast('Copy it by hand: '+l,true)}};
+ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.writeText(t);toast('ID copied')}catch(e){toast('Copy it by hand: '+t,true)}};
  const openForm=()=>{
   if(formBox.querySelector('.sfm')){formBox.querySelector('.sfm').remove();return}
   const w=$('div',{className:'panel sfm',style:'border:1.5px solid #111;margin-bottom:16px'});
   w.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Add Member'}),$('button',{className:'btn s g',innerHTML:ic('del')+' Close',style:'margin-left:auto',on:{click:()=>w.remove()}})));
   w.append($('label',{textContent:'Name'}),$('input',{id:'sfn',placeholder:'Ravi Kumar'}),
    $('label',{textContent:'Mobile number'}),$('input',{id:'sfc',placeholder:'9000000000',inputmode:'tel'}),
-   $('label',{textContent:'Username (this is their login)'}),$('input',{id:'sfu',placeholder:'ravi',autocomplete:'off'}),
    $('label',{textContent:'Password (at least 6 characters)'}),$('input',{id:'sfp',type:'password',autocomplete:'new-password'}),
    $('label',{textContent:'Role'}));
   const sel=$('select',{id:'sfr'});ROLES.forEach(r=>sel.append($('option',{value:r.id,textContent:r.name})));
@@ -1168,9 +1166,9 @@ V.staff=pg=>{
   drawR();
   const out=$('div',{style:'margin-top:14px'});
   w.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'},
-   $('button',{className:'btn',style:'width:auto',innerHTML:ic('users')+' Create member and make link',on:{click:async()=>{
-     const body={name:$('#sfn').value,contact:$('#sfc').value,user:$('#sfu').value,pass:$('#sfp').value,role:cur.id,roleName:(sel.value==='__new'?nameIn.value:cur.name),rights:{sections:cur.sections,actions:cur.actions}};
-     try{const d=await api('POST','../api/staff-save',JSON.stringify(body));toast('Member created');out.innerHTML='<div style="border:1px solid #13803a;background:#f2fbf5;border-radius:10px;padding:12px"><b>Link for '+es(d.user||body.user)+'</b><div style="word-break:break-all;font-size:13px;margin:6px 0">'+es(d.link||linkOf(body.user))+'</div><span class="hint">Send this to them. Opening it asks them to log in, then opens only what you ticked.</span></div>';out.querySelector('div').append($('button',{className:'btn s',innerHTML:ic('copy')+' Copy link',style:'margin-top:8px',on:{click:()=>copyLink(d.user||body.user)}}));load()}catch(e){toast(e.message,true)}
+   $('button',{className:'btn',style:'width:auto',innerHTML:ic('tag')+' Generate ID',on:{click:async()=>{
+     const body={name:$('#sfn').value,contact:$('#sfc').value,pass:$('#sfp').value,role:cur.id,roleName:(sel.value==='__new'?nameIn.value:cur.name),rights:{sections:cur.sections,actions:cur.actions}};
+     try{const d=await api('POST','../api/staff-save',JSON.stringify(body));toast('Staff ID made');out.innerHTML='<div style="border:1px solid #13803a;background:#f2fbf5;border-radius:10px;padding:14px"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Staff ID</div><div id="sfid" style="font:800 26px/1.2 Arial,Helvetica,sans-serif;letter-spacing:2px;margin:4px 0 8px">'+es(d.id||String(d.user||'').toUpperCase())+'</div><span class="hint">Send this ID and the password to '+es(d.user||'')+' yourself. They open '+es(location.origin)+'/staff, enter the ID and password, and land in only what you ticked.</span></div>';out.querySelector('div').append($('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',style:'margin-top:10px',on:{click:()=>copyId(d.id||d.user)}}));load()}catch(e){toast(e.message,true)}
    }}})),
    $('button',{className:'btn s g',innerHTML:ic('del')+' Cancel',on:{click:()=>w.remove()}}));
   w.append(out);
@@ -1180,15 +1178,15 @@ V.staff=pg=>{
   listBox.innerHTML='';
   listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Members ('+ITEMS.length+')'})));
   if(!ITEMS.length){listBox.append($('p',{className:'hint',textContent:'No members yet. Tap Add Member to make the first one.'}));return}
-  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Name</th><th>Login</th><th>Mobile</th><th>Role</th><th>Can open</th><th>Status</th><th>Link and actions</th></tr></thead>';
+  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Name</th><th>Staff ID</th><th>Mobile</th><th>Role</th><th>Can open</th><th>Status</th><th>Link and actions</th></tr></thead>';
   const tb=$('tbody');t.append(tb);
   ITEMS.forEach(m=>{
    const role=ROLES.find(r=>r.id===m.role)||{};
    const tr=$('tr');
-   tr.append($('td',{textContent:m.name||'-'}),$('td',{textContent:m.user}),$('td',{textContent:m.contact||'-'}),$('td',{textContent:role.name||m.role||'-'}),
+   tr.append($('td',{textContent:m.name||'-'}),$('td',{textContent:String(m.user||'').toUpperCase()}),$('td',{textContent:m.contact||'-'}),$('td',{textContent:role.name||m.role||'-'}),
     $('td',{textContent:(role.sections||[]).map(k=>((SECT.find(x=>x[0]===k)||[])[1]||k)).join(', ')||'nothing yet'}),
     $('td',{},$('span',{className:'pill '+(m.suspended?'off':'on'),textContent:m.suspended?'Suspended':'Active'})),
-    $('td',{},$('button',{className:'btn s',innerHTML:ic('copy')+' Link',on:{click:()=>copyLink(m.user)}}),
+    $('td',{},$('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',on:{click:()=>copyId(m.user)}}),
       $('button',{className:'btn s '+(m.suspended?'':'g'),innerHTML:ic(m.suspended?'up':'down')+(m.suspended?' Unsuspend':' Suspend'),style:'margin-left:6px',on:{click:async()=>{try{await api('POST','../api/staff-suspend',JSON.stringify({user:m.user,suspended:!m.suspended}));toast(m.suspended?'Unsuspended':'Suspended');load()}catch(e){toast(e.message,true)}}}}),
       $('button',{className:'btn s g',innerHTML:ic('del')+' Remove',style:'margin-left:6px',on:{click:async()=>{if(!confirm('Remove '+m.user+'?'))return;try{await api('POST','../api/staff-remove',JSON.stringify({user:m.user}));toast('Removed');load()}catch(e){toast(e.message,true)}}}})));
    tb.append(tr);

@@ -1016,9 +1016,18 @@ async function onRequestInner({ request, env, params }) {
     }
     if (p[0] === 'staff-save' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
-      const user = cln(b.user, 60).toLowerCase().replace(/[^a-z0-9._-]/g, '');
-      if (user.length < 3) return J({ error: 'Username needs at least 3 characters (letters, numbers, dot, dash).' }, 400);
-      const l = await stfList(kv); const ix = l.findIndex(x => x && x.user === user);
+      let user = cln(b.user, 60).toLowerCase().replace(/[^a-z0-9._-]/g, '');
+      const l = await stfList(kv);
+      if (!user) {
+        const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        for (let t = 0; t < 20; t++) {
+          let s = 'NV';
+          for (let k = 0; k < 4; k++) s += alpha[Math.floor(Math.random() * alpha.length)];
+          if (!l.some(x => x && x.user === s.toLowerCase())) { user = s.toLowerCase(); break; }
+        }
+      }
+      if (user.length < 3) return J({ error: 'Could not make a staff ID. Try again.' }, 400);
+      const ix = l.findIndex(x => x && x.user === user);
       if (ix < 0 && String(b.pass || '').length < 6) return J({ error: 'Set a password of at least 6 characters.' }, 400);
       const rec = ix >= 0 ? l[ix] : { user, created: nowS() };
       rec.name = cln(b.name, 60) || rec.name || user;
@@ -1035,7 +1044,7 @@ async function onRequestInner({ request, env, params }) {
       }
       if (ix >= 0) l[ix] = rec; else l.push(rec);
       await kv.put('stf:list', JSON.stringify(l));
-      return J({ ok: true, user: rec.user, link: '/staff/?k=' + encodeURIComponent(rec.user), items: l.map(x => ({ user: x.user, name: x.name, contact: x.contact, role: x.role, suspended: !!x.suspended, created: x.created || '' })) });
+      return J({ ok: true, user: rec.user, id: rec.user.toUpperCase(), items: l.map(x => ({ user: x.user, name: x.name, contact: x.contact, role: x.role, suspended: !!x.suspended, created: x.created || '' })) });
     }
     if (p[0] === 'staff-activity' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
