@@ -213,7 +213,7 @@ const stfHash = async p => { const d = await crypto.subtle.digest('SHA-256', enc
 const stfList = async kv => { try { const a = JSON.parse((await kv.get('stf:list')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const stfRoles = async kv => { try { const a = JSON.parse((await kv.get('stf:roles')) || '[]'); return Array.isArray(a) && a.length ? a : DEFROLES; } catch (e) { return DEFROLES; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
-const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'ticket-new', 'stickets', 'cust-lookup', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
+const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'ticket-new', 'stickets', 'cust-lookup', 'ht', 'qreplies', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
 const tgOrderText = (id, name, total, cod, base) => 'NOVRA - New order\nOrder: ' + String(id) + '\nCustomer: ' + String(name || '') + '\nAmount: Rs ' + String(total) + '\nPayment: ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\nAdmin: ' + String(base || 'https://novra.pages.dev') + '/admin/?order=' + encodeURIComponent(String(id));
 const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, ''); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
 const blkList = async kv => { try { const a = JSON.parse((await kv.get('blk:idx')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -1713,6 +1713,75 @@ async function onRequestInner({ request, env, params }) {
         if (mode === 'undamage') { if (val > cur.damaged) return J({ error: 'Only ' + cur.damaged + ' damaged' }, 400); await db.batch([db.prepare('UPDATE inv SET qty=qty+?2, damaged=damaged-?2, updated=?3 WHERE k=?1').bind(k, val, nowS()), logSt(db, k, val, 'restored', '', note || 'Damaged unit passed inspection', 'admin')]); return J({ ok: true }); }
         return J({ error: 'Bad request' }, 400);
       }
+    }
+    if (p[0] === 'ht') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      try {
+        await db.prepare('CREATE TABLE IF NOT EXISTS htickets(id TEXT PRIMARY KEY, ts TEXT, updated TEXT, customer TEXT, phone TEXT, order_id TEXT, subject TEXT, priority TEXT, status TEXT, assignee TEXT, created_by TEXT)').run();
+        await db.prepare('CREATE TABLE IF NOT EXISTS hmessages(id INTEGER PRIMARY KEY AUTOINCREMENT, tid TEXT, ts TEXT, who TEXT, kind TEXT, body TEXT)').run();
+      } catch (e) {}
+      const isAdm4 = await isAuthed(request, env);
+      const stf4 = isAdm4 ? null : await stfFrom(request, env);
+      if (!isAdm4 && !stf4) return J({ error: 'Login needed' }, 401);
+      const who4 = isAdm4 ? 'admin' : String(stf4.user);
+      const c4 = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+      if (method === 'GET') {
+        const one = String(new URL(request.url).searchParams.get('id') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 30);
+        if (one) {
+          const t = await db.prepare('SELECT * FROM htickets WHERE id=?1').bind(one).first();
+          if (!t) return J({ error: 'Ticket not found' }, 404);
+          const msgs = (await db.prepare('SELECT ts,who,kind,body FROM hmessages WHERE tid=?1 ORDER BY id ASC LIMIT 500').bind(one).all()).results || [];
+          let orders = [], tickets = [];
+          if (t.phone || t.order_id) {
+            const all = await ordList(env, kv);
+            orders = (all.items || []).filter(o => (t.order_id && o.id === t.order_id) || (t.phone && String(o.phone || '').replace(/\D/g, '').slice(-10) === String(t.phone).replace(/\D/g, '').slice(-10))).slice(0, 15).map(o => ({ id: o.id, date: o.date, status: o.status, total: o.total, payment: o.payment, tracking: o.tracking || '', courier: o.courier || '', items: o.items }));
+            tickets = ((await db.prepare('SELECT id,ts,subject,status FROM htickets WHERE phone=?1 AND id<>?2 ORDER BY ts DESC LIMIT 15').bind(String(t.phone || ''), one).all()).results || []);
+          }
+          return J({ ticket: t, messages: msgs, orders, tickets, me: who4, admin: isAdm4 });
+        }
+        const st = String(new URL(request.url).searchParams.get('status') || '').replace(/[^A-Za-z]/g, '');
+        const rows = st && ['Open', 'Pending', 'Resolved'].includes(st)
+          ? ((await db.prepare('SELECT * FROM htickets WHERE status=?1 ORDER BY updated DESC LIMIT 200').bind(st).all()).results || [])
+          : ((await db.prepare('SELECT * FROM htickets ORDER BY updated DESC LIMIT 200').all()).results || []);
+        return J({ items: rows, me: who4, admin: isAdm4 });
+      }
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const act4 = String(b.action || '');
+        if (act4 === 'create') {
+          const customer = c4(b.customer, 60), phone = c4(b.phone, 20), subject = c4(b.subject, 140), body2 = c4(b.body, 3000), order = c4(b.order, 40), priority = ['low', 'normal', 'high', 'urgent'].includes(b.priority) ? b.priority : 'normal';
+          if (customer.length < 2 || phone.replace(/\D/g, '').length < 10) return J({ error: 'Enter the customer name and mobile number.' }, 400);
+          if (subject.length < 2 || body2.length < 2) return J({ error: 'Enter a subject and what the customer needs.' }, 400);
+          const id = 'H' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100).toString().padStart(2, '0');
+          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, 'Open', who4, who4).run();
+          await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, 'reply', body2).run();
+          try { await notify(db, 'support', 'Ticket ' + id + ' for ' + customer + ' (' + priority + ')', id); } catch (e) {}
+          return J({ ok: true, id });
+        }
+        const id = c4(b.id, 30); if (!id) return J({ error: 'Missing ticket' }, 400);
+        const t = await db.prepare('SELECT * FROM htickets WHERE id=?1').bind(id).first(); if (!t) return J({ error: 'Ticket not found' }, 404);
+        if (act4 === 'reply' || act4 === 'note') {
+          const body3 = c4(b.body, 3000); if (body3.length < 1) return J({ error: 'Write something first.' }, 400);
+          await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, act4 === 'note' ? 'internal' : 'reply', body3).run();
+          await db.prepare('UPDATE htickets SET updated=?2, status=?3 WHERE id=?1').bind(id, nowS(), act4 === 'note' ? t.status : 'Pending').run();
+          if (act4 === 'reply') { try { await notify(db, 'support', 'Reply on ' + id + ' by ' + who4, id); } catch (e) {} }
+          return J({ ok: true });
+        }
+        if (act4 === 'status') { const s2 = ['Open', 'Pending', 'Resolved'].includes(b.status) ? b.status : t.status; await db.prepare('UPDATE htickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2, nowS()).run(); return J({ ok: true, status: s2 }); }
+        if (act4 === 'priority') { const pr = ['low', 'normal', 'high', 'urgent'].includes(b.priority) ? b.priority : t.priority; await db.prepare('UPDATE htickets SET priority=?2,updated=?3 WHERE id=?1').bind(id, pr, nowS()).run(); return J({ ok: true, priority: pr }); }
+        if (act4 === 'assign') { const as = c4(b.assignee, 60) || who4; await db.prepare('UPDATE htickets SET assignee=?2,updated=?3 WHERE id=?1').bind(id, as, nowS()).run(); return J({ ok: true, assignee: as }); }
+        return J({ error: 'Unknown action' }, 400);
+      }
+      return J({ error: 'Not found' }, 404);
+    }
+    if (p[0] === 'qreplies') {
+      const isAdm5 = await isAuthed(request, env);
+      if (method === 'GET') { let items = []; try { items = JSON.parse((await kv.get('c:qreplies')) || '[]'); } catch (e) {} if (!items.length) items = [{ title: 'Where is my order', body: 'I checked your order and it is currently at this stage. I will update you the moment it moves.' }, { title: 'Refund question', body: 'Refund is processed after the parcel is delivered, the item comes back to us as a return, and our team checks it. I will confirm the amount and date once that is done.' }, { title: 'Cancel request', body: 'I have raised a cancellation request for your order. The owner will review it and I will confirm as soon as it is approved.' }]; return J({ items }); }
+      if (!isAdm5) return J({ error: 'Only the owner can change quick replies.' }, 403);
+      const b = await request.json().catch(() => ({}));
+      const list = (Array.isArray(b.items) ? b.items : []).slice(0, 20).map(x => ({ title: String((x && x.title) || '').replace(/[<>]/g, '').slice(0, 60), body: String((x && x.body) || '').replace(/[<>]/g, '').slice(0, 600) })).filter(x => x.title && x.body);
+      await kv.put('c:qreplies', JSON.stringify(list));
+      return J({ ok: true, items: list });
     }
     if (p[0] === 'cust-lookup' && method === 'GET') {
       const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
