@@ -1639,7 +1639,7 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
     body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'At least 6 characters. Share it only over a call, never in a public chat.'}));
     const wrap=$('div',{style:'position:relative'});
     const inp=$('input',{type:'password',placeholder:'Password',value:st.pass||'',style:'width:100%;padding:12px 44px 12px 14px;border:1px solid #dbdbdb;border-radius:10px;font:14px Arial;background:#fafafa;margin-bottom:10px',on:{input:e=>{st.pass=e.target.value;strength()}}});
-    const eye=$('button',{type:'button',className:'btn s',style:'position:absolute;right:6px;top:6px;width:auto;background:#fff;border:0;padding:6px 8px',textContent:'Show',on:{click:()=>{const p=inp.type==='password';inp.type=p?'text':'password';eye.textContent=p?'Hide':'Show'}}});
+    const eye=$('button',{type:'button',className:'btn s',style:'position:absolute;right:6px;top:6px;width:auto;background:#fff;border:0;padding:6px 8px;color:#7c3aed;font-weight:800',textContent:'Show',style2:1,on:{click:()=>{const p=inp.type==='password';inp.type=p?'text':'password';eye.textContent=p?'Hide':'Show';eye.style.color='#7c3aed'}}});
     wrap.append(inp,eye);
     const s2=$('div',{style:'font-size:12px;min-height:16px;margin-bottom:8px'});
     const strength=()=>{const v=String(st.pass||'');s2.textContent=v.length<6?'Too short':(v.length<10?'Okay':'Strong');s2.style.color=v.length<6?'#e11d48':(v.length<10?'#f59e0b':'#16a34a')};
@@ -1659,7 +1659,7 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
         body.append($('div',{style:'font:800 18px Arial;margin-bottom:4px',textContent:'Account created'}),$('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'Share these two things with '+st.name+'.'}));
         body.append($('div',{style:'background:#fafafa;border:1px solid #efefef;border-radius:12px;padding:14px;text-align:left;margin-bottom:12px'},$('div',{style:'font-size:11px;color:#8e8e8e;font-weight:800;text-transform:uppercase',textContent:'Staff ID'}),$('div',{style:'font:800 22px Arial;letter-spacing:2px;margin-bottom:10px',textContent:sid}),$('div',{style:'font-size:11px;color:#8e8e8e;font-weight:800;text-transform:uppercase',textContent:'Password'}),$('div',{style:'font:700 16px Arial;word-break:break-all',textContent:st.pass})));
         const wa=$('button',{className:'btn',style:'width:100%;background:#25D366;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;margin-bottom:8px',textContent:'Send on WhatsApp',on:{click:()=>{const n=waNum(st.contact);const txt='Novra staff login\nID: '+sid+'\nPassword: '+st.pass+'\nOpen: '+location.origin+'/staff';window.open('https://wa.me/'+(n||'')+'?text='+encodeURIComponent(txt),'_blank')}}});
-        body.append(wa,$('button',{className:'btn s',style:'width:100%;background:#fff;border:1px solid #efefef;border-radius:10px;padding:11px;font-weight:700',textContent:'Done',on:{click:()=>{w.remove();load()}}}));
+        body.append(wa,$('button',{className:'btn s',style:'width:100%;background:#fff;border:1px solid #efefef;border-radius:10px;padding:11px;font-weight:700;color:#262626',textContent:'Done',on:{click:()=>{w.remove();load()}}}));
         load();
       }catch(e){b.disabled=false;b.textContent='Create account';toast(e.message,true)}
     });
