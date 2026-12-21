@@ -208,12 +208,12 @@ const bclean = (o, prods) => { const B = new Set((prods || []).filter(x => x.gen
 const ordPublic = (o0, prods, now) => { const o = bclean(o0, prods); const first = (o.lines && o.lines[0]) || {}; const pr = (prods || []).find(x => x.name === first.product); const t = oMs(o); const left = Math.max(0, t + CANCEL_MS - now); const can = ['Pending Confirmation', 'Confirmed'].includes(o.status) && left > 0;
   return { id: o.id, date: o.date, created_ms: t, items: o.items, subtotal: o.subtotal || 0, platform_fee: o.platform_fee || 0, cod_fee: o.cod_fee || 0, lines: (o.lines || []).map(l => { const lp = (prods || []).find(x => x.name === l.product) || {}; return { product: l.product, brand: l.brand !== undefined ? l.brand : (lp.brand || ''), size: l.size, qty: l.qty, price: l.price, image: lp.image || '' }; }), image: pr && pr.image || '', total: o.total, shipping: o.shipping, status: o.status, decline_reason: o.decline_reason || '', cancel_reason: o.cancel_reason || '', payment: o.payment, advance: o.advance_paid || 0, cod_due: o.cod_due || 0, pay_status: o.pay_status || '', refund_status: o.refund_status || '', refund_amount: o.refund_amount || 0, refund_synced_at: o.refund_synced_at || o.refund_at || 0, live_payment: o.live_payment === undefined ? null : !!o.live_payment, address: o.address, courier: o.courier, tracking: o.tracking, tracking_url: o.tracking_url, dispatch: o.dispatch || '', history: (o.history || []).map(h => ({ ts: h.ts, at: h.at, status: h.status, by: h.by === 'customer' ? 'You' : h.by ? 'Novra' : '', reason: h.reason })), server_now: now, can_cancel: can, cancel_left_ms: can ? left : 0 }; };
 
-const DEFROLES = [{ id: 'manager', name: 'Manager', sections: ['orders', 'stock', 'returns', 'support', 'customers'], actions: ['order_status', 'order_cancel', 'stock_update', 'ticket_reply', 'customer_view', 'see_today_sales'] }, { id: 'packer', name: 'Packer', sections: ['orders', 'stock'], actions: ['order_status'] }, { id: 'support', name: 'Support', sections: ['support', 'orders', 'customers'], actions: ['ticket_reply', 'order_status', 'customer_view'] }];
+const DEFROLES = [{ id: 'manager', name: 'Manager', sections: ['orders', 'stock', 'returns', 'support', 'customers'], actions: ['order_status', 'order_cancel', 'stock_update', 'ticket_reply', 'customer_view', 'see_today_sales'] }, { id: 'packer', name: 'Packer', sections: ['orders', 'stock'], actions: ['order_status'] }, { id: 'support', name: 'Support', sections: ['orders', 'support', 'customers', 'stock'], actions: ['ticket_reply', 'customer_view', 'stock_view', 'tracking_save', 'cancel_request'] }];
 const stfHash = async p => { const d = await crypto.subtle.digest('SHA-256', enc.encode('novra:' + String(p || ''))); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); };
 const stfList = async kv => { try { const a = JSON.parse((await kv.get('stf:list')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const stfRoles = async kv => { try { const a = JSON.parse((await kv.get('stf:roles')) || '[]'); return Array.isArray(a) && a.length ? a : DEFROLES; } catch (e) { return DEFROLES; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
-const STF_ALLOW = new Set(['c/orders', 'order-action', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
+const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
 const tgOrderText = (id, name, total, cod, base) => 'NOVRA - New order\nOrder: ' + String(id) + '\nCustomer: ' + String(name || '') + '\nAmount: Rs ' + String(total) + '\nPayment: ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\nAdmin: ' + String(base || 'https://novra.pages.dev') + '/admin/?order=' + encodeURIComponent(String(id));
 const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, ''); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
 const blkList = async kv => { try { const a = JSON.parse((await kv.get('blk:idx')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -960,7 +960,16 @@ async function onRequestInner({ request, env, params }) {
       const SECMAP = { 'c/orders': 'orders', 'order-action': 'orders', inventory: 'stock', 'stock-view': 'stock', returns: 'returns', tickets: 'support', customers: 'customers', wanted: 'customers', fraud: 'orders' };
       const _sec = SECMAP[_route];
       if (_sec && !_stf.sections.includes(_sec)) return J({ error: 'Your role does not allow this section.' }, 403);
-      if (_route === 'order-action' && !_stf.actions.includes('order_status')) return J({ error: 'Your role cannot change orders.' }, 403);
+      if (_route === 'order-action') {
+        let _b = {}; try { _b = JSON.parse(await request.clone().text()); } catch (e) {}
+        const _act = String(_b.action || ''), _st = String(_b.status || '');
+        const _has = k => _stf.actions.includes(k);
+        if (['refund', 'refund-retry', 'refund-sync'].includes(_act)) return J({ error: 'Refunds are handled by the owner.' }, 403);
+        if (_act === 'delete') { if (!_has('order_delete')) return J({ error: 'Your role cannot delete orders.' }, 403); }
+        else if (_act === 'ship-info') { if (!(_has('tracking_save') || _has('order_status'))) return J({ error: 'Your role cannot save tracking.' }, 403); }
+        else if (_act === 'status' && _st === 'Cancelled') { if (!_has('order_cancel')) return J({ error: 'Your role cannot cancel orders. Raise a cancel request instead.' }, 403); }
+        else if (['accept', 'decline', 'status', 'cod-collected'].includes(_act)) { if (!_has('order_status')) return J({ error: 'Your role cannot change orders.' }, 403); }
+      }
       if (_route === 'inventory' && !_stf.actions.includes('stock_update')) return J({ error: 'Your role cannot change stock.' }, 403);
     }
     if (p[0] === 'tg-test' && method === 'POST') {
@@ -1588,6 +1597,51 @@ async function onRequestInner({ request, env, params }) {
       return J({ ok: true, id, total });
     }
     if (p[0] === 'unpaid' && method === 'GET') { const pvv = JSON.parse((await kv.get('c:products')) || '{"products":[]}').products; return J({ items: await ppUnpaid(env, kv, null, pvv) }); }
+    if (p[0] === 'cancel-request') {
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      try { await db.prepare('CREATE TABLE IF NOT EXISTS creq(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, order_id TEXT, user TEXT, reason TEXT, status TEXT)').run(); } catch (e) {}
+      const isAdm2 = await isAuthed(request, env);
+      if (method === 'GET') {
+        const stf = isAdm2 ? null : await stfFrom(request, env);
+        if (!isAdm2 && !stf) return J({ error: 'Login needed' }, 401);
+        const rows = isAdm2
+          ? ((await db.prepare('SELECT id,ts,order_id,user,reason,status FROM creq ORDER BY id DESC LIMIT 100').all()).results || [])
+          : ((await db.prepare('SELECT id,ts,order_id,user,reason,status FROM creq WHERE user=?1 ORDER BY id DESC LIMIT 50').bind(stf.user).all()).results || []);
+        return J({ items: rows });
+      }
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const act2 = String(b.action || 'raise');
+        if (act2 === 'raise') {
+          const stf = await stfFrom(request, env);
+          if (!isAdm2) {
+            if (!stf) return J({ error: 'Login needed' }, 401);
+            if (!stf.actions.includes('cancel_request')) return J({ error: 'Your role cannot raise cancel requests.' }, 403);
+          }
+          const oid = cln(b.order, 40); if (!/^NV[A-Z0-9]+$/.test(oid)) return J({ error: 'Pick an order first.' }, 400);
+          const reason = cln(b.reason, 300); if (reason.length < 3) return J({ error: 'Write why the order should be cancelled.' }, 400);
+          const who = isAdm2 ? 'admin' : stf.user;
+          const dupe = await db.prepare("SELECT 1 AS d FROM creq WHERE order_id=?1 AND status='open' LIMIT 1").bind(oid).first();
+          if (dupe) return J({ error: 'A cancel request for this order is already waiting.' }, 409);
+          await db.prepare('INSERT INTO creq(ts,order_id,user,reason,status) VALUES(?1,?2,?3,?4,?5)').bind(nowS(), oid, who, reason, 'open').run();
+          try { await notify(db, 'order', 'Cancel request for ' + oid + ' from ' + who + ': ' + reason, oid); } catch (e) {}
+          return J({ ok: true });
+        }
+        if (!isAdm2) return J({ error: 'Only the owner can approve or reject a cancel request.' }, 403);
+        const rid = Number(b.id) || 0; if (!rid) return J({ error: 'Missing request' }, 400);
+        const row = await db.prepare('SELECT id,order_id,status FROM creq WHERE id=?1').bind(rid).first();
+        if (!row) return J({ error: 'Request not found' }, 404);
+        if (act2 === 'reject') { await db.prepare("UPDATE creq SET status='rejected' WHERE id=?1").bind(rid).run(); return J({ ok: true, status: 'rejected' }); }
+        if (act2 !== 'approve') return J({ error: 'Unknown action' }, 400);
+        const res = await ordTx(env, kv, row.order_id, o => { if (!['Pending Confirmation', 'Confirmed', 'Packing'].includes(o.status)) return 'This order is ' + o.status + ' and cannot be cancelled.'; o.status = 'Cancelled'; o.cancel_reason = 'Customer Request'; o.cancel_note = 'Approved from a support cancel request'; o.history = (o.history || []).concat({ ts: nowSec(), at: Date.now(), status: 'Cancelled', by: 'admin', reason: 'Support cancel request approved' }); return null; });
+        if (res.error) return J({ error: res.error }, res.code);
+        try { await ordFinish(db, res.order, res.before, row.order_id, 'admin'); } catch (e) {}
+        try { if (res.order.pay_ref) await autoRefund(env, kv, row.order_id); } catch (e) {}
+        await db.prepare("UPDATE creq SET status='approved' WHERE id=?1").bind(rid).run();
+        return J({ ok: true, status: 'approved' });
+      }
+      return J({ error: 'Not found' }, 404);
+    }
     if (p[0] === 'order-action' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const id = cln(b.id, 40), act = cln(b.action, 20); const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
       const reasonIn = cln(b.reason, 40), custom = cln(b.note, 300);
