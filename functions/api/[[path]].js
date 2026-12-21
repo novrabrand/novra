@@ -42,7 +42,7 @@ const notify = async (db, type, text, ref) => { try { await db.prepare('INSERT I
 const ensureHt = async (db) => { try { await db.prepare('CREATE TABLE IF NOT EXISTS htickets(id TEXT PRIMARY KEY, ts TEXT, updated TEXT, customer TEXT, phone TEXT, order_id TEXT, subject TEXT, priority TEXT, status TEXT, assignee TEXT, created_by TEXT)').run(); await db.prepare('CREATE TABLE IF NOT EXISTS hmessages(id INTEGER PRIMARY KEY AUTOINCREMENT, tid TEXT, ts TEXT, who TEXT, kind TEXT, body TEXT)').run(); } catch (e) {} };
 // Mirror a customer/staff ticket into the helpdesk queue so admin and staff work one queue.
 const htAdd = async (db, kv, o) => { try { await ensureHt(db); const id = String(o.id || '').slice(0, 30); if (!id) return; const ex = await db.prepare('SELECT id FROM htickets WHERE id=?1').bind(id).first();
-  if (!ex) { let asg = ''; try { if (o.created_by === 'staff' && o.who && o.who !== 'customer' && o.who !== 'admin') asg = String(o.who).slice(0, 60); else if (kv) asg = await stfPick(kv); } catch (e) {}
+  if (!ex) { let asg = ''; try { if (o.created_by === 'staff' && o.who && o.who !== 'customer' && o.who !== 'admin') asg = String(o.who).slice(0, 60); else if (kv) asg = await stfPick(db, kv); } catch (e) {}
     await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, o.ts || nowS(), o.ts || nowS(), String(o.customer || '').slice(0, 60), String(o.phone || '').replace(/\D/g, '').slice(-10), String(o.order_id || '').slice(0, 40), String(o.subject || '').slice(0, 140), 'normal', o.status || 'Open', asg, o.created_by || 'customer').run(); }
   else await db.prepare('UPDATE htickets SET updated=?2, status=?3 WHERE id=?1').bind(id, o.ts || nowS(), o.status || 'Open').run();
   if (o.body) await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, o.ts || nowS(), o.who || 'customer', o.kind || 'reply', String(o.body).slice(0, 3000)).run();
@@ -226,8 +226,13 @@ const stfActive = async kv => { try { const l = await stfList(kv); const roles =
   for (const rec of l) { if (!rec || !rec.user || rec.suspended) continue; const role = roles.find(r => r.id === rec.role) || { actions: [] };
     if (!(role.actions || []).includes('ticket_reply')) continue; if (await kv.get('stf:seen:' + rec.user)) out.push(rec.user); }
   return out.sort(); } catch (e) { return []; } };
-// Round robin over active support members. Empty string when nobody is active.
-const stfPick = async kv => { try { const act = await stfActive(kv); if (!act.length) return ''; const n = Number((await kv.get('stf:rr')) || 0) || 0; const who = act[n % act.length]; await kv.put('stf:rr', String((n + 1) % 100000)); return who; } catch (e) { return ''; } };
+// Load balance: the active support member with the fewest open tickets wins; ties go to the one who handled fewer overall.
+const stfPick = async (db, kv) => { try { const act = await stfActive(kv); if (!act.length) return '';
+  const rows = ((await db.prepare("SELECT assignee, SUM(CASE WHEN status<>'Resolved' THEN 1 ELSE 0 END) AS o, COUNT(*) AS a FROM htickets WHERE assignee<>'' GROUP BY assignee").all()).results) || [];
+  const m = {}; rows.forEach(r => { m[r.assignee] = { o: Number(r.o) || 0, a: Number(r.a) || 0 }; });
+  let best = act[0], bo = Infinity, ba = Infinity;
+  for (const u of act) { const st = m[u] || { o: 0, a: 0 }; if (st.o < bo || (st.o === bo && st.a < ba)) { best = u; bo = st.o; ba = st.a; } }
+  return best; } catch (e) { return ''; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
 const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'ticket-new', 'stickets', 'cust-lookup', 'ht', 'qreplies', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
 const tgOrderText = (id, name, total, cod, base) => 'NOVRA - New order\nOrder: ' + String(id) + '\nCustomer: ' + String(name || '') + '\nAmount: Rs ' + String(total) + '\nPayment: ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\nAdmin: ' + String(base || 'https://novra.pages.dev') + '/admin/?order=' + encodeURIComponent(String(id));
@@ -1774,7 +1779,7 @@ async function onRequestInner({ request, env, params }) {
           if (customer.length < 2 || phone.replace(/\D/g, '').length < 10) return J({ error: 'Enter the customer name and mobile number.' }, 400);
           if (subject.length < 2 || body2.length < 2) return J({ error: 'Enter a subject and what the customer needs.' }, 400);
           const id = 'H' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100).toString().padStart(2, '0');
-          const asg0 = isAdm4 ? await stfPick(kv) : who4;
+          const asg0 = isAdm4 ? await stfPick(db, kv) : who4;
           await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, 'Open', asg0, who4).run();
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, 'reply', body2).run();
           try { await notify(db, 'support', 'Ticket ' + id + ' for ' + customer + ' (' + priority + ')', id); } catch (e) {}
