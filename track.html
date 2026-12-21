@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Track your order | NOVRA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FAF3EA;color:#1e1410;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #EADFD2;background:#FAF3EA;position:sticky;top:0}
+.hd img{height:34px;width:auto}
+.hd a{color:#6b5a52;font-size:13px;font-weight:700;text-decoration:none}
+.wrap{padding:18px 18px 40px;max-width:520px;margin:0 auto}
+h1{font-size:22px;margin:6px 0 4px;font-weight:800;letter-spacing:-.4px}
+p.sub{margin:0 0 16px;color:#6b5a52;font-size:13.5px;line-height:1.5}
+.card{background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(90,60,30,.10);padding:16px;margin-bottom:14px}
+label{display:block;font-size:12.5px;font-weight:700;color:#6b5a52;margin:10px 0 4px}
+input{width:100%;padding:12px;border:1px solid #E2D5C7;border-radius:10px;font-size:14px;background:#fff;color:#1e1410}
+input:focus{outline:2px solid #C86A9B;border-color:#C86A9B}
+button{width:100%;margin-top:16px;height:50px;border-radius:999px;background:#1B0A18;color:#fff;border:0;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+button[disabled]{opacity:.55}
+.err{margin-top:12px;background:#fff1f4;color:#b00020;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;display:none}
+.chip{display:inline-block;padding:5px 12px;border-radius:99px;color:#fff;font-size:12px;font-weight:700}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:5px 0;color:#3a2f28}
+.row b{color:#1e1410}
+.tot{display:flex;justify-content:space-between;font-size:15px;font-weight:800;border-top:1px solid #EFE6DC;margin-top:8px;padding-top:10px}
+.tl{list-style:none;margin:10px 0 0;padding:0}
+.tl li{position:relative;padding:0 0 14px 22px;font-size:13px;color:#3a2f28}
+.tl li:before{content:"";position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:50%;background:#C86A9B}
+.tl li:after{content:"";position:absolute;left:4px;top:16px;bottom:0;width:1px;background:#EFE6DC}
+.tl li:last-child:after{display:none}
+.tl small{display:block;color:#8b7d70;font-size:11.5px}
+.note{font-size:12px;color:#8b7d70;line-height:1.55;margin-top:10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="hd"><img src="/logo-mark.png" alt="NOVRA"><a href="/">Back to shop</a></div>
+<div class="wrap">
+  <h1>Track your order</h1>
+  <p class="sub">Enter your order id and the mobile number you ordered with. No login needed.</p>
+  <div class="card">
+    <label for="oid">Order id</label>
+    <input id="oid" placeholder="NV..." autocomplete="off">
+    <label for="oph">Mobile number</label>
+    <input id="oph" inputmode="numeric" maxlength="10" placeholder="10 digit mobile" autocomplete="tel">
+    <div class="err" id="err"></div>
+    <button id="go">Show status</button>
+    <div class="note">Your order id was shown when you placed the order and is also in the confirmation page. If you do not have it, message us and we will look it up.</div>
+  </div>
+  <div id="out"></div>
+</div>
+<script>
+(function(){
+ var q=new URLSearchParams(location.search);
+ if(q.get('id'))document.getElementById('oid').value=String(q.get('id')).toUpperCase();
+ var COL={'Pending Confirmation':'#92400e','Confirmed':'#1d4ed8','Packing':'#1d4ed8','Shipped':'#1d4ed8','Out for Delivery':'#1d4ed8','Delivered':'#166534','Cancelled':'#991b1b','Declined':'#991b1b'};
+ function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function money(n){return '\u20b9 '+Number(n||0).toLocaleString('en-IN')}
+ function showErr(t){var e=document.getElementById('err');e.textContent=t;e.style.display='block'}
+ document.getElementById('go').onclick=async function(){
+  var id=(document.getElementById('oid').value||'').trim().toUpperCase();
+  var ph=(document.getElementById('oph').value||'').replace(/\D/g,'');
+  var err=document.getElementById('err');err.style.display='none';
+  if(!id)return showErr('Please enter your order id.');
+  if(ph.length<10)return showErr('Please enter the 10 digit mobile number used for the order.');
+  var b=this;b.disabled=true;b.textContent='Checking...';
+  try{
+   var r=await fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,phone:ph})});
+   var d=await r.json().catch(function(){return {}});
+   b.disabled=false;b.textContent='Show status';
+   if(!r.ok||!d.ok){showErr(d&&d.error?d.error:'Could not find that order.');document.getElementById('out').innerHTML='';return}
+   var col=COL[d.status]||'#555';
+   var html='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">'
+    +'<div><div style="font-size:12px;color:#8b7d70;font-weight:700">ORDER</div><div style="font-size:16px;font-weight:800">'+esc(d.id)+'</div></div>'
+    +'<span class="chip" style="background:'+col+'">'+esc(d.status)+'</span></div>'
+    +'<div class="row"><span>Placed on</span><b>'+esc(d.date||'')+'</b></div>'
+    +(d.payment?'<div class="row"><span>Payment</span><b>'+esc(d.payment)+'</b></div>':'')
+    +(d.courier?'<div class="row"><span>Courier</span><b>'+esc(d.courier)+'</b></div>':'')
+    +(d.tracking?'<div class="row"><span>Tracking number</span><b>'+esc(d.tracking)+'</b></div>':'')
+    +((d.items||[]).map(function(l){return '<div class="row"><span>'+esc(l.product)+(l.size?' \u00b7 '+esc(l.size):'')+' \u00d7 '+(l.qty||1)+'</span><b>'+money(Number(l.price||0)*(l.qty||1))+'</b></div>'}).join(''))
+    +'<div class="tot"><span>Total</span><span>'+money(d.total)+'</span></div>'
+    +(d.tracking_url?'<div style="margin-top:12px"><a href="'+esc(d.tracking_url)+'" target="_blank" rel="noopener" style="color:#B23A72;font-weight:700;font-size:13.5px">Open courier tracking \u2192</a></div>':'')
+    +'</div>';
+   if((d.history||[]).length){html+='<div class="card"><div style="font-size:13px;font-weight:800;margin-bottom:4px">Progress</div><ul class="tl">'+d.history.map(function(h){return '<li>'+esc(h.status)+'<small>'+esc(h.ts||'')+'</small></li>'}).join('')+'</ul></div>'}
+   html+='<div class="note">Status changes are updated by the shop. If something looks wrong, message us on WhatsApp from the shop page.</div>';
+   document.getElementById('out').innerHTML=html;
+  }catch(e){b.disabled=false;b.textContent='Show status';showErr('Could not reach the server. Please check your connection and try again.')}
+ };
+})();
+</script>
+</body>
+</html>

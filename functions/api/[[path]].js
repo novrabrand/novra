@@ -27,7 +27,10 @@ const SCHEMA = [
   'CREATE UNIQUE INDEX IF NOT EXISTS coins_ev ON coins(cid,kind,ref) WHERE ref IS NOT NULL AND ref <> \'\'',
   'CREATE TABLE IF NOT EXISTS wanted(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, name TEXT, phone TEXT, product TEXT, size TEXT, colour TEXT, status TEXT, note TEXT, updated TEXT)',
   'CREATE TABLE IF NOT EXISTS offers(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cid TEXT, phone TEXT, name TEXT, product TEXT, channel TEXT, kind TEXT, coupon TEXT, discount TEXT, note TEXT)',
-  'CREATE UNIQUE INDEX IF NOT EXISTS rv_cp ON reviews(cid,product)'
+  'CREATE UNIQUE INDEX IF NOT EXISTS rv_cp ON reviews(cid,product)',
+  'CREATE TABLE IF NOT EXISTS otrash(id TEXT PRIMARY KEY, ts TEXT, cid TEXT, json TEXT)',
+  'CREATE TABLE IF NOT EXISTS blocklog(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, ip TEXT, phone TEXT, reason TEXT, kind TEXT)',
+  'CREATE TABLE IF NOT EXISTS catwant(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, cat TEXT, phone TEXT)'
 ];
 let dbReady = false;
 const getDb = async env => { if (!env.DB) return null; if (!dbReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); try { await env.DB.prepare('ALTER TABLE returns ADD COLUMN photo TEXT').run(); } catch (e) {}
@@ -205,6 +208,16 @@ const bclean = (o, prods) => { const B = new Set((prods || []).filter(x => x.gen
 const ordPublic = (o0, prods, now) => { const o = bclean(o0, prods); const first = (o.lines && o.lines[0]) || {}; const pr = (prods || []).find(x => x.name === first.product); const t = oMs(o); const left = Math.max(0, t + CANCEL_MS - now); const can = ['Pending Confirmation', 'Confirmed'].includes(o.status) && left > 0;
   return { id: o.id, date: o.date, created_ms: t, items: o.items, subtotal: o.subtotal || 0, platform_fee: o.platform_fee || 0, cod_fee: o.cod_fee || 0, lines: (o.lines || []).map(l => { const lp = (prods || []).find(x => x.name === l.product) || {}; return { product: l.product, brand: l.brand !== undefined ? l.brand : (lp.brand || ''), size: l.size, qty: l.qty, price: l.price, image: lp.image || '' }; }), image: pr && pr.image || '', total: o.total, shipping: o.shipping, status: o.status, decline_reason: o.decline_reason || '', cancel_reason: o.cancel_reason || '', payment: o.payment, advance: o.advance_paid || 0, cod_due: o.cod_due || 0, pay_status: o.pay_status || '', refund_status: o.refund_status || '', refund_amount: o.refund_amount || 0, refund_synced_at: o.refund_synced_at || o.refund_at || 0, live_payment: o.live_payment === undefined ? null : !!o.live_payment, address: o.address, courier: o.courier, tracking: o.tracking, tracking_url: o.tracking_url, dispatch: o.dispatch || '', history: (o.history || []).map(h => ({ ts: h.ts, at: h.at, status: h.status, by: h.by === 'customer' ? 'You' : h.by ? 'Novra' : '', reason: h.reason })), server_now: now, can_cancel: can, cancel_left_ms: can ? left : 0 }; };
 
+const DEFROLES = [{ id: 'manager', name: 'Manager', sections: ['orders', 'stock', 'returns', 'support', 'customers'], actions: ['order_status', 'order_cancel', 'stock_update', 'ticket_reply', 'customer_view'] }, { id: 'packer', name: 'Packer', sections: ['orders', 'stock'], actions: ['order_status'] }];
+const stfHash = async p => { const d = await crypto.subtle.digest('SHA-256', enc.encode('novra:' + String(p || ''))); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); };
+const stfList = async kv => { try { const a = JSON.parse((await kv.get('stf:list')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const stfRoles = async kv => { try { const a = JSON.parse((await kv.get('stf:roles')) || '[]'); return Array.isArray(a) && a.length ? a : DEFROLES; } catch (e) { return DEFROLES; } };
+const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
+const STF_ALLOW = new Set(['c/orders', 'order-action', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'staff-me', 'staff-logout', 'me']);
+const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, ''); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
+const blkList = async kv => { try { const a = JSON.parse((await kv.get('blk:idx')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const blkFind = async (kv, phone) => { const p10 = String(phone || '').replace(/\D/g, '').slice(-10); if (p10.length < 10) return null; const l = await blkList(kv); return l.find(x => x && x.phone === p10) || null; };
+const blkLog = async (db, ip, phone, reason, kind) => { try { if (db) await db.prepare('INSERT INTO blocklog(ts,ip,phone,reason,kind) VALUES(?1,?2,?3,?4,?5)').bind(nowS(), String(ip || '').slice(0, 45), String(phone || '').replace(/\D/g, '').slice(-10), String(reason || '').slice(0, 120), String(kind || '').slice(0, 20)).run(); } catch (e) {} };
 const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h } });
 
 async function hmac(key, msg) {
@@ -784,6 +797,12 @@ async function onRequestInner({ request, env, params }) {
       const ad = cleanAd(b.addr || {});
       if (ad.name.length < 2 || ad.phone.replace(/\D/g, '').length < 10 || ad.pin.length !== 6 || !ad.house || !ad.street || !ad.city || !ad.state) return J({ error: 'Please fill the full delivery address' }, 400);
       const name = ad.name, phone = ad.phone;
+      const p10 = String(phone).replace(/\D/g, '').slice(-10), ipx = String(request.headers.get('cf-connecting-ip') || 'x');
+      const blk = await blkFind(kv, p10);
+      if (blk) { await blkLog(await getDb(env), ipx, p10, blk.reason || 'Blocked customer', 'blocked'); return J({ error: 'This mobile number cannot place orders. Message us on WhatsApp and we will help.' }, 403); }
+      const mMax = Number((await kv.get('lim:mob')) || 3) || 3, iMax = Number((await kv.get('lim:ip')) || 5) || 5;
+      if (p10.length === 10 && await rlHit(kv, 'rl:ord:m:' + p10, mMax, 3600)) { await blkLog(await getDb(env), ipx, p10, 'More than ' + mMax + ' orders in one hour from this mobile', 'limit'); return J({ error: 'Too many orders from this number in the last hour. Please wait, or message us on WhatsApp.' }, 429); }
+      if (await rlHit(kv, 'rl:ord:i:' + ipx, iMax, 3600)) { await blkLog(await getDb(env), ipx, p10, 'More than ' + iMax + ' orders in one hour from this network', 'limit'); return J({ error: 'Too many orders from this connection in the last hour. Please try again later.' }, 429); }
       const pay = PAYNAME[b.pay] ? b.pay : 'cod'; const cod = pay === 'cod'; const idem0 = String(b.idem == null ? '' : b.idem).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
       const online = pay === 'online' || pay === 'cod30'; const adv = pay === 'cod30';
       if (online && idem0) { const pi = await kv.get('ppi:' + idem0); if (pi) { const pr0 = await kv.get('pp:' + pi); if (pr0) { const q = JSON.parse(pr0); return J({ ok: true, awaiting: true, id: pi, total: q.rec.total, pay: q.rec.pay_code, demo: !q.rec.live_payment, session: q.session, mode: q.rec.live_payment ? 'production' : 'sandbox', advance: q.rec.advance_paid || 0, cod_due: q.rec.cod_due || 0 }); } } }
@@ -853,7 +872,49 @@ async function onRequestInner({ request, env, params }) {
       const out = { ok: true, id, total, pay, demo: !cod, address: fmtAd(ad), created_ms: nowMs, server_now: nowMs, status: 'Pending Confirmation' };
       if (idem) await kv.put('idem:' + idem, JSON.stringify(out), { expirationTtl: 900 });
       if (db) { await notify(db, 'order', 'New order ' + id + ' from ' + name + ' (Rs ' + total + ', ' + (cod ? 'COD' : 'DEMO payment') + ')', id); await stockAlerts(db, kv, dec.map(d => d.k)); }
+      { const base = (() => { try { const u = new URL(request.url); return u.origin; } catch (e) { return 'https://novra.pages.dev'; } })();
+        await tgSend(kv, 'New order ' + id + '\n' + name + ' - Rs ' + total + ' - ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\n' + base + '/admin/?order=' + encodeURIComponent(id)); }
       return J(out);
+    }
+    if (p[0] === 'track' && method === 'POST') {
+      if (!kv) return J({ error: 'Storage not connected' }, 500);
+      const b = await request.json().catch(() => ({}));
+      const id = cln(b.id, 40).toUpperCase(), ph = String(b.phone || '').replace(/\D/g, '');
+      if (!id || ph.length < 10) return J({ error: 'Enter your order id and the mobile number you ordered with.' }, 400);
+      if (await rlHit(kv, 'rl:trk:' + String(request.headers.get('cf-connecting-ip') || 'x'), 40, 3600)) return J({ error: 'Too many lookups. Please wait a little and try again.' }, 429);
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      const o = await ordGet(db, id); if (!o) return J({ error: 'No order found with that id.' }, 404);
+      const op = String(o.phone || '').replace(/\D/g, '').slice(-10);
+      if (op && op !== ph.slice(-10)) return J({ error: 'That mobile number does not match this order.' }, 403);
+      const hist = (o.history || []).map(h => ({ ts: h.ts, status: h.status }));
+      return J({ ok: true, id: o.id, status: o.status, date: o.date, created_ms: o.created_ms, total: o.total, payment: o.payment,
+        items: (o.lines || []).map(l => ({ product: l.product, size: l.size, color: l.color, qty: l.qty, price: l.price })),
+        courier: o.courier || '', tracking: o.tracking || '', tracking_url: o.tracking_url || '', history: hist });
+    }
+    if (p[0] === 'staff-login' && method === 'POST') {
+      if (!kv) return J({ error: 'Storage not connected' }, 500);
+      const b = await request.json().catch(() => ({}));
+      const user = cln(b.user, 60).toLowerCase(), pass = String(b.pass || '');
+      if (!user || !pass) return J({ error: 'Enter your username and password.' }, 400);
+      if (await rlHit(kv, 'rl:stf:' + String(request.headers.get('cf-connecting-ip') || 'x'), 12, 900)) return J({ error: 'Too many tries. Please wait 15 minutes.' }, 429);
+      const l = await stfList(kv); const rec = l.find(x => x && x.user === user);
+      if (!rec) return J({ error: 'Wrong username or password.' }, 401);
+      if (rec.suspended) return J({ error: 'This login is suspended. Ask the owner.' }, 403);
+      const h = await stfHash(pass);
+      if (h !== rec.pass) return J({ error: 'Wrong username or password.' }, 401);
+      const tok = rnd(32);
+      await kv.put('ss:' + tok, JSON.stringify({ user: rec.user, role: rec.role, name: rec.name || rec.user, at: Date.now() }), { expirationTtl: 43200 });
+      return J({ ok: true, name: rec.name || rec.user, role: rec.role }, 200, { 'set-cookie': 'nvs=' + tok + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=43200' });
+    }
+    if (p[0] === 'staff-me') {
+      const s = await stfFrom(request, env);
+      if (!s) return J({ ok: false }, 200);
+      return J({ ok: true, user: s.user, name: s.name, role: s.role, sections: s.sections, actions: s.actions });
+    }
+    if (p[0] === 'staff-logout') {
+      const s = await stfFrom(request, env);
+      if (s && kv) { try { await kv.delete('ss:' + s.token); } catch (e) {} }
+      return J({ ok: true }, 200, { 'set-cookie': 'nvs=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' });
     }
     if (p[0] === 'passkey' && method === 'POST' && kv) {
       if (await waMaxed(kv, request)) return J({ error: 'Too many tries. Please wait 15 minutes.' }, 429);
@@ -883,6 +944,221 @@ async function onRequestInner({ request, env, params }) {
     if (p[0] === 'logout') return J({ ok: true }, 200, { 'set-cookie': 'nv=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' });
     if (p[0] === 'me') return J({ ok: await isAuthed(request, env) });
     if (!(await isAuthed(request, env))) return J({ error: 'Login needed' }, 401);
+    const _stf = await stfFrom(request, env);
+    if (_stf) {
+      const _route = p.join('/');
+      if (!STF_ALLOW.has(_route)) return J({ error: 'Your role does not allow this.' }, 403);
+      const SECMAP = { 'c/orders': 'orders', 'order-action': 'orders', inventory: 'stock', 'stock-view': 'stock', returns: 'returns', tickets: 'support', customers: 'customers', wanted: 'customers' };
+      const _sec = SECMAP[_route];
+      if (_sec && !_stf.sections.includes(_sec)) return J({ error: 'Your role does not allow this section.' }, 403);
+      if (_route === 'order-action' && !_stf.actions.includes('order_status')) return J({ error: 'Your role cannot change orders.' }, 403);
+      if (_route === 'inventory' && !_stf.actions.includes('stock_update')) return J({ error: 'Your role cannot change stock.' }, 403);
+    }
+    if (p[0] === 'tg-test' && method === 'POST') {
+      let st = {}; try { st = JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) {}
+      const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, '');
+      if (!tok || !chat) return J({ error: 'Add the bot token and chat id in Settings first.' }, 400);
+      let ok = false, desc = '';
+      try {
+        const r = await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: 'NOVRA test alert\nNew order NVEXAMPLE01 - Rs 1,299 - Cash on Delivery\nOpen in admin: ' + (() => { try { return new URL(request.url).origin; } catch (e) { return 'https://novra.pages.dev'; } })() + '/admin/?order=NVEXAMPLE01', disable_web_page_preview: true }) });
+        const j = await r.json().catch(() => ({}));
+        ok = !!(j && j.ok); desc = (j && (j.description || (j.result && j.result.message_id ? 'sent' : ''))) || '';
+      } catch (e) { desc = String(e && e.message || e).slice(0, 120); }
+      return J({ ok, description: desc });
+    }
+    if (p[0] === 'tg-updates' && method === 'POST') {
+      let st = {}; try { st = JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) {}
+      const tok = String(st.tg_token || '').replace(/\s+/g, '');
+      if (!tok) return J({ error: 'Add the bot token in Settings first.' }, 400);
+      try {
+        const r = await fetch('https://api.telegram.org/bot' + tok + '/getUpdates?limit=50');
+        const j = await r.json().catch(() => ({}));
+        if (!j || !j.ok) return J({ ok: false, description: (j && j.description) || 'Telegram said no' }, 200);
+        const seen = {};
+        (j.result || []).forEach(u => { const c = (u.message && u.message.chat) || (u.edited_message && u.edited_message.chat) || (u.my_chat_member && u.my_chat_member.chat); if (c && c.id != null) seen[c.id] = { id: String(c.id), type: c.type || '', name: [c.first_name, c.last_name].filter(Boolean).join(' ') || c.title || c.username || '' }; });
+        return J({ ok: true, chats: Object.values(seen) });
+      } catch (e) { return J({ ok: false, description: String(e && e.message || e).slice(0, 120) }, 200); }
+    }
+    if (p[0] === 'catwant' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const cat = cln(b.cat, 40); if (!cat) return J({ error: 'Category missing' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      const ip = String(request.headers.get('cf-connecting-ip') || 'x');
+      try { if (kv && await rlHit(kv, 'rl:cw:' + ip, 30, 3600)) return J({ error: 'Too many requests. Please try again later.' }, 429); } catch (e) {}
+      const ph = String(b.phone || '').replace(/\D/g, '').slice(-10);
+      try { await db.prepare('INSERT INTO catwant(ts,cat,phone) VALUES(?1,?2,?3)').bind(nowS(), cat, ph).run(); } catch (e) {}
+      let n = 0; try { const r = await db.prepare('SELECT COUNT(*) AS n FROM catwant WHERE cat=?1').bind(cat).first(); n = (r && r.n) || 0; } catch (e) {}
+      return J({ ok: true, count: n });
+    }
+    if (p[0] === 'catwant-list' && method === 'POST') {
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      let cats = [], recent = [];
+      try { cats = (await db.prepare('SELECT cat, COUNT(*) AS n, MAX(ts) AS last FROM catwant GROUP BY cat ORDER BY n DESC').all()).results || []; } catch (e) {}
+      try { recent = (await db.prepare('SELECT id,ts,cat,phone FROM catwant ORDER BY id DESC LIMIT 60').all()).results || []; } catch (e) {}
+      return J({ cats: cats, recent: recent });
+    }
+    if (p[0] === 'catwant-del' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const id = Number(b.id) || 0; if (!id) return J({ error: 'Missing id' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      try { await db.prepare('DELETE FROM catwant WHERE id=?1').bind(id).run(); } catch (e) {}
+      return J({ ok: true });
+    }
+    // ---- Staff: separate panel logins, roles with per-section and per-action ticks, suspend, activity ----
+    if (p[0] === 'staff' && method === 'GET') {
+      const list = (await stfList(kv)).map(x => ({ user: x.user, name: x.name || '', contact: x.contact || '', role: x.role, suspended: !!x.suspended, created: x.created || '', last: x.last || '' }));
+      const roles = await stfRoles(kv);
+      let act = []; try { const db = await getDb(env); if (db) act = (await db.prepare("SELECT ts,ip,action,path,status,detail FROM audit WHERE action LIKE 'STAFF %' ORDER BY id DESC LIMIT 80").all()).results || []; } catch (e) {}
+      return J({ items: list, roles, activity: act });
+    }
+    if (p[0] === 'staff-save' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const user = cln(b.user, 60).toLowerCase().replace(/[^a-z0-9._-]/g, '');
+      if (user.length < 3) return J({ error: 'Username needs at least 3 characters (letters, numbers, dot, dash).' }, 400);
+      const l = await stfList(kv); const ix = l.findIndex(x => x && x.user === user);
+      if (ix < 0 && String(b.pass || '').length < 6) return J({ error: 'Set a password of at least 6 characters.' }, 400);
+      const rec = ix >= 0 ? l[ix] : { user, created: nowS() };
+      rec.name = cln(b.name, 60) || rec.name || user;
+      rec.contact = cln(b.contact, 80) || rec.contact || '';
+      rec.role = cln(b.role, 30) || rec.role || 'packer';
+      if (String(b.pass || '').length >= 6) rec.pass = await stfHash(b.pass);
+      if (ix >= 0) l[ix] = rec; else l.push(rec);
+      await kv.put('stf:list', JSON.stringify(l));
+      return J({ ok: true, items: l.map(x => ({ user: x.user, name: x.name, contact: x.contact, role: x.role, suspended: !!x.suspended, created: x.created || '' })) });
+    }
+    if (p[0] === 'staff-suspend' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const user = cln(b.user, 60).toLowerCase();
+      const l = await stfList(kv); const rec = l.find(x => x && x.user === user);
+      if (!rec) return J({ error: 'No staff member with that username.' }, 404);
+      rec.suspended = b.suspended !== false;
+      await kv.put('stf:list', JSON.stringify(l));
+      return J({ ok: true, suspended: rec.suspended });
+    }
+    if (p[0] === 'staff-remove' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const user = cln(b.user, 60).toLowerCase();
+      const l = (await stfList(kv)).filter(x => x && x.user !== user);
+      await kv.put('stf:list', JSON.stringify(l));
+      return J({ ok: true });
+    }
+    if (p[0] === 'staff-roles' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const roles = (Array.isArray(b.roles) ? b.roles : []).slice(0, 20).map(r => ({ id: cln(r.id, 30).toLowerCase().replace(/[^a-z0-9-]/g, '') || ('r' + rnd(4)), name: cln(r.name, 40) || 'Role', sections: (Array.isArray(r.sections) ? r.sections : []).map(s => cln(s, 20)).filter(Boolean), actions: (Array.isArray(r.actions) ? r.actions : []).map(s => cln(s, 20)).filter(Boolean) }));
+      await kv.put('stf:roles', JSON.stringify(roles));
+      return J({ ok: true, roles });
+    }
+    // ---- Fake order protection: block list, per-mobile and per-IP order limits, blocked-attempt log ----
+    if (p[0] === 'protection' && method === 'GET') {
+      const items = await blkList(kv);
+      let log = []; try { const db = await getDb(env); if (db) log = (await db.prepare('SELECT ts,ip,phone,reason,kind FROM blocklog ORDER BY id DESC LIMIT 120').all()).results || []; } catch (e) {}
+      return J({ items, log, limits: { mobile: Number((await kv.get('lim:mob')) || 3) || 3, ip: Number((await kv.get('lim:ip')) || 5) || 5 } });
+    }
+    if (p[0] === 'protection-add' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const ph = String(b.phone || '').replace(/\D/g, '').slice(-10);
+      if (ph.length !== 10) return J({ error: 'Enter a 10 digit mobile number' }, 400);
+      const list = await blkList(kv), ix = list.findIndex(x => x && x.phone === ph);
+      const rec = { phone: ph, reason: cln(b.reason, 120) || 'Blocked by admin', at: nowS() };
+      if (ix >= 0) list[ix] = rec; else list.push(rec);
+      await kv.put('blk:idx', JSON.stringify(list.slice(-1000)));
+      return J({ ok: true, items: list });
+    }
+    if (p[0] === 'protection-remove' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const ph = String(b.phone || '').replace(/\D/g, '').slice(-10);
+      const list = (await blkList(kv)).filter(x => x && x.phone !== ph);
+      await kv.put('blk:idx', JSON.stringify(list));
+      return J({ ok: true, items: list });
+    }
+    if (p[0] === 'protection-limits' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const m = Math.max(1, Math.min(50, parseInt(b.mobile) || 3)), i2 = Math.max(1, Math.min(50, parseInt(b.ip) || 5));
+      await kv.put('lim:mob', String(m)); await kv.put('lim:ip', String(i2));
+      return J({ ok: true, limits: { mobile: m, ip: i2 } });
+    }
+    // ---- Order trash: deleted orders kept 29 days, restorable ----
+    if (p[0] === 'trash' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const rows = (await db.prepare('SELECT id,ts,cid,json FROM otrash ORDER BY ts DESC LIMIT 200').all()).results || [];
+      const items = rows.map(r => { let o = {}; try { o = JSON.parse(r.json); } catch (e) {} return { id: r.id, ts: r.ts, cid: r.cid, customer: o.customer || '', phone: o.phone || '', total: o.total || 0, status: o.status || '', date: o.date || '', items: o.items || '' }; });
+      const cut = new Date(Date.now() - 29 * 864e5 + 19800000).toISOString().slice(0, 16).replace('T', ' ');
+      try { await db.prepare('DELETE FROM otrash WHERE ts < ?1').bind(cut).run(); } catch (e) {}
+      return J({ items, keep_days: 29 });
+    }
+    if (p[0] === 'trash-restore' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const id = cln(b.id, 40);
+      if (!id) return J({ error: 'Missing order' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const r = await db.prepare('SELECT json FROM otrash WHERE id=?1').bind(id).first();
+      if (!r) return J({ error: 'That order is no longer in the trash.' }, 404);
+      const ex = await db.prepare('SELECT id FROM orders WHERE id=?1').bind(id).first();
+      if (ex) return J({ error: 'An order with this id already exists.' }, 409);
+      let o = {}; try { o = JSON.parse(r.json); } catch (e) { return J({ error: 'That order could not be read.' }, 500); }
+      delete o._v;
+      try { await db.prepare('INSERT INTO orders(id,cid,created,status,ver,json) VALUES(?1,?2,?3,?4,0,?5)').bind(id, o.cid || '', o.created_ms || Date.now(), o.status || 'Pending Confirmation', JSON.stringify(o)).run(); } catch (e) { return J({ error: 'Could not restore the order.' }, 500); }
+      try { if (Array.isArray(o.lines) && o.lines.length) { const st = []; for (const l of o.lines) { const k = ik(l.product, l.color, l.size); st.push(db.prepare('UPDATE inv SET qty=qty-?2, updated=?3 WHERE k=?1 AND qty>=?2').bind(k, l.qty, nowS())); st.push(logSt(db, k, -Number(l.qty || 1), 'restore', id, 'Order restored from trash', 'admin')); } await db.batch(st); } } catch (e) {}
+      await db.prepare('DELETE FROM otrash WHERE id=?1').bind(id).run();
+      try { await notify(db, 'order', 'Order ' + id + ' was restored from the trash by admin', id); } catch (e) {}
+      return J({ ok: true, id });
+    }
+    // ---- Stock view: dead stock, best sellers, reorder quantity, days of cover, stock value ----
+    if (p[0] === 'stock-view' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const inv = (await db.prepare('SELECT k,product,colour,size,qty FROM inv').all()).results || [];
+      const rows = (await db.prepare('SELECT id,created,status,json FROM orders').all()).results || [];
+      const pv = JSON.parse((await kv.get('c:products')) || '{}');
+      const prods = Array.isArray(pv.products) ? pv.products : [];
+      const cost = {}, price = {};
+      for (const x of prods) { const c = Number(x.cost); if (isFinite(c) && c > 0) cost[x.name] = c; price[x.name] = Number(x.price) || 0; }
+      const since = Date.now() - 30 * 864e5, sold = {}, prodSold = {};
+      for (const r of rows) {
+        if (Number(r.created || 0) < since) continue;
+        if (/^(Cancelled|Declined)$/.test(String(r.status || ''))) continue;
+        let o = {}; try { o = JSON.parse(r.json); } catch (e) { continue; }
+        for (const l of (o.lines || [])) { const k = ik(l.product, l.color || '', l.size || ''); const q = Number(l.qty) || 1; sold[k] = (sold[k] || 0) + q; prodSold[l.product] = (prodSold[l.product] || 0) + q; }
+      }
+      let vCost = 0, vSale = 0, units = 0;
+      const items = inv.map(r => {
+        const s30 = sold[r.k] || 0, qty = Number(r.qty) || 0, perDay = s30 / 30;
+        const days = perDay > 0 ? Math.floor(qty / perDay) : null;
+        const reorder = s30 > qty ? Math.ceil(s30 - qty) : 0;
+        const c = cost[r.product], pr = price[r.product] == null ? 0 : price[r.product];
+        if (c != null) vCost += qty * c; vSale += qty * pr; units += qty;
+        return { product: r.product, colour: r.colour || '', size: r.size || '', qty, sold30: s30, days, reorder, dead: qty > 0 && s30 === 0, cost: c == null ? null : c, price: pr, value_cost: c == null ? null : qty * c, value_sale: qty * pr };
+      });
+      const best = Object.keys(prodSold).map(n => ({ product: n, sold30: prodSold[n] })).sort((a, b) => b.sold30 - a.sold30).slice(0, 12);
+      return J({ items, best, totals: { units, value_cost: Math.round(vCost), value_sale: Math.round(vSale), skus: items.length, dead: items.filter(x => x.dead).length, reorder: items.filter(x => x.reorder > 0).length }, days: 30 });
+    }
+    // ---- Customer fraud check: own order history, delivered vs cancelled, safe rate ----
+    if (p[0] === 'fraud' && method === 'GET') {
+      const db = await getDb(env); if (!db) return J({ error: 'Database not connected' }, 500);
+      const rows = (await db.prepare('SELECT id,created,status,json FROM orders').all()).results || [];
+      const blocks = await blkList(kv);
+      const map = {};
+      for (const r of rows) {
+        let o = {}; try { o = JSON.parse(r.json); } catch (e) { continue; }
+        const ph = String(o.phone || '').replace(/\D/g, '').slice(-10) || ('x' + r.id);
+        const m = map[ph] || (map[ph] = { phone: ph, name: '', orders: 0, delivered: 0, cancelled: 0, open: 0, value: 0, last: '', orders_list: [] });
+        const st = String(r.status || o.status || '');
+        m.orders++; m.value += Number(o.total) || 0;
+        if (st === 'Delivered') m.delivered++; else if (/^(Cancelled|Declined)$/.test(st)) m.cancelled++; else m.open++;
+        const d = String(o.date || ''); if (d > m.last) m.last = d;
+        if (!m.name && o.customer) m.name = o.customer;
+        m.orders_list.push({ id: r.id, date: d, status: st, total: Number(o.total) || 0 });
+      }
+      const items = Object.keys(map).map(k => {
+        const m = map[k];
+        m.orders_list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        m.orders_list = m.orders_list.slice(0, 12);
+        m.safe = m.orders ? Math.round((m.delivered / m.orders) * 100) : 0;
+        m.cancel_rate = m.orders ? Math.round((m.cancelled / m.orders) * 100) : 0;
+        m.blocked = !!blocks.find(x => x && x.phone === m.phone);
+        return m;
+      }).sort((a, b) => b.cancel_rate - a.cancel_rate || b.orders - a.orders);
+      return J({ items });
+    }
     if (p[0] === 'push' && kv) {
       const st0 = JSON.parse((await kv.get('c:settings')) || '{}');
       if (method === 'GET') { const subs = await pushList(kv); return J({ on: st0.push_on !== false, count: subs.length }); }
@@ -1145,6 +1421,7 @@ async function onRequestInner({ request, env, params }) {
       const o = await ordGet(db, id); if (!o) return J({ error: 'Order not found' }, 404);
       try { if (Array.isArray(o.lines) && o.lines.length && !o.restocked) await restock(db, o.lines, o.id, 'cancel', 'Order removed by admin'); } catch (e) {}
       try { await coinReverse(db, o); } catch (e) {}
+      try { await db.prepare('INSERT OR REPLACE INTO otrash(id,ts,cid,json) VALUES(?1,?2,?3,?4)').bind(id, nowS(), o.cid || '', JSON.stringify(o)).run(); } catch (e) {}
       const r = await db.prepare('DELETE FROM orders WHERE id=?1 AND ver=?2').bind(id, o._v).run();
       if (!(r.meta && r.meta.changes)) return J({ error: 'The order changed while deleting. Please try again.' }, 409);
       try { await notify(db, 'order', 'Order ' + id + ' was removed by admin', id); } catch (e) {}
