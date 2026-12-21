@@ -208,7 +208,7 @@ const bclean = (o, prods) => { const B = new Set((prods || []).filter(x => x.gen
 const ordPublic = (o0, prods, now) => { const o = bclean(o0, prods); const first = (o.lines && o.lines[0]) || {}; const pr = (prods || []).find(x => x.name === first.product); const t = oMs(o); const left = Math.max(0, t + CANCEL_MS - now); const can = ['Pending Confirmation', 'Confirmed'].includes(o.status) && left > 0;
   return { id: o.id, date: o.date, created_ms: t, items: o.items, subtotal: o.subtotal || 0, platform_fee: o.platform_fee || 0, cod_fee: o.cod_fee || 0, lines: (o.lines || []).map(l => { const lp = (prods || []).find(x => x.name === l.product) || {}; return { product: l.product, brand: l.brand !== undefined ? l.brand : (lp.brand || ''), size: l.size, qty: l.qty, price: l.price, image: lp.image || '' }; }), image: pr && pr.image || '', total: o.total, shipping: o.shipping, status: o.status, decline_reason: o.decline_reason || '', cancel_reason: o.cancel_reason || '', payment: o.payment, advance: o.advance_paid || 0, cod_due: o.cod_due || 0, pay_status: o.pay_status || '', refund_status: o.refund_status || '', refund_amount: o.refund_amount || 0, refund_synced_at: o.refund_synced_at || o.refund_at || 0, live_payment: o.live_payment === undefined ? null : !!o.live_payment, address: o.address, courier: o.courier, tracking: o.tracking, tracking_url: o.tracking_url, dispatch: o.dispatch || '', history: (o.history || []).map(h => ({ ts: h.ts, at: h.at, status: h.status, by: h.by === 'customer' ? 'You' : h.by ? 'Novra' : '', reason: h.reason })), server_now: now, can_cancel: can, cancel_left_ms: can ? left : 0 }; };
 
-const DEFROLES = [{ id: 'manager', name: 'Manager', sections: ['orders', 'stock', 'returns', 'support', 'customers'], actions: ['order_status', 'order_cancel', 'stock_update', 'ticket_reply', 'customer_view'] }, { id: 'packer', name: 'Packer', sections: ['orders', 'stock'], actions: ['order_status'] }];
+const DEFROLES = [{ id: 'manager', name: 'Manager', sections: ['orders', 'stock', 'returns', 'support', 'customers'], actions: ['order_status', 'order_cancel', 'stock_update', 'ticket_reply', 'customer_view'] }, { id: 'packer', name: 'Packer', sections: ['orders', 'stock'], actions: ['order_status'] }, { id: 'support', name: 'Support', sections: ['support', 'orders', 'customers'], actions: ['ticket_reply', 'order_status', 'customer_view'] }];
 const stfHash = async p => { const d = await crypto.subtle.digest('SHA-256', enc.encode('novra:' + String(p || ''))); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); };
 const stfList = async kv => { try { const a = JSON.parse((await kv.get('stf:list')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const stfRoles = async kv => { try { const a = JSON.parse((await kv.get('stf:roles')) || '[]'); return Array.isArray(a) && a.length ? a : DEFROLES; } catch (e) { return DEFROLES; } };
@@ -1018,6 +1018,10 @@ async function onRequestInner({ request, env, params }) {
       const b = await request.json().catch(() => ({}));
       let user = cln(b.user, 60).toLowerCase().replace(/[^a-z0-9._-]/g, '');
       const l = await stfList(kv);
+      if (!user && b.name) {
+        const dup = l.find(x => x && String(x.name || '').toLowerCase() === String(b.name || '').toLowerCase() && String(x.contact || '') === String(b.contact || ''));
+        if (dup) return J({ ok: true, user: dup.user, id: String(dup.user).toUpperCase(), existed: true });
+      }
       if (!user) {
         const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         for (let t = 0; t < 20; t++) {
