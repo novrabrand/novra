@@ -43,6 +43,8 @@ const ensureHt = async (db) => { try { await db.prepare('CREATE TABLE IF NOT EXI
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN category TEXT').run(); } catch (e) {}
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN source TEXT').run(); } catch (e) {}
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN resolution_ts TEXT').run(); } catch (e) {}
+  try { await db.prepare('ALTER TABLE htickets ADD COLUMN attach TEXT').run(); } catch (e) {}
+  try { await db.prepare('ALTER TABLE htickets ADD COLUMN email TEXT').run(); } catch (e) {}
   try { await db.prepare('CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user TEXT, customer TEXT, phone TEXT, order_id TEXT, direction TEXT, outcome TEXT, note TEXT)').run(); } catch (e) {} };
 // Mirror a customer/staff ticket into the helpdesk queue so admin and staff work one queue.
 const htAdd = async (db, kv, o) => { try { await ensureHt(db); const id = String(o.id || '').slice(0, 30); if (!id) return; const ex = await db.prepare('SELECT id FROM htickets WHERE id=?1').bind(id).first();
@@ -241,7 +243,7 @@ const stfPick = async (db, kv) => { try { const act = await stfActive(kv); if (!
   for (const u of act) { const st = m[u] || { o: 0, a: 0 }; if (st.o < bo || (st.o === bo && st.a < ba)) { best = u; bo = st.o; ba = st.a; } }
   return best; } catch (e) { return ''; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
-const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'ticket-new', 'stickets', 'cust-lookup', 'ht', 'qreplies', 'sp', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
+const STF_ALLOW = new Set(['c/orders', 'order-action', 'cancel-request', 'ticket-new', 'stickets', 'cust-lookup', 'ht', 'qreplies', 'sp', 'img', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
 const tgOrderText = (id, name, total, cod, base) => 'NOVRA - New order\nOrder: ' + String(id) + '\nCustomer: ' + String(name || '') + '\nAmount: Rs ' + String(total) + '\nPayment: ' + (cod ? 'Cash on Delivery' : 'Paid online') + '\nAdmin: ' + String(base || 'https://novra.pages.dev') + '/admin/?order=' + encodeURIComponent(String(id));
 const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, ''); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
 const blkList = async kv => { try { const a = JSON.parse((await kv.get('blk:idx')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -1599,7 +1601,7 @@ async function onRequestInner({ request, env, params }) {
       return J({ ok: true, id });
     }
     if (p[0] === 'orderfeed' && method === 'GET') { const od = await ordList(env, kv); const items = (od.items || []).slice(0, 12).map(o => ({ id: o.id, customer: o.customer || '', total: Number(o.total) || 0, status: o.status || '', date: o.date || '' }));
-      let tks = []; try { const db = await getDb(env); if (db) { await ensureHt(db); tks = ((await db.prepare("SELECT t.id,t.updated,t.subject,t.customer,t.phone FROM htickets t WHERE t.status='Open' AND (SELECT who FROM hmessages WHERE tid=t.id ORDER BY id DESC LIMIT 1)='customer' ORDER BY t.updated DESC LIMIT 30").all()).results || []); } } catch (e) {}
+      let tks = []; try { const db = await getDb(env); if (db) { await ensureHt(db); tks = ((await db.prepare("SELECT t.id,t.updated,t.subject,t.customer,t.phone,t.source FROM htickets t WHERE ((t.status='Open' AND (SELECT who FROM hmessages WHERE tid=t.id ORDER BY id DESC LIMIT 1)='customer') OR (t.source='escalation' AND t.status='New')) ORDER BY t.updated DESC LIMIT 30").all()).results || []); } } catch (e) {}
       return J({ count: (od.items || []).length, items, tickets: tks, server_now: Date.now() }); }
     if (p[0] === 'couponreset' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const c = String(b.code || '').trim().toUpperCase();
@@ -1764,6 +1766,7 @@ async function onRequestInner({ request, env, params }) {
         if (one) {
           const t = await db.prepare('SELECT * FROM htickets WHERE id=?1').bind(one).first();
           if (!t) return J({ error: 'Ticket not found' }, 404);
+          if (!isAdm4 && String(t.source || '') === 'escalation' && String(t.created_by || '') !== who4 && String(t.assignee || '') !== who4) return J({ error: 'This escalation belongs to another staff member.' }, 403);
           const msgs = (await db.prepare('SELECT ts,who,kind,body FROM hmessages WHERE tid=?1 ORDER BY id ASC LIMIT 500').bind(one).all()).results || [];
           let orders = [], tickets = [];
           if (t.phone || t.order_id) {
@@ -1774,9 +1777,10 @@ async function onRequestInner({ request, env, params }) {
           return J({ ticket: t, messages: msgs, orders, tickets, me: who4, admin: isAdm4 });
         }
         const st = String(new URL(request.url).searchParams.get('status') || '').replace(/[^A-Za-z]/g, '');
-        const rows = st && ['Open', 'Pending', 'Resolved'].includes(st)
+        const rows0 = st && ['Open', 'Pending', 'Resolved', 'In Progress', 'Waiting for Customer', 'Escalated', 'New', 'Under Review', 'Assigned', 'Waiting for Information', 'Closed'].includes(st)
           ? ((await db.prepare('SELECT * FROM htickets WHERE status=?1 ORDER BY updated DESC LIMIT 200').bind(st).all()).results || [])
           : ((await db.prepare('SELECT * FROM htickets ORDER BY updated DESC LIMIT 200').all()).results || []);
+        const rows = isAdm4 ? rows0 : rows0.filter(x => String(x.source || '') !== 'escalation' || String(x.created_by || '') === who4 || String(x.assignee || '') === who4);
         return J({ items: rows, me: who4, admin: isAdm4 });
       }
       if (method === 'POST') {
@@ -1784,12 +1788,19 @@ async function onRequestInner({ request, env, params }) {
         const act4 = String(b.action || '');
         if (act4 === 'create') {
           const customer = c4(b.customer, 60), phone = c4(b.phone, 20), subject = c4(b.subject, 140), body2 = c4(b.body, 3000), order = c4(b.order, 40), priority = ['low', 'normal', 'high', 'urgent'].includes(b.priority) ? b.priority : 'normal';
-          if (customer.length < 2 || phone.replace(/\D/g, '').length < 10) return J({ error: 'Enter the customer name and mobile number.' }, 400);
+          const esc = b.source === 'escalation';
+          if (customer.length < 2 || (!esc && phone.replace(/\D/g, '').length < 10)) return J({ error: 'Enter the customer name and mobile number.' }, 400);
           if (subject.length < 2 || body2.length < 2) return J({ error: 'Enter a subject and what the customer needs.' }, 400);
           const id = 'H' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100).toString().padStart(2, '0');
           const asg0 = isAdm4 ? await stfPick(db, kv) : who4;
-          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by,category,source) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, 'Open', asg0, who4, c4(b.category, 60), ['chat', 'whatsapp', 'email', 'call', 'request'].includes(b.source) ? b.source : 'chat').run();
-          await stfAudit(db, request, who4, 'ticket_create', id + ' ' + subject);
+          const src0 = esc ? 'escalation' : (['chat', 'whatsapp', 'email', 'call', 'request'].includes(b.source) ? b.source : 'chat');
+          const st0 = esc ? 'New' : 'Open';
+          const asg1 = esc ? '' : asg0;
+          const att = Array.isArray(b.attach) ? JSON.stringify(b.attach.filter(x => /^\/api\/img\/[a-z0-9]+$/i.test(String(x))).slice(0, 6)) : '';
+          await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by,category,source,attach) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)').bind(id, nowS(), nowS(), customer, phone.replace(/\D/g, '').slice(-10), order, subject, priority, st0, asg1, who4, c4(b.category, 60), src0, att).run();
+          if (b.email) { try { await db.prepare('UPDATE htickets SET email=?2 WHERE id=?1').bind(id, c4(b.email, 120)).run(); } catch (e) {} }
+          if (esc) { const note = c4(b.staffNote, 1500); if (note) await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, 'internal', note).run(); }
+          await stfAudit(db, request, who4, esc ? 'escalation_create' : 'ticket_create', id + ' ' + subject);
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, 'reply', body2).run();
           try { await notify(db, 'support', 'Ticket ' + id + ' for ' + customer + ' (' + priority + ')', id); } catch (e) {}
           return J({ ok: true, id });
@@ -1808,7 +1819,7 @@ async function onRequestInner({ request, env, params }) {
           } catch (e) {} try { await notify(db, 'support', 'Reply on ' + id + ' by ' + who4, id); } catch (e) {} }
           return J({ ok: true });
         }
-        if (act4 === 'status') { const s2 = ['Open', 'In Progress', 'Pending', 'Waiting for Customer', 'Escalated', 'Resolved'].includes(b.status) ? b.status : t.status; await db.prepare('UPDATE htickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2, nowS()).run();
+        if (act4 === 'status') { const s2 = ['Open', 'In Progress', 'Pending', 'Waiting for Customer', 'Escalated', 'Resolved', 'New', 'Under Review', 'Assigned', 'Waiting for Information', 'Closed'].includes(b.status) ? b.status : t.status; await db.prepare('UPDATE htickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2, nowS()).run();
           try { const tkr2 = await db.prepare('SELECT id,reply FROM tickets WHERE id=?1').bind(id).first(); if (tkr2) await db.prepare('UPDATE tickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2 === 'Resolved' ? 'Closed' : (tkr2.reply ? 'Answered' : 'Open'), nowS()).run(); } catch (e) {}
           await stfAudit(db, request, who4, 'ticket_status', id + ' -> ' + s2);
           return J({ ok: true, status: s2 }); }
@@ -1817,6 +1828,19 @@ async function onRequestInner({ request, env, params }) {
           try { await db.prepare('DELETE FROM tmsgs WHERE tid=?1').bind(id).run(); await db.prepare('DELETE FROM tickets WHERE id=?1').bind(id).run(); } catch (e) {}
           return J({ ok: true }); }
         if (act4 === 'assign') { const as = c4(b.assignee, 60) || who4; await db.prepare('UPDATE htickets SET assignee=?2,updated=?3 WHERE id=?1').bind(id, as, nowS()).run(); await stfAudit(db, request, who4, 'ticket_assign', id + ' -> ' + as); return J({ ok: true, assignee: as }); }
+        if (act4 === 'accept') { if (!isAdm4) return J({ error: 'Only the owner can accept an escalation.' }, 403);
+          const as = c4(b.assignee, 60); await db.prepare("UPDATE htickets SET status='Assigned',updated=?2,assignee=?3 WHERE id=?1").bind(id, nowS(), as || t.assignee || '').run();
+          await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), 'admin', 'reply', 'Escalation accepted' + (as ? ' and assigned to ' + as.toUpperCase() : '') + '. You can work on it now.').run();
+          await stfAudit(db, request, who4, 'escalation_accept', id); return J({ ok: true }); }
+        if (act4 === 'reject') { if (!isAdm4) return J({ error: 'Only the owner can reject an escalation.' }, 403);
+          const why = c4(b.note, 500); await db.prepare("UPDATE htickets SET status='Closed',updated=?2 WHERE id=?1").bind(id, nowS()).run();
+          await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), 'admin', 'reply', 'Escalation closed by the owner.' + (why ? ' ' + why : '')).run();
+          await stfAudit(db, request, who4, 'escalation_reject', id + ' ' + why); return J({ ok: true }); }
+        if (act4 === 'instruction') { if (!isAdm4) return J({ error: 'Only the owner can send instructions.' }, 403);
+          const body4 = c4(b.body, 1500); if (!body4) return J({ error: 'Write the instruction first.' }, 400);
+          await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), 'admin', 'instruction', body4).run();
+          await db.prepare('UPDATE htickets SET updated=?2 WHERE id=?1').bind(id, nowS()).run();
+          await stfAudit(db, request, who4, 'escalation_instruction', id + ' ' + body4.slice(0, 80)); return J({ ok: true }); }
         if (act4 === 'escalate') { await db.prepare("UPDATE htickets SET status='Escalated',priority='urgent',updated=?2 WHERE id=?1").bind(id, nowS()).run(); await stfAudit(db, request, who4, 'ticket_escalate', id); try { await notify(db, 'support', 'Ticket ' + id + ' escalated by ' + who4, id); } catch (e) {} return J({ ok: true, status: 'Escalated' }); }
         if (act4 === 'category') { const cat2 = c4(b.category, 60); await db.prepare('UPDATE htickets SET category=?2,updated=?3 WHERE id=?1').bind(id, cat2, nowS()).run(); await stfAudit(db, request, who4, 'ticket_category', id + ' -> ' + cat2); return J({ ok: true, category: cat2 }); }
         return J({ error: 'Unknown action' }, 400);
