@@ -1188,6 +1188,7 @@ async function onRequestInner({ request, env, params }) {
       const user = cln(b.user, 60).toLowerCase();
       const l = (await stfList(kv)).filter(x => x && x.user !== user);
       await kv.put('stf:list', JSON.stringify(l));
+      try { await kv.delete('stf:seen:' + user); } catch (e) {}
       return J({ ok: true });
     }
     if (p[0] === 'staff-roles' && method === 'POST') {
