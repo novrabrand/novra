@@ -474,7 +474,7 @@ async function packerOrder(id){
  PSTEPS.forEach(function(s){h+='<label class="pck'+(done[s[0]]?' done':'')+'"><input type="checkbox" data-step="'+s[0]+'"'+(done[s[0]]?' checked':'')+'> <span>'+esc(s[1])+'</span></label>'});
  h+='</div>';
  h+='<div class="pacts"><button class="pa pri" id="pAccept"'+((canPick||canPack)?'':' disabled')+'>'+(st==='Pending Confirmation'?'Accept Order':st==='Packing'?'Mark as Packed':'Mark as Picked')+'</button><button class="pa" id="pSlip">Print Packing Slip</button></div>';
- h+='<div class="pmeta" style="margin-top:8px">'+(st==='Packing'&&!allDone?('Checklist me '+(steps.filter(function(s){return !done[s]}).length)+' step baaki hain — pura hone par hi Ready to Ship hoga.'):'')+'</div>';
+ h+='<div class="pmeta" style="margin-top:8px">'+(st==='Packing'&&!allDone?((steps.filter(function(s){return !done[s]}).length)+' checklist steps still pending - the order moves to Ready for Ship only when all are done.'):'')+'</div>';
  h+='</div>';
  box.innerHTML=h;
  box.querySelectorAll('input[data-step]').forEach(function(cb){cb.onchange=async function(){
