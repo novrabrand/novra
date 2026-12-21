@@ -313,6 +313,35 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
 .ptbl td{padding:11px 12px;border-bottom:1px solid #f6f2fd}
 @media(max-width:1000px){.pbody{grid-template-columns:1fr}.pstats{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.prow{grid-template-columns:1fr auto}.prow>div:nth-child(3){display:none}.phead{flex-direction:column;align-items:stretch;gap:8px}.phead h2{font-size:18px}.psr{max-width:none;margin-left:0}.pst b{font-size:20px}.pstats{gap:8px}.pst{padding:11px 12px;gap:9px}.pst .pi{width:34px;height:34px}.ptabs{gap:6px}.ptab{padding:7px 11px;font-size:12px}}
+.mstats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.mstat{background:#fff;border:1px solid #efeaf8;border-radius:14px;padding:13px 14px;display:flex;align-items:center;gap:11px}
+.mstat .mi{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.mstat b{font-size:21px;display:block;line-height:1.1}
+.mstat span{font-size:11.5px;font-weight:700;color:#4b4368}
+.mcard{background:#fff;border:1px solid #efeaf8;border-radius:14px;overflow:hidden;margin-bottom:14px}
+.mhd{background:linear-gradient(90deg,#6d28d9,#7c3aed);color:#fff;display:flex;align-items:center;gap:9px;padding:11px 14px;font-weight:800;font-size:13px}
+.mhd .va{margin-left:auto;font-size:11.5px;font-weight:700;background:none;border:0;color:#fff;cursor:pointer;opacity:.92}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #f6f2fd;font-size:12.5px}
+.mrow:last-child{border-bottom:0}
+.mav{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;flex:none}
+.mchip{font-size:11px;font-weight:800;border-radius:99px;padding:4px 10px;background:#f3e8ff;color:#6d28d9}
+.mchip.ok{background:#dcfce7;color:#15803d}.mchip.bad{background:#fee2e2;color:#b91c1c}
+.mdot{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:5px}
+.mdot.off{background:#ef4444}
+.mbtn{border:0;border-radius:8px;padding:6px 11px;font-weight:800;font-size:11.5px;cursor:pointer}
+.mbtn.ok{background:#dcfce7;color:#15803d}.mbtn.no{background:#fee2e2;color:#b91c1c}
+.mgrid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+.mdeps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px}
+.mdep{background:#faf7ff;border:1px solid #f0eafb;border-radius:12px;padding:10px 8px;text-align:center}
+.mdep b{display:block;font-size:16px}.mdep span{font-size:11px;color:#5f5878;font-weight:700}
+.mqa{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px}
+.mqa button{background:#faf7ff;border:1px solid #f0eafb;border-radius:11px;padding:11px 10px;font-weight:700;font-size:11.5px;color:#3b2f5c;display:flex;align-items:center;gap:7px;cursor:pointer}
+.mform{display:grid;gap:9px;padding:14px}
+.mform select,.mform input,.mform textarea{border:1px solid #e7e1f3;border-radius:10px;padding:10px 12px;font:13px inherit;background:#fff;width:100%}
+.mform textarea{min-height:70px;resize:vertical}
+.mform .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:1000px){.mstats{grid-template-columns:1fr 1fr}.mgrid2{grid-template-columns:1fr}}
+@media(max-width:620px){.mstats{grid-template-columns:1fr 1fr}.mdeps,.mqa{grid-template-columns:1fr 1fr}.mform .row2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -357,8 +386,9 @@ var I={
  esc:'M12 3l9 16H3zM12 9v4M12 16h.01',perf:'M4 20V10M10 20V4M16 20v-8M22 20H2',gear:'M12 15a3 3 0 100-6 3 3 0 000 6M19 12l2-1-2-4-2 1-2-1-1-2h-4l-1 2-2 1-2-1-2 4 2 1v2l-2 1 2 4 2-1 2 1 1 2h4l1-2 2-1 2 1 2-4-2-1z',
  stock:'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',plus:'M12 5v14M5 12h14',back:'M15 18l-6-6 6-6',send:'M3 11l18-8-8 18-2-7z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6',
  note:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5',up:'M12 19V5M6 11l6-6 6 6',check:'M4 12l5 5L20 6',box:'M8 3L3 7l3 3v11h12V10l3-3-5-4a4 4 0 01-8 0z',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14'};
-I.calls=I.call;I.settings=I.gear;I.settings2=I.gear;
-var LBL={pdash:'Picker Dashboard',porders:'My Orders',phist:'Packing History',pnotif:'Notifications',dash:'Dashboard',customers:'Customers',orders:'Order Lookup',tickets:'Support Tickets',chat:'Live Chat & Inbox',wa:'WhatsApp Support',calls:'Call History',follow:'Pending Follow-ups',esc:'Escalated Issues',escalate:'Staff Issue Management',perf:'Performance',settings:'My Settings',stock:'Stock',returns:'Returns',support:'Support'};
+I.calls=I.call;I.settings=I.gear;I.settings2=I.gear;I.briefcase='M3 8h18v11H3zM8 8V6a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18';I.approve='M9 12l2 2 4-4M12 3l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V7z';
+var LBL={pdash:'Picker Dashboard',porders:'My Orders',phist:'Packing History',pnotif:'Notifications',dash:'Dashboard',customers:'Customers',orders:'Order Lookup',tickets:'Support Tickets',chat:'Live Chat & Inbox',wa:'WhatsApp Support',calls:'Call History',follow:'Pending Follow-ups',esc:'Escalated Issues',escalate:'Staff Issue Management',perf:'Performance',settings:'My Settings',stock:'Stock',returns:'Returns',support:'Support',mdash:'Dashboard',mteam:'Team Management',mreq:'Staff Requests',mappr:'Approvals',mops:'Operations',mrep:'Reports',mnotif:'Notifications',myreq:'My Requests'};
+var MLBL={settings:'My Profile',escalate:'Help & Support',myreq:'My Requests'};
 var S={me:null,page:'dash',q:'',cust:null,ticket:null,order:null,filter:'Open',cache:{}};
 function $(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -373,8 +403,9 @@ function priChip(p){var c=p==='urgent'?'bad':p==='high'?'warn':'mut';return '<sp
 function when(s){return String(s||'').replace('T',' ').slice(0,16)}
 var NAVS=[['dash','dash'],['customers','customers'],['orders','orders'],['tickets','tickets'],['chat','chat'],['wa','wa'],['calls','calls'],['follow','follow'],['esc','esc'],['escalate','escalate'],['perf','perf'],['settings','settings']];
 function navFor(){
- if(S.me&&String(S.me.role)==='packer') return ['pdash','porders','phist','pnotif','settings'];
- if(has('support')) return NAVS.map(function(x){return x[0]});
+ if(S.me&&String(S.me.role)==='manager') return ['mdash','mteam','mreq','mappr','mops','mrep','mnotif','settings','escalate'];
+ if(S.me&&String(S.me.role)==='packer') return ['pdash','porders','phist','pnotif','myreq','settings'];
+ if(has('support')) return NAVS.map(function(x){return x[0]}).concat(['myreq']);
  var out=[]; if(has('orders')) out.push('orders'); if(has('stock')||has('inventory')) out.push('stock'); if(has('returns')) out.push('returns'); return out.length?out:['settings'];
 }
 function paintNav(){
@@ -383,19 +414,20 @@ function paintNav(){
  var tabs=document.getElementById('tabs');tabs.innerHTML='';
  pages.forEach(function(k){
   var c2=S.counts||{};var bd=(k==='tickets'&&c2.open)?c2.open:(k==='chat'&&c2.pending)?c2.pending:(k==='follow'&&c2.pending)?c2.pending:'';
-  var b=document.createElement('button');b.className=(S.page===k?'on':'');b.innerHTML=ic(k)+'<span>'+esc(LBL[k]||k)+'</span>'+(bd?'<b class="n">'+esc(bd)+'</b>':'');
+  var _lb=((S.me&&S.me.role==='manager'&&MLBL[k])||LBL[k]||k);var b=document.createElement('button');b.className=(S.page===k?'on':'');b.innerHTML=ic(k)+'<span>'+esc(_lb)+'</span>'+(bd?'<b class="n">'+esc(bd)+'</b>':'');
   b.onclick=function(){go(k)};nav.appendChild(b);
-  var t=document.createElement('button');t.className=(S.page===k?'on':'');t.innerHTML=ic(k)+esc(LBL[k]||k);t.onclick=function(){go(k)};tabs.appendChild(t);
+  var t=document.createElement('button');t.className=(S.page===k?'on':'');t.innerHTML=ic(k)+esc(((S.me&&S.me.role==='manager'&&MLBL[k])||LBL[k]||k));t.onclick=function(){go(k)};tabs.appendChild(t);
  });
 }
 function show(){document.getElementById('login').style.display='none';document.getElementById('app').classList.add('on');
  document.getElementById('who').textContent=S.me.name||S.me.user;
  var _pk=String(S.me.role)==='packer';
- document.getElementById('who2').textContent=(_pk?'Picker · ':((S.me.role==='support'?'Support Staff · ':'Staff · ')))+String(S.me.user||'').toUpperCase();
+ document.getElementById('who2').textContent=(_pk?'Picker · ':(String(S.me.role)==='manager'?'Manager · ':((S.me.role==='support'?'Support Staff · ':'Staff · '))))+String(S.me.user||'').toUpperCase();
  var _gq=document.getElementById('gq'); if(_gq&&_pk)_gq.placeholder='Search by Order ID or Customer Name...';
- var _sub=document.querySelector('.logo span'); if(_sub)_sub.textContent=_pk?'Pick · Pack · Ship':'Customer Support';
- var _hc=document.querySelector('.foot b'); if(_hc)_hc.textContent=_pk?'Great Work!':"We're here to help!";
- var _hs=document.querySelector('.foot span'); if(_hs)_hs.textContent=_pk?'Keep it up':"Customer First Always";
+ var _mg=String(S.me.role)==='manager';
+ var _sub=document.querySelector('.logo span'); if(_sub)_sub.textContent=_pk?'Pick · Pack · Ship':(_mg?'Manager Panel':'Customer Support');
+ var _hc=document.querySelector('.foot b'); if(_hc)_hc.textContent=_pk?'Great Work!':(_mg?'Manager Access':"We're here to help!");
+ var _hs=document.querySelector('.foot span'); if(_hs)_hs.textContent=_pk?'Keep it up':(_mg?'v2.0 · Powered by NOVRA':"Customer First Always");
  document.getElementById('av').textContent=String(S.me.name||S.me.user||'S').slice(0,1).toUpperCase();
  var rl=document.getElementById('rolelbl');if(rl)rl.textContent=(S.me.role==='support'?'Customer Support':(LBL[S.me.role]||S.me.role||'Staff'));
  paintNav();}
@@ -408,7 +440,15 @@ function statCard(cls,icon,num,label){return '<div class="st '+cls+'"><div class
 async function render(){
  var p=S.page;
  try{
-  if(p==='pdash')await packerDash();
+  if(p==='mdash')await managerDash();
+  else if(p==='mteam')await managerTeam();
+  else if(p==='mreq')await managerReq();
+  else if(p==='mappr')await managerAppr();
+  else if(p==='mnotif')await mnotifPage();
+  else if(p==='myreq')await myReqPage();
+  else if(p==='mops')await orderLookup();
+  else if(p==='mrep')await perfPage();
+  else if(p==='pdash')await packerDash();
   else if(p==='porders')await pordersPage();
   else if(p==='phist')await phistPage();
   else if(p==='pnotif')await pnotifPage();
@@ -517,6 +557,134 @@ async function pnotifPage(){
  h+='</div></div>';
  v().innerHTML=h;
  document.querySelectorAll('button[data-ord]').forEach(function(b){b.onclick=function(){PSEL=b.getAttribute('data-ord');go('pdash')}});
+}
+
+/* ---------------- manager portal ---------------- */
+var MDEP=function(r){r=String(r||'');return r==='support'?'Customer Support':r==='packer'?'Packing Team':r==='manager'?'Operations':r==='delivery'?'Delivery':'Other'};
+var MICO={support:'call',packer:'box',manager:'customers',delivery:'up',Other:'stock'};
+function mIco(name,size,col){return '<svg viewBox="0 0 24 24" style="width:'+(size||19)+'px;height:'+(size||19)+'px;stroke:'+(col||'#7c3aed')+';fill:none;stroke-width:1.9"><path d="'+(I[name]||I.dash)+'"/></svg>'}
+function mStat(bg,fg,icon,num,label){return '<div class="mstat"><div class="mi" style="background:'+bg+'">'+mIco(icon,20,fg)+'</div><div><b>'+esc(num)+'</b><span>'+esc(label)+'</span></div></div>'}
+function mHead(title,icon,right){return '<div class="phead"><h2 style="display:flex;align-items:center;gap:10px;margin:0"><span style="width:36px;height:36px;border-radius:11px;background:#7c3aed;display:inline-flex;align-items:center;justify-content:center">'+mIco(icon,20,'#fff')+'</span>'+esc(title)+'</h2><div style="margin-left:auto;display:flex;gap:8px;align-items:center">'+(right||'')+'</div></div>'}
+function mCard(title,icon,body,va){return '<div class="mcard"><div class="mhd">'+mIco(icon,15,'#fff')+esc(title)+(va?'<button class="va" data-go="'+va+'">View All &rarr;</button>':'')+'</div>'+body+'</div>'}
+function mReqRows(reqs,tks){
+ var rows='';
+ (reqs||[]).forEach(function(r){rows+='<div class="mrow"><div class="mav">'+esc(String(r.name||r.user||'?').slice(0,1).toUpperCase())+'</div><div style="flex:1;min-width:0"><b>'+esc(r.title)+'</b><div style="font-size:11.5px;color:#6b6383">'+esc(r.kind_label||r.kind)+' &middot; '+esc(r.name||r.user)+' ('+esc(r.role||'staff')+')'+(r.from?(' &middot; '+esc(r.from)+(r.to?(' to '+esc(r.to)):'')):'')+'</div></div><div style="text-align:right;flex:none"><div style="font-size:11px;color:#8b83a3">'+esc(when(r.created))+'</div><div style="margin-top:5px"><button class="mbtn ok" data-dec="approve" data-id="'+esc(r.id)+'" data-src="request">Approve</button> <button class="mbtn no" data-dec="reject" data-id="'+esc(r.id)+'" data-src="request">Reject</button></div></div></div>'});
+ (tks||[]).forEach(function(t){rows+='<div class="mrow"><div class="mav" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">'+esc(String(t.user||'?').slice(0,1).toUpperCase())+'</div><div style="flex:1;min-width:0"><b>'+esc(t.subject)+'</b><div style="font-size:11.5px;color:#6b6383">Staff issue &middot; '+esc(String(t.user||'').toUpperCase())+'</div></div><div style="text-align:right;flex:none"><div style="font-size:11px;color:#8b83a3">'+esc(when(t.ts))+'</div><div style="margin-top:5px"><button class="mbtn ok" data-dec="approve" data-id="'+esc(t.id)+'" data-src="ticket">Approve</button> <button class="mbtn no" data-dec="reject" data-id="'+esc(t.id)+'" data-src="ticket">Reject</button></div></div></div>'});
+ return rows||'<div class="empty">Nothing waiting for approval.</div>';
+}
+function bindM(){
+ document.querySelectorAll('button[data-go]').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-go'))}});
+ document.querySelectorAll('button[data-dec]').forEach(function(b){b.onclick=async function(){
+  b.disabled=true;
+  try{var r=await api('POST','/api/sp',{action:'mreqact',id:b.getAttribute('data-id'),source:b.getAttribute('data-src'),decision:b.getAttribute('data-dec')});toast('Request '+(r.status||'saved'));render()}
+  catch(e){b.disabled=false;toast(e.message,1)}
+ }});
+}
+async function managerDash(){
+ loading();
+ var res=await Promise.all([api('GET','/api/sp?view=mstats'),api('GET','/api/sp?view=mteam'),api('GET','/api/sp?view=mreqs')]);
+ var c=(res[0].counts||{}), staff=(res[1].items||[]), rq=res[2]||{};
+ var pend=(rq.items||[]).filter(function(x){return x.status==='pending'}), tks=(rq.tickets||[]);
+ var deps={};staff.forEach(function(s){var k=MDEP(s.role);deps[k]=(deps[k]||0)+1});
+ var h='<div class="pwrap">';
+ h+=mHead('Manager Dashboard','briefcase','<span class="mchip">'+esc(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))+'</span>');
+ h+='<div class="mstats">'+mStat('#ede9fe','#6d28d9','customers',c.total||0,'Total Staff')+mStat('#dcfce7','#16a34a','check',c.active||0,'Active Staff')+mStat('#ffedd5','#ea580c','note',c.pending||0,'Pending Requests')+mStat('#dcfce7','#16a34a','approve',c.resolved_today||0,'Resolved Today')+mStat('#ede9fe','#6d28d9','perf',(c.activity||0)+'%','Team Activity')+'</div>';
+ h+='<div class="mgrid2"><div>';
+ var t='<table class="ptbl"><thead><tr><th>Staff Name</th><th>Role</th><th>Department</th><th>Status</th><th></th></tr></thead><tbody>';
+ if(!staff.length)t+='<tr><td colspan="5" class="empty">No staff accounts yet.</td></tr>';
+ staff.slice(0,6).forEach(function(s){t+='<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="mav">'+esc(String(s.name||s.user||'?').slice(0,1).toUpperCase())+'</div><div><b>'+esc(s.name||s.user)+'</b><div style="font-size:11px;color:#8b83a3">#'+esc(String(s.user||'').toUpperCase())+'</div></div></div></td><td><span class="mchip">'+esc(LBL[s.role]||s.role||'Staff')+'</span></td><td>'+esc(MDEP(s.role))+'</td><td><span class="mdot'+(s.suspended?' off':'')+'"></span>'+esc(s.suspended?'Inactive':'Active')+'</td><td><button class="mbtn" style="background:#f3e8ff;color:#6d28d9" data-go="mteam">View</button></td></tr>'});
+ t+='</tbody></table>';
+ h+=mCard('Team Management','customers',t,'mteam');
+ h+='</div><div>';
+ h+=mCard('Pending Approvals','approve',mReqRows(pend,tks),'mappr');
+ var dbody='<div class="mdeps">';
+ ['Customer Support','Packing Team','Operations','Delivery','Other'].forEach(function(k){dbody+='<div class="mdep"><div style="display:flex;justify-content:center;margin-bottom:4px">'+mIco(MICO[k],18)+'</div><b>'+esc(deps[k]||0)+'</b><span>'+esc(k)+'</span></div>'});
+ dbody+='<div class="mdep"><div style="display:flex;justify-content:center;margin-bottom:4px">'+mIco('stock',18)+'</div><b>'+esc(staff.length)+'</b><span>Total</span></div></div>';
+ h+=mCard('Department Overview','stock',dbody);
+ h+='</div></div>';
+ var qa='<div class="mqa">'
+  +'<button data-go="mreq">'+mIco('note',15)+'View All Requests</button>'
+  +'<button data-go="mteam">'+mIco('customers',15)+'Manage Staff</button>'
+  +'<button data-go="mrep">'+mIco('perf',15)+'View Reports</button>'
+  +'<button data-go="myreq">'+mIco('plus',15)+'New Request</button>'
+  +'<button data-go="mnotif">'+mIco('up',15)+'Notifications</button>'
+  +'<button data-go="escalate">'+mIco('esc',15)+'Help &amp; Support</button></div>';
+ h+=mCard('Quick Actions','perf',qa);
+ var act=[];
+ (rq.items||[]).forEach(function(r){act.push({ts:r.created,txt:(r.name||r.user)+' raised '+String(r.kind_label||r.kind).toLowerCase()+': '+r.title});if(r.decided_at)act.push({ts:r.decided_at,txt:(r.decided_by||'Manager')+' '+r.status+' the request: '+r.title})});
+ (rq.tickets||[]).forEach(function(k){act.push({ts:k.ts,txt:String(k.user||'').toUpperCase()+' raised a staff issue: '+k.subject})});
+ act.sort(function(a,b){return String(b.ts||'').localeCompare(String(a.ts||''))});
+ var ab='';act.slice(0,6).forEach(function(a){ab+='<div class="mrow"><div class="mdot"></div><div style="flex:1">'+esc(a.txt)+'</div><div style="font-size:11px;color:#8b83a3;flex:none">'+esc(when(a.ts))+'</div></div>'});
+ h+=mCard('Recent Activity','follow',ab||'<div class="empty">No activity yet.</div>');
+ h+='</div>';
+ v().innerHTML=h; bindM();
+}
+async function managerTeam(){
+ loading();
+ var d=await api('GET','/api/sp?view=mteam');
+ var staff=d.items||[];
+ var h='<div class="pwrap">'+mHead('Team Management','customers');
+ h+='<div class="phead" style="margin-top:-4px"><div class="psr" style="display:flex;margin-left:0;max-width:420px"><input id="mtq" placeholder="Search staff by name or ID" value="'+esc(S.q||'')+'"><button class="pgo" id="mtgo">Search</button></div></div>';
+ h+='<div class="card"><table class="ptbl"><thead><tr><th>Staff Name</th><th>Role</th><th>Department</th><th>Status</th><th>Joined</th><th>Last login</th></tr></thead><tbody>';
+ var list=staff;if(S.q){var q=S.q.toLowerCase();list=staff.filter(function(s){return String(s.name||'').toLowerCase().indexOf(q)>=0||String(s.user||'').toLowerCase().indexOf(q)>=0})}
+ if(!list.length)h+='<tr><td colspan="6" class="empty">No staff match.</td></tr>';
+ list.forEach(function(s){h+='<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="mav">'+esc(String(s.name||s.user||'?').slice(0,1).toUpperCase())+'</div><div><b>'+esc(s.name||s.user)+'</b><div style="font-size:11px;color:#8b83a3">#'+esc(String(s.user||'').toUpperCase())+'</div></div></div></td><td><span class="mchip">'+esc(LBL[s.role]||s.role||'Staff')+'</span></td><td>'+esc(MDEP(s.role))+'</td><td><span class="mdot'+(s.suspended?' off':'')+'"></span>'+esc(s.suspended?'Inactive':'Active')+'</td><td>'+esc(when(s.created)||'-')+'</td><td>'+esc(when(s.last)||'-')+'</td></tr>'});
+ h+='</tbody></table></div>';
+ h+='<div class="card" style="margin-top:12px"><div class="hint" style="font-size:12px;color:#6b6383">Adding staff, changing roles and resetting passwords stay with the owner in Admin &rarr; Staff. A manager can see the team and decide on their requests.</div></div></div>';
+ v().innerHTML=h;
+ var g=document.getElementById('mtgo');if(g)g.onclick=function(){S.q=(document.getElementById('mtq')||{}).value||'';render()};
+}
+async function managerReq(){
+ loading();
+ var d=await api('GET','/api/sp?view=mreqs');
+ var items=d.items||[], tks=d.tickets||[];
+ var pend=items.filter(function(x){return x.status==='pending'});
+ var h='<div class="pwrap">'+mHead('Staff Requests','note','<button class="mbtn" style="background:#7c3aed;color:#fff;padding:9px 14px" data-go="myreq">New Request</button>');
+ h+='<div class="mcard"><div class="mhd">'+mIco('note',15,'#fff')+'Waiting for a decision ('+(pend.length+tks.length)+')</div>'+mReqRows(pend,tks)+'</div>';
+ var done=items.filter(function(x){return x.status!=='pending'});
+ var body='';
+ if(!done.length)body='<div class="empty">No decisions yet.</div>';
+ done.forEach(function(r){body+='<div class="mrow"><div class="mav">'+esc(String(r.name||r.user||'?').slice(0,1).toUpperCase())+'</div><div style="flex:1;min-width:0"><b>'+esc(r.title)+'</b><div style="font-size:11.5px;color:#6b6383">'+esc(r.kind_label||r.kind)+' &middot; '+esc(r.name||r.user)+' &middot; '+esc(r.decided_by||'')+' '+esc(when(r.decided_at))+'</div></div><div style="flex:none"><span class="mchip '+(r.status==='approved'?'ok':'bad')+'">'+esc(r.status)+'</span></div></div>'});
+ h+='<div class="mcard"><div class="mhd">'+mIco('check',15,'#fff')+'Decided</div>'+body+'</div></div>';
+ v().innerHTML=h;bindM();
+}
+async function managerAppr(){
+ loading();
+ var d=await api('GET','/api/sp?view=mreqs');
+ var pend=(d.items||[]).filter(function(x){return x.status==='pending'}),tks=d.tickets||[];
+ var h='<div class="pwrap">'+mHead('Approvals','approve');
+ h+='<div class="mcard"><div class="mhd">'+mIco('approve',15,'#fff')+'Waiting for you ('+(pend.length+tks.length)+')</div>'+mReqRows(pend,tks)+'</div></div>';
+ v().innerHTML=h;bindM();
+}
+async function mnotifPage(){
+ loading();
+ var d=await api('GET','/api/sp?view=mreqs');
+ var pend=(d.items||[]).filter(function(x){return x.status==='pending'}),tks=d.tickets||[];
+ var h='<div class="pwrap">'+mHead('Notifications','up');
+ h+='<div class="mcard"><div class="mhd">'+mIco('up',15,'#fff')+'New ('+(pend.length+tks.length)+')</div>'+mReqRows(pend,tks)+'</div></div>';
+ v().innerHTML=h;bindM();
+}
+async function myReqPage(){
+ loading();
+ var d=await api('GET','/api/sp?view=mreqs');
+ var mine=(d.items||[]).filter(function(x){return String(x.user||'')===String((S.me||{}).user||'')});
+ var h='<div class="pwrap">'+mHead('My Requests','note');
+ h+='<div class="mcard"><div class="mhd">'+mIco('plus',15,'#fff')+'Raise a request</div><div class="mform">'
+  +'<select id="rk"><option value="leave">Leave request</option><option value="shift">Shift change</option><option value="bonus">Bonus / operational request</option><option value="other">Other request</option></select>'
+  +'<input id="rt" placeholder="Short title, e.g. Leave on 24 Dec">'
+  +'<div class="row2"><input id="rf" type="date" title="From"><input id="rto" type="date" title="To"></div>'
+  +'<textarea id="rd" placeholder="Details the manager should know"></textarea>'
+  +'<div><button class="mbtn" id="rsend" style="background:#7c3aed;color:#fff;padding:10px 16px">Send request</button></div></div></div>';
+ var body='';
+ if(!mine.length)body='<div class="empty">You have not raised any request yet.</div>';
+ mine.forEach(function(r){body+='<div class="mrow"><div style="flex:1;min-width:0"><b>'+esc(r.title)+'</b><div style="font-size:11.5px;color:#6b6383">'+esc(r.kind_label||r.kind)+(r.from?(' &middot; '+esc(r.from)+(r.to?(' to '+esc(r.to)):'')):'')+' &middot; '+esc(when(r.created))+(r.decided_by?(' &middot; '+esc(r.decided_by)+' '+esc(when(r.decided_at))):'')+'</div></div><div style="flex:none"><span class="mchip '+(r.status==='approved'?'ok':r.status==='rejected'?'bad':'')+'">'+esc(r.status)+'</span></div></div>'});
+ h+='<div class="mcard"><div class="mhd">'+mIco('note',15,'#fff')+'My requests</div>'+body+'</div></div>';
+ v().innerHTML=h;
+ var b=document.getElementById('rsend');if(b)b.onclick=async function(){
+  b.disabled=true;
+  try{await api('POST','/api/sp',{action:'sreq',kind:document.getElementById('rk').value,title:document.getElementById('rt').value,detail:document.getElementById('rd').value,from:document.getElementById('rf').value,to:document.getElementById('rto').value});toast('Request sent');render()}
+  catch(e){b.disabled=false;toast(e.message,1)}
+ };
 }
 
 /* ---------------- dashboard ---------------- */
