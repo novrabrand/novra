@@ -112,6 +112,107 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
 .pill{display:inline-flex;gap:6px;align-items:center;background:#f6f3fc;border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:700;color:var(--pp2);border:1px solid #ece5fa}
 .searchrow{display:flex;gap:7px;flex-wrap:wrap}
 .searchrow input{flex:1;min-width:180px}
+
+/* mockup match */
+.side{background:linear-gradient(180deg,#2c1a52 0%,#231442 55%,#1c1036 100%)}
+.side .logo{padding:10px 0 18px}
+.side .logo img{width:46px}
+.side .logo b{font-size:16px;letter-spacing:.18em}
+.side .logo span{color:#b7a6dd;font-size:10.5px;letter-spacing:.1em}
+.side nav button{font-size:13px;padding:10px 12px;border-radius:10px;color:#cdc0ea}
+.side nav button.on{background:linear-gradient(90deg,#7c3aed,#8b5cf6)}
+.side nav button .n{margin-left:auto;background:#ef4444;color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:1px 6px;min-width:18px;text-align:center}
+.side .foot{background:linear-gradient(180deg,rgba(124,58,237,.35),rgba(124,58,237,.12));border:1px solid rgba(167,139,250,.28);border-radius:16px;padding:16px 12px;text-align:center;color:#e7dcff}
+.side .foot .fic{font-size:22px;margin-bottom:6px}
+.side .foot b{display:block;font-size:13px;margin-bottom:3px}
+.side .foot span{font-size:10.5px;color:#b9a9e0}
+.topbar{background:#fff;border-bottom:1px solid #efeaf8;gap:12px}
+.gsearch{position:relative;flex:1;max-width:560px;display:flex;align-items:center;gap:0;background:#fff;border:1px solid #e7e1f3;border-radius:12px;padding:0 0 0 36px}
+.gsearch .sic{position:absolute;left:12px;width:16px;height:16px;stroke:#9b93b3;fill:none;stroke-width:2}
+.gsearch input{border:0;background:transparent;padding:11px 8px;box-shadow:none}
+.gsearch input:focus{box-shadow:none}
+.gsearch button{border-radius:0 11px 11px 0;background:#7c3aed;color:#fff;border:0;padding:0 18px;height:38px;font-weight:700;margin-right:0}
+.who .wt b{display:block;font-size:12.5px;line-height:1.1}
+.who .wt small{font-size:10.5px;color:#8b83a3}
+.stats{gap:12px}
+.st{border-radius:16px;padding:14px 15px;position:relative;overflow:hidden}
+.st .ic{width:40px;height:40px;border-radius:12px;margin-bottom:10px}
+.st b{font-size:26px;letter-spacing:-.02em}
+.st span{font-size:11.5px;color:#5f5878;font-weight:600}
+.st .trend{position:absolute;right:12px;top:14px;font-size:11px;font-weight:700;color:#16a34a;display:flex;align-items:center;gap:3px}
+.st .spark{position:absolute;right:0;bottom:0;width:96px;height:38px;opacity:.5}
+.mock3{display:grid;gap:12px}
+@media(min-width:900px){.mock3{grid-template-columns:300px minmax(0,1fr) 290px;align-items:start}}
+.pcard{background:#fff;border:1px solid #efeaf8;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(31,16,53,.05);margin-bottom:12px}
+.pcard h3{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px}
+.pcard h3 svg{width:16px;height:16px;stroke:#7c3aed;fill:none;stroke-width:1.9}
+.pcard h3 .r{margin-left:auto;font-size:11.5px;font-weight:700;color:#7c3aed}
+.pf{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.pf .pav{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;margin-bottom:6px}
+.pf h4{margin:0;font-size:16px;display:flex;align-items:center;gap:5px;justify-content:center}
+.pf .line{font-size:12px;color:#5f5878;display:flex;align-items:center;gap:5px;justify-content:center}
+.pf .line svg{width:13px;height:13px;stroke:#8b83a3;fill:none;stroke-width:1.8}
+.pf .ok{background:#e9fbf0;color:#15803d;border-radius:99px;font-size:10.5px;font-weight:800;padding:2px 9px;margin-top:5px}
+.addr{font-size:12px;color:#5f5878;display:flex;gap:6px;margin:12px 0;line-height:1.4}
+.addr svg{width:14px;height:14px;stroke:#8b83a3;fill:none;stroke-width:1.8;flex:none;margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two div{background:#faf8ff;border:1px solid #f0ebfb;border-radius:11px;padding:9px 10px}
+.two span{display:block;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#8b83a3;font-weight:800}
+.two b{font-size:14px}
+.comp{display:flex;align-items:center;justify-content:space-between;margin-top:9px;background:#faf8ff;border:1px solid #f0ebfb;border-radius:11px;padding:9px 10px;font-size:12.5px;font-weight:700}
+.comp i{font-style:normal;background:#ede9fe;color:#6d28d9;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800}
+.oh{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #f4f1fb}
+.oh:first-of-type{border-top:0}
+.oh .th{width:40px;height:44px;border-radius:9px;background:linear-gradient(160deg,#f3ecff,#e9e2fb);display:flex;align-items:center;justify-content:center;font-weight:800;color:#7c3aed;font-size:15px;flex:none}
+.oh .oi{flex:1;min-width:0}
+.oh .oi b{display:block;font-size:12.5px}
+.oh .oi small{color:#8b83a3;font-size:11px}
+.od{background:#fff;border:1px solid #efeaf8;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(31,16,53,.05)}
+.od .hd{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.od .hd h3{margin:0;font-size:14px;display:flex;align-items:center;gap:8px}
+.od .hd h3 svg{width:16px;height:16px;stroke:#7c3aed;fill:none;stroke-width:1.9}
+.od .hd .num{background:#f3ecff;color:#6d28d9;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:800}
+.od .hd .sp{margin-left:auto}
+.prod{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.prod .pimg{width:74px;height:80px;border-radius:12px;background:#f4f1fb;display:flex;align-items:center;justify-content:center;flex:none}
+.prod .pimg img{width:64px;height:auto}
+.prod h4{margin:0 0 3px;font-size:14.5px}
+.prod .meta{font-size:12px;color:#5f5878}
+.prod .price{font-size:17px;font-weight:800;margin-top:4px}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.og div{background:#faf8ff;border:1px solid #f0ebfb;border-radius:11px;padding:8px 10px}
+.og span{display:block;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:#8b83a3;font-weight:800}
+.og b{font-size:12.5px}
+.tlx{display:flex;align-items:flex-start;margin:10px 0 2px;overflow-x:auto;padding-bottom:2px}
+.tlx .n{flex:1;min-width:54px;text-align:center;font-size:9.5px;color:#9b93b3;font-weight:700}
+.tlx .n i{display:block;width:17px;height:17px;border-radius:50%;margin:0 auto 5px;border:2px solid #e3ddf2;background:#fff}
+.tlx .n.done i{background:#7c3aed;border-color:#7c3aed}
+.tlx .n.done{color:#6d28d9}
+.tlx .bar{height:2px;background:#e3ddf2;width:14px;margin-top:8px;flex:none}
+.tkx{background:#fff;border:1px solid #efeaf8;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(31,16,53,.05)}
+.tkx .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tkx .hd h3{margin:0;font-size:14px}
+.tkx .hd .sp{margin-left:auto;display:flex;gap:6px}
+.bub{display:flex;gap:8px;margin-bottom:9px;align-items:flex-end}
+.bub .ba{width:28px;height:28px;border-radius:50%;background:#ede9fe;color:#6d28d9;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}
+.bub .bt{background:#f4f1fb;border-radius:12px 12px 12px 3px;padding:9px 12px;font-size:12.5px;max-width:78%;white-space:pre-line}
+.bub .tm{font-size:9.5px;color:#9b93b3;margin-top:3px}
+.bub.me{flex-direction:row-reverse}
+.bub.me .bt{background:linear-gradient(180deg,#7c3aed,#6d28d9);color:#fff;border-radius:12px 12px 3px 12px}
+.bub.me .ba{background:#7c3aed;color:#fff}
+.bub.note .bt{background:#fffbeb;border:1px dashed #f0c674;color:#6b4a00}
+.comp2{display:flex;align-items:center;gap:8px;border:1px solid #e7e1f3;border-radius:12px;padding:6px 6px 6px 10px;margin-top:8px}
+.comp2 textarea{border:0;padding:6px 0;min-height:38px;max-height:110px;box-shadow:none;background:transparent;font-size:12.5px}
+.comp2 .att{background:none;border:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#8b83a3}
+.comp2 .att svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+.comp2 .snd{background:#7c3aed;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.comp2 .snd svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2}
+.qa2{display:flex;flex-direction:column;gap:7px}
+.qa2 button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#fff;border:1px solid #efeaf8;border-radius:11px;padding:9px 11px;font-size:12px;font-weight:700;color:#2b2140}
+.qa2 button:first-child{background:linear-gradient(90deg,#7c3aed,#8b5cf6);color:#fff;border-color:transparent}
+.qa2 button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9}
+.tinfo{font-size:11.5px;color:#5f5878;display:flex;justify-content:space-between;padding:5px 0}
+.tinfo b{color:#2b2140}
 @media(max-width:520px){
  .topbar{gap:6px;padding:8px 10px}
  .topbar .brand span{display:none}
@@ -161,16 +262,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
 
 <div id="app">
   <aside class="side">
-    <div class="logo"><img src="/logo-mark.png" alt=""><b>NOVRA</b><span id="rolelbl">Customer Support</span></div>
+    <div class="logo"><img src="/logo-mark.png" alt=""><b>NØVRA</b><span>Customer Support</span></div>
     <nav id="nav"></nav>
-    <div class="foot"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><div>We are here to help.<br>Customer first, always.</div></div>
+    <div class="foot"><div class="fic">&#127911;</div><b>We're here to help!</b><span>Customer First Always &#10084;</span></div>
   </aside>
   <div class="main">
     <div class="topbar">
-      <div class="brand"><img src="/logo-mark.png" alt=""><span>SUPPORT</span></div>
-      <form class="gsearch" id="gs"><input id="gq" placeholder="Search mobile, name, order ID or email"><button type="submit">Search</button></form>
+      <form class="gsearch" id="gs"><svg class="sic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" placeholder="Search by Mobile Number, Order ID or Name..."><button type="submit">Search</button></form>
       <button class="iconbtn" id="bellbtn" title="Notifications"><svg viewBox="0 0 24 24"><path d="M12 3a2 2 0 012 2v.8a6.5 6.5 0 015 6.2v4l1.5 2.5H3.5L5 16v-4a6.5 6.5 0 015-6.2V5a2 2 0 012-2M9.8 20.5a2.2 2.2 0 004.4 0"/></svg><b class="badge" id="bellbadge" style="display:none"></b></button>
-      <div class="who"><div class="av" id="av">S</div><div><span id="who"></span><small id="who2"></small></div></div>
+      <div class="who"><div class="av" id="av">S</div><div class="wt"><b id="who"></b><small id="who2">Support Staff</small></div></div>
       <button class="iconbtn" id="out" title="Log out"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>
     </div>
     <div class="tabs" id="tabs"></div>
@@ -210,14 +310,15 @@ function paintNav(){
  var nav=document.getElementById('nav');nav.innerHTML='';
  var tabs=document.getElementById('tabs');tabs.innerHTML='';
  pages.forEach(function(k){
-  var b=document.createElement('button');b.className=(S.page===k?'on':'');b.innerHTML=ic(k)+'<span>'+esc(LBL[k]||k)+'</span>';
+  var c2=S.counts||{};var bd=(k==='tickets'&&c2.open)?c2.open:(k==='chat'&&c2.pending)?c2.pending:(k==='follow'&&c2.pending)?c2.pending:'';
+  var b=document.createElement('button');b.className=(S.page===k?'on':'');b.innerHTML=ic(k)+'<span>'+esc(LBL[k]||k)+'</span>'+(bd?'<b class="n">'+esc(bd)+'</b>':'');
   b.onclick=function(){go(k)};nav.appendChild(b);
   var t=document.createElement('button');t.className=(S.page===k?'on':'');t.innerHTML=ic(k)+esc(LBL[k]||k);t.onclick=function(){go(k)};tabs.appendChild(t);
  });
 }
 function show(){document.getElementById('login').style.display='none';document.getElementById('app').classList.add('on');
  document.getElementById('who').textContent=S.me.name||S.me.user;
- document.getElementById('who2').textContent=(S.me.role||'')+' · '+(S.me.user||'').toUpperCase();
+ document.getElementById('who2').textContent='Support Staff · '+(S.me.user||'').toUpperCase();
  document.getElementById('av').textContent=String(S.me.name||S.me.user||'S').slice(0,1).toUpperCase();
  document.getElementById('rolelbl').textContent=(S.me.role==='support'?'Customer Support':(LBL[S.me.role]||S.me.role||'Staff'));
  paintNav();}
@@ -252,47 +353,114 @@ async function dash(){
  loading();
  var d=await api('GET','/api/sp?view=stats');
  var c=d.counts||{};
+ S.counts=c; paintNav();
+ var recent=d.recent||[];
+ var phone=S.q||((recent[0]&&recent[0].phone)||'');
+ var cust=null,order=null,ticket=null,msgs=[];
+ var tpick=recent.find(function(x){return String(x.phone||'')===String(phone)})||recent[0]||null;
+ var jobs=[];
+ if(phone)jobs.push(api('GET','/api/sp?view=cust&q='+encodeURIComponent(phone)).then(function(r){cust=r}).catch(function(){}));
+ if(tpick)jobs.push(api('GET','/api/ht?id='+encodeURIComponent(tpick.id)).then(function(r){ticket=r.ticket;msgs=r.messages||[]}).catch(function(){}));
+ await Promise.all(jobs);
+ if(cust&&(cust.orders||[]).length){try{order=(await api('GET','/api/sp?view=order&id='+encodeURIComponent(cust.orders[0].id))).order}catch(e){}}
+ var cu=(cust&&cust.customer)||{};
+ var name=cu.name||(ticket&&ticket.customer)||'No customer selected';
+ var stat=function(cls,icon,num,label,sub,trend){return '<div class="st '+cls+'"><div class="ic" style="background:'+(cls==='p'?'#8b5cf6':cls==='o'?'#fb923c':cls==='g'?'#34d399':'#fb7185')+'">'+ic(icon)+'</div>'
+  +(trend?'<div class="trend">'+esc(trend)+'</div>':'')
+  +'<b>'+esc(num)+'</b><span>'+esc(label)+'</span><div class="hint" style="font-size:10.5px;margin-top:3px">'+esc(sub)+'</div>'
+  +'<svg class="spark" viewBox="0 0 96 38" preserveAspectRatio="none"><path d="M0 30 C 12 26, 18 34, 30 24 S 48 30, 60 18 S 80 22, 96 8" fill="none" stroke="'+(cls==='p'?'#a78bfa':cls==='o'?'#fdba74':cls==='g'?'#6ee7b7':'#fda4af')+'" stroke-width="2"/></svg></div>'};
  var html='<div class="stats">'
-  +statCard('p','tickets',c.open||0,'Open Tickets')
-  +statCard('o','chat',c.pending||0,'Pending Replies')
-  +statCard('g','check',c.resolved_today||0,'Resolved Today')
-  +statCard('r','esc',c.urgent||0,'Urgent Cases')+'</div>';
- if((d.counts||{}).for_me)html+='<div class="card" style="border-color:#ddd6fe;background:#faf7ff"><b style="font-size:13px">'+((d.counts||{}).for_me)+' ticket(s) have a new reply from the owner.</b><div class="hint" style="margin-top:4px">Open Support Tickets to read it and reply.</div></div>';
- html+='<div class="grid two">';
- html+='<div class="card"><h3>'+ic('chat')+'Recent customer conversations<span class="r" data-go="tickets" style="cursor:pointer">View all</span></h3>';
- var rc=d.recent||[];
- if(!rc.length)html+='<div class="empty">No open conversations. New tickets from the website land here.</div>';
- rc.forEach(function(t){
-  html+='<div class="row" data-tk="'+esc(t.id)+'" style="cursor:pointer"><div class="l1"><b>'+esc(t.subject||'(no subject)')+'</b>'+priChip(t.priority)+'</div>'
-   +'<small>'+esc(t.customer||'')+' · '+esc(t.phone||'')+' · '+esc(t.id)+'</small>'
-   +'<small>'+esc(String(t.last_body||'').slice(0,110))+'</small>'
-   +'<div class="acts">'+stChip(t.status)+'<span class="pill">'+(t.assignee?('Assigned '+esc(String(t.assignee).toUpperCase())):'Unassigned')+'</span><span class="hint" style="margin-left:auto">'+esc(when(t.updated))+'</span></div></div>';
- });
- html+='</div>';
- html+='<div><div class="card"><h3>'+ic('plus')+'Quick actions</h3><div class="qa">'
-  +'<button data-qa="newticket">'+ic('plus')+'Create a ticket for a customer</button>'
-  +'<button data-qa="findcust">'+ic('customers')+'Find a customer</button>'
-  +'<button data-qa="orders">'+ic('orders')+'Look up an order</button>'
-  +'<button data-qa="calls">'+ic('call')+'Log a phone call</button>'
-  +'<button data-qa="wa">'+ic('wa')+'WhatsApp a customer</button>'
+  +stat('p','tickets',c.open||0,'Open Tickets','open right now')
+  +stat('o','chat',c.pending||0,'Pending Replies','waiting on you')
+  +stat('g','check',c.resolved_today||0,'Resolved Today','since midnight')
+  +stat('r','esc',c.urgent||0,'Urgent Cases','urgent or escalated')+'</div>';
+ if(c.for_me)html+='<div class="pcard" style="border-color:#ddd6fe;background:#faf7ff;margin-bottom:12px"><b style="font-size:12.5px">'+c.for_me+' ticket(s) have a new reply from the owner.</b><div class="hint" style="margin-top:3px">Open Support Tickets to read it.</div></div>';
+ html+='<div class="mock3">';
+ /* column 1 */
+ html+='<div>';
+ html+='<div class="pcard"><h3>'+ic('customers')+'Customer Profile<span class="r" data-go="customers" style="cursor:pointer">View All</span></h3>';
+ html+='<div class="pf"><div class="pav">'+esc(String(name).slice(0,1).toUpperCase())+'</div><h4>'+esc(name)+' <svg viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="9" fill="#7c3aed"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2"/></svg></h4>'
+  +'<div class="line"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>'+esc(cu.phone||(ticket&&ticket.phone)||'-')+'</div>'
+  +'<div class="line"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>'+esc(cu.email||'-')+'</div>'
+  +(cu.total_orders?'<div class="ok">Active Customer</div>':'')+'</div>';
+ html+='<div class="addr"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 00-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>'+esc(cu.address||'No address on record')+'</span></div>';
+ html+='<div class="two"><div><span>Total Orders</span><b>'+(cu.total_orders||0)+'</b></div><div><span>Total Spent</span><b>'+money(cu.total_spent)+'</b></div></div>';
+ html+='<div class="comp">Previous Complaints<i>'+(cu.complaints||0)+'</i></div></div>';
+ html+='<div class="pcard"><h3>'+ic('orders')+'Order History<span class="r" data-go="orders" style="cursor:pointer">View All</span></h3>';
+ var oh=(cust&&cust.orders)||[];
+ if(!oh.length)html+='<div class="empty" style="padding:14px 6px">No orders on this number.</div>';
+ oh.slice(0,4).forEach(function(o){html+='<div class="oh" data-od="'+esc(o.id)+'" style="cursor:pointer"><div class="th">'+esc(String(o.id).slice(-2))+'</div><div class="oi"><b>#'+esc(o.id)+'</b><small>'+esc(String(o.date||'').slice(0,10))+'</small></div>'+stChip(o.status)+'</div>'});
+ html+='</div></div>';
+ /* column 2 */
+ html+='<div>';
+ if(order){
+  var steps=['Order Placed','Packed','Shipped','Out for Delivery','Delivered'];
+  var cur=steps.indexOf(order.status); if(cur<0)cur=0;
+  var tl='<div class="tlx">';
+  steps.forEach(function(st,i){tl+='<div class="n '+(i<=cur?'done':'')+'"><i></i>'+esc(st)+'</div>'+(i<steps.length-1?'<div class="bar"></div>':'')});
+  tl+='</div>';
+  var l0=(order.lines||[])[0]||{};
+  html+='<div class="od"><div class="hd"><h3>'+ic('box')+'Order Details</h3><span class="num">#'+esc(order.id)+'</span><span class="sp">'+stChip(order.status)+'</span></div>'
+   +'<div class="prod"><div class="pimg"><img src="/logo-mark.png" alt=""></div><div style="flex:1"><h4>'+esc(l0.product||order.items||'Order items')+'</h4>'
+   +'<div class="meta">'+esc(l0.size?('Size: '+l0.size):'')+(l0.color||l0.colour?' · Colour: '+esc(l0.color||l0.colour):'')+' · Qty: '+(l0.qty||1)+'</div>'
+   +'<div class="price">'+money(order.total)+'</div></div></div>'
+   +'<div class="og"><div><span>Order Date</span><b>'+esc(String(order.date||'').slice(0,10))+'</b></div><div><span>Payment Method</span><b>'+esc(order.payment||'-')+'</b></div>'
+   +'<div><span>Delivery Partner</span><b>'+esc(order.courier||'Not assigned')+'</b></div><div><span>Tracking ID</span><b>'+esc(order.tracking||'-')+'</b></div></div>'
+   +tl
+   +(order.expected?'<div class="hint" style="margin-top:6px">Expected delivery: '+esc(order.expected)+'</div>':'')
+   +'</div>';
+ } else {
+  html+='<div class="od"><div class="hd"><h3>'+ic('box')+'Order Details</h3></div><div class="empty">No order for this customer yet.</div></div>';
+ }
+ html+='<div class="tkx"><div class="hd"><h3>'+ic('tickets')+'Support Ticket'+(ticket?' #'+esc(ticket.id):'')+'</h3><span class="sp">'+(ticket?priChip(ticket.priority)+stChip(normSt(ticket.status)):'')+'</span></div>';
+ if(ticket){
+  var shown=msgs.slice(-6);
+  if(!shown.length)html+='<div class="empty">No messages yet.</div>';
+  shown.forEach(function(m){
+   var cls=m.kind==='internal'?'note':(m.who==='customer'?'':' me');
+   html+='<div class="bub'+cls+'"><div class="ba">'+esc(m.who==='customer'?String(name).slice(0,1).toUpperCase():'S')+'</div><div><div class="bt">'+esc(m.body)+'</div><div class="tm">'+esc(when(m.ts))+(m.kind==='internal'?' · internal':m.kind==='resolution'?' · resolution':'')+'</div></div></div>';
+  });
+  html+='<div class="comp2"><button class="att" id="dAtt" title="Attach a photo"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 6"/></svg></button>'
+   +'<textarea id="dBody" placeholder="Type your reply..."></textarea>'
+   +'<button class="att" id="dNote" title="Internal note">'+ic('note')+'</button>'
+   +'<button class="snd" id="dSend"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-7z"/></svg>Send</button></div>';
+ } else html+='<div class="empty">No open ticket for this customer.</div>';
+ html+='</div></div>';
+ /* column 3 */
+ html+='<div>';
+ html+='<div class="pcard"><h3>'+ic('plus')+'Quick Actions</h3><div class="qa2">'
+  +'<button data-qa="view">'+ic('eye')+'View Order Details</button>'
+  +'<button data-qa="courier">'+ic('box')+'Contact Delivery Partner</button>'
+  +'<button data-qa="complaint">'+ic('plus')+'Create Complaint</button>'
+  +'<button data-qa="return">'+ic('back')+'Request Return / Refund</button>'
+  +'<button data-qa="note">'+ic('note')+'Add Internal Note</button>'
+  +'<button data-qa="resolve">'+ic('check')+'Mark as Resolved</button>'
   +'</div></div>';
- html+='<div class="card"><h3>'+ic('perf')+'Recent support activity</h3>';
- var ac=d.activity||[];
- if(!ac.length)html+='<div class="empty">No activity yet.</div>';
- ac.forEach(function(a){
-  var txt=String(a.action||'').replace(/^STAFF /,'').replace(/\s*\[[^\]]*\]\s*$/,'').replace(/_/g,' ');
-  html+='<div class="row"><div class="l1"><b style="text-transform:capitalize">'+esc(txt)+'</b><span class="hint">'+esc(when(a.ts))+'</span></div><small>'+esc(a.detail||'')+'</small></div>';
- });
- html+='</div></div></div>';
+ html+='<div class="pcard"><h3>'+ic('tickets')+'Ticket Info</h3>'
+  +'<div class="tinfo"><span>Created</span><b>'+esc(ticket?when(ticket.ts):'-')+'</b></div>'
+  +'<div class="tinfo"><span>Assigned</span><b>'+esc(ticket&&ticket.assignee?String(ticket.assignee).toUpperCase():'Unassigned')+'</b></div>'
+  +'<div class="tinfo"><span>Category</span><b>'+esc((ticket&&ticket.category)||'-')+'</b></div>'
+  +'<div class="tinfo"><span>Priority</span><b>'+esc((ticket&&ticket.priority)||'-')+'</b></div>'
+  +'</div></div>';
+ html+='</div>';
  v().innerHTML=html;
- v().querySelectorAll('[data-tk]').forEach(function(e){e.onclick=function(){openTicket(e.dataset.tk)}});
  v().querySelectorAll('[data-go]').forEach(function(e){e.onclick=function(){go(e.dataset.go)}});
- v().querySelectorAll('[data-qa]').forEach(function(b){b.onclick=function(){var k=b.dataset.qa;
-  if(k==='newticket')return newTicket();
-  if(k==='findcust')return go('customers');
-  if(k==='orders')return go('orders');
-  if(k==='calls')return go('calls');
-  if(k==='wa')return go('wa');}});
+ v().querySelectorAll('[data-od]').forEach(function(e){e.onclick=function(){openOrder(e.dataset.od)}});
+ var send=document.getElementById('dSend');
+ if(send)send.onclick=async function(){var b=(document.getElementById('dBody')||{}).value||'';if(!b.trim())return toast('Write a reply first',1);
+  try{await api('POST','/api/ht',{action:'reply',id:ticket.id,body:b});toast('Reply sent');dash()}catch(e){toast(e.message,1)}};
+ var nb=document.getElementById('dNote');if(nb)nb.onclick=async function(){var b=(document.getElementById('dBody')||{}).value||'';if(!b.trim())return toast('Write a note first',1);
+  try{await api('POST','/api/ht',{action:'note',id:ticket.id,body:b});toast('Internal note saved');dash()}catch(e){toast(e.message,1)}};
+ var at=document.getElementById('dAtt');if(at)at.onclick=function(){var fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.onchange=async function(){if(!fi.files[0])return;try{var r=await fetch('/api/img',{method:'POST',headers:{'content-type':fi.files[0].type||'image/jpeg'},body:fi.files[0]});var j=await r.json();if(j.url){await api('POST','/api/ht',{action:'reply',id:ticket.id,body:'Photo: '+location.origin+j.url});toast('Photo sent')}}catch(e){toast(e.message,1)}};fi.click()};
+ v().querySelectorAll('[data-qa]').forEach(function(b){b.onclick=function(){
+  var k=b.dataset.qa;
+  if(k==='view'){if(order)return openOrder(order.id);return toast('No order to open',1)}
+  if(k==='courier'){if(order&&order.tracking_url)return window.open(order.tracking_url,'_blank');if(order&&order.tracking)return toast('Tracking '+order.tracking+(order.courier?' · '+order.courier:''));return toast('No courier assigned yet',1)}
+  if(k==='complaint')return newTicket({customer:cu.name||name,phone:cu.phone||(ticket&&ticket.phone)||'',order:order?order.id:''});
+  if(k==='return'){if(!order)return toast('No order on this customer',1);return requestAction('return',order.id)}
+  if(k==='note'){var el=document.getElementById('dBody');if(el){el.focus();el.placeholder='Internal note (customer never sees this)'}return}
+  if(k==='resolve'){if(!ticket)return toast('No ticket open',1);api('POST','/api/ht',{action:'status',id:ticket.id,status:'Resolved'}).then(function(){toast('Marked resolved');dash()}).catch(function(e){toast(e.message,1)});return}
+ }});
 }
 
 /* ---------------- customers ---------------- */
