@@ -1143,7 +1143,7 @@ V.returns=pg=>{pg.append(...head('Returns & Exchanges','Only the product the cus
  }).catch(e=>{box.textContent=e.message})};
  draw();
 };
-V.stickets=pg=>{pg.append(...head('Staff Problem','Problems your staff raise from their own panel. Customer tickets stay in Support.'));
+V.stickets=pg=>{pg.append(...head('Staff Issues','Problems your staff raise from their own panel. Customer tickets stay in Support.'));
  const box=$('div');pg.append(box);
  const esc2=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const draw=async()=>{let items=[];try{const r=await api('GET','../api/stickets');items=r.items||[]}catch(e){box.innerHTML='<div class="panel">Could not load staff issues.</div>';return}
@@ -1199,16 +1199,7 @@ V.helpdesk=pg=>{pg.append(...head('Helpdesk','Every customer conversation in one
   const rep=box.querySelector('#hrep');if(rep)rep.onclick=async()=>{const b2=box.querySelector('#hbody').value;if(!b2.trim())return toast('Write a reply first',true);try{await api2('POST','../api/ht',{action:'reply',id,body:b2});toast('Reply saved');openTicket(id)}catch(e){toast(e.message,true)}};
   const note=box.querySelector('#hnote');if(note)note.onclick=async()=>{const b2=box.querySelector('#hbody').value;if(!b2.trim())return toast('Write a note first',true);try{await api2('POST','../api/ht',{action:'note',id,body:b2});toast('Internal note saved');openTicket(id)}catch(e){toast(e.message,true)}};
  };
- (async()=>{try{const r=await api2('GET','../api/qreplies');qr=r.items||[]}catch(e){qr=[]}drawList()})();
- if(!STAFF){const _q=$('div',{className:'panel',style:'margin-top:12px'});pg.append(_q);
-  const _qd=()=>{let html='<b style="display:block;font-size:13px;margin-bottom:6px">Quick replies</b>';qr.forEach((x,i2)=>{html+='<div style="border:1px solid #eee;border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:13px"><b>'+E(x.title)+'</b><div style="color:#666;margin-top:2px;white-space:pre-line">'+E(x.body)+'</div><button class="btn s g" data-qe="'+i2+'" type="button" style="width:auto;margin-top:6px">Edit</button></div>'});
-  html+='<button class="btn s" id="qadd" type="button" style="width:auto">+ Add quick reply</button>';_q.innerHTML=html;
-  _q.querySelectorAll('button[data-qe]').forEach(b=>b.onclick=()=>{const i2=Number(b.getAttribute('data-qe'));const t2=prompt('Short name',qr[i2].title);if(t2===null)return;const b2=prompt('Reply text',qr[i2].body);if(b2===null)return;qr[i2]={title:t2,body:b2};saveQ()});
-  const ab=_q.querySelector('#qadd');if(ab)ab.onclick=()=>{const t2=prompt('Short name');if(!t2)return;const b2=prompt('Reply text');if(!b2)return;qr.push({title:t2,body:b2});saveQ()};
-  _qd();
- };
- async function saveQ(){try{const r=await api2('POST','../api/qreplies',{items:qr});qr=r.items||qr;toast('Quick replies saved');try{go('helpdesk')}catch(e){}}catch(e){toast(e.message,true)}}
-};
+ (async()=>{try{const r=await api2('GET','../api/qreplies');qr=r.items||[]}catch(e){qr=[]}drawList()})();};
 V.support=pg=>{pg.append(...head('Customer Support','Every ticket is its own conversation with that customer. Pick a category to see only those.'));
  if(STAFF)pg.append($('div',{className:'panel',style:'border:1px solid #fde68a;background:#fffbeb;margin-bottom:14px'},$('b',{style:'display:block;font-size:14px;margin-bottom:6px',textContent:'Refund policy - say it in this order'}),$('div',{style:'font-size:13px;color:#444;line-height:1.6',textContent:'1. The parcel is delivered to the customer first.'}),$('div',{style:'font-size:13px;color:#444;line-height:1.6',textContent:'2. The customer gives the item back as a return.'}),$('div',{style:'font-size:13px;color:#444;line-height:1.6',textContent:'3. The owner collects the return and checks it.'}),$('div',{style:'font-size:13px;color:#444;line-height:1.6',textContent:'4. Only after that is the refund made.'}),$('div',{style:'font-size:12.5px;color:#991b1b;line-height:1.6;margin-top:8px',textContent:'Never promise an amount or a date. Say: "I will confirm with the owner and get back to you."'})));
  if(STAFF){const _lk=$('div',{className:'panel',style:'margin-bottom:14px'});
