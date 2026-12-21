@@ -994,8 +994,15 @@ async function onRequestInner({ request, env, params }) {
       const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
       let cats = [], recent = [];
       try { cats = (await db.prepare('SELECT cat, COUNT(*) AS n, MAX(ts) AS last FROM catwant GROUP BY cat ORDER BY n DESC').all()).results || []; } catch (e) {}
-      try { recent = (await db.prepare('SELECT ts,cat,phone FROM catwant ORDER BY id DESC LIMIT 60').all()).results || []; } catch (e) {}
+      try { recent = (await db.prepare('SELECT id,ts,cat,phone FROM catwant ORDER BY id DESC LIMIT 60').all()).results || []; } catch (e) {}
       return J({ cats: cats, recent: recent });
+    }
+    if (p[0] === 'catwant-del' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const id = Number(b.id) || 0; if (!id) return J({ error: 'Missing id' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      try { await db.prepare('DELETE FROM catwant WHERE id=?1').bind(id).run(); } catch (e) {}
+      return J({ ok: true });
     }
     // ---- Staff: separate panel logins, roles with per-section and per-action ticks, suspend, activity ----
     if (p[0] === 'staff' && method === 'GET') {
