@@ -112,7 +112,21 @@ details.pes>summary .d{color:#777;font-size:12px;flex-basis:100%}
 .crow{display:flex;gap:8px;align-items:center;margin-top:10px}
 .tbl.inv{min-width:560px}.tbl.inv th,.tbl.inv td{font-size:13px;padding:6px 4px}
 .tbl.inv{display:table}.tbl.inv thead{display:table-header-group}.tbl.inv tbody{display:table-row-group}.tbl.inv tr{display:table-row}.tbl.inv td{display:table-cell}
-</style></head><body><div id="app"></div><script>
+</style><style id="nvglass">
+:root{--nvacc:#7c3aed}
+body{background:radial-gradient(1100px 520px at 8% -8%,#efe7ff 0,rgba(239,231,255,0) 60%),radial-gradient(900px 460px at 102% -4%,#e4f5ff 0,rgba(228,245,255,0) 58%),#f6f5fa}
+.page .panel{background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 10px 30px rgba(31,16,53,.08),inset 0 1px 0 rgba(255,255,255,.9);transition:box-shadow .2s ease,transform .2s ease}
+.page .panel:hover{box-shadow:0 16px 42px rgba(31,16,53,.13);transform:translateY(-2px)}
+.page .ph h3{display:flex;align-items:center;gap:8px;color:var(--nvacc)}
+.page .ph h3 svg{color:var(--nvacc)}
+.page .stat{background:rgba(255,255,255,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-left:3px solid var(--nvacc);border-radius:14px;transition:transform .18s ease,box-shadow .18s ease}
+.page .stat:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(31,16,53,.12)}
+.page .stat b{color:var(--nvacc)}
+.page>.panel:nth-child(2){animation-delay:.03s}.page>.panel:nth-child(3){animation-delay:.06s}.page>.panel:nth-child(4){animation-delay:.09s}.page>.panel:nth-child(5){animation-delay:.12s}.page>.panel:nth-child(n+6){animation-delay:.15s}
+@media(max-width:640px){.page .panel{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.page .panel,.page .stat{animation:none!important;transition:none!important}}
+</style>
+</head><body><div id="app"></div><script>
 const $=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k=='on')for(const ev in a.on)e.addEventListener(ev,a.on[ev]);else if(k=='html')e.innerHTML=a[k];else e[k]=a[k]}c.flat().forEach(x=>x!=null&&e.append(x.nodeType?x:document.createTextNode(x)));return e};
 const DEMO=location.hash=='#demo';
 const THEME=[['silver','Silver satin'],['black','Black dots'],['beige','Beige satin']];
@@ -1167,8 +1181,10 @@ V.staff=pg=>{
   const out=$('div',{style:'margin-top:14px'});
   w.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'},
    $('button',{className:'btn',style:'width:auto',innerHTML:ic('tag')+' Generate ID',on:{click:async()=>{
-     const body={name:$('#sfn').value,contact:$('#sfc').value,pass:$('#sfp').value,role:cur.id,roleName:(sel.value==='__new'?nameIn.value:cur.name),rights:{sections:cur.sections,actions:cur.actions}};
-     try{const d=await api('POST','../api/staff-save',JSON.stringify(body));toast('Staff ID made');out.innerHTML='<div style="border:1px solid #13803a;background:#f2fbf5;border-radius:10px;padding:14px"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Staff ID</div><div id="sfid" style="font:800 26px/1.2 Arial,Helvetica,sans-serif;letter-spacing:2px;margin:4px 0 8px">'+es(d.id||String(d.user||'').toUpperCase())+'</div><span class="hint">Send this ID and the password to '+es(d.user||'')+' yourself. They open '+es(location.origin)+'/staff, enter the ID and password, and land in only what you ticked.</span></div>';out.querySelector('div').append($('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',style:'margin-top:10px',on:{click:()=>copyId(d.id||d.user)}}));load()}catch(e){toast(e.message,true)}
+     const miss=[];if(!String((document.getElementById('sfn')||{}).value||'').trim())miss.push('name');if(!String((document.getElementById('sfp')||{}).value||'').trim())miss.push('password');if(sel.value==='__new'&&!String(nameIn.value||'').trim())miss.push('role name');
+     if(miss.length){const msg='Fill these first: '+miss.join(', ');toast(msg,true);let w2=out.querySelector('.sfwarn');if(!w2){w2=$('div',{className:'sfwarn',style:'color:#b00020;background:#fdecef;border:1px solid #f5c2cb;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px;margin-top:10px'});out.append(w2)}w2.textContent=msg;return}
+     const body={name:(document.getElementById('sfn')||{}).value||'',contact:(document.getElementById('sfc')||{}).value||'',pass:(document.getElementById('sfp')||{}).value||'',role:cur.id,roleName:(sel.value==='__new'?nameIn.value:cur.name),rights:{sections:cur.sections,actions:cur.actions}};
+     try{const d=await api('POST','../api/staff-save',JSON.stringify(body));toast('Saved');out.innerHTML='<div style="border:1px solid #13803a;background:#f2fbf5;border-radius:10px;padding:14px"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Staff ID</div><div id="sfid" style="font:800 26px/1.2 Arial,Helvetica,sans-serif;letter-spacing:2px;margin:4px 0 8px">'+es(d.id||String(d.user||'').toUpperCase())+'</div><span class="hint">Send this ID and the password to '+es(d.user||'')+' yourself. They open '+es(location.origin)+'/staff, enter the ID and password, and land in only what you ticked.</span></div>';out.querySelector('div').append($('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',style:'margin-top:10px',on:{click:()=>copyId(d.id||d.user)}}));load()}catch(e){toast(e.message,true)}
    }}})),
    $('button',{className:'btn s g',innerHTML:ic('del')+' Cancel',on:{click:()=>w.remove()}}));
   w.append(out);
@@ -1675,4 +1691,13 @@ function loginUI(){const a=document.getElementById('app');a.innerHTML='';const e
  a.append($('div',{className:'login'},$('div',{className:'lbox'},$('div',{style:'background:#111;border-radius:18px;padding:12px 18px;display:inline-block;margin-bottom:6px'},$('img',{src:'../logo-mark.png',style:'width:120px;height:auto;display:block'})),$('h1',{textContent:'NOVRA',style:'letter-spacing:.16em'}),$('p',{style:'margin:-4px 0 10px;font-size:13px;letter-spacing:.22em;color:#666',textContent:'ADMIN PANEL'}),$('p',{textContent:'Log in to manage your store'}),u,$('div',{style:'height:10px'}),p,e,$('button',{className:'btn',textContent:'Log in',on:{click:go}}),$('div',{style:'height:10px'}),$('button',{className:'btn',style:'background:#fff;color:#111;border:1.5px solid #111',textContent:'Log in with face or fingerprint',on:{click:async()=>{e.textContent='';try{await pkLogin();start()}catch(x){e.textContent=x.name=='NotAllowedError'?'Cancelled or timed out.':x.message}}}}))))}
 
 (async()=>{if(location.hash=='#login')return loginUI();if(DEMO){return start()}const m=await fetch('../api/me').then(r=>r.json()).catch(()=>({}));m.ok?start():loginUI()})();
-</script></body></html>
+</script>
+<script>
+(function(){
+ function setAcc(){try{var pg=document.getElementById('pg');if(!pg)return;var on=document.querySelector('nav button.on');var key=on?String(on.textContent||'').trim():'';var map={'Dashboard':'#7c3aed','Orders':'#ef4444','Staff':'#0ea5e9','Coming Soon':'#f59e0b','Products':'#0ea5e9','Customers':'#8b5cf6','Payments':'#22c55e','Wanted':'#b91c1c','Returns':'#f43f5e','Support':'#10b981','Inventory':'#3b82f6','Stock View':'#0891b2','Fake Order Protection':'#dc2626','Fraud Check':'#7c3aed','Order Trash':'#64748b','Content Editor':'#0d9488','Analytics':'#0891b2','Settings':'#475569','Activity Log':'#0d9488'};pg.style.setProperty('--nvacc',map[key]||'#7c3aed')}catch(e){}}
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('nav button'))setTimeout(setAcc,30)},true);
+ setInterval(setAcc,900);
+ setAcc();
+})();
+</script>
+</body></html>
