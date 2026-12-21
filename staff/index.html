@@ -127,6 +127,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
 .side .foot b{display:block;font-size:13px;margin-bottom:3px}
 .side .foot span{font-size:10.5px;color:#b9a9e0}
 .topbar{background:#fff;border-bottom:1px solid #efeaf8;gap:12px}
+.mobsearch{display:none}
 .gsearch{position:relative;flex:1;max-width:560px;display:flex;align-items:center;gap:0;background:#fff;border:1px solid #e7e1f3;border-radius:12px;padding:0 0 0 36px}
 .gsearch .sic{position:absolute;left:12px;width:16px;height:16px;stroke:#9b93b3;fill:none;stroke-width:2}
 .gsearch input{border:0;background:transparent;padding:11px 8px;box-shadow:none}
@@ -228,7 +229,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
  .topbar .gsearch{max-width:none}
  .topbar .gsearch input{padding:8px 10px;font-size:12.5px}
  .topbar .gsearch button{padding:0 11px;font-size:12px}
- .tb .sr input::placeholder{color:transparent}
+ .topbar{flex-wrap:wrap}
+ .topbar .gsearch{display:none}
+ .topbar.open .gsearch{display:flex;flex:0 0 100%;max-width:none;order:9;margin-top:6px}
+ .mobsearch{display:inline-flex}
  .who{padding:4px 8px;gap:6px}
  .who span{font-size:11.5px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
  .who small{display:none}
@@ -279,6 +283,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
   <div class="main">
     <div class="topbar">
       <form class="gsearch" id="gs"><svg class="sic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" placeholder="Search by Mobile Number, Order ID or Name..."><button type="submit">Search</button></form>
+      <button class="iconbtn mobsearch" id="msbtn" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="iconbtn" id="bellbtn" title="Notifications"><svg viewBox="0 0 24 24"><path d="M12 3a2 2 0 012 2v.8a6.5 6.5 0 015 6.2v4l1.5 2.5H3.5L5 16v-4a6.5 6.5 0 015-6.2V5a2 2 0 012-2M9.8 20.5a2.2 2.2 0 004.4 0"/></svg><b class="badge" id="bellbadge" style="display:none"></b></button>
       <div class="who"><div class="av" id="av">S</div><div class="wt"><b id="who"></b><small id="who2">Support Staff</small></div></div>
       <button class="iconbtn" id="out" title="Log out"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>
@@ -288,6 +293,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
   </div>
 </div>
 <script>
+document.getElementById('msbtn').addEventListener('click',function(){var t=document.querySelector('.topbar');t.classList.toggle('open');if(t.classList.contains('open'))setTimeout(function(){document.getElementById('gq').focus()},60)});
 (function(){
 'use strict';
 var I={
