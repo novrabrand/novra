@@ -331,20 +331,20 @@ function statCard(cls,icon,num,label){return '<div class="st '+cls+'"><div class
 async function render(){
  var p=S.page;
  try{
-  if(p==='dash')return dash();
-  if(p==='customers')return custPage();
-  if(p==='orders')return orderLookup();
-  if(p==='order')return orderPage();
-  if(p==='tickets'||p==='chat'||p==='follow'||p==='esc')return ticketsPage(p);
-  if(p==='ticket')return ticketPage();
-  if(p==='wa')return waPage();
-  if(p==='calls')return callsPage();
-  if(p==='escalate')return escalatePage();
-  if(p==='perf')return perfPage();
-  if(p==='settings')return settingsPage();
-  if(p==='stock')return stockPage();
-  if(p==='returns')return returnsPage();
-  v().innerHTML='<div class="card"><div class="empty">This section is ticked for you but has no screen yet.</div></div>';
+  if(p==='dash')await dash();
+  else if(p==='customers')custPage();
+  else if(p==='orders')orderLookup();
+  else if(p==='order')await orderPage();
+  else if(p==='tickets'||p==='chat'||p==='follow'||p==='esc')await ticketsPage(p);
+  else if(p==='ticket')await ticketPage();
+  else if(p==='wa')await waPage();
+  else if(p==='calls')await callsPage();
+  else if(p==='escalate')await escalatePage();
+  else if(p==='perf')await perfPage();
+  else if(p==='settings')settingsPage();
+  else if(p==='stock')await stockPage();
+  else if(p==='returns')await returnsPage();
+  else v().innerHTML='<div class="card"><div class="empty">This section is ticked for you but has no screen yet.</div></div>';
  }catch(e){fail(e)}
 }
 
