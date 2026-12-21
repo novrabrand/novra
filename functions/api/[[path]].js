@@ -1769,6 +1769,7 @@ async function onRequestInner({ request, env, params }) {
         }
         if (act4 === 'status') { const s2 = ['Open', 'Pending', 'Resolved'].includes(b.status) ? b.status : t.status; await db.prepare('UPDATE htickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2, nowS()).run(); return J({ ok: true, status: s2 }); }
         if (act4 === 'priority') { const pr = ['low', 'normal', 'high', 'urgent'].includes(b.priority) ? b.priority : t.priority; await db.prepare('UPDATE htickets SET priority=?2,updated=?3 WHERE id=?1').bind(id, pr, nowS()).run(); return J({ ok: true, priority: pr }); }
+        if (act4 === 'delete') { if (!isAdm4) return J({ error: 'Only the owner can delete a ticket.' }, 403); await db.prepare('DELETE FROM hmessages WHERE tid=?1').bind(id).run(); await db.prepare('DELETE FROM htickets WHERE id=?1').bind(id).run(); return J({ ok: true }); }
         if (act4 === 'assign') { const as = c4(b.assignee, 60) || who4; await db.prepare('UPDATE htickets SET assignee=?2,updated=?3 WHERE id=?1').bind(id, as, nowS()).run(); return J({ ok: true, assignee: as }); }
         return J({ error: 'Unknown action' }, 400);
       }
@@ -1847,6 +1848,7 @@ async function onRequestInner({ request, env, params }) {
         if (!isAdm3) return J({ error: 'Only the owner can reply or close.' }, 403);
         const id = c3(b.id, 30); if (!id) return J({ error: 'Missing ticket' }, 400);
         const row = await db.prepare('SELECT * FROM stickets WHERE id=?1').bind(id).first(); if (!row) return J({ error: 'Not found' }, 404);
+        if (act3 === 'delete') { await db.prepare('DELETE FROM stickets WHERE id=?1').bind(c3(b.id, 30)).run(); return J({ ok: true }); }
         if (act3 === 'close') { await db.prepare("UPDATE stickets SET status='Closed',updated=?2 WHERE id=?1").bind(id, nowS()).run(); return J({ ok: true }); }
         if (act3 === 'reply') { const reply = c3(b.reply, 2000); if (reply.length < 1) return J({ error: 'Write a reply.' }, 400); await db.prepare("UPDATE stickets SET reply=?2,status='Answered',updated=?3 WHERE id=?1").bind(id, reply, nowS()).run(); return J({ ok: true }); }
         return J({ error: 'Unknown action' }, 400);
