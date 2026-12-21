@@ -320,7 +320,7 @@ function show(){document.getElementById('login').style.display='none';document.g
  document.getElementById('who').textContent=S.me.name||S.me.user;
  document.getElementById('who2').textContent='Support Staff · '+(S.me.user||'').toUpperCase();
  document.getElementById('av').textContent=String(S.me.name||S.me.user||'S').slice(0,1).toUpperCase();
- document.getElementById('rolelbl').textContent=(S.me.role==='support'?'Customer Support':(LBL[S.me.role]||S.me.role||'Staff'));
+ var rl=document.getElementById('rolelbl');if(rl)rl.textContent=(S.me.role==='support'?'Customer Support':(LBL[S.me.role]||S.me.role||'Staff'));
  paintNav();}
 function go(p,opt){S.page=p;if(opt&&opt.q!=null)S.q=opt.q;paintNav();render();window.scrollTo(0,0)}
 function v(){return document.getElementById('view')}
