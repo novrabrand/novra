@@ -1143,31 +1143,147 @@ V.returns=pg=>{pg.append(...head('Returns & Exchanges','Only the product the cus
  }).catch(e=>{box.textContent=e.message})};
  draw();
 };
-V.stickets=pg=>{pg.append(...head('Staff Issues','Every issue your staff forward to you: support, packing, manager, delivery. Customer tickets stay in Support.'));
- if(!STAFF){const _b=$('div',{style:'margin-bottom:10px'});pg.append(_b);_b.append($('button',{className:'btn s g',type:'button',style:'width:auto',textContent:'← Customer Support',on:{click:()=>go('support')}}));}
- const box=$('div');pg.append(box);
+V.stickets=pg=>{
  const E=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const DEPTS=[['All Staff Issues',''],['Support Issues','Customer Support'],['Packer Issues','Packing Team'],['Manager Requests','Manager'],['Delivery Issues','Delivery Team'],['Other Staff Issues','Other Staff']];
- let dept='',pri='',q='';
- const draw=async()=>{box.innerHTML='<div style="padding:14px;color:#777;font-size:13px">Loading...</div>';
-  let items=[];try{const r=await api('GET','../api/ht');items=(r.items||[]).filter(x=>String(x.source||'')==='escalation')}catch(e){box.innerHTML='<div class="panel">'+E(e.message)+'</div>';return}
+ const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),cache:'no-store'}).then(r=>r.json().catch(()=>({})).then(d=>{if(!r.ok)throw new Error(d.error||'Error');return d}));
+ if(!document.getElementById('siCss')){const st=document.createElement('style');st.id='siCss';st.textContent=''
+  +'.siw{font:14px/1.45 inherit;color:#2b2540}'
+  +'.sih{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px}'
+  +'.sih .t{font-size:22px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}'
+  +'.sih .t svg{width:24px;height:24px;stroke:#7c3aed;fill:none;stroke-width:1.9}'
+  +'.sih .s{font-size:12.5px;color:#7a7392;margin-top:2px}'
+  +'.sih .dt{margin-left:auto;display:flex;align-items:center;gap:7px;border:1px solid #e9e3f6;background:#fff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#4b4368}'
+  +'.sih .dt svg{width:15px;height:15px;stroke:#7c3aed;fill:none;stroke-width:1.8}'
+  +'.sis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}'
+  +'.sic{position:relative;border-radius:14px;padding:14px 16px;overflow:hidden;display:flex;align-items:center;gap:12px}'
+  +'.sic .n{font-size:26px;font-weight:800;line-height:1}'
+  +'.sic .l{font-size:12.5px;font-weight:700;color:#4b4368;margin-top:3px}'
+  +'.sic .i{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}'
+  +'.sic .i svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.9}'
+  +'.sic .sp{position:absolute;right:8px;bottom:6px;opacity:.5}'
+  +'.sich{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}'
+  +'.sich button{display:flex;align-items:center;gap:7px;border:1px solid #e9e3f6;background:#fff;border-radius:99px;padding:8px 14px;font-size:12.5px;font-weight:700;color:#4b4368;cursor:pointer}'
+  +'.sich button svg{width:15px;height:15px;stroke:#7c3aed;fill:none;stroke-width:1.8}'
+  +'.sich button.on{background:#7c3aed;border-color:#7c3aed;color:#fff}'
+  +'.sich button.on svg{stroke:#fff}'
+  +'.sig{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;align-items:start}'
+  +'.sib{background:#fff;border:1px solid #efeaf8;border-radius:14px;overflow:hidden}'
+  +'.sib .hh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #f1ecfa;font-weight:800;font-size:14px}'
+  +'.sib .hh svg{width:16px;height:16px;stroke:#7c3aed;fill:none;stroke-width:1.9}'
+  +'.sib .hh .r{margin-left:auto;font-size:12px;font-weight:700;color:#7c3aed;cursor:pointer}'
+  +'.sit{width:100%;border-collapse:collapse}'
+  +'.sit th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#8b83a3;text-align:left;padding:10px 12px;border-bottom:1px solid #f1ecfa;font-weight:800;white-space:nowrap}'
+  +'.sit td{padding:11px 12px;border-bottom:1px solid #f6f2fd;font-size:12.5px;vertical-align:middle}'
+  +'.sit tr.row{cursor:pointer}'
+  +'.sit tr.row:hover{background:#faf7ff}'
+  +'.sit tr.sel{background:#f3ecff;box-shadow:inset 3px 0 0 #7c3aed}'
+  +'.sichip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800}'
+  +'.sidot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}'
+  +'.sidx{font-size:12.5px;color:#7a7392;padding:16px;text-align:center}'
+  +'.sidet{background:#fff;border:1px solid #efeaf8;border-radius:14px;overflow:hidden}'
+  +'.sidet .top{background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:#fff;display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:800;font-size:14px}'
+  +'.sidet .top svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:1.9}'
+  +'.sidet .top .num{margin-left:auto;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 9px;font-size:12px}'
+  +'.sidet .in{padding:14px}'
+  +'.siwho{display:flex;gap:11px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid #f1ecfa;margin-bottom:12px}'
+  +'.siwho .av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none}'
+  +'.siwho .nm{font-size:15px;font-weight:800}'
+  +'.siwho .mt{font-size:11.5px;color:#7a7392;margin-top:2px}'
+  +'.sikv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:12.5px}'
+  +'.sikv .k{color:#8b83a3;font-weight:700}'
+  +'.sinote{background:#faf7ff;border:1px solid #ece3fb;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#4b4368;margin-top:12px}'
+  +'.sinote b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#7c3aed;margin-bottom:5px}'
+  +'.siac{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}'
+  +'.siac button{border-radius:9px;border:1px solid #e9e3f6;background:#fff;color:#4b4368;font-weight:700;font-size:12.5px;padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}'
+  +'.siac button svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}'
+  +'.siac button.pri{background:#7c3aed;border-color:#7c3aed;color:#fff}'
+  +'.siac button.ok{background:#16a34a;border-color:#16a34a;color:#fff}'
+  +'.sact{display:flex;flex-direction:column;gap:11px;padding:12px 14px}'
+  +'.sact .a{display:flex;gap:9px;font-size:12.5px;color:#4b4368;align-items:flex-start}'
+  +'.sact .a .d{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none}'
+  +'.sact .a .ts{margin-left:auto;color:#8b83a3;font-size:11.5px;white-space:nowrap}'
+  +'@media(max-width:1100px){.sig{grid-template-columns:1fr}.sis{grid-template-columns:1fr 1fr}}'
+  +'@media(max-width:620px){.sis{grid-template-columns:1fr 1fr;gap:8px}.sic{padding:11px 12px;gap:9px}.sic .n{font-size:21px}.sic .i{width:34px;height:34px}.sih .t{font-size:18px}.sit th:nth-child(2),.sit td:nth-child(2),.sit th:nth-child(3),.sit td:nth-child(3),.sit th:nth-child(5),.sit td:nth-child(5){display:none}.sikv{grid-template-columns:96px 1fr}}';
+  document.head.append(st)}
+ const icons={box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  star:'<path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 5.9L12 16.7 6.7 19.4l1.1-5.9L3.4 9.3l6-.8z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  head:'<path d="M3 18a5 5 0 0110 0M8 12a4 4 0 100-8 4 4 0 000 8"/><path d="M15 11a3 3 0 100-6"/><path d="M14 18a5 5 0 017 0"/>',
+  pack:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/>',
+  truck:'<path d="M3 16V6h11v10z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+  dots:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  clip:'<path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 6"/>',
+  send:'<path d="M3 11l18-8-8 18-2-7z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  tick:'<path d="M20 6L9 17l-5-5"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/>'};
+ const I=k=>'<svg viewBox="0 0 24 24">'+(icons[k]||'')+'</svg>';
+ const norm=s=>{const v=String(s||'').toLowerCase();if(v.includes('resolv')||v.includes('clos'))return 'Resolved';if(v.includes('progress')||v.includes('assign')||v.includes('accept'))return 'In Progress';return 'New'};
+ const pcol=p2=>({low:['#eef2ff','#4338ca'],normal:['#e0f2fe','#0369a1'],high:['#fee2e2','#b91c1c'],urgent:['#fee2e2','#b91c1c']}[p2]||['#f1f5f9','#475569']);
+ const scol=s2=>s2==='Resolved'?['#dcfce7','#15803d','#16a34a']:s2==='In Progress'?['#fef3c7','#b45309','#f59e0b']:['#ede9fe','#6d28d9','#7c3aed'];
+ const DEPTS=[['All Departments','','grid'],['Support','Customer Support','head'],['Packer','Packing Team','pack'],['Manager','Manager','user'],['Delivery','Delivery Team','truck'],['Other','Other Staff','dots']];
+ const box=$('div',{className:'siw'});pg.append(box);
+ if(!STAFF){const _b=$('div',{style:'margin-bottom:10px'});pg.append(_b);_b.append($('button',{className:'btn s g',type:'button',style:'width:auto',textContent:'← Customer Support',on:{click:()=>go('support')}}));}
+ let dept='',q='',sel='',items=[],names={};
+ const card=(n,l,col,icn)=>'<div class="sic" style="background:'+col[0]+'"><div class="i" style="background:'+col[1]+'">'+I(icn)+'</div><div><div class="n">'+E(n)+'</div><div class="l">'+E(l)+'</div></div><svg class="sp" width="58" height="24" viewBox="0 0 58 24"><polyline points="0,18 10,12 20,15 30,7 40,10 50,3 58,6" fill="none" stroke="'+col[1]+'" stroke-width="2"/></svg></div>';
+ const draw=async()=>{
+  box.innerHTML='<div class="sidx">Loading...</div>';
+  try{const r=await api('GET','../api/ht');items=(r.items||[]).filter(x=>String(x.source||'')==='escalation'||String(x.created_by||'')==='staff'||(String(x.created_by||'')&&!['customer','admin',''].includes(String(x.created_by||''))))}catch(e){box.innerHTML='<div class="sib"><div class="sidx">'+E(e.message)+'</div></div>';return}
+  try{const s=await api('GET','../api/staff');(s.items||[]).forEach(x=>{names[x.user]=x.name||x.user})}catch(e){}
   const all=items.slice();
-  if(dept)items=items.filter(x=>String(x.department||'')===dept);
-  if(pri)items=items.filter(x=>String(x.priority||'')===pri);
-  if(q){const ql=q.toLowerCase();items=items.filter(x=>String(x.id).toLowerCase().includes(ql)||String(x.created_by||'').toLowerCase().includes(ql)||String(x.customer||'').toLowerCase().includes(ql)||String(x.subject||'').toLowerCase().includes(ql))}
-  let html='<div class="panel" style="margin-bottom:12px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">';
-  DEPTS.forEach(d=>{const n=d[1]?all.filter(x=>String(x.department||'')===d[1]).length:all.length;
-   html+='<button class="btn s'+(dept===d[1]?'':' g')+'" data-d="'+E(d[1])+'" type="button" style="width:auto">'+E(d[0])+' ('+n+')</button>'});
-  html+='</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="spr" style="width:auto;padding:8px"><option value="">All priorities</option>'+['low','normal','high','urgent'].map(x=>'<option value="'+x+'"'+(pri===x?' selected':'')+'>'+x+'</option>').join('')+'</select>'
-   +'<input id="spq" placeholder="Ticket ID or staff name" value="'+E(q)+'" style="max-width:260px;padding:8px"><button class="btn s" id="spgo" type="button" style="width:auto">Search</button></div></div>';
-  if(!items.length)html+='<div class="panel" style="text-align:center;color:#777"><b>Nothing here</b><div style="font-size:13px;margin-top:6px">When a staff member forwards an issue it appears here.</div></div>';
-  items.forEach(t=>{html+='<div class="panel" data-si="'+E(t.id)+'" style="margin-bottom:8px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:14px">'+E(t.subject||'')+'</b><span style="font-size:11px;font-weight:800;color:#fff;background:'+(t.priority==='urgent'?'#dc2626':t.priority==='high'?'#f59e0b':'#0ea5e9')+';border-radius:99px;padding:2px 8px;text-transform:uppercase">'+E(t.priority||'normal')+'</span></div>'
-   +'<div style="font-size:12.5px;color:#555;margin-top:4px">'+E(t.id)+' · '+E(String(t.created_by||'').toUpperCase())+' · '+E(t.department||'-')+' · '+E(t.customer||'')+'</div>'
-   +'<div style="font-size:12px;color:#777;margin-top:3px">'+E(t.status||'')+' · '+E(t.updated||'')+'</div></div>'});
+  let list=items.filter(x=>!dept||String(x.department||'')===dept);
+  if(q){const ql=q.toLowerCase();list=list.filter(x=>String(x.id).toLowerCase().includes(ql)||String(x.created_by||'').toLowerCase().includes(ql)||String(names[String(x.created_by||'')]||'').toLowerCase().includes(ql)||String(x.subject||'').toLowerCase().includes(ql))}
+  const cnt=t2=>all.filter(x=>norm(x.status)===t2).length;
+  const today=new Date().toISOString().slice(0,10);
+  let html='<div class="sih"><div><div class="t">'+I('head')+'Staff Issue Management</div><div class="s">Review and manage requests from every department</div></div><div class="dt">'+I('cal')+'<span>'+E(today)+'</span></div></div>';
+  html+='<div class="sis">'+card(all.length,'Total Issues',['#f5f3ff','#7c3aed'],'box')+card(cnt('New'),'New Issues',['#fef2f2','#ef4444'],'star')+card(cnt('In Progress'),'In Progress',['#eff6ff','#3b82f6'],'clock')+card(cnt('Resolved'),'Resolved',['#f0fdf4','#16a34a'],'check')+'</div>';
+  html+='<div class="sich">'+DEPTS.map(d=>'<button type="button" data-d="'+E(d[1])+'" class="'+(dept===d[1]?'on':'')+'">'+I(d[2])+E(d[0])+'</button>').join('')+'</div>';
+  html+='<div class="sig"><div><div class="sib" style="margin-bottom:14px"><div class="hh">'+I('box')+'All Staff Issues<span class="r">'+E(list.length)+' shown</span></div>';
+  if(!list.length)html+='<div class="sidx">No staff issues yet. When a staff member forwards an issue it appears here.</div>';
+  else{html+='<div style="overflow-x:auto"><table class="sit"><thead><tr><th>Ticket ID</th><th>Staff Member</th><th>Department</th><th>Issue</th><th>Priority</th><th>Submitted</th><th>Status</th></tr></thead><tbody>';
+   list.forEach(t2=>{const st2=norm(t2.status),sc=scol(st2),pc=pcol(t2.priority);
+    html+='<tr class="row'+(sel===t2.id?' sel':'')+'" data-id="'+E(t2.id)+'"><td><b>'+E(t2.id)+'</b></td><td>'+E(names[String(t2.created_by||'')]||String(t2.created_by||'').toUpperCase()||'-')+'</td><td><span class="sichip" style="background:#f5f3ff;color:#6d28d9">'+E(t2.department||'-')+'</span></td><td>'+E(t2.subject||'')+'</td><td><span class="sichip" style="background:'+pc[0]+';color:'+pc[1]+'">'+E(String(t2.priority||'normal').toUpperCase())+'</span></td><td>'+E(t2.ts||t2.updated||'')+'</td><td><span class="sidot" style="background:'+sc[2]+'"></span>'+E(st2)+'</td></tr>'});
+   html+='</tbody></table></div>'}
+  html+='</div>';
+  const acts=list.slice().sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,5);
+  html+='<div class="sib"><div class="hh">'+I('clock')+'Recent Activities</div><div class="sact">'+(acts.length?acts.map(t2=>{const st2=norm(t2.status),sc=scol(st2);
+    return '<div class="a"><span class="d" style="background:'+sc[2]+'"></span><span>'+E(t2.id)+' · '+E(t2.subject||'')+' — <b>'+E(st2)+'</b></span><span class="ts">'+E(t2.updated||'')+'</span></div>'}).join(''):'<div class="sidx" style="padding:6px">No activity yet.</div>')+'</div></div></div>';
+  html+='<div id="siDet">'+(sel?'':'<div class="sidet"><div class="top">'+I('box')+'Ticket<span class="num">—</span></div><div class="sidx">Select a ticket from the list to see its details.</div></div>')+'</div></div>';
   box.innerHTML=html;
-  box.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{dept=b.getAttribute('data-d');draw()});
-  const g2=box.querySelector('#spgo');if(g2)g2.onclick=()=>{q=(box.querySelector('#spq')||{}).value||'';pri=(box.querySelector('#spr')||{}).value||'';draw()};
-  box.querySelectorAll('div[data-si]').forEach(el=>el.onclick=()=>{window.__hdTarget=el.getAttribute('data-si');go('helpdesk')});
+  box.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{dept=b.getAttribute('data-d');sel='';draw()});
+  box.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>{sel=tr.getAttribute('data-id');draw()});
+  if(sel)drawDet(sel);
+ };
+ const drawDet=async(id)=>{
+  const dEl=box.querySelector('#siDet');if(!dEl)return;
+  dEl.innerHTML='<div class="sidet"><div class="sidx">Loading...</div></div>';
+  let d={};try{d=await api('GET','../api/ht?id='+encodeURIComponent(id))}catch(e){dEl.innerHTML='<div class="sidet"><div class="sidx">'+E(e.message)+'</div></div>';return}
+  const t2=d.ticket||{},ms=d.messages||[];
+  const st2=norm(t2.status),sc=scol(st2),pc=pcol(t2.priority);
+  const desc=(ms.find(m=>String(m.kind||'')==='reply'&&String(m.who||'')!=='admin')||ms[0]||{}).body||t2.subject||'';
+  const notes=ms.filter(m=>['internal','instruction','resolution'].includes(String(m.kind||'')));
+  const staffName=names[String(t2.created_by||'')]||String(t2.created_by||'').toUpperCase()||'-';
+  let h='<div class="sidet"><div class="top">'+I('box')+'Ticket <span class="num">#'+E(t2.id)+'</span><span style="margin-left:8px;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 9px;font-size:11px">'+E(st2)+'</span></div><div class="in">';
+  h+='<div class="siwho"><div class="av">'+E(String(staffName).slice(0,1).toUpperCase())+'</div><div style="flex:1"><div class="nm">'+E(staffName)+'</div><div class="mt">'+E(t2.department||'Staff')+' · Staff ID: '+E(String(t2.created_by||'').toUpperCase())+'</div></div><div style="text-align:right"><div class="mt">Submitted</div><div style="font-size:12.5px;font-weight:700">'+E(t2.ts||t2.updated||'')+'</div></div></div>';
+  h+='<div style="font-weight:800;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px">'+I('info')+'Issue Details</div>';
+  h+='<div class="sikv"><div class="k">Category</div><div>'+E(t2.category||t2.subject||'-')+'</div><div class="k">Priority</div><div><span class="sichip" style="background:'+pc[0]+';color:'+pc[1]+'">'+E(String(t2.priority||'normal').toUpperCase())+'</span></div><div class="k">Description</div><div style="white-space:pre-line">'+E(desc)+'</div>'+(t2.order_id?'<div class="k">Order</div><div>'+E(t2.order_id)+'</div>':'')+(t2.attach?'<div class="k">Attachment</div><div><a href="'+E(t2.attach)+'" target="_blank" rel="noopener" style="color:#7c3aed;font-weight:700">Open attachment</a></div>':'')+'</div>';
+  h+='<div class="sinote"><b>Internal Notes (Only for Admin &amp; Staff)</b>'+(notes.length?notes.map(m=>E(m.body)+' <span style="color:#8b83a3">— '+E(String(m.who||'').toUpperCase())+' · '+E(m.ts||'')+'</span>').join('<br>'):'No notes yet.')+'</div>';
+  h+='<div class="siac"><button type="button" class="pri" data-a="accept">'+I('tick')+'Accept Issue</button><button type="button" data-a="reply">'+I('send')+'Reply to Staff</button><button type="button" data-a="assign">'+I('user')+'Assign</button><button type="button" class="ok" data-a="resolve">'+I('check')+'Mark Resolved</button></div>';
+  h+='</div></div>';
+  dEl.innerHTML=h;
+  dEl.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{
+   const a=b.getAttribute('data-a');
+   try{
+    if(a==='accept'){await post('../api/ht',{action:'accept',id:t2.id});toast('Issue accepted')}
+    else if(a==='reply'){const m=prompt('Reply to the staff member:');if(!m)return;await post('../api/ht',{action:'instruction',id:t2.id,body:m});toast('Reply sent')}
+    else if(a==='assign'){const w=prompt('Assign to staff username:',String(t2.assignee||''));if(!w)return;await post('../api/ht',{action:'assign',id:t2.id,assignee:w});toast('Assigned')}
+    else{const r=prompt('Resolution to send to the staff member and the customer:');if(!r)return;await post('../api/ht',{action:'resolve',id:t2.id,resolution:r});toast('Marked resolved')}
+    draw();
+   }catch(e){alert(e.message)}
+  });
  };
  draw();
 };
