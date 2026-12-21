@@ -39,6 +39,13 @@ const nowS = () => new Date(Date.now() + 19800000).toISOString().slice(0, 16).re
 const ik = (p, c, s) => p + '\u0001' + c + '\u0001' + s;
 const logSt = (db, k, delta, kind, ref, note, who) => db.prepare("INSERT INTO inv_log(ts,k,product,colour,size,delta,bal,kind,ref,note,who) SELECT ?1,k,product,colour,size,?3,qty,?4,?5,?6,?7 FROM inv WHERE k=?2").bind(nowS(), k, delta, kind, ref || '', note || '', who || '');
 const notify = async (db, type, text, ref) => { try { await db.prepare('INSERT INTO notif(ts,type,text,ref) VALUES(?1,?2,?3,?4)').bind(nowS(), type, text, ref || '').run(); } catch (e) {} };
+const ensureHt = async (db) => { try { await db.prepare('CREATE TABLE IF NOT EXISTS htickets(id TEXT PRIMARY KEY, ts TEXT, updated TEXT, customer TEXT, phone TEXT, order_id TEXT, subject TEXT, priority TEXT, status TEXT, assignee TEXT, created_by TEXT)').run(); await db.prepare('CREATE TABLE IF NOT EXISTS hmessages(id INTEGER PRIMARY KEY AUTOINCREMENT, tid TEXT, ts TEXT, who TEXT, kind TEXT, body TEXT)').run(); } catch (e) {} };
+// Mirror a customer/staff ticket into the helpdesk queue so admin and staff work one queue.
+const htAdd = async (db, o) => { try { await ensureHt(db); const id = String(o.id || '').slice(0, 30); if (!id) return; const ex = await db.prepare('SELECT id FROM htickets WHERE id=?1').bind(id).first();
+  if (!ex) await db.prepare('INSERT INTO htickets(id,ts,updated,customer,phone,order_id,subject,priority,status,assignee,created_by) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, o.ts || nowS(), o.ts || nowS(), String(o.customer || '').slice(0, 60), String(o.phone || '').replace(/\D/g, '').slice(-10), String(o.order_id || '').slice(0, 40), String(o.subject || '').slice(0, 140), 'normal', o.status || 'Open', '', o.created_by || 'customer').run();
+  else await db.prepare('UPDATE htickets SET updated=?2, status=?3 WHERE id=?1').bind(id, o.ts || nowS(), o.status || 'Open').run();
+  if (o.body) await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, o.ts || nowS(), o.who || 'customer', o.kind || 'reply', String(o.body).slice(0, 3000)).run();
+} catch (e) {} };
 const cnotify = async (db, cid, text) => { if (!cid) return; try { await db.prepare('INSERT INTO cnotif(ts,cid,text) VALUES(?1,?2,?3)').bind(nowS(), cid, text).run(); } catch (e) {} };
 // coupon use counter: one KV record per code, incremented only when an order is actually saved
 // fees come from the saved fee strip (Label|was|now). 'now' is what the customer pays; 'was' is the struck number.
@@ -690,10 +697,12 @@ async function onRequestInner({ request, env, params }) {
             const rc = 'tm:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 40) return J({ error: 'Too many messages today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
             if (tk.reply && !(await db.prepare('SELECT 1 x FROM tmsgs WHERE tid=?1 AND who=?2').bind(tk.id, 'admin').first())) await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, tk.updated || tk.ts, 'admin', tk.reply).run();
             await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(tk.id, nowS(), 'customer', m).run(); await db.prepare('UPDATE tickets SET status=?2,updated=?3 WHERE id=?1').bind(tk.id, 'Open', nowS()).run();
+            await htAdd(db, { id: tk.id, customer: tk.customer || u.name, phone: tk.phone || u.phone, subject: tk.subject, body: m, who: 'customer', kind: 'reply', status: 'Open' });
             await notify(db, 'support', 'New message from ' + u.name + ' on "' + tk.subject + '"', tk.id); return J({ ok: true }); }
           if (act === 'tickets') { const sub = cln(b.subject, 100), msg = cln(b.message, 1500); const CATS = ['Raise a ticket', 'Refund', 'Order problem', 'Return or exchange', 'Other']; const cat = CATS.includes(b.category) ? b.category : 'Raise a ticket'; if (sub.length < 3 || msg.length < 5) return J({ error: 'Please write a subject and a message' }, 400);
             const rc = 'tr:' + u.id, n = Number((await kv.get(rc)) || 0); if (n >= 5) return J({ error: 'Too many requests today. Please try again tomorrow.' }, 429); await kv.put(rc, String(n + 1), { expirationTtl: 86400 });
             await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated,category) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)').bind(id, nowS(), u.id, u.name, u.phone, u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), sub, msg, 'Open', '', nowS(), cat).run();
+            await htAdd(db, { id, customer: u.name, phone: u.phone, subject: sub, body: msg, who: 'customer', kind: 'reply', created_by: 'customer' });
             await notify(db, 'support', 'New support message from ' + u.name + ': ' + sub, id); return J({ ok: true, id }); }
           const od = (await ordList(env, kv)); const o = (od.items || []).find(x => x.id === b.order_id && (x.cid === u.id || (x.email && x.email === u.email)));
           if (!o) return J({ error: 'Order not found' }, 404); if (o.status !== 'Delivered') return J({ error: 'Return or exchange can be requested after the order is delivered.' }, 400);
@@ -1566,7 +1575,9 @@ async function onRequestInner({ request, env, params }) {
       try { await notify(db, 'order', 'Order ' + id + ' was removed by admin', id); } catch (e) {}
       return J({ ok: true, id });
     }
-    if (p[0] === 'orderfeed' && method === 'GET') { const od = await ordList(env, kv); const items = (od.items || []).slice(0, 12).map(o => ({ id: o.id, customer: o.customer || '', total: Number(o.total) || 0, status: o.status || '', date: o.date || '' })); return J({ count: (od.items || []).length, items, server_now: Date.now() }); }
+    if (p[0] === 'orderfeed' && method === 'GET') { const od = await ordList(env, kv); const items = (od.items || []).slice(0, 12).map(o => ({ id: o.id, customer: o.customer || '', total: Number(o.total) || 0, status: o.status || '', date: o.date || '' }));
+      let tks = []; try { const db = await getDb(env); if (db) { await ensureHt(db); tks = ((await db.prepare("SELECT t.id,t.updated,t.subject,t.customer,t.phone FROM htickets t WHERE t.status='Open' AND (SELECT who FROM hmessages WHERE tid=t.id ORDER BY id DESC LIMIT 1)='customer' ORDER BY t.updated DESC LIMIT 30").all()).results || []); } } catch (e) {}
+      return J({ count: (od.items || []).length, items, tickets: tks, server_now: Date.now() }); }
     if (p[0] === 'couponreset' && method === 'POST') {
       const b = await request.json().catch(() => ({})); const c = String(b.code || '').trim().toUpperCase();
       if (!c) return J({ error: 'Missing code' }, 400);
@@ -1764,12 +1775,20 @@ async function onRequestInner({ request, env, params }) {
           const body3 = c4(b.body, 3000); if (body3.length < 1) return J({ error: 'Write something first.' }, 400);
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, act4 === 'note' ? 'internal' : 'reply', body3).run();
           await db.prepare('UPDATE htickets SET updated=?2, status=?3 WHERE id=?1').bind(id, nowS(), act4 === 'note' ? t.status : 'Pending').run();
-          if (act4 === 'reply') { try { await notify(db, 'support', 'Reply on ' + id + ' by ' + who4, id); } catch (e) {} }
+          if (act4 === 'reply') { try { const tkr = await db.prepare('SELECT * FROM tickets WHERE id=?1').bind(id).first();
+            if (tkr) { await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(id, nowS(), 'admin', body3).run();
+              await db.prepare('UPDATE tickets SET reply=?2,status=?3,updated=?4 WHERE id=?1').bind(id, body3, 'Answered', nowS()).run();
+              if (tkr.cid) await cnotify(db, tkr.cid, 'Support replied to "' + tkr.subject + '": ' + body3.slice(0, 120)); }
+          } catch (e) {} try { await notify(db, 'support', 'Reply on ' + id + ' by ' + who4, id); } catch (e) {} }
           return J({ ok: true });
         }
-        if (act4 === 'status') { const s2 = ['Open', 'Pending', 'Resolved'].includes(b.status) ? b.status : t.status; await db.prepare('UPDATE htickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2, nowS()).run(); return J({ ok: true, status: s2 }); }
+        if (act4 === 'status') { const s2 = ['Open', 'Pending', 'Resolved'].includes(b.status) ? b.status : t.status; await db.prepare('UPDATE htickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2, nowS()).run();
+          try { const tkr2 = await db.prepare('SELECT id,reply FROM tickets WHERE id=?1').bind(id).first(); if (tkr2) await db.prepare('UPDATE tickets SET status=?2,updated=?3 WHERE id=?1').bind(id, s2 === 'Resolved' ? 'Closed' : (tkr2.reply ? 'Answered' : 'Open'), nowS()).run(); } catch (e) {}
+          return J({ ok: true, status: s2 }); }
         if (act4 === 'priority') { const pr = ['low', 'normal', 'high', 'urgent'].includes(b.priority) ? b.priority : t.priority; await db.prepare('UPDATE htickets SET priority=?2,updated=?3 WHERE id=?1').bind(id, pr, nowS()).run(); return J({ ok: true, priority: pr }); }
-        if (act4 === 'delete') { if (!isAdm4) return J({ error: 'Only the owner can delete a ticket.' }, 403); await db.prepare('DELETE FROM hmessages WHERE tid=?1').bind(id).run(); await db.prepare('DELETE FROM htickets WHERE id=?1').bind(id).run(); return J({ ok: true }); }
+        if (act4 === 'delete') { if (!isAdm4) return J({ error: 'Only the owner can delete a ticket.' }, 403); await db.prepare('DELETE FROM hmessages WHERE tid=?1').bind(id).run(); await db.prepare('DELETE FROM htickets WHERE id=?1').bind(id).run();
+          try { await db.prepare('DELETE FROM tmsgs WHERE tid=?1').bind(id).run(); await db.prepare('DELETE FROM tickets WHERE id=?1').bind(id).run(); } catch (e) {}
+          return J({ ok: true }); }
         if (act4 === 'assign') { const as = c4(b.assignee, 60) || who4; await db.prepare('UPDATE htickets SET assignee=?2,updated=?3 WHERE id=?1').bind(id, as, nowS()).run(); return J({ ok: true, assignee: as }); }
         return J({ error: 'Unknown action' }, 400);
       }
@@ -1817,6 +1836,7 @@ async function onRequestInner({ request, env, params }) {
       const p10 = phone.replace(/\D/g, '').slice(-10);
       await db.prepare('INSERT INTO tickets(id,ts,cid,customer,phone,email,subject,message,status,reply,updated) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)').bind(id, nowS(), '', customer, p10, '', subject, (order ? 'Order: ' + order + '\n' : '') + message + '\n\nOpened by staff ' + String(stf.user).toUpperCase(), 'Open', '', nowS()).run();
       try { await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(id, nowS(), 'staff', message).run(); } catch (e) {}
+      await htAdd(db, { id, customer, phone: p10, order_id: order, subject, body: message, who: 'staff', kind: 'reply', created_by: 'staff' });
       try { await notify(db, 'support', 'Ticket ' + id + ' opened by staff ' + String(stf.user).toUpperCase() + ' for ' + customer, id); } catch (e) {}
       return J({ ok: true, id });
     }

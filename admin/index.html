@@ -223,7 +223,7 @@ function shell(){R.innerHTML='';
  const mn=$('div',{className:'menu'},$('button',{textContent:'Logout',on:{click:async()=>{if(STAFF){await api('POST','../api/staff-logout','{}').catch(()=>0);location.href='../staff/';return}await api('POST','../api/logout','{}').catch(()=>0);location.reload()}}}));
  const sr=$('input',{placeholder:'Search products...',value:pq,on:{keydown:e=>{if(e.key=='Enter'){pq=e.target.value;go('products')}}}});
  const bk=page=='dashboard'?'':$('button',{className:'hb bk',title:'Back',innerHTML:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',on:{click:e=>{e.stopPropagation();back()}}});
- const bellBtn=$('button',{className:'bell',title:'New orders',innerHTML:ic('bell')},$('b',{className:'bn'}));
+ const bellBtn=$('button',{className:'bell',title:'New orders and support messages',innerHTML:ic('bell')},$('b',{className:'bn'}));
  bellBtn.onclick=e=>{e.stopPropagation();nvBell=0;localStorage.setItem('nvBell','0');setBell();go('orders')};
  const bar=$('div',{className:'bar'},bk,hb,$('div',{className:'srch'},sr),$('div',{className:'sp'}),$('div',{className:'live',innerHTML:'<span>Site Live</span>'}),$('a',{className:'vs',href:'../',target:'_blank',textContent:'View Site ↗'}),bellBtn,
   $('div',{className:'me'},$('button',{className:'av',on:{click:e=>{e.stopPropagation();mn.classList.toggle('open')}}},$('i',{textContent:'N'}),$('b',{textContent:'Admin ▾'})),mn));
@@ -1164,7 +1164,7 @@ V.helpdesk=pg=>{pg.append(...head('Helpdesk','Every customer conversation in one
   for(const f2 of ['Open','Pending','Resolved','All'])html+='<button class="btn s'+(f2===filter?'':' g')+'" data-f="'+f2+'" type="button" style="width:auto">'+f2+'</button>';
   html+='<button class="btn" data-new="1" type="button" style="width:auto;margin-left:auto">+ New ticket</button></div>';
   if(!items.length)html+='<div class="panel" style="text-align:center;color:#777"><b>Nothing here</b><div style="font-size:13px;margin-top:6px">No tickets in '+filter+'.</div></div>';
-  for(const t of items){html+='<div class="panel" data-t="'+E(t.id)+'" style="margin-bottom:8px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:14px">'+E(t.subject)+'</b><span style="font-size:11px;font-weight:800;color:#fff;background:'+priChip(t.priority)+';border-radius:99px;padding:2px 8px;text-transform:uppercase;letter-spacing:.06em">'+E(t.priority)+'</span></div><div style="font-size:12.5px;color:#555;margin-top:4px">'+E(t.id)+' · '+E(t.customer)+' · '+E(t.phone)+'</div><div style="font-size:12px;color:#777;margin-top:3px">'+E(t.status)+(t.assignee?' · '+E(String(t.assignee).toUpperCase()):' · unassigned')+' · '+E(t.updated)+'</div></div>';}
+  for(const t of items){html+='<div class="panel" data-t="'+E(t.id)+'" style="margin-bottom:8px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:14px">'+E(t.subject)+'</b><span style="font-size:11px;font-weight:800;color:#fff;background:'+priChip(t.priority)+';border-radius:99px;padding:2px 8px;text-transform:uppercase;letter-spacing:.06em">'+E(t.priority)+'</span></div><div style="font-size:12.5px;color:#555;margin-top:4px">'+(t.created_by==='customer'?'<span style="font-size:10.5px;font-weight:800;color:#0f766e;background:#ccfbf1;border-radius:6px;padding:1px 6px;margin-right:6px;text-transform:uppercase;letter-spacing:.05em">Customer</span>':'')+E(t.id)+' · '+E(t.customer)+' · '+E(t.phone)+'</div><div style="font-size:12px;color:#777;margin-top:3px">'+E(t.status)+(t.assignee?' · '+E(String(t.assignee).toUpperCase()):' · unassigned')+' · '+E(t.updated)+'</div></div>';}
   box.innerHTML=html;
   box.querySelectorAll('button[data-f]').forEach(b=>b.onclick=()=>{filter=b.getAttribute('data-f');drawList()});
   const nb=box.querySelector('button[data-new]');if(nb)nb.onclick=()=>newTicket();
@@ -1737,10 +1737,17 @@ const phonePreview=title=>{const wrap=$('div',{className:'panel',style:'align-se
  frame.append($('iframe',{src:'../',title:'Store preview',loading:'lazy',style:'width:100%;height:540px;border:0;display:block;background:#fff'}));
  wrap.append(frame,$('p',{className:'hint',style:'text-align:center',textContent:'The real store, phone width. Press Reload after saving to see the change.'}));
  return wrap};
+const tkToast=t=>{const el=$('div',{className:'otoast'},$('b',{textContent:'New support message'}),$('span',{textContent:(t.subject||'Ticket')+' · '+(t.customer||'')}),$('em',{textContent:String(t.id||'')}));
+ el.onclick=()=>{el.remove();nvBell=0;localStorage.setItem('nvBell','0');setBell();go('helpdesk')};
+ document.body.append(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),450)},9000)};
 const nvWatch=()=>{if(window.__nvw)return;const rd=()=>{try{return JSON.parse(localStorage.getItem('nvOids')||'[]')}catch(e){return[]}};
  const poll=async()=>{try{const d=await api('GET','../api/orderfeed');const items=d.items||[];const ids=items.map(o=>o.id);const old=rd();
   if(old.length){const fresh=items.filter(o=>!old.includes(o.id));if(fresh.length){const o=fresh[0];nvBell+=fresh.length;localStorage.setItem('nvBell',String(nvBell));setBell();nvBeep();orderToast(o);if(page=='dashboard')view()}}
-  localStorage.setItem('nvOids',JSON.stringify(ids))}catch(e){}};
+  localStorage.setItem('nvOids',JSON.stringify(ids));
+  const tks=d.tickets||[];let seen={};try{seen=JSON.parse(localStorage.getItem('nvTks')||'{}')}catch(e){seen={}}
+  const freshT=tks.filter(t=>seen[t.id]!==t.updated);
+  if(Object.keys(seen).length&&freshT.length){nvBell+=freshT.length;localStorage.setItem('nvBell',String(nvBell));setBell();nvBeep();tkToast(freshT[0]);if(page=='helpdesk'||page=='support')view()}
+  const m={};tks.forEach(t=>m[t.id]=t.updated);localStorage.setItem('nvTks',JSON.stringify(m))}catch(e){}};
  poll();window.__nvw=setInterval(poll,20000)};
 V.analytics=pg=>{pg.append(...head('Sales Overview','Real numbers from your orders. Demo orders are never counted.'));
 const tdy=new Date();const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
