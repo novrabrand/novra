@@ -14,7 +14,7 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
 .btn{background:#111;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%;margin-top:12px;font-size:14.5px}
 .btn.s{width:auto;padding:8px 12px;margin:0;font-size:13px}.btn.g{background:#e8e9ec;color:#111}
 .err{color:#b00020;font-size:13.5px;min-height:18px;margin-top:8px}
-#app{display:none;padding-bottom:40px}
+#app{display:none;padding-bottom:40px}#app.on{display:block}
 .top{background:#0d0d0f;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
 .top b{flex:1;font-size:15px;letter-spacing:.04em}
 .top .who{font-size:12px;color:#bbb}
@@ -45,7 +45,7 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
 .card h3{color:var(--acc,#7c3aed)}
 .tabs button{display:flex;align-items:center;gap:9px}
 @media(min-width:820px){
- #app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr;min-height:100vh}
+ #app.on{display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr;min-height:100vh}
  .top{grid-column:1/-1;background:#0d0b12}
  .tabs{grid-column:1;flex-direction:column;background:#141019;padding:14px 10px;gap:4px;overflow:visible}
  .tabs button{width:100%;justify-content:flex-start;border:0;background:transparent;color:#cfc9d8;border-radius:10px;padding:11px 12px}
@@ -83,7 +83,7 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
  function money(n){return 'Rs '+Number(n||0).toLocaleString('en-IN')}
  var COL={'Pending Confirmation':'#92400e','Confirmed':'#1d4ed8','Packing':'#1d4ed8','Shipped':'#1d4ed8','Out for Delivery':'#1d4ed8','Delivered':'#166534','Cancelled':'#991b1b','Declined':'#991b1b'};
  async function api(m,u,b){var r=await fetch(u,{method:m,headers:{'content-type':'application/json'},body:b});var j=await r.json().catch(function(){return {}});if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}
- function show(){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';var AC={orders:'#ef4444',products:'#0ea5e9',hero:'#ec4899',brands:'#f59e0b',categories:'#14b8a6',payments:'#22c55e',wanted:'#b91c1c',reminders:'#7c3aed',customers:'#8b5cf6',carts:'#f97316',offers:'#e11d48',coins:'#eab308',rewards:'#d946ef',inventory:'#3b82f6',stock:'#3b82f6',returns:'#f43f5e',support:'#10b981',notifications:'#fb7185',push:'#6366f1',home:'#a855f7',marketing:'#db2777',coupons:'#06b6d4',referrals:'#0f766e',reviews:'#c026d3',analytics:'#0891b2',campaigns:'#ea580c',site:'#64748b',settings:'#475569',audit:'#0d9488',staff:'#0ea5e9',protection:'#dc2626',fraud:'#7c3aed',stockview:'#0891b2',trash:'#64748b',content:'#0d9488',comingsoon:'#f59e0b'};var box=document.getElementById('view');if(box)box.style.setProperty('--acc',AC[S.sec]||'#7c3aed');
+ function show(){document.getElementById('login').style.display='none';document.getElementById('app').classList.add('on');var AC={orders:'#ef4444',products:'#0ea5e9',hero:'#ec4899',brands:'#f59e0b',categories:'#14b8a6',payments:'#22c55e',wanted:'#b91c1c',reminders:'#7c3aed',customers:'#8b5cf6',carts:'#f97316',offers:'#e11d48',coins:'#eab308',rewards:'#d946ef',inventory:'#3b82f6',stock:'#3b82f6',returns:'#f43f5e',support:'#10b981',notifications:'#fb7185',push:'#6366f1',home:'#a855f7',marketing:'#db2777',coupons:'#06b6d4',referrals:'#0f766e',reviews:'#c026d3',analytics:'#0891b2',campaigns:'#ea580c',site:'#64748b',settings:'#475569',audit:'#0d9488',staff:'#0ea5e9',protection:'#dc2626',fraud:'#7c3aed',stockview:'#0891b2',trash:'#64748b',content:'#0d9488',comingsoon:'#f59e0b'};var box=document.getElementById('view');if(box)box.style.setProperty('--acc',AC[S.sec]||'#7c3aed');
   document.getElementById('who').textContent=(S.me.name||'')+' · '+(S.me.role||'');
   var t=document.getElementById('tabs');t.innerHTML='';
   (S.me.sections||[]).forEach(function(k){var b=document.createElement('button');b.className=(S.sec===k?'on':'');b.innerHTML=ic(k)+LBL[k];b.onclick=function(){S.sec=k;show();go()};t.appendChild(b)});
