@@ -46,6 +46,7 @@ const ensureHt = async (db) => { try { await db.prepare('CREATE TABLE IF NOT EXI
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN attach TEXT').run(); } catch (e) {}
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN email TEXT').run(); } catch (e) {}
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN fwd_ts TEXT').run(); } catch (e) {}
+  try { await db.prepare('ALTER TABLE htickets ADD COLUMN resolution TEXT').run(); } catch (e) {}
   try { await db.prepare('CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user TEXT, customer TEXT, phone TEXT, order_id TEXT, direction TEXT, outcome TEXT, note TEXT)').run(); } catch (e) {} };
 // Mirror a customer/staff ticket into the helpdesk queue so admin and staff work one queue.
 const htAdd = async (db, kv, o) => { try { await ensureHt(db); const id = String(o.id || '').slice(0, 30); if (!id) return; const ex = await db.prepare('SELECT id FROM htickets WHERE id=?1').bind(id).first();
@@ -1842,6 +1843,18 @@ async function onRequestInner({ request, env, params }) {
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), 'admin', 'instruction', body4).run();
           await db.prepare('UPDATE htickets SET updated=?2 WHERE id=?1').bind(id, nowS()).run();
           await stfAudit(db, request, who4, 'escalation_instruction', id + ' ' + body4.slice(0, 80)); return J({ ok: true }); }
+        if (act4 === 'resolve') {
+          if (!isAdm4) return J({ error: 'Only the owner can send the final resolution.' }, 403);
+          const res = c4(b.resolution, 2000); if (res.length < 3) return J({ error: 'Write the resolution first.' }, 400);
+          await db.prepare("UPDATE htickets SET status='Resolved',resolution=?2,resolution_ts=?3,updated=?3 WHERE id=?1").bind(id, res, nowS()).run();
+          await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), 'admin', 'resolution', res).run();
+          try { const tkr3 = await db.prepare('SELECT * FROM tickets WHERE id=?1').bind(id).first();
+            if (tkr3) { await db.prepare('INSERT INTO tmsgs(tid,ts,who,body) VALUES(?1,?2,?3,?4)').bind(id, nowS(), 'admin', res).run();
+              await db.prepare("UPDATE tickets SET reply=?2,status='Answered',updated=?3 WHERE id=?1").bind(id, res, nowS()).run();
+              if (tkr3.cid) await cnotify(db, tkr3.cid, 'Your issue "' + tkr3.subject + '" is resolved: ' + res.slice(0, 140)); } } catch (e) {}
+          await stfAudit(db, request, who4, 'ticket_resolve', id + ' ' + res.slice(0, 80));
+          try { await notify(db, 'support', 'Owner resolved ticket ' + id + ' - reply to the customer: ' + res.slice(0, 100), id); } catch (e) {}
+          return J({ ok: true, status: 'Resolved' }); }
         if (act4 === 'forward') { await db.prepare("UPDATE htickets SET fwd_ts=?2,status=CASE WHEN status IN ('Resolved','Closed') THEN status ELSE 'Under Review' END,updated=?2 WHERE id=?1").bind(id, nowS()).run();
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, 'forward', 'Forwarded to the main admin by ' + String(who4).toUpperCase() + (c4(b.note, 500) ? ': ' + c4(b.note, 500) : '')).run();
           await stfAudit(db, request, who4, 'ticket_forward', id);

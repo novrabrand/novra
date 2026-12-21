@@ -485,7 +485,7 @@ async function ticketPage(){
  msgs.forEach(function(m){
   var mine=/admin|nv/i.test(String(m.who||''))&&m.who!=='customer';
   var cls=m.kind==='internal'?'note':(m.who==='customer'?'them':'me');
-  html+='<div class="msg '+cls+'"><div class="meta">'+esc(m.who==='customer'?'Customer':String(m.who||'').toUpperCase())+(m.kind==='instruction'?' · owner instruction':m.kind==='internal'?' · internal note':'')+' · '+esc(when(m.ts))+'</div>'+esc(m.body)+'</div>';
+  html+='<div class="msg '+cls+'"><div class="meta">'+esc(m.who==='customer'?'Customer':String(m.who||'').toUpperCase())+(m.kind==='instruction'?' · owner instruction':m.kind==='resolution'?' · final resolution':m.kind==='forward'?' · forwarded to owner':m.kind==='internal'?' · internal note':'')+' · '+esc(when(m.ts))+'</div>'+esc(m.body)+'</div>';
  });
  html+='<div class="chatbox">';
  if(qr.length)html+='<select id="tqr" style="margin-bottom:8px"><option value="">Quick reply...</option>'+qr.map(function(x,i){return '<option value="'+i+'">'+esc(x.title)+'</option>'}).join('')+'</select>';
