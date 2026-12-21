@@ -213,7 +213,7 @@ const stfList = async kv => { try { const a = JSON.parse((await kv.get('stf:list
 const stfRoles = async kv => { try { const a = JSON.parse((await kv.get('stf:roles')) || '[]'); return Array.isArray(a) && a.length ? a : DEFROLES; } catch (e) { return DEFROLES; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
 const STF_ALLOW = new Set(['c/orders', 'order-action', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'staff-me', 'staff-logout', 'me']);
-const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').trim(), chat = String(st.tg_chat || '').trim(); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
+const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, ''); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
 const blkList = async kv => { try { const a = JSON.parse((await kv.get('blk:idx')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const blkFind = async (kv, phone) => { const p10 = String(phone || '').replace(/\D/g, '').slice(-10); if (p10.length < 10) return null; const l = await blkList(kv); return l.find(x => x && x.phone === p10) || null; };
 const blkLog = async (db, ip, phone, reason, kind) => { try { if (db) await db.prepare('INSERT INTO blocklog(ts,ip,phone,reason,kind) VALUES(?1,?2,?3,?4,?5)').bind(nowS(), String(ip || '').slice(0, 45), String(phone || '').replace(/\D/g, '').slice(-10), String(reason || '').slice(0, 120), String(kind || '').slice(0, 20)).run(); } catch (e) {} };
@@ -955,7 +955,7 @@ async function onRequestInner({ request, env, params }) {
     }
     if (p[0] === 'tg-test' && method === 'POST') {
       let st = {}; try { st = JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) {}
-      const tok = String(st.tg_token || '').trim(), chat = String(st.tg_chat || '').trim();
+      const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, '');
       if (!tok || !chat) return J({ error: 'Add the bot token and chat id in Settings first.' }, 400);
       let ok = false, desc = '';
       try {
