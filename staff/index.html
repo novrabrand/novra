@@ -548,11 +548,21 @@ async function packerList(tab,title){
 }
 async function pordersPage(){return packerList('all','My Orders')}
 async function phistPage(){return packerList('packed','Packing History')}
+async function ownerMsgs(){
+ var h='';
+ try{var d=await api('GET','/api/staff-msg');var items=(d.items||[]);if(!items.length)return '';
+  h+='<div class="mcard" style="margin-bottom:12px"><div class="mhd">'+mIco('send',15,'#fff')+'Messages from the owner</div>';
+  items.forEach(function(x){h+='<div class="mrow"><div style="flex:1"><b>'+esc(x.text)+'</b><div style="font-size:11px;color:#8b83a3">'+esc(when(x.ts))+'</div></div></div>'});
+  h+='</div>';
+  api('POST','/api/staff-msg',{action:'read'}).catch(function(){});
+ }catch(e){}
+ return h;
+}
 async function pnotifPage(){
  loading();
  var l=await api('GET','/api/sp?view=porders&tab=pending');
  var items=l.items||[];
- var h='<div class="pwrap"><div class="phead"><h2>Notifications</h2></div><div class="card"><div class="psec" style="margin-top:0">New orders waiting for picking ('+items.length+')</div>';
+ var h='<div class="pwrap"><div class="phead"><h2>Notifications</h2></div>'+await ownerMsgs()+'<div class="card"><div class="psec" style="margin-top:0">New orders waiting for picking ('+items.length+')</div>';
  if(!items.length)h+='<div class="empty">Nothing new right now.</div>';
  items.forEach(function(o){h+='<div class="pline"><div class="pimg">'+ic('box')+'</div><div style="flex:1"><b>#'+esc(o.id)+'</b> · '+esc(o.customer||'')+'<div class="pmeta">'+esc(when(o.date))+' · '+esc(o.items||0)+' items</div></div><button class="pv" data-ord="'+esc(o.id)+'">View</button></div>'});
  h+='</div></div>';
@@ -661,7 +671,7 @@ async function mnotifPage(){
  loading();
  var d=await api('GET','/api/sp?view=mreqs');
  var pend=(d.items||[]).filter(function(x){return x.status==='pending'}),tks=d.tickets||[];
- var h='<div class="pwrap">'+mHead('Notifications','up');
+ var h='<div class="pwrap">'+mHead('Notifications','up')+await ownerMsgs();
  h+='<div class="mcard"><div class="mhd">'+mIco('up',15,'#fff')+'New ('+(pend.length+tks.length)+')</div>'+mReqRows(pend,tks)+'</div></div>';
  v().innerHTML=h;bindM();
 }
