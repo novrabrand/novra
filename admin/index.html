@@ -1124,74 +1124,108 @@ S.orders.fields.push({t:'num',k:'shipping',l:'Shipping charge (Rs)'},{t:'text',k
 
 
 V.staff=pg=>{
- pg.append(...head('Staff','Staff do not get the main admin. Each person gets their own login for the staff panel at /staff, and sees only the sections and actions their role allows.'));
- const linkBox=$('div',{className:'panel'});linkBox.style.marginBottom='16px';pg.append(linkBox);
- linkBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Staff panel link'})),
-  $('p',{className:'hint',textContent:'Send this link to your staff. They log in there with the username and password you set below. It is not the admin.'}),
-  $('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},$('code',{id:'stflink',textContent:location.origin+'/staff',style:'background:#f3f4f6;padding:10px 12px;border-radius:8px;font-size:14px'}),
-   $('button',{className:'btn s',innerHTML:ic('copy')+' Copy link',on:{click:()=>{try{navigator.clipboard.writeText(location.origin+'/staff');toast('Link copied')}catch(e){toast('Copy it by hand',true)}}}})));
- const rolesBox=$('div',{className:'panel'});rolesBox.style.marginBottom='16px';pg.append(rolesBox);
- const addBox=$('div',{className:'panel'});addBox.style.marginBottom='16px';pg.append(addBox);
- const listBox=$('div',{className:'panel'});listBox.style.marginBottom='16px';pg.append(listBox);
- const actBox=$('div',{className:'panel'});pg.append(actBox);
- const SECT=[['orders','Orders'],['stock','Stock'],['returns','Returns'],['support','Support'],['customers','Customers'],['products','Products']], ACT=[['order_status','Change order status'],['order_cancel','Cancel an order'],['stock_update','Change stock numbers'],['ticket_reply','Reply to support tickets'],['customer_view','See customer details']];
- let ROLES=[];
+ pg.append(...head('Staff','Add a member, choose what they can open and what they can manage while you add them, and the link for that member is made at the same time. Staff never get the main admin.'));
+ const bar=$('div',{style:'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px'});
+ const formBox=$('div');const listBox=$('div',{className:'panel'});listBox.style.marginBottom='16px';const actBox=$('div',{className:'panel'});
+ const SECT=[['orders','Orders'],['stock','Stock'],['returns','Returns'],['support','Support'],['customers','Customers'],['products','Products']];
+ const ACT=[['order_status','Change order status'],['order_cancel','Cancel an order'],['stock_update','Change stock numbers'],['ticket_reply','Reply to support tickets'],['customer_view','See customer details'],['product_edit','Edit products']];
+ let ROLES=[],ITEMS=[];
+ const es=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const chk=(on,label,fn)=>{const w=$('label',{style:'display:inline-flex;align-items:center;gap:7px;background:'+(on?'#dcf5e3':'#f3f4f6')+';border:1px solid '+(on?'#13803a':'#e3e5e8')+';color:'+(on?'#0b5d2b':'#555')+';border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;width:auto'},$('input',{type:'checkbox',checked:on,style:'width:16px;height:16px;margin:0',on:{change:e=>fn(e.target.checked)}}),label);return w};
- const drawRoles=()=>{
-  rolesBox.innerHTML='';
-  rolesBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('gear')+' Roles and what they can open'}),$('span',{className:'hint',textContent:'Tick a section to show it, tick an action to allow it'})));
-  ROLES.forEach((r,ri)=>{
-   const card=$('div',{style:'border:1px solid #e3e5e8;border-radius:12px;padding:12px;margin-bottom:10px'});
-   card.append($('div',{style:'display:flex;gap:8px;align-items:center;margin-bottom:8px'},$('input',{value:r.name,style:'max-width:220px;margin:0',on:{input:e=>{r.name=e.target.value;dirty=true}}}),
-    $('button',{className:'btn s g',innerHTML:ic('del')+' Remove',on:{click:()=>{ROLES.splice(ri,1);drawRoles()}}})));
-   card.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:6px 0 6px'},'Sections'));
-   const sw=$('div');SECT.forEach(([k,l])=>{sw.append(chk((r.sections||[]).includes(k),l,on=>{r.sections=on?(r.sections||[]).concat([k]):(r.sections||[]).filter(x=>x!==k);drawRoles()}))});card.append(sw);
-   card.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:10px 0 6px'},'Actions'));
-   const aw=$('div');ACT.forEach(([k,l])=>{aw.append(chk((r.actions||[]).includes(k),l,on=>{r.actions=on?(r.actions||[]).concat([k]):(r.actions||[]).filter(x=>x!==k);drawRoles()}))});card.append(aw);
-   rolesBox.append(card);
-  });
-  rolesBox.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
-   $('button',{className:'btn s',innerHTML:ic('edit')+' Add a role',on:{click:()=>{ROLES.push({id:'role'+ROLES.length+1,name:'New role',sections:['orders'],actions:['order_status']});drawRoles()}}}),
-   $('button',{className:'btn',style:'width:auto',innerHTML:ic('copy')+' Save roles',on:{click:async()=>{try{await api('POST','../api/staff-roles',JSON.stringify({roles:ROLES}));toast('Roles saved')}catch(e){toast(e.message,true)}}}})));
+ const linkOf=u=>location.origin+'/staff/?k='+encodeURIComponent(u);
+ const copyLink=u=>{const l=linkOf(u);try{navigator.clipboard.writeText(l);toast('Link copied')}catch(e){toast('Copy it by hand: '+l,true)}};
+ const openForm=()=>{
+  if(formBox.querySelector('.sfm')){formBox.querySelector('.sfm').remove();return}
+  const w=$('div',{className:'panel sfm',style:'border:1.5px solid #111;margin-bottom:16px'});
+  w.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Add Member'}),$('button',{className:'btn s g',innerHTML:ic('del')+' Close',style:'margin-left:auto',on:{click:()=>w.remove()}})));
+  w.append($('label',{textContent:'Name'}),$('input',{id:'sfn',placeholder:'Ravi Kumar'}),
+   $('label',{textContent:'Mobile number'}),$('input',{id:'sfc',placeholder:'9000000000',inputmode:'tel'}),
+   $('label',{textContent:'Username (this is their login)'}),$('input',{id:'sfu',placeholder:'ravi',autocomplete:'off'}),
+   $('label',{textContent:'Password (at least 6 characters)'}),$('input',{id:'sfp',type:'password',autocomplete:'new-password'}),
+   $('label',{textContent:'Role'}));
+  const sel=$('select',{id:'sfr'});ROLES.forEach(r=>sel.append($('option',{value:r.id,textContent:r.name})));
+  sel.append($('option',{value:'__new',textContent:'New role…'}));
+  w.append(sel);
+  let cur={id:(ROLES[0]||{}).id||'staff',name:(ROLES[0]||{}).name||'Staff',sections:((ROLES[0]||{}).sections||['orders']).slice(),actions:((ROLES[0]||{}).actions||['order_status']).slice()};
+  const nameIn=$('input',{id:'sfrn',placeholder:'Role name',style:'display:none;margin-top:6px'});
+  w.append(nameIn);
+  const secBox=$('div'),actBox2=$('div');
+  w.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:14px 0 6px'},'What they can open'));
+  w.append(secBox);
+  w.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:10px 0 6px'},'What they can manage'));
+  w.append(actBox2);
+  const drawR=()=>{
+   secBox.innerHTML='';SECT.forEach(([k,l])=>secBox.append(chk(cur.sections.indexOf(k)>=0,l,on=>{cur.sections=on?cur.sections.concat([k]).filter((x,n2,a2)=>a2.indexOf(x)===n2):cur.sections.filter(x=>x!==k);drawR()})));
+   actBox2.innerHTML='';ACT.forEach(([k,l])=>actBox2.append(chk(cur.actions.indexOf(k)>=0,l,on=>{cur.actions=on?cur.actions.concat([k]).filter((x,n2,a2)=>a2.indexOf(x)===n2):cur.actions.filter(x=>x!==k);drawR()})));
+  };
+  sel.onchange=()=>{
+   const v=sel.value;
+   if(v==='__new'){nameIn.style.display='';cur={id:'r'+Math.random().toString(36).slice(2,6),name:'',sections:['orders'],actions:['order_status']}}
+   else{const r=ROLES.find(x=>x.id===v)||ROLES[0]||{};nameIn.style.display='none';cur={id:r.id||'staff',name:r.name||'Staff',sections:(r.sections||[]).slice(),actions:(r.actions||[]).slice()}}
+   drawR();
+  };
+  nameIn.oninput=()=>{cur.name=nameIn.value};
+  drawR();
+  const out=$('div',{style:'margin-top:14px'});
+  w.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'},
+   $('button',{className:'btn',style:'width:auto',innerHTML:ic('users')+' Create member and make link',on:{click:async()=>{
+     const body={name:$('#sfn').value,contact:$('#sfc').value,user:$('#sfu').value,pass:$('#sfp').value,role:cur.id,roleName:(sel.value==='__new'?nameIn.value:cur.name),rights:{sections:cur.sections,actions:cur.actions}};
+     try{const d=await api('POST','../api/staff-save',JSON.stringify(body));toast('Member created');out.innerHTML='<div style="border:1px solid #13803a;background:#f2fbf5;border-radius:10px;padding:12px"><b>Link for '+es(d.user||body.user)+'</b><div style="word-break:break-all;font-size:13px;margin:6px 0">'+es(d.link||linkOf(body.user))+'</div><span class="hint">Send this to them. Opening it asks them to log in, then opens only what you ticked.</span></div>';out.querySelector('div').append($('button',{className:'btn s',innerHTML:ic('copy')+' Copy link',style:'margin-top:8px',on:{click:()=>copyLink(d.user||body.user)}}));load()}catch(e){toast(e.message,true)}
+   }}})),
+   $('button',{className:'btn s g',innerHTML:ic('del')+' Cancel',on:{click:()=>w.remove()}}));
+  w.append(out);
+  formBox.append(w);
  };
- const drawList=(items)=>{
+ const drawList=()=>{
   listBox.innerHTML='';
-  listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Staff ('+items.length+')'})));
-  if(!items.length){listBox.append($('p',{className:'hint',textContent:'No staff yet. Add the first person below.'}));return}
-  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Name</th><th>Login</th><th>Contact</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>';
+  listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Members ('+ITEMS.length+')'})));
+  if(!ITEMS.length){listBox.append($('p',{className:'hint',textContent:'No members yet. Tap Add Member to make the first one.'}));return}
+  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Name</th><th>Login</th><th>Mobile</th><th>Role</th><th>Can open</th><th>Status</th><th>Link and actions</th></tr></thead>';
   const tb=$('tbody');t.append(tb);
-  items.forEach(m=>{
+  ITEMS.forEach(m=>{
+   const role=ROLES.find(r=>r.id===m.role)||{};
    const tr=$('tr');
-   tr.append($('td',{textContent:m.name||'-'}),$('td',{textContent:m.user}),$('td',{textContent:m.contact||'-'}),$('td',{textContent:(ROLES.find(r=>r.id===m.role)||{}).name||m.role}),
+   tr.append($('td',{textContent:m.name||'-'}),$('td',{textContent:m.user}),$('td',{textContent:m.contact||'-'}),$('td',{textContent:role.name||m.role||'-'}),
+    $('td',{textContent:(role.sections||[]).map(k=>((SECT.find(x=>x[0]===k)||[])[1]||k)).join(', ')||'nothing yet'}),
     $('td',{},$('span',{className:'pill '+(m.suspended?'off':'on'),textContent:m.suspended?'Suspended':'Active'})),
-    $('td',{},$('button',{className:'btn s '+(m.suspended?'':'g'),innerHTML:ic(m.suspended?'up':'down')+(m.suspended?' Unsuspend':' Suspend'),on:{click:async()=>{try{await api('POST','../api/staff-suspend',JSON.stringify({user:m.user,suspended:!m.suspended}));toast(m.suspended?'Unsuspended':'Suspended');load()}catch(e){toast(e.message,true)}}}}),
+    $('td',{},$('button',{className:'btn s',innerHTML:ic('copy')+' Link',on:{click:()=>copyLink(m.user)}}),
+      $('button',{className:'btn s '+(m.suspended?'':'g'),innerHTML:ic(m.suspended?'up':'down')+(m.suspended?' Unsuspend':' Suspend'),style:'margin-left:6px',on:{click:async()=>{try{await api('POST','../api/staff-suspend',JSON.stringify({user:m.user,suspended:!m.suspended}));toast(m.suspended?'Unsuspended':'Suspended');load()}catch(e){toast(e.message,true)}}}}),
       $('button',{className:'btn s g',innerHTML:ic('del')+' Remove',style:'margin-left:6px',on:{click:async()=>{if(!confirm('Remove '+m.user+'?'))return;try{await api('POST','../api/staff-remove',JSON.stringify({user:m.user}));toast('Removed');load()}catch(e){toast(e.message,true)}}}})));
    tb.append(tr);
   });
   listBox.append(t);
  };
- const drawAdd=()=>{
-  addBox.innerHTML='';
-  addBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Add a staff member'})));
-  addBox.append($('label',{textContent:'Name'}),$('input',{id:'stn',placeholder:'Ravi Kumar'}),
-   $('label',{textContent:'Mobile or email (for your records)'}),$('input',{id:'stc',placeholder:'9000000000'}),
-   $('label',{textContent:'Login username'}),$('input',{id:'stu',placeholder:'ravi',autocomplete:'off'}),
-   $('label',{textContent:'Password (at least 6 characters)'}),$('input',{id:'stp',type:'password',autocomplete:'new-password'}),
-   $('label',{textContent:'Role'}));
-  const sel=$('select',{id:'str'});ROLES.forEach(r=>sel.append($('option',{value:r.id,textContent:r.name})));addBox.append(sel);
-  addBox.append($('button',{className:'btn',innerHTML:ic('users')+' Create staff login',on:{click:async()=>{try{await api('POST','../api/staff-save',JSON.stringify({name:$('#stn').value,contact:$('#stc').value,user:$('#stu').value,pass:$('#stp').value,role:$('#str').value}));toast('Staff login created');load()}catch(e){toast(e.message,true)}}}}));
+ const drawAct=(rows)=>{
+  actBox.innerHTML='';
+  actBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('chart')+' Staff activity'}),$('span',{className:'hint',textContent:'What each member did, day by day. Tap Fix to open the screen where you can correct it.'})));
+  const f=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px'});
+  const day=$('input',{type:'date',value:FILT.day,style:'max-width:170px;margin:0',on:{change:e=>{FILT.day=e.target.value;load()}}});
+  const usel=$('select',{style:'max-width:220px;margin:0',on:{change:e=>{FILT.user=e.target.value;load()}}});
+  usel.append($('option',{value:'',textContent:'All members'}));ITEMS.forEach(m=>usel.append($('option',{value:m.user,textContent:m.name?m.name+' ('+m.user+')':m.user,selected:FILT.user===m.user})));
+  f.append(day,usel);actBox.append(f);
+  if(!rows.length){actBox.append($('p',{className:'hint',textContent:'Nothing logged for this day.'}));return}
+  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>When</th><th>Member</th><th>Did</th><th>Screen</th><th>Result</th><th>Fix</th></tr></thead>';
+  const tb=$('tbody');t.append(tb);
+  const pageOf=p2=>{const x=String(p2||'');if(/order/i.test(x))return 'orders';if(/inventor|stock/i.test(x))return 'inventory';if(/return/i.test(x))return 'returns';if(/ticket/i.test(x))return 'support';if(/customer/i.test(x))return 'customers';if(/product/i.test(x))return 'products';return 'audit'};
+  rows.forEach(x=>{
+   const tr=$('tr');
+   tr.append($('td',{textContent:x.ts||''}),$('td',{textContent:String(x.detail||'').replace(/^who=/,'')||'-'}),$('td',{textContent:String(x.action||'').replace(/^STAFF /,'')}),$('td',{textContent:String(x.path||'')}),$('td',{textContent:String(x.status||'')}),
+    $('td',{},$('button',{className:'btn s',innerHTML:ic('edit')+' Fix',on:{click:()=>go(pageOf(x.path))}})));
+   tb.append(tr);
+  });
+  actBox.append(t);
  };
  const load=async()=>{
   let d;try{d=await api('GET','../api/staff')}catch(e){toast(e.message,true);return}
-  ROLES=(d.roles&&d.roles.length)?d.roles:[];drawRoles();drawAdd();drawList(d.items||[]);
-  actBox.innerHTML='';
-  actBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('chart')+' Staff activity'}),$('span',{className:'hint',textContent:'What each staff login did in the panel'})));
-  if(!(d.activity||[]).length){actBox.append($('p',{className:'hint',textContent:'No staff activity yet.'}));return}
-  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>When</th><th>Login</th><th>Action</th><th>Result</th></tr></thead>';
-  const tb=$('tbody');t.append(tb);
-  (d.activity||[]).forEach(x=>{const tr=$('tr');tr.append($('td',{textContent:x.ts||''}),$('td',{textContent:(x.detail||'').replace(/^who=/,'')||'-'}),$('td',{textContent:(x.action||'').replace(/^STAFF /,'')}),$('td',{textContent:String(x.status||'')}));tb.append(tr)});
-  actBox.append(t);
+  ROLES=(d.roles&&d.roles.length)?d.roles:[];ITEMS=d.items||[];
+  drawList();
+  let a;try{a=await api('POST','../api/staff-activity',JSON.stringify({day:FILT.day,user:FILT.user}))}catch(e){a={rows:[]}}
+  drawAct(a.rows||[]);
  };
+ const FILT={day:(function(){const t=new Date();return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10)})(),user:''};
+ bar.append($('span',{className:'hint',textContent:'Members log in at /staff with their own username and password.'}));
+ pg.append(bar,formBox,listBox,actBox);
+ bar.querySelector('button').onclick=openForm;
  load();
 };
 
