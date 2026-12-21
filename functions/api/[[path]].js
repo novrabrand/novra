@@ -1942,8 +1942,71 @@ async function onRequestInner({ request, env, params }) {
         const rows = ((await db.prepare('SELECT id,ts,user,customer,phone,order_id,direction,outcome,note FROM calls ORDER BY id DESC LIMIT 80').all()).results) || [];
         return J({ items: rows });
       }
+      // ---- Packer / Picker: picking, packing checklist and status moves. No payment fields leave these views. ----
+      const PACK_STEPS = ['verify_order', 'select_product', 'verify_size_colour', 'check_quality', 'confirm_quantity', 'pack_properly', 'novra_packaging', 'shipping_label', 'ready_to_ship'];
+      const packerOK = isAdm6 || (stf6 && String(stf6.role) === 'packer');
+      if (method === 'GET' && view === 'pstats') {
+        if (!packerOK) return J({ error: 'This screen is for the packing team.' }, 403);
+        const all = await ordList(env, kv); const list = all.items || [];
+        const cnt = st => list.filter(o => String(o.status) === st).length;
+        let pickedToday = 0;
+        list.forEach(o => { (o.history || []).forEach(h => { if (String(h.status) === 'Packing' && String(h.ts || '').slice(0, 10) === today) pickedToday++; }); });
+        return J({ counts: { pending: cnt('Pending Confirmation') + cnt('Confirmed'), picked_today: pickedToday, in_packing: cnt('Packing'), ready: cnt('Shipped'), packed_total: list.filter(o => ['Shipped', 'Out for Delivery', 'Delivered'].includes(String(o.status))).length }, me: me6 });
+      }
+      if (method === 'GET' && view === 'porders') {
+        if (!packerOK) return J({ error: 'This screen is for the packing team.' }, 403);
+        const tab = C6(u6.searchParams.get('tab'), 20) || 'pending', q = C6(u6.searchParams.get('q'), 60);
+        const all = await ordList(env, kv); let list = all.items || [];
+        if (tab === 'pending') list = list.filter(o => ['Pending Confirmation', 'Confirmed'].includes(String(o.status)));
+        else if (tab === 'progress') list = list.filter(o => String(o.status) === 'Packing');
+        else if (tab === 'packed') list = list.filter(o => ['Shipped', 'Out for Delivery', 'Delivered'].includes(String(o.status)));
+        else list = list.filter(o => !['Cancelled', 'Declined'].includes(String(o.status)));
+        if (q) { const ql = q.toLowerCase(), dg = q.replace(/\D/g, '');
+          list = list.filter(o => String(o.id).toLowerCase().includes(ql) || String(o.customer || '').toLowerCase().includes(ql) || (dg.length >= 4 && String(o.phone || '').includes(dg.slice(-10)))); }
+        return J({ count: list.length, items: list.slice(0, 80).map(o => ({ id: o.id, date: o.date, customer: o.customer, phone: o.phone, status: o.status, items: (o.lines || []).length || String(o.items || '').split('\n').filter(Boolean).length, lines: (o.lines || []).map(l => ({ product: l.product, size: l.size, color: l.color || l.colour || '', qty: l.qty || 1 })), priority: o.priority || (o.express ? 'high' : 'normal') })) });
+      }
+      if (method === 'GET' && view === 'porder') {
+        if (!packerOK) return J({ error: 'This screen is for the packing team.' }, 403);
+        const id = C6(u6.searchParams.get('id'), 40).toUpperCase();
+        const all = await ordList(env, kv); const o = (all.items || []).find(x => String(x.id).toUpperCase() === id);
+        if (!o) return J({ error: 'Order not found' }, 404);
+        let pack = {}; try { pack = JSON.parse((await kv.get('pack:' + id)) || '{}'); } catch (e) {}
+        await aud6('pack_order_view', id);
+        return J({ order: { id: o.id, date: o.date, customer: o.customer, phone: o.phone, address: o.address || '', status: o.status,
+          lines: (o.lines || []).map(l => ({ product: l.product, size: l.size, color: l.color || l.colour || '', qty: l.qty || 1 })),
+          instructions: o.pack_note || o.note || '', courier: o.courier || '', tracking: o.tracking || '',
+          history: (o.history || []).map(h => ({ ts: h.ts, status: h.status })) }, pack: pack.steps || {}, steps: PACK_STEPS });
+      }
       if (method === 'POST') {
         const b = await request.json().catch(() => ({})); const a = String(b.action || '');
+        if (a === 'pstep') {
+          if (!packerOK) return J({ error: 'This screen is for the packing team.' }, 403);
+          const id = C6(b.id, 40).toUpperCase(), step = C6(b.step, 30);
+          if (!PACK_STEPS.includes(step)) return J({ error: 'Unknown packing step.' }, 400);
+          let pack = {}; try { pack = JSON.parse((await kv.get('pack:' + id)) || '{}'); } catch (e) {}
+          pack.steps = pack.steps || {}; pack.steps[step] = !!b.done; pack.by = me6; pack.ts = nowS();
+          await kv.put('pack:' + id, JSON.stringify(pack));
+          await aud6('pack_step', id + ' ' + step + '=' + (b.done ? 'done' : 'open'));
+          return J({ ok: true, steps: pack.steps });
+        }
+        if (a === 'pstatus') {
+          if (!packerOK) return J({ error: 'This screen is for the packing team.' }, 403);
+          const id = C6(b.id, 40).toUpperCase(), to = C6(b.status, 30);
+          const ALLOW = { Confirmed: ['Packing'], Packing: ['Shipped'], 'Pending Confirmation': ['Confirmed'] };
+          const cur0 = await ordGet(db, id); if (!cur0) return J({ error: 'Order not found' }, 404);
+          const can = (ALLOW[String(cur0.status)] || []).includes(to);
+          if (!can) return J({ error: 'This order is ' + cur0.status + '. Packing can move it to ' + ((ALLOW[String(cur0.status)] || ['nothing'])[0]) + '.' }, 409);
+          if (to === 'Shipped') {
+            let pack = {}; try { pack = JSON.parse((await kv.get('pack:' + id)) || '{}'); } catch (e) {}
+            const done = pack.steps || {}; const missing = PACK_STEPS.filter(s => !done[s]);
+            if (missing.length) return J({ error: 'Finish the packing checklist first: ' + missing.length + ' step(s) left.' }, 409);
+          }
+          const res6 = await ordTx(env, kv, id, o => { o.status = to; o.history = (o.history || []).concat({ ts: nowSec(), at: Date.now(), status: to, by: me6 }); return null; });
+          if (res6.error) return J({ error: res6.error }, res6.code || 400);
+          await ordFinish(db, res6.order, res6.before, id, me6, 'Packer: ' + to);
+          await aud6('pack_status', id + ' -> ' + to);
+          return J({ ok: true, status: to });
+        }
         if (a === 'call') {
           const customer = C6(b.customer, 60), phone = C6(b.phone, 20).replace(/\D/g, '').slice(-10), order = C6(b.order_id, 40), dir = b.direction === 'out' ? 'out' : 'in', outcome = C6(b.outcome, 40), note = C6(b.note, 800);
           if (!customer || phone.length < 10) return J({ error: 'Enter the customer name and mobile number.' }, 400);
