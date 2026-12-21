@@ -45,6 +45,7 @@ const ensureHt = async (db) => { try { await db.prepare('CREATE TABLE IF NOT EXI
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN resolution_ts TEXT').run(); } catch (e) {}
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN attach TEXT').run(); } catch (e) {}
   try { await db.prepare('ALTER TABLE htickets ADD COLUMN email TEXT').run(); } catch (e) {}
+  try { await db.prepare('ALTER TABLE htickets ADD COLUMN fwd_ts TEXT').run(); } catch (e) {}
   try { await db.prepare('CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user TEXT, customer TEXT, phone TEXT, order_id TEXT, direction TEXT, outcome TEXT, note TEXT)').run(); } catch (e) {} };
 // Mirror a customer/staff ticket into the helpdesk queue so admin and staff work one queue.
 const htAdd = async (db, kv, o) => { try { await ensureHt(db); const id = String(o.id || '').slice(0, 30); if (!id) return; const ex = await db.prepare('SELECT id FROM htickets WHERE id=?1').bind(id).first();
@@ -1841,6 +1842,11 @@ async function onRequestInner({ request, env, params }) {
           await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), 'admin', 'instruction', body4).run();
           await db.prepare('UPDATE htickets SET updated=?2 WHERE id=?1').bind(id, nowS()).run();
           await stfAudit(db, request, who4, 'escalation_instruction', id + ' ' + body4.slice(0, 80)); return J({ ok: true }); }
+        if (act4 === 'forward') { await db.prepare("UPDATE htickets SET fwd_ts=?2,status=CASE WHEN status IN ('Resolved','Closed') THEN status ELSE 'Under Review' END,updated=?2 WHERE id=?1").bind(id, nowS()).run();
+          await db.prepare('INSERT INTO hmessages(tid,ts,who,kind,body) VALUES(?1,?2,?3,?4,?5)').bind(id, nowS(), who4, 'forward', 'Forwarded to the main admin by ' + String(who4).toUpperCase() + (c4(b.note, 500) ? ': ' + c4(b.note, 500) : '')).run();
+          await stfAudit(db, request, who4, 'ticket_forward', id);
+          try { await notify(db, 'support', 'Ticket ' + id + ' forwarded to the main admin by ' + String(who4).toUpperCase(), id); } catch (e) {}
+          return J({ ok: true }); }
         if (act4 === 'escalate') { await db.prepare("UPDATE htickets SET status='Escalated',priority='urgent',updated=?2 WHERE id=?1").bind(id, nowS()).run(); await stfAudit(db, request, who4, 'ticket_escalate', id); try { await notify(db, 'support', 'Ticket ' + id + ' escalated by ' + who4, id); } catch (e) {} return J({ ok: true, status: 'Escalated' }); }
         if (act4 === 'category') { const cat2 = c4(b.category, 60); await db.prepare('UPDATE htickets SET category=?2,updated=?3 WHERE id=?1').bind(id, cat2, nowS()).run(); await stfAudit(db, request, who4, 'ticket_category', id + ' -> ' + cat2); return J({ ok: true, category: cat2 }); }
         return J({ error: 'Unknown action' }, 400);
@@ -1868,7 +1874,8 @@ async function onRequestInner({ request, env, params }) {
         const resolvedToday = rows.filter(x => normS(x.status) === 'Resolved' && String(x.updated || '').slice(0, 10) === today);
         const urgent = open.filter(x => x.priority === 'urgent' || x.status === 'Escalated');
         let act = []; try { act = ((await db.prepare("SELECT ts,action,detail FROM audit WHERE action LIKE 'STAFF %' ORDER BY id DESC LIMIT 12").all()).results) || []; } catch (e) {}
-        return J({ counts: { open: open.length, pending: pending.length, resolved_today: resolvedToday.length, urgent: urgent.length },
+        const forMe = rows.filter(x => (String(x.assignee || '') === me6 || String(x.created_by || '') === me6) && normS(x.status) !== 'Resolved' && String(x.status) !== 'Closed' && String(x.last_who || '') === 'admin').length;
+        return J({ counts: { open: open.length, pending: pending.length, resolved_today: resolvedToday.length, urgent: urgent.length, for_me: forMe },
           recent: open.slice(0, 6).map(x => ({ id: x.id, subject: x.subject, customer: x.customer, phone: x.phone, status: normS(x.status), priority: x.priority, updated: x.updated, last_who: x.last_who, last_body: String(x.last_body || '').slice(0, 140), assignee: x.assignee })),
           activity: act, me: me6 });
       }
