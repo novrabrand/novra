@@ -1675,6 +1675,17 @@ header .hrow .r svg#ha{width:22px!important;height:22px!important;stroke-width:1
 body:has(nav#bnav a[data-n=home].on) #feebar,
 body:has(nav#bnav a[data-n=home].on) #flatbar{display:none!important}
 <style>.pc .im i{cursor:pointer;pointer-events:auto;position:relative;z-index:3}.pc .im i.on{color:#e11d2e!important}.pc .im i.on svg{stroke:#e11d2e!important;fill:#e11d2e!important}#pdw.on svg,.hrt.on svg,.hrt.on{color:#e11d2e!important;stroke:#e11d2e!important}.pc .cadd.added{background:#1a7f37!important;color:#fff!important;border-color:#1a7f37!important}.nvtst{position:fixed;left:50%;bottom:78px;transform:translate(-50%,12px);background:#111;color:#fff;padding:10px 16px;border-radius:22px;font:600 13px Arial,Helvetica,sans-serif;opacity:0;transition:.22s;z-index:99999;max-width:86vw;text-align:center}.nvtst.on{opacity:1;transform:translate(-50%,0)}.nvhide{display:none!important}.nvcs{grid-column:1/-1;width:100%;text-align:center;padding:34px 18px 30px;border:1.5px dashed #e0d7ea;border-radius:16px;background:#fbf8ff;box-sizing:border-box}.nvcs h4{margin:0 0 6px;font:800 19px Arial,Helvetica,sans-serif;color:#2b1a3a}.nvcs p{margin:0 auto 16px;max-width:300px;color:#6b6474;font-size:13.5px;line-height:1.5}.nvcs button{background:#111;color:#fff;border:0;border-radius:24px;padding:12px 22px;font:700 14px Arial,Helvetica,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}.nvcs button.on{background:#1a7f37}.nvcs svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9}</style>
+<style id="nvglasssite">
+header{background:rgba(255,255,255,.74)!important;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:0 6px 22px rgba(24,10,40,.06)}
+.hpill{background:rgba(255,255,255,.58)!important;backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);border:1px solid rgba(255,255,255,.85)!important}
+.pc .cadd{background:rgba(255,255,255,.74)!important;backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 4px 14px rgba(24,10,40,.10)!important}
+.pc .im .sold{background:rgba(255,255,255,.68)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#111!important;border:1px solid rgba(255,255,255,.85);font-weight:800}
+#pd .ptop{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
+#pd .br{background:rgba(255,255,255,.8)!important;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border-top:1px solid rgba(255,255,255,.9)}
+.nvcs{background:rgba(255,255,255,.62)!important;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1.5px dashed rgba(124,58,237,.35)!important;box-shadow:0 10px 30px rgba(31,16,53,.07)}
+footer{background:rgba(255,255,255,.5)!important;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
+@media(prefers-reduced-motion:reduce){header,.pc .cadd,.hpill{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
 </style>
 </head><body>
 <style>
@@ -1807,7 +1818,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b574';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b575';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
