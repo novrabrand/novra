@@ -1141,7 +1141,7 @@ V.staff=pg=>{
  pg.append(...head('Staff','Add a member, choose what they can open and what they can manage while you add them, then press Generate ID and share that ID with the password. Staff never get the main admin.'));
  const bar=$('div',{style:'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px'});
  const formBox=$('div');const listBox=$('div',{className:'panel'});listBox.style.marginBottom='16px';const actBox=$('div',{className:'panel'});
- const SECT=[['orders','Orders',[['order_status','Change status'],['order_cancel','Cancel order'],['order_delete','Delete order']]],
+ const SECT=[['orders','Orders',[['order_status','Change status'],['order_cancel','Cancel order'],['order_delete','Delete order'],['see_today_sales',"See today's sales"]]],
   ['products','Products',[['product_edit','Edit product'],['product_add','Add product'],['product_delete','Delete product']]],
   ['hero','Hero Slides / Banner',[['hero_edit','Edit slides']]],
   ['brands','Brands',[['brand_edit','Edit brands']]],
