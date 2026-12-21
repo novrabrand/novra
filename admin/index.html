@@ -596,7 +596,23 @@ V.payments=pg=>{pg.append(...head('Payments','Money in and money due: online pay
     r.append($('button',{className:'btn s g',type:'button',style:'width:auto;margin:0',textContent:'Mark cash collected',on:{click:async e=>{if(!confirm('Mark '+fmt(amtOf(o))+' cash as collected for '+o.id+'?'))return;e.target.disabled=true;try{await api('POST','../api/order-action',JSON.stringify({id:o.id,action:'cod-collected'}));toast('COD marked as collected');await load('orders');try{go('payments')}catch(_){}}catch(x){toast(x.message,true);e.target.disabled=false}}}}));
     rec.append(r)})}
  };
- pg.append(cards,bar,box,rec);draw()};
+ pg.append(cards,bar,box,rec);draw();
+ const rlp=$('div',{className:'panel',style:'margin-top:16px'});pg.append(rlp);
+ rlp.innerHTML='<div style="font-weight:800;font-size:15px;margin-bottom:4px">Refund log</div><div style="font-size:12px;color:#777;line-height:1.5;margin-bottom:10px">Every refund we started, kept here even after the order is deleted. Match the reference number against the bank credit.</div><div id="rlBox" style="font-size:13px;color:#777">Loading...</div>';
+ const rlAdd=$('button',{className:'btn s',style:'margin-top:10px',innerHTML:ic('plus')+' Add entry',on:{click:async()=>{
+   const order=prompt('Order ID (leave blank if unknown)');if(order===null)return;
+   const amount=prompt('Amount refunded in rupees');if(amount===null)return;
+   const ref=prompt('Reference / ARN from the payment provider');if(ref===null)return;
+   const note=prompt('Note (optional)')||'';
+   try{await api('POST','../api/refund-log',JSON.stringify({order:order.trim(),amount:Number(String(amount).replace(/[^0-9.]/g,''))||0,ref:ref.trim(),note:note,when:new Date().toISOString().slice(0,10),status:'SUCCESS'}));toast('Added');rlDraw()}catch(e){toast(e.message,true)}
+ }}});
+ rlp.append(rlAdd);
+ const rlDraw=async()=>{const box=document.getElementById('rlBox');if(!box)return;
+  let items=[];try{const r=await api('GET','../api/refund-log');items=(r.items||[]).slice().reverse()}catch(e){box.textContent='Could not load the refund log.';return}
+  if(!items.length){box.innerHTML='<div style="padding:10px 0">No refunds recorded yet.</div>';return}
+  const rows=items.map(x=>'<tr><td style="padding:8px 6px;border-bottom:1px solid #eee;white-space:nowrap">'+es(x.when||'')+'</td><td style="padding:8px 6px;border-bottom:1px solid #eee;white-space:nowrap">'+es(x.order||'-')+'</td><td style="padding:8px 6px;border-bottom:1px solid #eee;white-space:nowrap"><b>'+es(fmt(x.amount||0))+'</b></td><td style="padding:8px 6px;border-bottom:1px solid #eee;white-space:nowrap;font-family:monospace">'+es(x.ref||'-')+'</td><td style="padding:8px 6px;border-bottom:1px solid #eee;white-space:nowrap">'+es(x.status||'')+'</td><td style="padding:8px 6px;border-bottom:1px solid #eee">'+es(x.note||'')+'</td></tr>').join('');
+  box.innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:#777;font-size:11px;text-transform:uppercase;letter-spacing:.08em"><th style="padding:6px">Date</th><th style="padding:6px">Order</th><th style="padding:6px">Amount</th><th style="padding:6px">Reference</th><th style="padding:6px">Status</th><th style="padding:6px">Note</th></tr></thead><tbody>'+rows+'</tbody></table></div>';};
+ rlDraw()};
 V.brands=pg=>{D.brands=D.brands||{};D.brands.brands=D.brands.brands||[];pg.append(...head('Brands','The first brand is your own label - its products show in the homepage collection section. Add unlimited brands here.'));pg.append(listUI('',D.brands.brands,S.brands.fields,'name'),savebar('brands'))};
 V.push=pg=>{pg.append(...head('Push Alerts','Push messages to customers who allowed them. Free: no SMS, no WhatsApp, no paid service.'));
  const p=$('div',{className:'panel'});pg.append(p);
