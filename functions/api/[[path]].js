@@ -1022,9 +1022,32 @@ async function onRequestInner({ request, env, params }) {
       rec.contact = cln(b.contact, 80) || rec.contact || '';
       rec.role = cln(b.role, 30) || rec.role || 'packer';
       if (String(b.pass || '').length >= 6) rec.pass = await stfHash(b.pass);
+      if (b.rights && typeof b.rights === 'object') {
+        const roles = await stfRoles(kv);
+        const rid = rec.role;
+        const rr = { id: rid, name: cln(b.roleName, 40) || rid, sections: (Array.isArray(b.rights.sections) ? b.rights.sections : []).map(x => cln(x, 20)).filter(Boolean), actions: (Array.isArray(b.rights.actions) ? b.rights.actions : []).map(x => cln(x, 20)).filter(Boolean) };
+        const k2 = roles.findIndex(r => r && r.id === rid);
+        if (k2 >= 0) roles[k2] = rr; else roles.push(rr);
+        await kv.put('stf:roles', JSON.stringify(roles));
+      }
       if (ix >= 0) l[ix] = rec; else l.push(rec);
       await kv.put('stf:list', JSON.stringify(l));
-      return J({ ok: true, items: l.map(x => ({ user: x.user, name: x.name, contact: x.contact, role: x.role, suspended: !!x.suspended, created: x.created || '' })) });
+      return J({ ok: true, user: rec.user, link: '/staff/?k=' + encodeURIComponent(rec.user), items: l.map(x => ({ user: x.user, name: x.name, contact: x.contact, role: x.role, suspended: !!x.suspended, created: x.created || '' })) });
+    }
+    if (p[0] === 'staff-activity' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const day = String(b.day || '').replace(/[^0-9-]/g, '').slice(0, 10);
+      const who = cln(b.user, 60).toLowerCase();
+      let rows = [];
+      try {
+        const db = await getDb(env); if (db) {
+          const sql = "SELECT ts,action,path,status,detail FROM audit WHERE action LIKE 'STAFF %'" + (day ? " AND ts LIKE ?1" : "") + (who ? " AND detail LIKE ?2" : "") + " ORDER BY id DESC LIMIT 300";
+          const st = db.prepare(sql);
+          const bound = day && who ? st.bind(day + '%', '%who=' + who + '%') : (day ? st.bind(day + '%') : (who ? st.bind('%who=' + who + '%') : st));
+          rows = (await bound.all()).results || [];
+        }
+      } catch (e) {}
+      return J({ rows });
     }
     if (p[0] === 'staff-suspend' && method === 'POST') {
       const b = await request.json().catch(() => ({}));

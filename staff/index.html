@@ -45,7 +45,7 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
   <div class="lbox">
     <img src="/logo-mark.png" alt="Novra">
     <h1>Novra Staff</h1>
-    <p>Sign in with the username and password the owner gave you.</p>
+    <p id="lsub">Sign in with the username and password the owner gave you.</p>
     <input id="u" placeholder="Username" autocomplete="username">
     <input id="p" type="password" placeholder="Password" autocomplete="current-password">
     <div class="err" id="e"></div>
@@ -53,11 +53,20 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
   </div>
 </div>
 <div id="app">
-  <div class="top"><b>NOVRA STAFF</b><span class="who" id="who"></span><button id="out">Log out</button></div>
+  <div class="top"><b>NOVRA STAFF</b><span class="who" id="who"></span><a id="wlink" href="https://novra.pages.dev" target="_blank" rel="noopener" style="margin-left:auto;color:#111;font-weight:700;font-size:13px;text-decoration:underline">Open website</a><button id="out" style="margin-left:10px">Log out</button></div>
   <div class="tabs" id="tabs"></div>
   <div class="wrap" id="view"></div>
 </div>
 <script>
+(function(){
+ var K='';try{K=new URLSearchParams(location.search).get('k')||''}catch(e){}
+ if(K){
+  var u=document.getElementById('u');if(u){u.value=K;u.readOnly=true;u.style.background='#f3f4f6'}
+  var sub=document.getElementById('lsub');if(sub)sub.textContent='This link is for '+K+'. Enter the password the owner set for you.';
+  var p=document.getElementById('p');if(p)setTimeout(function(){p.focus()},250);
+ }
+ window.__nvK=K;
+})();
 (function(){
  var I={orders:'M3 4h3l2 12h11l2-8H7M10 21h.01M18 21h.01',stock:'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',returns:'M9 7H5v4M5 11a7 7 0 1114 4',support:'M4 5h16v11H9l-5 4z',customers:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M2 20c1-5 12-5 14 0'};
  var LBL={orders:'Orders',stock:'Stock',returns:'Returns',support:'Support',customers:'Customers'};
