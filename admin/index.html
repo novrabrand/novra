@@ -2127,7 +2127,8 @@ async function staffBoot(me){
   var n=tableCSV();
   if(!n)alert('This screen has no list to download yet.');
  };
- setTimeout(function(){try{document.body.appendChild(btn)}catch(e){}},1200);
+ function syncCsv(){var p2=pageName();var ok=/^(products|carts|coupons)/i.test(p2)||!!document.querySelector('table.tbl');btn.style.display=ok?'block':'none'}
+ setTimeout(function(){try{document.body.appendChild(btn);syncCsv();setInterval(syncCsv,700)}catch(e){}},1200);
 })();
 </script>
 </body></html>
