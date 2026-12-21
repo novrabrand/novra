@@ -213,7 +213,7 @@ const stfHash = async p => { const d = await crypto.subtle.digest('SHA-256', enc
 const stfList = async kv => { try { const a = JSON.parse((await kv.get('stf:list')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const stfRoles = async kv => { try { const a = JSON.parse((await kv.get('stf:roles')) || '[]'); return Array.isArray(a) && a.length ? a : DEFROLES; } catch (e) { return DEFROLES; } };
 const stfFrom = async (req, env) => { try { const c = req.headers.get('cookie') || ''; const m = c.match(/(?:^|;\s*)nvs=([^;]+)/); if (!m) return null; const kv = env.NOVRA_KV; if (!kv) return null; const raw = await kv.get('ss:' + m[1]); if (!raw) return null; const s = JSON.parse(raw); const l = await stfList(kv); const rec = l.find(x => x && x.user === s.user); if (!rec || rec.suspended) return null; const roles = await stfRoles(kv); const role = roles.find(r => r.id === rec.role) || { sections: [], actions: [] }; return { user: rec.user, name: rec.name || rec.user, role: rec.role, sections: role.sections || [], actions: role.actions || [], token: m[1] }; } catch (e) { return null; } };
-const STF_ALLOW = new Set(['c/orders', 'order-action', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'staff-me', 'staff-logout', 'me']);
+const STF_ALLOW = new Set(['c/orders', 'order-action', 'inventory', 'stock-view', 'returns', 'tickets', 'customers', 'wanted', 'unpaid', 'notifications', 'fraud', 'staff-me', 'staff-logout', 'me']);
 const tgSend = async (kv, text) => { try { const st = JSON.parse((await kv.get('c:settings')) || '{}'); const tok = String(st.tg_token || '').replace(/\s+/g, ''), chat = String(st.tg_chat || '').replace(/\s+/g, ''); if (!tok || !chat) return; await fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: String(text || '').slice(0, 900), disable_web_page_preview: true }) }); } catch (e) {} };
 const blkList = async kv => { try { const a = JSON.parse((await kv.get('blk:idx')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
 const blkFind = async (kv, phone) => { const p10 = String(phone || '').replace(/\D/g, '').slice(-10); if (p10.length < 10) return null; const l = await blkList(kv); return l.find(x => x && x.phone === p10) || null; };
@@ -952,7 +952,7 @@ async function onRequestInner({ request, env, params }) {
     if (_stf) {
       const _route = p.join('/');
       if (!STF_ALLOW.has(_route)) return J({ error: 'Your role does not allow this.' }, 403);
-      const SECMAP = { 'c/orders': 'orders', 'order-action': 'orders', inventory: 'stock', 'stock-view': 'stock', returns: 'returns', tickets: 'support', customers: 'customers', wanted: 'customers' };
+      const SECMAP = { 'c/orders': 'orders', 'order-action': 'orders', inventory: 'stock', 'stock-view': 'stock', returns: 'returns', tickets: 'support', customers: 'customers', wanted: 'customers', fraud: 'orders' };
       const _sec = SECMAP[_route];
       if (_sec && !_stf.sections.includes(_sec)) return J({ error: 'Your role does not allow this section.' }, 403);
       if (_route === 'order-action' && !_stf.actions.includes('order_status')) return J({ error: 'Your role cannot change orders.' }, 403);
@@ -1007,6 +1007,33 @@ async function onRequestInner({ request, env, params }) {
       const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
       try { await db.prepare('DELETE FROM catwant WHERE id=?1').bind(id).run(); } catch (e) {}
       return J({ ok: true });
+    }
+    if (p[0] === 'purge-test' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      if (String(b.confirm || '') !== 'DELETE-TEST-DATA') return J({ error: 'Confirm string missing' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      const counts = {};
+      const del = async (label, sql) => { try { const r = await db.prepare(sql).run(); counts[label] = (r && r.meta && (r.meta.changes != null ? r.meta.changes : r.meta.rows_written)) || 0; } catch (e) { counts[label] = 'skip'; } };
+      await del('orders', 'DELETE FROM orders');
+      await del('tickets', 'DELETE FROM tickets');
+      await del('ticket_messages', 'DELETE FROM tmsgs');
+      await del('coming_soon', 'DELETE FROM catwant');
+      await del('otrash', 'DELETE FROM otash');
+      await del('staff_activity', "DELETE FROM audit WHERE action LIKE 'STAFF %'");
+      let carts = 0;
+      try {
+        const ix = JSON.parse((await kv.get('cart:idx')) || '[]');
+        for (const x of ix) { if (x && x.cid) { try { await kv.delete('cart:' + x.cid); carts++; } catch (e) {} } }
+        await kv.put('cart:idx', '[]');
+      } catch (e) {}
+      counts.carts = carts;
+      let wish = 0;
+      try {
+        const ci = JSON.parse((await kv.get('idx:cust')) || '[]');
+        for (const c of ci) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) { continue; } if (Array.isArray(u.wish) && u.wish.length) { u.wish = []; wish++; await kv.put('u:' + c.email, JSON.stringify(u)); } }
+      } catch (e) {}
+      counts.wishlists = wish;
+      return J({ ok: true, counts });
     }
     // ---- Staff: separate panel logins, roles with per-section and per-action ticks, suspend, activity ----
     if (p[0] === 'staff' && method === 'GET') {

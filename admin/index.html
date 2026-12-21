@@ -154,7 +154,7 @@ site:{label:'Texts & Footer',key:'site',icon:'✎',hint:'Headings, story, footer
  {t:'text',k:'support_email',l:'Support email (shown in footer)'},{t:'text',k:'follow_title',l:'Follow heading'},{t:'text',k:'follow_text',l:'Follow text'},
  {t:'list',k:'socials',l:'Social icons',name:'network',f:[{t:'select',k:'network',l:'Network',o:['facebook','x','instagram','linkedin','youtube','whatsapp'].map(x=>[x,x])},{t:'text',k:'link',l:'Profile link'}]},
  {t:'text',k:'delivery_days',l:'Delivery estimate in days, from-to (e.g. 3-5). Shown on every product page'},{t:'text',k:'flat_offer',l:'Flat offer strip (e.g. FLAT Rs 100 OFF)'},{t:'text',k:'flat_code',l:'Offer code (e.g. NOVRA100)'},{t:'text',k:'flat_min',l:'Minimum order value for the code (blank or 0 = no minimum)'},{t:'strlist',k:'fee_lines',l:'Fee strip lines - Label|was|now, one per line'},{t:'text',k:'copyright',l:'Copyright line'},{t:'strlist',k:'payment_methods',l:'Payment methods shown'},{t:'text',k:'wordmark',l:'Big wordmark at bottom'}]}};
-let D={},tab=null,dirty=false;
+let D={},tab=null,dirty=false,STAFF=null;const STAFFMAP={orders:'orders',stock:'inventory',inventory:'inventory',returns:'returns',support:'support',customers:'customers',wanted:'wanted',notifications:'notifications'};
 const api=async(m,u,b,h)=>{if(DEMO)return {ok:true};const r=await fetch(u,{method:m,headers:h||{'content-type':'application/json'},body:b});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Error'),{st:r.status});return j};
 const load=async n=>{const r=await fetch(DEMO?'../content/'+n+'.json':'../api/c/'+n,{cache:'no-store'});if(r.status==401)throw 1;D[n]=r.ok?await r.json():{items:[],error:DEMO?0:1};if(DEMO&&!r.ok)D[n]={items:[]};if(n=='marketing'&&!D[n].announcement)D[n].announcement={enabled:false,text:'',link:''};if(n=='settings'&&!r.ok)D[n]={}};
 function hex(c){c=c||'#000000';if(/^#[0-9a-f]{3}$/i.test(c))c='#'+[...c.slice(1)].map(x=>x+x).join('');return /^#[0-9a-f]{6}$/i.test(c)?c:'#000000'}
@@ -217,10 +217,10 @@ const noCostList=()=>P().filter(p=>p&&p.active!==false&&costOf(p)==null).map(p=>
 function thumb(p){return p.image?`<img class="ph0" src="${p.image}">`:`<div class="ph0">${art(p.art,cHex((p.colors||[])[0]))}</div>`}
 function shell(){R.innerHTML='';
  const side=$('div',{id:'side'},$('div',{className:'brand'},$('img',{src:'../logo-mark.png'}),$('b',{textContent:'NOVRA'}),$('small',{textContent:'FASHION HOUSE'})),
-  $('nav',{},NAV.map(([k,l,i])=>k.charAt(0)=='#'?$('div',{className:'ngrp',textContent:l}):$('button',{className:page==k?'on':'',innerHTML:ic(NIC[k]||i,NCOL[k])+'<span>'+l+'</span>',on:{click:()=>go(k)}}))),
+  $('nav',{},NAV.filter(x=>!STAFF||STAFFPAGES().indexOf(x[0])>=0).map(([k,l,i])=>k.charAt(0)=='#'?$('div',{className:'ngrp',textContent:l}):$('button',{className:page==k?'on':'',innerHTML:ic(NIC[k]||i,NCOL[k])+'<span>'+l+'</span>',on:{click:()=>go(k)}}))),
   $('div',{className:'promo'},$('b',{textContent:'NOVRA'}),'Elevate Your Everyday',$('a',{href:'../',target:'_blank',textContent:'View Site ↗'})));
  const hb=$('button',{className:'hb',innerHTML:ic('menu'),on:{click:e=>{e.stopPropagation();side.classList.toggle('open')}}});
- const mn=$('div',{className:'menu'},$('button',{textContent:'Logout',on:{click:async()=>{await api('POST','../api/logout','{}').catch(()=>0);location.reload()}}}));
+ const mn=$('div',{className:'menu'},$('button',{textContent:'Logout',on:{click:async()=>{if(STAFF){await api('POST','../api/staff-logout','{}').catch(()=>0);location.href='../staff/';return}await api('POST','../api/logout','{}').catch(()=>0);location.reload()}}}));
  const sr=$('input',{placeholder:'Search products...',value:pq,on:{keydown:e=>{if(e.key=='Enter'){pq=e.target.value;go('products')}}}});
  const bk=page=='dashboard'?'':$('button',{className:'hb bk',title:'Back',innerHTML:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',on:{click:e=>{e.stopPropagation();back()}}});
  const bellBtn=$('button',{className:'bell',title:'New orders',innerHTML:ic('bell')},$('b',{className:'bn'}));
@@ -235,6 +235,7 @@ function shell(){R.innerHTML='';
 const head=(t,s)=>[$('h1',{textContent:t}),$('p',{className:'sub0',textContent:s||''})];
 const savebar=(k,txt)=>$('div',{className:'save'},$('button',{className:'btn',textContent:txt||'Save changes',on:{click:()=>save(k,['orders','coupons','settings'].includes(k)?'Saved.':null)}}));
 const empty=(a,b)=>$('div',{className:'empty'},$('b',{textContent:a}),b);
+function go2(p){}
 function view(){const pg=shell();(V[page]||V.dashboard)(pg);if(typeof upBell=='function')upBell()}
 async function back(){if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return;dirty=false;page=hist.pop()||'dashboard';view();scrollTo(0,0)}
 async function go(p){if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return;dirty=false;if(p=='dashboard'){try{const d=await api('GET','../api/c/orders');if(d&&Array.isArray(d.items))D.orders={items:d.items}}catch(e){}}if(p!=page){if(p=='dashboard')hist=[];else hist.push(page)}page=p;view();scrollTo(0,0)}
@@ -1770,7 +1771,22 @@ function loginUI(){const a=document.getElementById('app');a.innerHTML='';const e
  p.addEventListener('keydown',ev=>ev.key=='Enter'&&go());
  a.append($('div',{className:'login'},$('div',{className:'lbox'},$('div',{style:'background:#111;border-radius:18px;padding:12px 18px;display:inline-block;margin-bottom:6px'},$('img',{src:'../logo-mark.png',style:'width:120px;height:auto;display:block'})),$('h1',{textContent:'NOVRA',style:'letter-spacing:.16em'}),$('p',{style:'margin:-4px 0 10px;font-size:13px;letter-spacing:.22em;color:#666',textContent:'ADMIN PANEL'}),$('p',{textContent:'Log in to manage your store'}),u,$('div',{style:'height:10px'}),p,e,$('button',{className:'btn',textContent:'Log in',on:{click:go}}),$('div',{style:'height:10px'}),$('button',{className:'btn',style:'background:#fff;color:#111;border:1.5px solid #111',textContent:'Log in with face or fingerprint',on:{click:async()=>{e.textContent='';try{await pkLogin();start()}catch(x){e.textContent=x.name=='NotAllowedError'?'Cancelled or timed out.':x.message}}}}))))}
 
-(async()=>{if(location.hash=='#login')return loginUI();if(DEMO){return start()}const m=await fetch('../api/me').then(r=>r.json()).catch(()=>({}));m.ok?start():loginUI()})();
+function STAFFPAGES(){try{return (STAFF.sections||[]).map(k=>STAFFMAP[k]).filter(Boolean)}catch(e){return []}}
+async function staffBoot(me){
+ STAFF=me;
+ const pages=STAFFPAGES();
+ if(!pages.length){document.getElementById('app').innerHTML='<div style="padding:40px;font-family:Arial;text-align:center"><h2>No sections yet</h2><p>Your role has no sections ticked. Ask the owner.</p></div>';return}
+ page=pages[0];
+ try{await load('orders')}catch(e){}
+ ['products','settings','site','hero','categories','brands','marketing','coupons'].forEach(k=>{if(!D[k])D[k]=k==='products'?{products:[]}:{items:[]}});
+ try{view()}catch(e){document.getElementById('app').innerHTML='<div style="padding:30px;font-family:Arial">'+String(e.message||e)+'</div>'}
+}
+(async()=>{if(location.hash=='#login')return loginUI();if(DEMO){return start()}
+ const m=await fetch('../api/me').then(r=>r.json()).catch(()=>({}));
+ if(m.ok)return start();
+ const st=await fetch('../api/staff-me').then(r=>r.json()).catch(()=>({}));
+ if(st&&st.ok)return staffBoot(st);
+ loginUI()})();
 </script>
 <script>
 (function(){
