@@ -1186,6 +1186,14 @@ async function onRequestInner({ request, env, params }) {
           try { rows = await runIt(sql); } catch (e2) { rows = await runIt(sql.replace(',edited', '')); }
         }
       } catch (e) {}
+      if (String(b.action) === 'del') {
+        const isAdmD = await isAuthed(request, env);
+        if (!isAdmD) return J({ error: 'Only the owner can remove activity.' }, 403);
+        const idD = Number(b.id) || 0; if (!idD) return J({ error: 'Missing entry' }, 400);
+        const dbD = await getDb(env); if (!dbD) return J({ error: 'Database not connected' }, 500);
+        await dbD.prepare("DELETE FROM audit WHERE id=?1 AND action LIKE 'STAFF %'").bind(idD).run();
+        return J({ ok: true });
+      }
       if (String(b.action) === 'edit') {
         const isAdm9 = await isAuthed(request, env);
         if (!isAdm9) return J({ error: 'Only the owner can edit activity.' }, 403);
