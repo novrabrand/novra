@@ -2080,7 +2080,7 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
    shown.forEach(g=>{
     const gl=groups[g];
     const box=$('div',{style:'border:1px solid #efefef;border-radius:12px;margin-bottom:10px;overflow:hidden'});
-    box.append($('div',{style:'display:flex;align-items:center;gap:8px;padding:9px 12px;background:#faf7ff;border-bottom:1px solid #f0eafb'},$('div',{style:'font-weight:800;font-size:12.5px',textContent:g}),$('span',{className:'pill on',style:'margin-left:auto',textContent:String(gl.length)+' actions'})));
+    box.append($('div',{style:'display:flex;align-items:center;gap:8px;padding:9px 12px;background:#faf7ff;border-bottom:1px solid #f0eafb'},$('div',{style:'font-weight:800;font-size:12.5px',textContent:g==='Other'?'Other (no longer in the team)':g}),$('span',{className:'pill on',style:'margin-left:auto',textContent:String(gl.length)+' actions'})));
     gl.forEach(x=>{
      const u=who(x);const rec=ITEMS.filter(z=>String(z.user)===u)[0];const nm=rec?(rec.name||rec.user):(u==='admin'?'Owner':u);
      const row=$('div',{style:'display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #f6f2fd;align-items:flex-start'});
