@@ -1191,7 +1191,6 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
    $('label',{textContent:'Mobile number'}),$('input',{id:'sfc',placeholder:'9000000000',inputmode:'tel'}),
    $('label',{textContent:'Password (at least 6 characters)'}),$('input',{id:'sfp',type:'password',autocomplete:'new-password'}),
    $('label',{textContent:'Role'}));
-  if(editing){try{document.getElementById('sfn').value=edit.name||'';document.getElementById('sfc').value=edit.contact||''}catch(e){}}
   const sel=$('select',{id:'sfr'});ROLES.forEach(r=>sel.append($('option',{value:r.id,textContent:r.name})));
   sel.append($('option',{value:'__new',textContent:'New role…'}));
   if(editing&&edit.role)sel.value=edit.role;
@@ -1253,6 +1252,7 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
    $('button',{className:'btn s g',innerHTML:ic('del')+' Cancel',on:{click:()=>w.remove()}}));
   w.append(out);
   formBox.append(w);
+  if(editing){try{var _n=document.getElementById('sfn'),_c=document.getElementById('sfc');if(_n)_n.value=edit.name||'';if(_c)_c.value=edit.contact||''}catch(e){}}
  };
  const drawList=()=>{
   listBox.innerHTML='';
