@@ -1225,8 +1225,8 @@ V.stickets=pg=>{
  const pcol=p2=>({low:['#eef2ff','#4338ca'],normal:['#e0f2fe','#0369a1'],high:['#fee2e2','#b91c1c'],urgent:['#fee2e2','#b91c1c']}[p2]||['#f1f5f9','#475569']);
  const scol=s2=>s2==='Resolved'?['#dcfce7','#15803d','#16a34a']:s2==='In Progress'?['#fef3c7','#b45309','#f59e0b']:['#ede9fe','#6d28d9','#7c3aed'];
  const DEPTS=[['All Departments','','grid'],['Support','Customer Support','head'],['Packer','Packing Team','pack'],['Manager','Manager','user'],['Delivery','Delivery Team','truck'],['Other','Other Staff','dots']];
- const box=$('div',{className:'siw'});pg.append(box);
  if(!STAFF){const _b=$('div',{style:'margin-bottom:10px'});pg.append(_b);_b.append($('button',{className:'btn s g',type:'button',style:'width:auto',textContent:'← Customer Support',on:{click:()=>go('support')}}));}
+ const box=$('div',{className:'siw'});pg.append(box);
  let dept='',q='',sel='',items=[],names={};
  const card=(n,l,col,icn)=>'<div class="sic" style="background:'+col[0]+'"><div class="i" style="background:'+col[1]+'">'+I(icn)+'</div><div><div class="n">'+E(n)+'</div><div class="l">'+E(l)+'</div></div><svg class="sp" width="58" height="24" viewBox="0 0 58 24"><polyline points="0,18 10,12 20,15 30,7 40,10 50,3 58,6" fill="none" stroke="'+col[1]+'" stroke-width="2"/></svg></div>';
  const draw=async()=>{
