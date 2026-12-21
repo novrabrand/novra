@@ -1942,6 +1942,37 @@ async function onRequestInner({ request, env, params }) {
         const rows = ((await db.prepare('SELECT id,ts,user,customer,phone,order_id,direction,outcome,note FROM calls ORDER BY id DESC LIMIT 80').all()).results) || [];
         return J({ items: rows });
       }
+      // ---- Manager: team overview, staff requests and approvals. No payment data leaves these views. ----
+      const mgrOK = isAdm6 || (stf6 && String(stf6.role) === 'manager');
+      const REQ_KINDS = { leave: 'Leave Request', shift: 'Shift Change', bonus: 'Bonus / Operational', other: 'Other Request' };
+      const reqList6 = async () => { try { const a = JSON.parse((await kv.get('req:list')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+      const dept6 = r => r === 'support' ? 'Customer Support' : r === 'packer' ? 'Packing Team' : r === 'manager' ? 'Operations' : r === 'delivery' ? 'Delivery' : 'Other';
+      const reqOut = r => ({ id: r.id, user: r.user, name: r.name, role: r.role, kind: r.kind, kind_label: REQ_KINDS[r.kind] || 'Request', title: r.title, detail: r.detail || '', from: r.from || '', to: r.to || '', status: r.status, created: r.created, decided_by: r.decided_by || '', decided_at: r.decided_at || '', note: r.note || '' });
+      if (method === 'GET' && view === 'mstats') {
+        if (!mgrOK) return J({ error: 'This screen is for managers.' }, 403);
+        const l = await stfList(kv); const active = l.filter(x => x && !x.suspended).length;
+        const rq = await reqList6(); const pend = rq.filter(x => x.status === 'pending').length;
+        let openTk = 0; try { openTk = (await db.prepare("SELECT count(*) c FROM stickets WHERE status='Open'").first()).c || 0; } catch (e) {}
+        const resolvedToday = rq.filter(x => (x.status === 'approved' || x.status === 'rejected') && String(x.decided_at || '').slice(0, 10) === today).length;
+        await aud6('manager_stats', 'staff=' + l.length + ' pending=' + (pend + openTk));
+        return J({ counts: { total: l.length, active, pending: pend + openTk, resolved_today: resolvedToday, activity: l.length ? Math.round(active * 100 / l.length) : 0 }, me: me6 });
+      }
+      if (method === 'GET' && view === 'mteam') {
+        if (!mgrOK) return J({ error: 'This screen is for managers.' }, 403);
+        const l = await stfList(kv);
+        await aud6('manager_team_view', String(l.length) + ' staff');
+        return J({ items: l.map(x => ({ user: x.user, name: x.name || '', role: x.role || '', department: dept6(String(x.role || '')), suspended: !!x.suspended, created: x.created || '', last: x.last || '' })) });
+      }
+      if (method === 'GET' && view === 'mreqs') {
+        const rq = await reqList6();
+        let items = rq.filter(x => String(x.user || '') === String((stf6 && stf6.user) || (isAdm6 ? 'admin' : '')));
+        let tks = [];
+        if (mgrOK) {
+          items = rq.slice().sort((a, b) => ((a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)) || String(b.created || '').localeCompare(String(a.created || '')));
+          try { tks = ((await db.prepare("SELECT id,ts,user,subject,body,order_id,status FROM stickets WHERE status='Open' ORDER BY ts DESC LIMIT 60").all()).results) || []; } catch (e) {}
+        }
+        return J({ manager: !!mgrOK, me: me6, items: items.map(reqOut), tickets: tks.map(t => ({ id: t.id, user: t.user, subject: t.subject, body: t.body || '', ts: t.ts, order_id: t.order_id || '', source: 'ticket' })) });
+      }
       // ---- Packer / Picker: picking, packing checklist and status moves. No payment fields leave these views. ----
       const PACK_STEPS = ['verify_order', 'select_product', 'verify_size_colour', 'check_quality', 'confirm_quantity', 'pack_properly', 'novra_packaging', 'shipping_label', 'ready_to_ship'];
       const packerOK = isAdm6 || (stf6 && String(stf6.role) === 'packer');
@@ -2006,6 +2037,38 @@ async function onRequestInner({ request, env, params }) {
           await ordFinish(db, res6.order, res6.before, id, me6, 'Packer: ' + to);
           await aud6('pack_status', id + ' -> ' + to);
           return J({ ok: true, status: to });
+        }
+        if (a === 'sreq') {
+          if (!stf6 && !isAdm6) return J({ error: 'Login needed' }, 401);
+          const kind = REQ_KINDS[b.kind] ? b.kind : 'other';
+          const title = C6(b.title, 120), detail = C6(b.detail, 800), from = C6(b.from, 20), to = C6(b.to, 20);
+          if (title.length < 3) return J({ error: 'Write what the request is for.' }, 400);
+          const l = await reqList6();
+          const rec = { id: 'RQ' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100).toString().padStart(2, '0'), user: (stf6 && stf6.user) || 'admin', name: (stf6 && (stf6.name || stf6.user)) || 'Owner', role: (stf6 && stf6.role) || 'admin', kind, title, detail, from, to, status: 'pending', created: nowS(), decided_by: '', decided_at: '', note: '' };
+          l.unshift(rec); await kv.put('req:list', JSON.stringify(l.slice(0, 500)));
+          await aud6('staff_request', rec.id + ' ' + REQ_KINDS[kind] + ' - ' + title);
+          try { await notify(db, 'support', 'Staff request ' + rec.id + ' from ' + String(rec.user).toUpperCase() + ': ' + title, rec.id); } catch (e) {}
+          return J({ ok: true, id: rec.id });
+        }
+        if (a === 'mreqact') {
+          if (!mgrOK) return J({ error: 'Only a manager can approve or reject.' }, 403);
+          const id = C6(b.id, 40), src = b.source === 'ticket' ? 'ticket' : 'request', dec = b.decision === 'approve' ? 'approved' : 'rejected';
+          const note = C6(b.note, 300);
+          if (src === 'ticket') {
+            const row = await db.prepare('SELECT * FROM stickets WHERE id=?1').bind(id).first(); if (!row) return J({ error: 'Request not found' }, 404);
+            if (String(row.status) !== 'Open') return J({ error: 'This issue is already ' + row.status + '.' }, 409);
+            const rep = (dec === 'approved' ? 'Approved' : 'Rejected') + ' by manager ' + ((stf6 && (stf6.name || stf6.user)) || me6) + (note ? ': ' + note : '');
+            await db.prepare('UPDATE stickets SET status=?2,reply=?3,updated=?4 WHERE id=?1').bind(id, dec === 'approved' ? 'Answered' : 'Closed', rep, nowS()).run();
+            await aud6('manager_' + dec, 'ticket ' + id);
+            return J({ ok: true, status: dec });
+          }
+          const l = await reqList6(); const ix = l.findIndex(x => x && x.id === id);
+          if (ix < 0) return J({ error: 'Request not found' }, 404);
+          if (l[ix].status !== 'pending') return J({ error: 'This request is already ' + l[ix].status + '.' }, 409);
+          l[ix].status = dec; l[ix].decided_by = (stf6 && (stf6.name || stf6.user)) || me6; l[ix].decided_at = nowS(); l[ix].note = note;
+          await kv.put('req:list', JSON.stringify(l));
+          await aud6('manager_' + dec, id + ' ' + l[ix].title);
+          return J({ ok: true, status: dec });
         }
         if (a === 'call') {
           const customer = C6(b.customer, 60), phone = C6(b.phone, 20).replace(/\D/g, '').slice(-10), order = C6(b.order_id, 40), dir = b.direction === 'out' ? 'out' : 'in', outcome = C6(b.outcome, 40), note = C6(b.note, 800);
