@@ -1033,6 +1033,18 @@ async function onRequestInner({ request, env, params }) {
         for (const c of ci) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) { continue; } if (Array.isArray(u.wish) && u.wish.length) { u.wish = []; wish++; await kv.put('u:' + c.email, JSON.stringify(u)); } }
       } catch (e) {}
       counts.wishlists = wish;
+      let pp = 0;
+      try {
+        for (const pre of ['pp:', 'ppi:']) {
+          let cur;
+          do {
+            const ls = await kv.list({ prefix: pre, cursor: cur });
+            for (const k of (ls.keys || [])) { try { await kv.delete(k.name); pp++; } catch (e) {} }
+            cur = ls.list_complete ? null : ls.cursor;
+          } while (cur);
+        }
+      } catch (e) {}
+      counts.payment_attempts = pp;
       return J({ ok: true, counts });
     }
     // ---- Staff: separate panel logins, roles with per-section and per-action ticks, suspend, activity ----
