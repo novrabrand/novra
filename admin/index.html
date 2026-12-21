@@ -1191,6 +1191,7 @@ V.stickets=pg=>{
   +'.siwho .mt{font-size:11.5px;color:#7a7392;margin-top:2px}'
   +'.sikv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:12.5px}'
   +'.sikv .k{color:#8b83a3;font-weight:700}'
+  +'.sih2{font-weight:800;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}.sih2 svg{width:15px;height:15px;stroke:#7c3aed;fill:none;stroke-width:1.9;flex:none}'
   +'.sinote{background:#faf7ff;border:1px solid #ece3fb;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#4b4368;margin-top:12px}'
   +'.sinote b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#7c3aed;margin-bottom:5px}'
   +'.siac{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}'
@@ -1268,7 +1269,7 @@ V.stickets=pg=>{
   const staffName=names[String(t2.created_by||'')]||String(t2.created_by||'').toUpperCase()||'-';
   let h='<div class="sidet"><div class="top">'+I('box')+'Ticket <span class="num">#'+E(t2.id)+'</span><span style="margin-left:8px;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 9px;font-size:11px">'+E(st2)+'</span></div><div class="in">';
   h+='<div class="siwho"><div class="av">'+E(String(staffName).slice(0,1).toUpperCase())+'</div><div style="flex:1"><div class="nm">'+E(staffName)+'</div><div class="mt">'+E(t2.department||'Staff')+' · Staff ID: '+E(String(t2.created_by||'').toUpperCase())+'</div></div><div style="text-align:right"><div class="mt">Submitted</div><div style="font-size:12.5px;font-weight:700">'+E(t2.ts||t2.updated||'')+'</div></div></div>';
-  h+='<div style="font-weight:800;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px">'+I('info')+'Issue Details</div>';
+  h+='<div class="sih2">'+I('info')+'Issue Details</div>';
   h+='<div class="sikv"><div class="k">Category</div><div>'+E(t2.category||t2.subject||'-')+'</div><div class="k">Priority</div><div><span class="sichip" style="background:'+pc[0]+';color:'+pc[1]+'">'+E(String(t2.priority||'normal').toUpperCase())+'</span></div><div class="k">Description</div><div style="white-space:pre-line">'+E(desc)+'</div>'+(t2.order_id?'<div class="k">Order</div><div>'+E(t2.order_id)+'</div>':'')+(t2.attach?'<div class="k">Attachment</div><div><a href="'+E(t2.attach)+'" target="_blank" rel="noopener" style="color:#7c3aed;font-weight:700">Open attachment</a></div>':'')+'</div>';
   h+='<div class="sinote"><b>Internal Notes (Only for Admin &amp; Staff)</b>'+(notes.length?notes.map(m=>E(m.body)+' <span style="color:#8b83a3">— '+E(String(m.who||'').toUpperCase())+' · '+E(m.ts||'')+'</span>').join('<br>'):'No notes yet.')+'</div>';
   h+='<div class="siac"><button type="button" class="pri" data-a="accept">'+I('tick')+'Accept Issue</button><button type="button" data-a="reply">'+I('send')+'Reply to Staff</button><button type="button" data-a="assign">'+I('user')+'Assign</button><button type="button" class="ok" data-a="resolve">'+I('check')+'Mark Resolved</button></div>';
