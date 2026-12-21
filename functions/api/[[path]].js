@@ -951,7 +951,7 @@ async function onRequestInner({ request, env, params }) {
       const s = await stfFrom(request, env);
       if (!s) return J({ ok: false }, 200);
       if (kv) await stfSeen(kv, s.user);
-      return J({ ok: true, user: s.user, name: s.name, role: s.role, sections: s.sections, actions: s.actions });
+      return J({ ok: true, user: s.user, name: s.name, role: s.role, sections: s.sections, actions: s.actions, photo: s.photo || '' });
     }
     if (p[0] === 'staff-logout') {
       const s = await stfFrom(request, env);
