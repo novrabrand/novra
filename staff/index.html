@@ -153,6 +153,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
 .pcard h3 svg{width:16px;height:16px;stroke:#7c3aed;fill:none;stroke-width:1.9}
 .pcard h3 .r{margin-left:auto;font-size:11.5px;font-weight:700;color:#7c3aed}
 .pf{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.pfi{display:flex;flex-direction:column;align-items:center;gap:4px}
+@media(min-width:900px){.pf{flex-direction:row;align-items:flex-start;text-align:left;gap:14px;padding:4px 0 2px}.pfi{align-items:flex-start}.pf h4{justify-content:flex-start}.pf .line{justify-content:flex-start}}
 .pf .pav{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;margin-bottom:6px}
 .pf h4{margin:0;font-size:16px;display:flex;align-items:center;gap:5px;justify-content:center}
 .pf .line{font-size:12px;color:#5f5878;display:flex;align-items:center;gap:5px;justify-content:center}
@@ -190,7 +192,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
 .og b{font-size:12.5px}
 .tlx{display:flex;align-items:flex-start;margin:10px 0 2px;overflow-x:auto;padding-bottom:2px}
 .tlx .n{flex:1;min-width:54px;text-align:center;font-size:9.5px;color:#9b93b3;font-weight:700}
+.tlx .n.done i::after{content:"\2713";color:#fff;font-size:11px;font-weight:800;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .tlx .n i{display:block;width:17px;height:17px;border-radius:50%;margin:0 auto 5px;border:2px solid #e3ddf2;background:#fff}
+.tlx .n.done i{position:relative}
 .tlx .n.done i{background:#7c3aed;border-color:#7c3aed}
 .tlx .n.done{color:#6d28d9}
 .tlx .bar{height:2px;background:#e3ddf2;width:14px;margin-top:8px;flex:none}
@@ -224,6 +228,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
  .topbar .gsearch{max-width:none}
  .topbar .gsearch input{padding:8px 10px;font-size:12.5px}
  .topbar .gsearch button{padding:0 11px;font-size:12px}
+ .tb .sr input::placeholder{color:transparent}
  .who{padding:4px 8px;gap:6px}
  .who span{font-size:11.5px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
  .who small{display:none}
@@ -384,10 +389,10 @@ async function dash(){
  /* column 1 */
  html+='<div>';
  html+='<div class="pcard"><h3>'+ic('customers')+'Customer Profile<span class="r" data-go="customers" style="cursor:pointer">View All</span></h3>';
- html+='<div class="pf"><div class="pav">'+esc(String(name).slice(0,1).toUpperCase())+'</div><h4>'+esc(name)+' <svg viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="9" fill="#7c3aed"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2"/></svg></h4>'
+ html+='<div class="pf"><div class="pav">'+esc(String(name).slice(0,1).toUpperCase())+'</div><div class="pfi"><h4>'+esc(name)+' <svg viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="9" fill="#7c3aed"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2"/></svg></h4>'
   +'<div class="line"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>'+esc(cu.phone||(ticket&&ticket.phone)||'-')+'</div>'
   +'<div class="line"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>'+esc(cu.email||'-')+'</div>'
-  +(cu.total_orders?'<div class="ok">Active Customer</div>':'')+'</div>';
+  +(cu.total_orders?'<div class="ok">Active Customer</div>':'')+'</div></div>';
  html+='<div class="addr"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 00-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>'+esc(cu.address||'No address on record')+'</span></div>';
  html+='<div class="two"><div><span>Total Orders</span><b>'+(cu.total_orders||0)+'</b></div><div><span>Total Spent</span><b>'+money(cu.total_spent)+'</b></div></div>';
  html+='<div class="comp">Previous Complaints<i>'+(cu.complaints||0)+'</i></div></div>';
@@ -422,8 +427,10 @@ async function dash(){
   var shown=msgs.slice(-6);
   if(!shown.length)html+='<div class="empty">No messages yet.</div>';
   shown.forEach(function(m){
-   var cls=m.kind==='internal'?'note':(m.who==='customer'?'':' me');
-   html+='<div class="bub'+cls+'"><div class="ba">'+esc(m.who==='customer'?String(name).slice(0,1).toUpperCase():'S')+'</div><div><div class="bt">'+esc(m.body)+'</div><div class="tm">'+esc(when(m.ts))+(m.kind==='internal'?' · internal':m.kind==='resolution'?' · resolution':'')+'</div></div></div>';
+   var mw=String(m.who||'').toLowerCase();
+   var mine=(mw==='admin'||mw==='staff'||(S.me&&mw===String(S.me).toLowerCase()));
+   var cls=m.kind==='internal'?'note':(mine?' me':'');
+   html+='<div class="bub'+cls+'"><div class="ba">'+esc(mine?'S':String(name).slice(0,1).toUpperCase())+'</div><div><div class="bt">'+esc(m.body)+'</div><div class="tm">'+esc(when(m.ts))+(m.kind==='internal'?' · internal':m.kind==='resolution'?' · resolution':'')+'</div></div></div>';
   });
   html+='<div class="comp2"><button class="att" id="dAtt" title="Attach a photo"><svg viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 6"/></svg></button>'
    +'<textarea id="dBody" placeholder="Type your reply..."></textarea>'
