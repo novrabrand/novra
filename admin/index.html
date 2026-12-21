@@ -1538,7 +1538,8 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
  };
  const fmtD=s=>{const x=String(s||'').slice(0,10);if(!x)return '-';const d=new Date(x+'T00:00:00');return isNaN(d.getTime())?x:d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
  let SEL=null,DTAB='overview';
- const ROLELABEL=r=>{const x=ROLES.find(y=>y.id===r);return (x&&x.name)||r||'Staff'};
+ const RLAB={support:'Support',packer:'Packer',manager:'Manager',delivery:'Delivery',admin:'Owner'};
+ const ROLELABEL=r=>RLAB[String(r)]||((ROLES.find(y=>y.id===r)||{}).name)||r||'Staff';
  const statsRow=()=>{
   const tot=ITEMS.length,act=ITEMS.filter(m=>!m.suspended).length,ina=tot-act,iss=ISSUES.filter(x=>String(x.status||'')==='Open').length;
   const card=(ic2,lab,num,col)=>$('div',{style:'background:#fff;border:1px solid #e9e9ef;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px'},$('div',{style:'width:40px;height:40px;border-radius:12px;background:'+col+'22;display:flex;align-items:center;justify-content:center;flex:none;color:'+col,innerHTML:ic(ic2)}),$('div',{},$('div',{style:'font:800 22px/1.1 Arial,Helvetica,sans-serif',textContent:num}),$('div',{style:'font-size:12px;color:#6b6b76;font-weight:700',textContent:lab})));
@@ -1553,7 +1554,7 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
   const head2=$('div',{style:'display:flex;gap:14px;padding:14px;align-items:flex-start'});
   head2.append($('div',{style:'width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;display:flex;align-items:center;justify-content:center;font:800 24px Arial;flex:none',textContent:String(m.name||m.user||'?').slice(0,1).toUpperCase()}));
   const info=$('div',{style:'flex:1;min-width:0'});
-  info.append($('div',{style:'font:800 17px/1.2 Arial',textContent:m.name||'-'}),$('div',{style:'display:inline-block;margin:6px 0;background:#f3e8ff;color:#6d28d9;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800',textContent:role.name||m.role||'Staff'}));
+  info.append($('div',{style:'font:800 17px/1.2 Arial',textContent:m.name||'-'}),$('div',{style:'display:inline-block;margin:6px 0;background:#f3e8ff;color:#6d28d9;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800',textContent:RLAB[String(m.role)]||role.name||m.role||'Staff'}));
   if(m.contact)info.append($('div',{style:'font-size:12.5px;color:#4b4368;margin-top:2px',textContent:'+91 '+String(m.contact).replace(/\D/g,'').slice(-10)}));
   info.append($('div',{style:'font-size:11.5px;color:#8b8b96;margin-top:4px',textContent:'Staff ID #'+String(m.user||'').toUpperCase()}),$('div',{style:'font-size:11.5px;color:#8b8b96',textContent:'Joined '+fmtD(m.created)}));
   head2.append(info);p.append(head2);
@@ -1593,7 +1594,7 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
  };
  const drawList=()=>{
   listBox.innerHTML='';
-  const groups=[{id:'__all',name:'All Staff'}].concat(ROLES.map(r=>({id:r.id,name:r.name}))).concat([{id:'__other',name:'Other'}]);
+  const groups=[{id:'__all',name:'All Staff'}].concat(ROLES.map(r=>({id:r.id,name:RLAB[String(r.id)]||r.name}))).concat([{id:'__other',name:'Other'}]);
   const cnt=id=>id==='__all'?ITEMS.length:ITEMS.filter(m=>id==='__other'?!ROLES.some(r=>r.id===m.role):m.role===id).length;
   const curF=LISTF||'__all';
   const tabBar=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px'});
@@ -1609,13 +1610,13 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
    const tr=$('tr');
    tr.append($('td',{textContent:String(i+1)}),
     $('td',{},$('div',{style:'font-weight:700;font-size:13px',textContent:m.name||'-'}),$('div',{style:'font:800 12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:1px;color:#8b8b96',textContent:'#'+String(m.user||'').toUpperCase()})),
-    $('td',{textContent:role.name||m.role||'-'}),
+    $('td',{textContent:RLAB[String(m.role)]||role.name||m.role||'-'}),
     $('td',{},$('span',{className:'pill '+(m.suspended?'off':'on'),textContent:m.suspended?'Inactive':'Active'})),
     $('td',{textContent:String(m.last||'never')}),
     $('td',{},(function(){const box=$('div',{style:'display:flex;gap:6px;flex-wrap:wrap;align-items:center'});
-      box.append($('button',{className:'btn s',title:'View profile',innerHTML:ic('info'),on:{click:()=>{SEL=m;DTAB='overview';drawDetail()}}}),
-        $('button',{className:'btn s',title:'Edit details',innerHTML:ic('dots'),on:{click:()=>openForm(m)}}),
-        $('button',{className:'btn s',title:'More actions',innerHTML:'&middot;&middot;&middot;',on:{click:()=>{
+      box.append($('button',{className:'btn s',title:'View profile',textContent:'View',on:{click:()=>{SEL=m;DTAB='overview';drawDetail()}}}),
+        $('button',{className:'btn s',title:'Edit details',textContent:'Edit',on:{click:()=>openForm(m)}}),
+        $('button',{className:'btn s',title:'More actions',textContent:'...',on:{click:()=>{
           const td=tr.lastChild;const old=td.querySelector('.morebox');if(old)old.remove();
           const w=$('div',{className:'morebox',style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px'});
           w.append($('button',{className:'btn s',innerHTML:ic('clip')+' Copy ID',on:{click:()=>copyId(m.user)}}),
