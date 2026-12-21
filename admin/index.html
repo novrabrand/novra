@@ -1205,6 +1205,7 @@ V.helpdesk=pg=>{pg.append(...head('Helpdesk','Every customer conversation in one
   html+='<button class="btn s" id="qadd" type="button" style="width:auto">+ Add quick reply</button>';_q.innerHTML=html;
   _q.querySelectorAll('button[data-qe]').forEach(b=>b.onclick=()=>{const i2=Number(b.getAttribute('data-qe'));const t2=prompt('Short name',qr[i2].title);if(t2===null)return;const b2=prompt('Reply text',qr[i2].body);if(b2===null)return;qr[i2]={title:t2,body:b2};saveQ()});
   const ab=_q.querySelector('#qadd');if(ab)ab.onclick=()=>{const t2=prompt('Short name');if(!t2)return;const b2=prompt('Reply text');if(!b2)return;qr.push({title:t2,body:b2});saveQ()};
+  _qd();
  };
  async function saveQ(){try{const r=await api2('POST','../api/qreplies',{items:qr});qr=r.items||qr;toast('Quick replies saved');try{go('helpdesk')}catch(e){}}catch(e){toast(e.message,true)}}
 };
