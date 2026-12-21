@@ -112,6 +112,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
 .pill{display:inline-flex;gap:6px;align-items:center;background:#f6f3fc;border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:700;color:var(--pp2);border:1px solid #ece5fa}
 .searchrow{display:flex;gap:7px;flex-wrap:wrap}
 .searchrow input{flex:1;min-width:180px}
+@media(max-width:520px){
+ .topbar{gap:6px;padding:8px 10px}
+ .topbar .brand span{display:none}
+ .topbar .gsearch{max-width:none}
+ .topbar .gsearch input{padding:8px 10px;font-size:12.5px}
+ .topbar .gsearch button{padding:0 11px;font-size:12px}
+ .who{padding:4px 8px;gap:6px}
+ .who span{font-size:11.5px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+ .who small{display:none}
+ .iconbtn{width:36px;height:36px}
+}
 @media(min-width:900px){
  #app.on{display:grid;grid-template-columns:238px 1fr;min-height:100vh}
  .side{display:flex;flex-direction:column;background:linear-gradient(180deg,#1c1033,#150c28);padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
@@ -294,6 +305,10 @@ function custPage(){
  if(S.q)loadCust(S.q);
 }
 async function loadCust(q){
+ var box=document.getElementById('cres');if(!box)return;
+ try{ return await loadCust2(q) } catch(e){ box.innerHTML='<div class="card"><div class="empty">'+esc(e&&e.message||e)+'</div></div>' }
+}
+async function loadCust2(q){
  var box=document.getElementById('cres');if(!box)return;
  if(!q||q.length<3){box.innerHTML='<div class="card"><div class="empty">Type at least 3 characters.</div></div>';return}
  box.innerHTML='<div class="card"><div class="load">Searching...</div></div>';
@@ -707,6 +722,8 @@ document.getElementById('bellbtn').onclick=function(){go('tickets');document.get
  try{var me=await api('GET','/api/staff-me');if(me&&me.ok){S.me=me;S.page=(me.sections||[]).indexOf('support')>=0?'dash':navFor()[0];show();render();}}catch(e){}
 })();
 setInterval(function(){try{api('GET','/api/staff-me')}catch(e){}},60000);
+window.addEventListener('unhandledrejection',function(ev){try{toast('Error: '+(ev.reason&&ev.reason.message||ev.reason||'unknown'),1)}catch(e){}});
+window.addEventListener('error',function(ev){try{toast('Error: '+(ev.message||'script'),1)}catch(e){}});
 setInterval(async function(){
  if(!S.me)return;
  try{var d=await api('GET','/api/sp?view=stats');var n=(d.counts&&d.counts.pending)||0;var b=document.getElementById('bellbadge');
