@@ -1199,7 +1199,17 @@ V.helpdesk=pg=>{pg.append(...head('Helpdesk','Every customer conversation in one
   const rep=box.querySelector('#hrep');if(rep)rep.onclick=async()=>{const b2=box.querySelector('#hbody').value;if(!b2.trim())return toast('Write a reply first',true);try{await api2('POST','../api/ht',{action:'reply',id,body:b2});toast('Reply saved');openTicket(id)}catch(e){toast(e.message,true)}};
   const note=box.querySelector('#hnote');if(note)note.onclick=async()=>{const b2=box.querySelector('#hbody').value;if(!b2.trim())return toast('Write a note first',true);try{await api2('POST','../api/ht',{action:'note',id,body:b2});toast('Internal note saved');openTicket(id)}catch(e){toast(e.message,true)}};
  };
- (async()=>{try{const r=await api2('GET','../api/qreplies');qr=r.items||[]}catch(e){qr=[]}drawList()})();};
+ (async()=>{try{const r=await api2('GET','../api/qreplies');qr=r.items||[]}catch(e){qr=[]}drawList()})();
+ if(!STAFF){const qp=$('div',{className:'panel',style:'margin-top:12px'});pg.append(qp);
+  qp.innerHTML='<b style="display:block;font-size:13px;margin-bottom:6px">Quick replies for support</b><div style="font-size:12px;color:#777;margin-bottom:8px">Ready answers the support team can drop into a reply.</div><div id="qrpList"></div><button class="btn s" id="qrSave" type="button" style="width:auto;margin-top:8px">Save quick replies</button>';
+  (async()=>{let items=[];try{const r=await api2('GET','../api/qreplies');items=r.items||[]}catch(e){}
+   const box2=document.getElementById('qrpList');if(!box2)return;
+   box2.innerHTML=items.map((x,i)=>'<div style="border:1px solid #eee;border-radius:9px;padding:8px 10px;margin-bottom:6px"><input id="qrt'+i+'" value="'+E(x.title)+'" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;font:13px inherit;margin-bottom:4px"><textarea id="qrb'+i+'" style="width:100%;min-height:60px;padding:8px;border:1px solid #ddd;border-radius:8px;font:13px inherit">'+E(x.body)+'</textarea></div>').join('');
+   const sv=document.getElementById('qrSave');
+   if(sv)sv.onclick=async()=>{const out=[];for(let i=0;i<items.length;i++){const t=document.getElementById('qrt'+i),b2=document.getElementById('qrb'+i);if(t&&b2&&t.value.trim()&&b2.value.trim())out.push({title:t.value.trim(),body:b2.value.trim()})}try{await api2('POST','../api/qreplies',{items:out});toast('Quick replies saved')}catch(e){toast(e.message,true)}};
+  })();
+ };
+};
 V.support=pg=>{pg.append(...head('Customer Support','Every ticket is its own conversation with that customer. Pick a category to see only those.'));
  if(STAFF)pg.append($('div',{className:'panel',style:'border:1px solid #fde68a;background:#fffbeb;margin-bottom:14px'},$('b',{style:'display:block;font-size:14px;margin-bottom:6px',textContent:'Refund policy - say it in this order'}),$('div',{style:'font-size:13px;color:#444;line-height:1.6',textContent:'1. The parcel is delivered to the customer first.'}),$('div',{style:'font-size:13px;color:#444;line-height:1.6',textContent:'2. The customer gives the item back as a return.'}),$('div',{style:'font-size:13px;color:#444;line-height:1.6',textContent:'3. The owner collects the return and checks it.'}),$('div',{style:'font-size:13px;color:#444;line-height:1.6',textContent:'4. Only after that is the refund made.'}),$('div',{style:'font-size:12.5px;color:#991b1b;line-height:1.6;margin-top:8px',textContent:'Never promise an amount or a date. Say: "I will confirm with the owner and get back to you."'})));
  if(STAFF){const _lk=$('div',{className:'panel',style:'margin-bottom:14px'});
