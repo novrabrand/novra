@@ -1141,8 +1141,41 @@ V.staff=pg=>{
  pg.append(...head('Staff','Add a member, choose what they can open and what they can manage while you add them, and the link for that member is made at the same time. Staff never get the main admin.'));
  const bar=$('div',{style:'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px'});
  const formBox=$('div');const listBox=$('div',{className:'panel'});listBox.style.marginBottom='16px';const actBox=$('div',{className:'panel'});
- const SECT=[['orders','Orders'],['stock','Stock'],['returns','Returns'],['support','Support'],['customers','Customers'],['products','Products']];
- const ACT=[['order_status','Change order status'],['order_cancel','Cancel an order'],['stock_update','Change stock numbers'],['ticket_reply','Reply to support tickets'],['customer_view','See customer details'],['product_edit','Edit products']];
+ const SECT=[['orders','Orders',[['order_status','Change status'],['order_cancel','Cancel order'],['order_delete','Delete order']]],
+  ['products','Products',[['product_edit','Edit product'],['product_add','Add product'],['product_delete','Delete product']]],
+  ['hero','Hero Slides / Banner',[['hero_edit','Edit slides']]],
+  ['brands','Brands',[['brand_edit','Edit brands']]],
+  ['categories','Categories',[['category_edit','Edit categories']]],
+  ['payments','Payments',[['payment_refund','Record refund']]],
+  ['wanted','Wanted',[['wanted_manage','Manage requests']]],
+  ['reminders','Reminder Offers',[['reminder_edit','Edit reminders']]],
+  ['customers','Customers',[['customer_view','See details'],['customer_edit','Edit customer']]],
+  ['carts','Carts & Wishlists',[]],
+  ['offers','Offers & Fees',[['offer_edit','Edit offers']]],
+  ['coins','Coins',[['coins_adjust','Adjust coins']]],
+  ['rewards','Rewards',[['rewards_edit','Edit rewards']]],
+  ['inventory','Stock',[['stock_update','Change stock numbers']]],
+  ['returns','Returns',[['return_approve','Approve return'],['return_refund','Refund return']]],
+  ['support','Support tickets',[['ticket_reply','Reply to tickets'],['ticket_close','Close ticket']]],
+  ['notifications','Notifications',[]],
+  ['push','Push Alerts',[]],
+  ['home','Home Sections',[['home_edit','Edit home']]],
+  ['marketing','Announcement Bar',[['marketing_edit','Edit bar']]],
+  ['coupons','Coupons',[['coupon_edit','Edit coupons']]],
+  ['referrals','Referrals',[]],
+  ['reviews','Reviews & Ratings',[]],
+  ['analytics','Analytics',[]],
+  ['campaigns','Campaigns',[]],
+  ['site','Texts & Footer',[['site_edit','Edit texts']]],
+  ['settings','Settings',[['settings_edit','Change settings']]],
+  ['audit','Activity Log',[]],
+  ['staff','Staff',[['staff_manage','Manage staff']]],
+  ['protection','Fake Order Protection',[['protection_edit','Change block list']]],
+  ['fraud','Fraud Check',[['fraud_view','See scores']]],
+  ['stockview','Stock View',[]],
+  ['trash','Order Trash',[['trash_restore','Restore orders']]],
+  ['content','Content Editor',[['content_edit','Edit content']]],
+  ['comingsoon','Coming Soon',[['comingsoon_view','See requests']]]];
  let ROLES=[],ITEMS=[];
  const es=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const chk=(on,label,fn)=>{const w=$('label',{style:'display:inline-flex;align-items:center;gap:7px;background:'+(on?'#dcf5e3':'#f3f4f6')+';border:1px solid '+(on?'#13803a':'#e3e5e8')+';color:'+(on?'#0b5d2b':'#555')+';border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;width:auto'},$('input',{type:'checkbox',checked:on,style:'width:16px;height:16px;margin:0',on:{change:e=>fn(e.target.checked)}}),label);return w};
@@ -1158,22 +1191,31 @@ V.staff=pg=>{
   const sel=$('select',{id:'sfr'});ROLES.forEach(r=>sel.append($('option',{value:r.id,textContent:r.name})));
   sel.append($('option',{value:'__new',textContent:'New role…'}));
   w.append(sel);
-  let cur={id:(ROLES[0]||{}).id||'staff',name:(ROLES[0]||{}).name||'Staff',sections:((ROLES[0]||{}).sections||['orders']).slice(),actions:((ROLES[0]||{}).actions||['order_status']).slice()};
+  let cur={id:(ROLES[0]||{}).id||'staff',name:(ROLES[0]||{}).name||'Staff',sections:[],actions:[]};
   const nameIn=$('input',{id:'sfrn',placeholder:'Role name',style:'display:none;margin-top:6px'});
   w.append(nameIn);
   const secBox=$('div'),actBox2=$('div');
-  w.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:14px 0 6px'},'What they can open'));
+  w.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:14px 0 6px'},'What they can open and manage'));
   w.append(secBox);
-  w.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:10px 0 6px'},'What they can manage'));
   w.append(actBox2);
   const drawR=()=>{
-   secBox.innerHTML='';SECT.forEach(([k,l])=>secBox.append(chk(cur.sections.indexOf(k)>=0,l,on=>{cur.sections=on?cur.sections.concat([k]).filter((x,n2,a2)=>a2.indexOf(x)===n2):cur.sections.filter(x=>x!==k);drawR()})));
-   actBox2.innerHTML='';ACT.forEach(([k,l])=>actBox2.append(chk(cur.actions.indexOf(k)>=0,l,on=>{cur.actions=on?cur.actions.concat([k]).filter((x,n2,a2)=>a2.indexOf(x)===n2):cur.actions.filter(x=>x!==k);drawR()})));
+   secBox.innerHTML='';actBox2.innerHTML='';
+   SECT.forEach(function(row){
+    const k=row[0],l=row[1],acts=row[2]||[];
+    const wrap2=$('div',{style:'border:1px solid #eceaf3;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fbfaff'});
+    wrap2.append(chk(cur.sections.indexOf(k)>=0,l,on=>{cur.sections=on?cur.sections.concat([k]).filter((x,n2,a2)=>a2.indexOf(x)===n2):cur.sections.filter(x=>x!==k);drawR()}));
+    if(acts.length){
+     const line=$('div',{style:'margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px'},$('span',{style:'font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin-right:4px'},'Manage'));
+     acts.forEach(function(a){line.append(chk(cur.actions.indexOf(a[0])>=0,a[1],on=>{cur.actions=on?cur.actions.concat([a[0]]).filter((x,n2,a2)=>a2.indexOf(x)===n2):cur.actions.filter(x=>x!==a[0]);drawR()}))});
+     wrap2.append(line);
+    }
+    secBox.append(wrap2);
+   });
   };
   sel.onchange=()=>{
    const v=sel.value;
-   if(v==='__new'){nameIn.style.display='';cur={id:'r'+Math.random().toString(36).slice(2,6),name:'',sections:['orders'],actions:['order_status']}}
-   else{const r=ROLES.find(x=>x.id===v)||ROLES[0]||{};nameIn.style.display='none';cur={id:r.id||'staff',name:r.name||'Staff',sections:(r.sections||[]).slice(),actions:(r.actions||[]).slice()}}
+   if(v==='__new'){nameIn.style.display='';cur={id:'r'+Math.random().toString(36).slice(2,6),name:'',sections:[],actions:[]}}
+   else{const r=ROLES.find(x=>x.id===v)||ROLES[0]||{};nameIn.style.display='none';cur={id:r.id||'staff',name:r.name||'Staff',sections:[],actions:[]}}
    drawR();
   };
   nameIn.oninput=()=>{cur.name=nameIn.value};
@@ -1200,7 +1242,7 @@ V.staff=pg=>{
    const role=ROLES.find(r=>r.id===m.role)||{};
    const tr=$('tr');
    tr.append($('td',{textContent:m.name||'-'}),$('td',{textContent:String(m.user||'').toUpperCase()}),$('td',{textContent:m.contact||'-'}),$('td',{textContent:role.name||m.role||'-'}),
-    $('td',{textContent:(role.sections||[]).map(k=>((SECT.find(x=>x[0]===k)||[])[1]||k)).join(', ')||'nothing yet'}),
+    $('td',{textContent:(role.sections||[]).map(k=>((SECT.find(x=>x[0]===k)||[])[1]||k)).join(', ')||'nothing ticked'}),
     $('td',{},$('span',{className:'pill '+(m.suspended?'off':'on'),textContent:m.suspended?'Suspended':'Active'})),
     $('td',{},$('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',on:{click:()=>copyId(m.user)}}),
       $('button',{className:'btn s '+(m.suspended?'':'g'),innerHTML:ic(m.suspended?'up':'down')+(m.suspended?' Unsuspend':' Suspend'),style:'margin-left:6px',on:{click:async()=>{try{await api('POST','../api/staff-suspend',JSON.stringify({user:m.user,suspended:!m.suspended}));toast(m.suspended?'Unsuspended':'Suspended');load()}catch(e){toast(e.message,true)}}}}),

@@ -60,7 +60,7 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
 <script>
 (function(){
  var I={orders:'M3 4h3l2 12h11l2-8H7M10 21h.01M18 21h.01',stock:'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',returns:'M9 7H5v4M5 11a7 7 0 1114 4',support:'M4 5h16v11H9l-5 4z',customers:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M2 20c1-5 12-5 14 0'};
- var LBL={orders:'Orders',stock:'Stock',returns:'Returns',support:'Support',customers:'Customers'};
+ var LBL={orders:'Orders',products:'Products',hero:'Hero Slides',brands:'Brands',categories:'Categories',payments:'Payments',wanted:'Wanted',reminders:'Reminder Offers',customers:'Customers',carts:'Carts & Wishlists',offers:'Offers & Fees',coins:'Coins',rewards:'Rewards',inventory:'Stock',stock:'Stock',returns:'Returns',support:'Support tickets',notifications:'Notifications',push:'Push Alerts',home:'Home Sections',marketing:'Announcement Bar',coupons:'Coupons',referrals:'Referrals',reviews:'Reviews',analytics:'Analytics',campaigns:'Campaigns',site:'Texts & Footer',settings:'Settings',audit:'Activity Log',staff:'Staff',protection:'Protection',fraud:'Fraud Check',stockview:'Stock View',trash:'Order Trash',content:'Content Editor',comingsoon:'Coming Soon'};
  var S={me:null,sec:'orders'};
  function ic(k){return '<svg viewBox="0 0 24 24"><path d="'+(I[k]||I.orders)+'"/></svg>'}
  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -86,7 +86,7 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
     v.querySelectorAll('[data-acc]').forEach(function(b){b.onclick=function(){act(b.dataset.acc,'accept')}});
     v.querySelectorAll('[data-ship]').forEach(function(b){b.onclick=function(){act(b.dataset.ship,'status','Shipped')}});
     v.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){act(b.dataset.del,'status','Delivered')}});
-   } else if(S.sec==='stock'){
+   } else if(S.sec==='stock'||S.sec==='inventory'){
     var s=await api('GET','/api/stock-view');var T=s.totals||{};
     v.innerHTML='<div class="stat"><div><b>'+T.units+'</b><span>Units in stock</span></div><div><b>'+money(T.value_sale)+'</b><span>Stock at sale price</span></div><div><b>'+T.dead+'</b><span>Dead stock lines</span></div><div><b>'+T.reorder+'</b><span>Need reorder</span></div></div>'
      +'<div class="card"><h3>'+ic('stock')+'Reorder now</h3>'+((s.items||[]).filter(function(x){return x.reorder>0}).slice(0,40).map(function(x){return '<div class="row"><div class="l1"><b>'+esc(x.product)+'</b><span>'+x.reorder+' to order</span></div><small>'+esc(x.size||'')+' · '+esc(x.colour||'')+' · in stock '+x.qty+' · sold 30d '+x.sold30+' · days left '+(x.days==null?'-':x.days)+'</small></div>'}).join('')||'<p class="hint">Nothing needs reordering.</p>')+'</div>';
@@ -99,6 +99,8 @@ input,select{width:100%;padding:12px;border:1px solid #d6d8dc;border-radius:10px
    } else if(S.sec==='customers'){
     var c=await api('GET','/api/customers');
     v.innerHTML='<div class="card"><h3>'+ic('customers')+'Customers</h3>'+((c.items||[]).slice(0,50).map(function(x){return '<div class="row"><div class="l1"><b>'+esc(x.name||'')+'</b><span>'+money(x.spend||0)+'</span></div><small>'+esc(x.phone||x.email||'')+'</small></div>'}).join('')||'<p class="hint">No customers.</p>')+'</div>';
+   } else {
+    v.innerHTML='<div class="card"><h3>'+ic(S.sec)+esc(LBL[S.sec]||S.sec)+'</h3><p class="hint">This section is ticked for you, but the staff panel does not have a screen for it yet. Ask the owner to give you that screen, or to take this tick off.</p></div>';
    }
   }catch(e){v.innerHTML='<div class="card"><p class="hint">'+esc(e.message)+'</p></div>'}
  }
