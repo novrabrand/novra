@@ -1138,7 +1138,7 @@ S.orders.fields.push({t:'num',k:'shipping',l:'Shipping charge (Rs)'},{t:'text',k
 
 
 V.staff=pg=>{
- pg.append(...head('Staff','Add a member, choose what they can open and what they can manage while you add them, and the link for that member is made at the same time. Staff never get the main admin.'));
+ pg.append(...head('Staff','Add a member, choose what they can open and what they can manage while you add them, then press Generate ID and share that ID with the password. Staff never get the main admin.'));
  const bar=$('div',{style:'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px'});
  const formBox=$('div');const listBox=$('div',{className:'panel'});listBox.style.marginBottom='16px';const actBox=$('div',{className:'panel'});
  const SECT=[['orders','Orders',[['order_status','Change status'],['order_cancel','Cancel order'],['order_delete','Delete order']]],
