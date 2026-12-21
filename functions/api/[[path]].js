@@ -1043,7 +1043,7 @@ async function onRequestInner({ request, env, params }) {
       await del('tickets', 'DELETE FROM tickets');
       await del('ticket_messages', 'DELETE FROM tmsgs');
       await del('coming_soon', 'DELETE FROM catwant');
-      await del('otrash', 'DELETE FROM otash');
+      await del('otrash', 'DELETE FROM otrash');
       await del('staff_activity', "DELETE FROM audit WHERE action LIKE 'STAFF %'");
       let carts = 0;
       try {
@@ -1060,6 +1060,9 @@ async function onRequestInner({ request, env, params }) {
       counts.wishlists = wish;
       let pp = 0;
       try {
+        const pidx = JSON.parse((await kv.get('pp:idx')) || '[]');
+        for (const x of pidx) { if (x && x.id) { try { await kv.delete('pp:' + x.id); pp++; } catch (e) {} } }
+        await kv.put('pp:idx', '[]');
         for (const pre of ['pp:', 'ppi:']) {
           let cur;
           do {
