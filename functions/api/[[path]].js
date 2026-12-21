@@ -951,7 +951,9 @@ async function onRequestInner({ request, env, params }) {
       const s = await stfFrom(request, env);
       if (!s) return J({ ok: false }, 200);
       if (kv) await stfSeen(kv, s.user);
-      return J({ ok: true, user: s.user, name: s.name, role: s.role, sections: s.sections, actions: s.actions, photo: s.photo || '' });
+      let ph6 = s.photo || '';
+      if (!ph6 && kv) { try { const rec6 = (await stfList(kv)).find(x => x && x.user === s.user); if (rec6 && rec6.photo) ph6 = rec6.photo; } catch (e) {} }
+      return J({ ok: true, user: s.user, name: s.name, role: s.role, sections: s.sections, actions: s.actions, photo: ph6 });
     }
     if (p[0] === 'staff-logout') {
       const s = await stfFrom(request, env);
