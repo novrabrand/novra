@@ -257,6 +257,7 @@ async function dash(){
   +statCard('o','chat',c.pending||0,'Pending Replies')
   +statCard('g','check',c.resolved_today||0,'Resolved Today')
   +statCard('r','esc',c.urgent||0,'Urgent Cases')+'</div>';
+ if((d.counts||{}).for_me)html+='<div class="card" style="border-color:#ddd6fe;background:#faf7ff"><b style="font-size:13px">'+((d.counts||{}).for_me)+' ticket(s) have a new reply from the owner.</b><div class="hint" style="margin-top:4px">Open Support Tickets to read it and reply.</div></div>';
  html+='<div class="grid two">';
  html+='<div class="card"><h3>'+ic('chat')+'Recent customer conversations<span class="r" data-go="tickets" style="cursor:pointer">View all</span></h3>';
  var rc=d.recent||[];
@@ -475,6 +476,7 @@ async function ticketPage(){
   +'<div class="acts"><button class="btn s g" id="tassign">Assign to me</button><button class="btn s d" id="tesc">Escalate</button></div></div>';
  html+='<div class="card"><h3>'+ic('plus')+'Quick actions</h3><div class="qa">'
   +(t.order_id?'<button data-rq="cancel">'+ic('up')+'Request cancellation</button><button data-rq="return">'+ic('back')+'Request return</button><button data-rq="refund">'+ic('call')+'Request refund</button>':'<button data-rq="order">'+ic('orders')+'Attach an order first</button>')
+  +'<button data-qal="fwd">'+ic('up')+'Forward to Main Admin</button>'
   +'<button data-qal="note">'+ic('note')+'Add internal note</button>'
   +'<button data-qal="resolve">'+ic('check')+'Mark as resolved</button>'
   +'</div></div></div>';
@@ -517,6 +519,8 @@ async function ticketPage(){
   requestAction(k,t.order_id);}});
  v().querySelectorAll('[data-qal]').forEach(function(b){b.onclick=async function(){
   if(b.dataset.qal==='note')return document.getElementById('tbody').focus();
+  if(b.dataset.qal==='fwd'){var nn=prompt('Forward ticket '+id+' to the main admin.\n\nAnything the owner should know?','');if(nn===null)return;
+   try{await api('POST','/api/ht',{action:'forward',id:id,note:nn});toast('Forwarded to the main admin');ticketPage()}catch(e){toast(e.message,1)}return}
   try{await api('POST','/api/ht',{action:'status',id:id,status:'Resolved'});toast('Ticket marked resolved');ticketPage()}catch(e){toast(e.message,1)}}});
 }
 function newTicket(pre){
