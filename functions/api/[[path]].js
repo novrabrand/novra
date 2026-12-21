@@ -1189,8 +1189,14 @@ async function onRequestInner({ request, env, params }) {
       if (String(b.action) === 'del') {
         const isAdmD = await isAuthed(request, env);
         if (!isAdmD) return J({ error: 'Only the owner can remove activity.' }, 403);
-        const idD = Number(b.id) || 0; if (!idD) return J({ error: 'Missing entry' }, 400);
         const dbD = await getDb(env); if (!dbD) return J({ error: 'Database not connected' }, 500);
+        const uD = cln(b.user, 40).toLowerCase();
+        if (uD) {
+          if (uD === 'admin') return J({ error: 'Owner activity cannot be removed.' }, 400);
+          const rs = await dbD.prepare("DELETE FROM audit WHERE action LIKE 'STAFF %' AND lower(action) LIKE ?1").bind('%[' + uD + ']%').run();
+          return J({ ok: true, removed: (rs.meta && rs.meta.changes) || 0 });
+        }
+        const idD = Number(b.id) || 0; if (!idD) return J({ error: 'Missing entry' }, 400);
         await dbD.prepare("DELETE FROM audit WHERE id=?1 AND action LIKE 'STAFF %'").bind(idD).run();
         return J({ ok: true });
       }
