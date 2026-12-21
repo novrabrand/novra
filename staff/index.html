@@ -259,6 +259,58 @@ input:focus,select:focus,textarea:focus{border-color:var(--pp3);box-shadow:0 0 0
  .grid.two{grid-template-columns:1.15fr .85fr}
  .grid.three{grid-template-columns:1.05fr 1.25fr .85fr}
 }
+.pwrap{max-width:1200px}
+.phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.phead h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.psr{margin-left:auto;display:flex;gap:8px;flex:1;max-width:460px}
+.psr input{flex:1;padding:11px 13px;border:1px solid #e7e1f3;border-radius:11px;font:14px inherit;background:#fff}
+.psr .pgo{background:#7c3aed;color:#fff;border:0;border-radius:11px;padding:0 18px;font-weight:700}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.pst{border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.pst .pi{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.pst .pi svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.9}
+.pst b{font-size:24px;display:block;line-height:1.05}
+.pst span{font-size:12.5px;font-weight:700;color:#4b4368}
+.pbody{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+.ptabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ptab{border:1px solid #e9e3f6;background:#fff;border-radius:99px;padding:8px 14px;font-size:12.5px;font-weight:700;color:#4b4368;cursor:pointer}
+.ptab.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.plist{background:#fff;border:1px solid #efeaf8;border-radius:14px;overflow:hidden}
+.prow{display:grid;grid-template-columns:1.1fr 1fr .9fr auto;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid #f6f2fd;cursor:pointer}
+.prow:hover{background:#faf7ff}
+.prow.sel{background:#f3ecff;box-shadow:inset 3px 0 0 #7c3aed}
+.pmeta{font-size:11.5px;color:#8b83a3}
+.pcust{font-weight:700;font-size:13px}
+.pv{background:#7c3aed;color:#fff;border:0;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.pdet .phd{background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:#fff;margin:-14px -14px 12px;padding:12px 14px;border-radius:16px 16px 0 0;font-weight:800;display:flex;align-items:center}
+.pdet .phd span{margin-left:auto;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 9px;font-size:12px}
+.pcustbox{display:flex;gap:11px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid #f1ecfa;margin-bottom:12px}
+.pav{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none}
+.paddr{font-size:12px;color:#5f5878;margin-top:4px;max-width:230px;line-height:1.4}
+.psec{font-weight:800;font-size:13px;margin:12px 0 8px;display:flex;align-items:center;gap:7px}
+.pline{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f6f2fd}
+.pline .pimg{width:40px;height:40px;border-radius:9px;background:#f5f3ff;display:flex;align-items:center;justify-content:center;flex:none}
+.pline .pimg svg{width:18px;height:18px;stroke:#7c3aed;fill:none;stroke-width:1.9}
+.pqty{font-weight:700;font-size:12.5px}
+.pnote{background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:9px 11px;font-size:12px;color:#7c2d12;margin-top:10px}
+.ptl{display:flex;align-items:flex-start;gap:6px;margin:14px 0 4px;overflow-x:auto}
+.ptl .pstep{flex:1;min-width:66px;text-align:center;font-size:10px;font-weight:700;color:#8b83a3}
+.ptl .pstep i{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #ddd6ee;background:#fff;margin:0 auto 5px}
+.ptl .pstep.done i{background:#7c3aed;border-color:#7c3aed}
+.ptl .pstep.done{color:#6d28d9}
+.pchk{display:flex;flex-direction:column;gap:7px}
+.pck{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#4b4368;background:#faf7ff;border:1px solid #f0eafb;border-radius:9px;padding:8px 10px;cursor:pointer}
+.pck.done{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.pck input{width:16px;height:16px;accent-color:#7c3aed}
+.pacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pa{border:1px solid #e9e3f6;background:#fff;border-radius:9px;padding:10px 13px;font-weight:700;font-size:12.5px;color:#4b4368;cursor:pointer}
+.pa.pri{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.pa[disabled]{opacity:.5;cursor:not-allowed}
+.ptbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.ptbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#8b83a3;padding:10px 12px;border-bottom:1px solid #f1ecfa}
+.ptbl td{padding:11px 12px;border-bottom:1px solid #f6f2fd}
+@media(max-width:1000px){.pbody{grid-template-columns:1fr}.pstats{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.prow{grid-template-columns:1fr auto}.prow>div:nth-child(3){display:none}.phead h2{font-size:18px}.pst b{font-size:20px}}
 </style>
 </head>
 <body>
@@ -304,7 +356,7 @@ var I={
  stock:'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',plus:'M12 5v14M5 12h14',back:'M15 18l-6-6 6-6',send:'M3 11l18-8-8 18-2-7z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6',
  note:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5',up:'M12 19V5M6 11l6-6 6 6',check:'M4 12l5 5L20 6',box:'M8 3L3 7l3 3v11h12V10l3-3-5-4a4 4 0 01-8 0z',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14'};
 I.calls=I.call;I.settings=I.gear;I.settings2=I.gear;
-var LBL={dash:'Dashboard',customers:'Customers',orders:'Order Lookup',tickets:'Support Tickets',chat:'Live Chat & Inbox',wa:'WhatsApp Support',calls:'Call History',follow:'Pending Follow-ups',esc:'Escalated Issues',escalate:'Staff Issue Management',perf:'Performance',settings:'My Settings',stock:'Stock',returns:'Returns',support:'Support'};
+var LBL={pdash:'Picker Dashboard',porders:'My Orders',phist:'Packing History',pnotif:'Notifications',dash:'Dashboard',customers:'Customers',orders:'Order Lookup',tickets:'Support Tickets',chat:'Live Chat & Inbox',wa:'WhatsApp Support',calls:'Call History',follow:'Pending Follow-ups',esc:'Escalated Issues',escalate:'Staff Issue Management',perf:'Performance',settings:'My Settings',stock:'Stock',returns:'Returns',support:'Support'};
 var S={me:null,page:'dash',q:'',cust:null,ticket:null,order:null,filter:'Open',cache:{}};
 function $(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -319,6 +371,7 @@ function priChip(p){var c=p==='urgent'?'bad':p==='high'?'warn':'mut';return '<sp
 function when(s){return String(s||'').replace('T',' ').slice(0,16)}
 var NAVS=[['dash','dash'],['customers','customers'],['orders','orders'],['tickets','tickets'],['chat','chat'],['wa','wa'],['calls','calls'],['follow','follow'],['esc','esc'],['escalate','escalate'],['perf','perf'],['settings','settings']];
 function navFor(){
+ if(S.me&&String(S.me.role)==='packer') return ['pdash','porders','phist','pnotif','settings'];
  if(has('support')) return NAVS.map(function(x){return x[0]});
  var out=[]; if(has('orders')) out.push('orders'); if(has('stock')||has('inventory')) out.push('stock'); if(has('returns')) out.push('returns'); return out.length?out:['settings'];
 }
@@ -335,7 +388,11 @@ function paintNav(){
 }
 function show(){document.getElementById('login').style.display='none';document.getElementById('app').classList.add('on');
  document.getElementById('who').textContent=S.me.name||S.me.user;
- document.getElementById('who2').textContent='Support Staff · '+(S.me.user||'').toUpperCase();
+ var _pk=String(S.me.role)==='packer';
+ document.getElementById('who2').textContent=(_pk?'Picker · ':((S.me.role==='support'?'Support Staff · ':'Staff · ')))+String(S.me.user||'').toUpperCase();
+ var _sub=document.querySelector('.logo span'); if(_sub)_sub.textContent=_pk?'Pick · Pack · Ship':'Customer Support';
+ var _hc=document.querySelector('.foot b'); if(_hc)_hc.textContent=_pk?'Great Work!':"We're here to help!";
+ var _hs=document.querySelector('.foot span'); if(_hs)_hs.textContent=_pk?'Keep it up':"Customer First Always";
  document.getElementById('av').textContent=String(S.me.name||S.me.user||'S').slice(0,1).toUpperCase();
  var rl=document.getElementById('rolelbl');if(rl)rl.textContent=(S.me.role==='support'?'Customer Support':(LBL[S.me.role]||S.me.role||'Staff'));
  paintNav();}
@@ -348,7 +405,11 @@ function statCard(cls,icon,num,label){return '<div class="st '+cls+'"><div class
 async function render(){
  var p=S.page;
  try{
-  if(p==='dash')await dash();
+  if(p==='pdash')await packerDash();
+  else if(p==='porders')await pordersPage();
+  else if(p==='phist')await phistPage();
+  else if(p==='pnotif')await pnotifPage();
+  else if(p==='dash')await dash();
   else if(p==='customers')custPage();
   else if(p==='orders')orderLookup();
   else if(p==='order')await orderPage();
@@ -363,6 +424,96 @@ async function render(){
   else if(p==='returns')await returnsPage();
   else v().innerHTML='<div class="card"><div class="empty">This section is ticked for you but has no screen yet.</div></div>';
  }catch(e){fail(e)}
+}
+
+/* ---------------- packer / picker ---------------- */
+var PSTEPS=[['verify_order','Verify order details'],['select_product','Select correct product'],['verify_size_colour','Verify size and colour'],['check_quality','Check quality'],['confirm_quantity','Confirm quantity'],['pack_properly','Pack properly'],['novra_packaging','Add NOVRA packaging'],['shipping_label','Attach shipping label'],['ready_to_ship','Mark ready to ship']];
+var PSEL='', PTAB='pending';
+function pStat(n,l,icn,col){return '<div class="pst" style="background:'+col[0]+'"><div class="pi" style="background:'+col[1]+'">'+ic(icn)+'</div><div><b>'+esc(n)+'</b><span>'+esc(l)+'</span></div></div>'}
+function pTabs(t){var tabs=[['pending','Pending'],['progress','In Progress'],['packed','Packed'],['all','All Orders']];
+ return tabs.map(function(x){return '<button class="ptab'+(t===x[0]?' on':'')+'" data-tab="'+x[0]+'">'+esc(x[1])+'</button>'}).join('')}
+async function packerDash(){
+ loading();
+ var d=await api('GET','/api/sp?view=pstats'); var c=d.counts||{};
+ var l=await api('GET','/api/sp?view=porders&tab='+encodeURIComponent(PTAB)+(S.q?('&q='+encodeURIComponent(S.q)):''));
+ var items=l.items||[];
+ var html='<div class="pwrap"><div class="phead"><h2>Picker Dashboard</h2><div class="psr"><input id="pq" placeholder="Search by Order ID or Customer Name..." value="'+esc(S.q||'')+'"><button class="pgo" id="pgo">Search</button></div></div>';
+ html+='<div class="pstats">'+pStat(c.pending||0,'Pending Orders','box',['#f5f3ff','#7c3aed'])+pStat(c.picked_today||0,'Picked Today','check',['#f0fdf4','#16a34a'])+pStat(c.in_packing||0,'In Packing','up',['#eff6ff','#3b82f6'])+pStat(c.ready||0,'Ready to Ship','truck',['#fff7ed','#f97316'])+'</div>';
+ html+='<div class="pbody"><div class="pleft"><div class="ptabs">'+pTabs(PTAB)+'</div><div class="plist" id="plist">';
+ if(!items.length)html+='<div class="empty">No orders in this tab.</div>';
+ items.forEach(function(o){html+='<div class="prow'+(PSEL===o.id?' sel':'')+'" data-ord="'+esc(o.id)+'"><div><b>#'+esc(o.id)+'</b><div class="pmeta">'+esc(when(o.date))+'</div></div><div><div class="pcust">'+esc(o.customer||'-')+'</div><div class="pmeta">'+esc(o.phone||'')+'</div></div><div><span class="chip">'+esc(o.items||0)+' items</span> <span class="chip '+(o.priority==='urgent'?'bad':o.priority==='high'?'warn':'mut')+'">'+esc(o.priority||'normal')+'</span></div><div><button class="pv" data-ord="'+esc(o.id)+'">View Details</button></div></div>'});
+ html+='</div></div><div class="pright" id="pdet">'+(PSEL?'':'<div class="card"><div class="empty">Select an order to start picking and packing.</div></div>')+'</div></div></div>';
+ v().innerHTML=html;
+ var go2=document.getElementById('pgo'); if(go2)go2.onclick=function(){S.q=(document.getElementById('pq')||{}).value||'';render()};
+ var inp=document.getElementById('pq'); if(inp)inp.onkeydown=function(e){if(e.key==='Enter'){S.q=inp.value;render()}};
+ document.querySelectorAll('button[data-tab]').forEach(function(b){b.onclick=function(){PTAB=b.getAttribute('data-tab');PSEL='';render()}});
+ document.querySelectorAll('button[data-ord]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();PSEL=b.getAttribute('data-ord');render()}});
+ document.querySelectorAll('div[data-ord]').forEach(function(b){b.onclick=function(){PSEL=b.getAttribute('data-ord');render()}});
+ if(PSEL)await packerOrder(PSEL);
+}
+async function packerOrder(id){
+ var box=document.getElementById('pdet'); if(!box)return;
+ box.innerHTML='<div class="card"><div class="load">Loading...</div></div>';
+ var d=await api('GET','/api/sp?view=porder&id='+encodeURIComponent(id));
+ var o=d.order||{}, steps=d.steps||[], done=d.pack||{};
+ var allDone=steps.every(function(s){return done[s]});
+ var st=String(o.status||'');
+ var canPick=(st==='Pending Confirmation'||st==='Confirmed');
+ var canPack=(st==='Packing');
+ var tl=[['Order Placed',true],['Packed',['Packing','Shipped','Out for Delivery','Delivered'].indexOf(st)>=0],['Ready for Ship',['Shipped','Out for Delivery','Delivered'].indexOf(st)>=0],['Out for Delivery',['Out for Delivery','Delivered'].indexOf(st)>=0]];
+ var h='<div class="card pdet"><div class="phd">Order Details <span>#'+esc(o.id)+'</span></div>';
+ h+='<div class="pcustbox"><div class="pav">'+esc(String(o.customer||'?').slice(0,1).toUpperCase())+'</div><div><b>'+esc(o.customer||'-')+'</b><div class="pmeta">'+esc(o.phone||'')+'</div><div class="paddr">'+esc(o.address||'No address on record')+'</div></div><div style="margin-left:auto">'+stChip(st)+'</div></div>';
+ h+='<div class="psec">Products in This Order ('+(o.lines||[]).length+' items)</div>';
+ (o.lines||[]).forEach(function(l){h+='<div class="pline"><div class="pimg">'+ic('box')+'</div><div style="flex:1"><b>'+esc(l.product||'Item')+'</b><div class="pmeta">Size: '+esc(l.size||'-')+' · Colour: '+esc(l.color||'-')+'</div></div><div class="pqty">Qty: '+esc(l.qty||1)+'</div></div>'});
+ if(o.instructions)h+='<div class="pnote">Packing instructions: '+esc(o.instructions)+'</div>';
+ h+='<div class="ptl">'+tl.map(function(x){return '<div class="pstep'+(x[1]?' done':'')+'"><i></i><span>'+esc(x[0])+'</span></div>'}).join('')+'</div>';
+ h+='<div class="psec">Packing checklist</div><div class="pchk">';
+ PSTEPS.forEach(function(s){h+='<label class="pck'+(done[s[0]]?' done':'')+'"><input type="checkbox" data-step="'+s[0]+'"'+(done[s[0]]?' checked':'')+'> <span>'+esc(s[1])+'</span></label>'});
+ h+='</div>';
+ h+='<div class="pacts"><button class="pa pri" id="pAccept"'+((canPick||canPack)?'':' disabled')+'>'+(st==='Pending Confirmation'?'Accept Order':st==='Packing'?'Mark as Packed':'Mark as Picked')+'</button><button class="pa" id="pSlip">Print Packing Slip</button></div>';
+ h+='<div class="pmeta" style="margin-top:8px">'+(st==='Packing'&&!allDone?('Checklist me '+(steps.filter(function(s){return !done[s]}).length)+' step baaki hain — pura hone par hi Ready to Ship hoga.'):'')+'</div>';
+ h+='</div>';
+ box.innerHTML=h;
+ box.querySelectorAll('input[data-step]').forEach(function(cb){cb.onchange=async function(){
+   try{var r=await api('POST','/api/sp',{action:'pstep',id:id,step:cb.getAttribute('data-step'),done:cb.checked});await packerOrder(id)}catch(e){toast(e.message,1)}
+ }});
+ var pa=document.getElementById('pAccept');
+ if(pa)pa.onclick=async function(){
+   var to=st==='Pending Confirmation'?'Confirmed':st==='Confirmed'?'Packing':'Shipped';
+   try{await api('POST','/api/sp',{action:'pstatus',id:id,status:to});toast('Order '+id+' ab '+to);render()}catch(e){toast(e.message,1)}
+ };
+ var ps=document.getElementById('pSlip');
+ if(ps)ps.onclick=function(){
+   var w=window.open('','_blank');
+   w.document.write('<h2>NOVRA packing slip</h2><p><b>Order '+esc(o.id)+'</b><br>'+esc(o.customer||'')+'<br>'+esc(o.phone||'')+'</p><p>'+esc(o.address||'')+'</p><ul>'+(o.lines||[]).map(function(l){return '<li>'+esc(l.product)+' — '+esc(l.size||'')+' / '+esc(l.color||'')+' × '+esc(l.qty||1)+'</li>'}).join('')+'</ul>');
+   w.document.close();w.print();
+ };
+}
+async function packerList(tab,title){
+ loading();
+ var l=await api('GET','/api/sp?view=porders&tab='+encodeURIComponent(tab)+(S.q?('&q='+encodeURIComponent(S.q)):''));
+ var items=l.items||[];
+ var h='<div class="pwrap"><div class="phead"><h2>'+esc(title)+'</h2><div class="psr"><input id="pq" placeholder="Search by Order ID or Customer Name..." value="'+esc(S.q||'')+'"><button class="pgo" id="pgo">Search</button></div></div>';
+ h+='<div class="card"><table class="ptbl"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Phone</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody>';
+ if(!items.length)h+='<tr><td colspan="7" class="empty">No orders here yet.</td></tr>';
+ items.forEach(function(o){h+='<tr><td><b>#'+esc(o.id)+'</b></td><td>'+esc(when(o.date))+'</td><td>'+esc(o.customer||'-')+'</td><td>'+esc(o.phone||'')+'</td><td>'+esc(o.items||0)+'</td><td>'+stChip(o.status)+'</td><td><button class="pv" data-ord="'+esc(o.id)+'">View Details</button></td></tr>'});
+ h+='</tbody></table></div></div>';
+ v().innerHTML=h;
+ var go2=document.getElementById('pgo');if(go2)go2.onclick=function(){S.q=(document.getElementById('pq')||{}).value||'';render()};
+ document.querySelectorAll('button[data-ord]').forEach(function(b){b.onclick=function(){PSEL=b.getAttribute('data-ord');go('pdash')}});
+}
+async function pordersPage(){return packerList('all','My Orders')}
+async function phistPage(){return packerList('packed','Packing History')}
+async function pnotifPage(){
+ loading();
+ var l=await api('GET','/api/sp?view=porders&tab=pending');
+ var items=l.items||[];
+ var h='<div class="pwrap"><div class="phead"><h2>Notifications</h2></div><div class="card"><div class="psec" style="margin-top:0">New orders waiting for picking ('+items.length+')</div>';
+ if(!items.length)h+='<div class="empty">Nothing new right now.</div>';
+ items.forEach(function(o){h+='<div class="pline"><div class="pimg">'+ic('box')+'</div><div style="flex:1"><b>#'+esc(o.id)+'</b> · '+esc(o.customer||'')+'<div class="pmeta">'+esc(when(o.date))+' · '+esc(o.items||0)+' items</div></div><button class="pv" data-ord="'+esc(o.id)+'">View</button></div>'});
+ h+='</div></div>';
+ v().innerHTML=h;
+ document.querySelectorAll('button[data-ord]').forEach(function(b){b.onclick=function(){PSEL=b.getAttribute('data-ord');go('pdash')}});
 }
 
 /* ---------------- dashboard ---------------- */
@@ -902,7 +1053,7 @@ document.getElementById('go').onclick=async function(){
   await api('POST','/api/staff-login',{user:document.getElementById('u').value,pass:document.getElementById('p').value});
   var me=await api('GET','/api/staff-me');
   if(!me||!me.ok)throw new Error('Login failed');
-  S.me=me;S.page=(me.sections||[]).indexOf('support')>=0?'dash':navFor()[0];show();render();
+  S.me=me;S.page=String(me.role)==='packer'?'pdash':((me.sections||[]).indexOf('support')>=0?'dash':navFor()[0]);show();render();
  }catch(x){e.textContent=x.message}
  b.disabled=false;b.textContent='Sign in';
 };
@@ -911,7 +1062,7 @@ document.getElementById('out').onclick=logout;
 document.getElementById('gs').onsubmit=function(ev){ev.preventDefault();var q=document.getElementById('gq').value.trim();if(!q)return;S.q=q;go('customers',{q:q})};
 document.getElementById('bellbtn').onclick=function(){go('tickets');document.getElementById('bellbadge').style.display='none'};
 (async function(){
- try{var me=await api('GET','/api/staff-me');if(me&&me.ok){S.me=me;S.page=(me.sections||[]).indexOf('support')>=0?'dash':navFor()[0];show();render();}}catch(e){}
+ try{var me=await api('GET','/api/staff-me');if(me&&me.ok){S.me=me;S.page=String(me.role)==='packer'?'pdash':((me.sections||[]).indexOf('support')>=0?'dash':navFor()[0]);show();render();}}catch(e){}
 })();
 setInterval(function(){try{api('GET','/api/staff-me')}catch(e){}},60000);
 window.addEventListener('unhandledrejection',function(ev){try{toast('Error: '+(ev.reason&&ev.reason.message||ev.reason||'unknown'),1)}catch(e){}});
