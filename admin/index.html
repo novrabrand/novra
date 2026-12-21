@@ -1417,357 +1417,6 @@ S.products.fields=S.products.fields.filter(f=>f.t!='stock');
 S.orders.fields.push({t:'num',k:'shipping',l:'Shipping charge (Rs)'},{t:'text',k:'courier',l:'Courier partner (e.g. Delhivery)'},{t:'text',k:'tracking',l:'AWB / tracking number'},{t:'text',k:'tracking_url',l:'Tracking link (optional)'},{t:'text',k:'dispatch',l:'Dispatch date (YYYY-MM-DD)'});
 
 
-V.staff=pg=>{
- pg.append(...head('Staff','Add a member, choose what they can open and what they can manage while you add them, then press Generate ID and share that ID with the password. Staff never get the main admin.'));
- const bar=$('div',{style:'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px'});
- const formBox=$('div');const listBox=$('div',{className:'panel'});listBox.style.marginBottom='16px';const actBox=$('div',{className:'panel'});const detailBox=$('div');const statsBox=$('div');let ISSUES=[],ACTROWS=[];
- const SECT=[['orders','Orders',[['order_status','Change status'],['order_cancel','Cancel order'],['order_delete','Delete order'],['see_today_sales',"See today's sales"]]],
-  ['products','Products',[['product_edit','Edit product'],['product_add','Add product'],['product_delete','Delete product']]],
-  ['hero','Hero Slides / Banner',[['hero_edit','Edit slides']]],
-  ['brands','Brands',[['brand_edit','Edit brands']]],
-  ['categories','Categories',[['category_edit','Edit categories']]],
-  ['payments','Payments',[['payment_refund','Record refund']]],
-  ['wanted','Wanted',[['wanted_manage','Manage requests']]],
-  ['reminders','Reminder Offers',[['reminder_edit','Edit reminders']]],
-  ['customers','Customers',[['customer_view','See details'],['customer_edit','Edit customer']]],
-  ['carts','Carts & Wishlists',[]],
-  ['offers','Offers & Fees',[['offer_edit','Edit offers']]],
-  ['coins','Coins',[['coins_adjust','Adjust coins']]],
-  ['rewards','Rewards',[['rewards_edit','Edit rewards']]],
-  ['inventory','Stock',[['stock_update','Change stock numbers']]],
-  ['returns','Returns',[['return_approve','Approve return'],['return_refund','Refund return']]],
-  ['support','Support tickets',[['ticket_reply','Reply to tickets'],['ticket_close','Close ticket']]],
-  ['notifications','Notifications',[]],
-  ['push','Push Alerts',[]],
-  ['home','Home Sections',[['home_edit','Edit home']]],
-  ['marketing','Announcement Bar',[['marketing_edit','Edit bar']]],
-  ['coupons','Coupons',[['coupon_edit','Edit coupons']]],
-  ['referrals','Referrals',[]],
-  ['reviews','Reviews & Ratings',[]],
-  ['analytics','Analytics',[]],
-  ['campaigns','Campaigns',[]],
-  ['site','Texts & Footer',[['site_edit','Edit texts']]],
-  ['settings','Settings',[['settings_edit','Change settings']]],
-  ['audit','Activity Log',[]],
-  ['staff','Staff',[['staff_manage','Manage staff']]],
-  ['protection','Fake Order Protection',[['protection_edit','Change block list']]],
-  ['fraud','Fraud Check',[['fraud_view','See scores']]],
-  ['stockview','Stock View',[]],
-  ['trash','Order Trash',[['trash_restore','Restore orders']]],
-  ['content','Content Editor',[['content_edit','Edit content']]],
-  ['comingsoon','Coming Soon',[['comingsoon_view','See requests']]]];
- let ROLES=[],ITEMS=[],LISTF='';
- const es=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const chk=(on,label,fn)=>{const w=$('label',{style:'display:inline-flex;align-items:center;gap:7px;background:'+(on?'#dcf5e3':'#f3f4f6')+';border:1px solid '+(on?'#13803a':'#e3e5e8')+';color:'+(on?'#0b5d2b':'#555')+';border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;width:auto'},$('input',{type:'checkbox',checked:on,style:'width:16px;height:16px;margin:0',on:{change:e=>fn(e.target.checked)}}),label);return w};
- const waNum=c=>{const d=String(c||'').replace(/\D/g,'');if(d.length<10)return '';return d.length===10?'91'+d:d};
-const waLink=c=>{const n=waNum(c);return n?'https://wa.me/'+n:''};
-const telLink=c=>{const n=waNum(c);return n?'tel:+'+n:''};
-const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.writeText(t);toast('ID copied')}catch(e){toast('Copy it by hand: '+t,true)}};
- const openForm=(edit)=>{const editing=!!(edit&&edit.user);
-  if(formBox.querySelector('.sfm')){formBox.querySelector('.sfm').remove();if(!editing)return}
-  const w=$('div',{className:'panel sfm',style:'border:1.5px solid #111;margin-bottom:16px'});
-  w.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' '+(editing?'Edit member':'Add Member')}),$('button',{className:'btn s g',innerHTML:ic('del')+' Close',style:'margin-left:auto',on:{click:()=>w.remove()}})));
-  w.append($('label',{textContent:'Name'}),$('input',{id:'sfn',placeholder:'Ravi Kumar'}),
-   $('label',{textContent:'Mobile number'}),$('input',{id:'sfc',placeholder:'9000000000',inputmode:'tel'}),
-   $('label',{textContent:'Password (at least 6 characters)'}),$('input',{id:'sfp',type:'password',autocomplete:'new-password'}),
-   $('label',{textContent:'Role'}));
-  const sel=$('select',{id:'sfr'});ROLES.forEach(r=>sel.append($('option',{value:r.id,textContent:r.name})));
-  sel.append($('option',{value:'__new',textContent:'New role…'}));
-  if(editing&&edit.role)sel.value=edit.role;
-  w.append(sel);
-  const startRole=editing?(ROLES.find(r=>r.id===edit.role)||ROLES[0]||{}):(ROLES[0]||{});
-  let cur={id:startRole.id||'staff',name:startRole.name||'Staff',sections:editing?(startRole.sections||[]).slice():[],actions:editing?(startRole.actions||[]).slice():[]};
-  const nameIn=$('input',{id:'sfrn',placeholder:'Role name',style:'display:none;margin-top:6px'});
-  w.append(nameIn);
-  const secBox=$('div'),actBox2=$('div');
-  w.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:14px 0 6px'},'What they can open and manage'));
-  w.append(secBox);
-  w.append(actBox2);
-  const drawR=()=>{
-   secBox.innerHTML='';actBox2.innerHTML='';
-   SECT.forEach(function(row){
-    const k=row[0],l=row[1],acts=row[2]||[];
-    const wrap2=$('div',{style:'border:1px solid #eceaf3;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fbfaff'});
-    wrap2.append(chk(cur.sections.indexOf(k)>=0,l,on=>{cur.sections=on?cur.sections.concat([k]).filter((x,n2,a2)=>a2.indexOf(x)===n2):cur.sections.filter(x=>x!==k);drawR()}));
-    if(acts.length){
-     const line=$('div',{style:'margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px'},$('span',{style:'font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin-right:4px'},'Manage'));
-     acts.forEach(function(a){line.append(chk(cur.actions.indexOf(a[0])>=0,a[1],on=>{cur.actions=on?cur.actions.concat([a[0]]).filter((x,n2,a2)=>a2.indexOf(x)===n2):cur.actions.filter(x=>x!==a[0]);drawR()}))});
-     wrap2.append(line);
-    }
-    secBox.append(wrap2);
-   });
-  };
-  sel.onchange=()=>{
-   const v=sel.value;
-   if(v==='__new'){nameIn.style.display='';cur={id:'r'+Math.random().toString(36).slice(2,6),name:'',sections:[],actions:[]}}
-   else{const r=ROLES.find(x=>x.id===v)||ROLES[0]||{};nameIn.style.display='none';cur={id:r.id||'staff',name:r.name||'Staff',sections:(r.sections||[]).slice(),actions:(r.actions||[]).slice()}}
-   drawR();
-  };
-  nameIn.oninput=()=>{cur.name=nameIn.value};
-  drawR();
-  const out=$('div',{style:'margin-top:14px'});
-  let createdId='';
-  w.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'},
-   $('button',{className:'btn',style:'width:auto','data-gen':'1',innerHTML:ic(editing?'copy':'tag')+(editing?' Save changes':' Generate ID'),on:{click:async()=>{
-     const gb=[...document.querySelectorAll('.sfm button')].filter(x=>/Generate ID|ID generated|Save changes/.test(x.textContent))[0]||null;
-     if(gb&&gb.disabled)return;
-     if(createdId){toast('This member already has an ID: '+createdId);return}
-     const miss=[];if(!String((document.getElementById('sfn')||{}).value||'').trim())miss.push('name');if(!editing&&!String((document.getElementById('sfp')||{}).value||'').trim())miss.push('password');if(sel.value==='__new'&&!String(nameIn.value||'').trim())miss.push('role name');
-     if(miss.length){const msg='Fill these first: '+miss.join(', ');toast(msg,true);let w2=out.querySelector('.sfwarn');if(!w2){w2=$('div',{className:'sfwarn',style:'color:#b00020;background:#fdecef;border:1px solid #f5c2cb;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px;margin-top:10px'});out.append(w2)}w2.textContent=msg;return}
-     const body={user:editing?edit.user:undefined,name:(document.getElementById('sfn')||{}).value||'',contact:(document.getElementById('sfc')||{}).value||'',pass:(document.getElementById('sfp')||{}).value||'',role:cur.id,roleName:(sel.value==='__new'?nameIn.value:cur.name),rights:{sections:cur.sections,actions:cur.actions}};
-     if(gb){gb.disabled=true;gb.style.opacity='.6'}
-     try{const d=await api('POST','../api/staff-save',JSON.stringify(body));createdId=d.id||String(d.user||'').toUpperCase();toast(d.existed?'This member already exists':'Saved');const sid=String(d.id||String(d.user||'').toUpperCase()),spw=String(body.pass||'');out.innerHTML='<div style="border:1px solid #13803a;background:#f2fbf5;border-radius:10px;padding:14px"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Staff ID</div><div id="sfid" style="font:800 26px/1.2 Arial,Helvetica,sans-serif;letter-spacing:2px;margin:4px 0 10px">'+es(sid)+'</div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Password you set</div><div id="sfpw" style="font:700 17px/1.3 Arial,Helvetica,sans-serif;margin:4px 0 10px;word-break:break-all">'+es(spw||'(not shown, reset it from the list)')+'</div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800">Share</div></div>';const card=out.querySelector('div');const shareTxt='Nøvra staff login\nID: '+sid+'\nPassword: '+spw+'\nOpen: '+location.origin+'/staff';const bar2=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},$('button',{className:'btn s',innerHTML:ic('send')+' Share',on:{click:()=>{try{if(navigator.share){navigator.share({title:'Nøvra staff login',text:shareTxt})}else{navigator.clipboard.writeText(shareTxt);toast('Copied, paste it to them')}}catch(e){toast('Copy it by hand',true)}}}}),$('button',{className:'btn s',innerHTML:ic('copy')+' Copy ID',on:{click:()=>copyId(sid)}}),$('button',{className:'btn s',innerHTML:ic('copy')+' Copy both',on:{click:()=>{try{navigator.clipboard.writeText(shareTxt);toast('Copied')}catch(e){toast('Copy it by hand',true)}}}}));card.append(bar2);
-     const det=$('div',{style:'margin-top:14px;border-top:1px dashed #bfe3cb;padding-top:12px'});
-     det.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b5d2b;font-weight:800;margin-bottom:8px'},'Details'));
-     const rowD=(k,v2)=>det.append($('div',{style:'display:flex;gap:10px;font-size:13px;padding:4px 0'},$('span',{style:'color:#4b5563;min-width:96px;flex:none',textContent:k}),$('b',{style:'font-weight:700',textContent:v2})));
-     rowD('Name',body.name||'-');rowD('Mobile',body.contact||'-');rowD('Role',cur.name||'-');rowD('Staff ID',sid);rowD('Password',spw||'-');
-     rowD('Can open',(cur.sections||[]).map(k=>((SECT.find(x=>x[0]===k)||[])[1]||k)).join(', ')||'nothing ticked');
-     const actNames=(cur.actions||[]).map(k=>{for(const row of SECT){const f2=(row[2]||[]).filter(x=>x[0]===k)[0];if(f2)return row[1]+': '+f2[1]}return k});
-     rowD('Can manage',actNames.join(', ')||'nothing ticked');
-     const wl=waLink(body.contact),tl=telLink(body.contact);
-     if(wl||tl){const lk=$('div',{style:'display:flex;gap:8px;margin-top:10px'});if(wl)lk.append($('a',{href:wl,target:'_blank',rel:'noopener',className:'btn s',style:'text-decoration:none;background:#25D366;color:#fff;padding:8px 12px;border-radius:9px;font-weight:700;font-size:13px'},'WhatsApp'));if(tl)lk.append($('a',{href:tl,className:'btn s',style:'text-decoration:none;background:#111;color:#fff;padding:8px 12px;border-radius:9px;font-weight:700;font-size:13px'},'Call'));det.append(lk)}
-     card.append(det);
-     const done=$('div',{className:'panel',style:'border:1.5px solid #13803a;margin-bottom:16px'});
-     try{done.append(out);formBox.insertBefore(done,formBox.firstChild);if(w&&w.parentNode)w.remove()}catch(e){}
-     load();if(gb){gb.innerHTML=ic('tag')+' ID generated'}}catch(e){toast(e.message,true);if(gb){gb.disabled=false;gb.style.opacity=''}}
-   }}})),
-   $('button',{className:'btn s g',innerHTML:ic('del')+' Cancel',on:{click:()=>w.remove()}}));
-  w.append(out);
-  formBox.append(w);
-  if(editing){try{var _n=document.getElementById('sfn'),_c=document.getElementById('sfc');if(_n)_n.value=edit.name||'';if(_c)_c.value=edit.contact||''}catch(e){}}
- };
- const fmtD=s=>{const x=String(s||'').slice(0,10);if(!x)return '-';const d=new Date(x+'T00:00:00');return isNaN(d.getTime())?x:d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
- let SEL=null,DTAB='overview';
- const RLAB={support:'Support',packer:'Packer',manager:'Manager',delivery:'Delivery',admin:'Owner'};
- const ROLELABEL=r=>RLAB[String(r)]||((ROLES.find(y=>y.id===r)||{}).name)||r||'Staff';
- const statsRow=()=>{
-  const tot=ITEMS.length,act=ITEMS.filter(m=>!m.suspended).length,ina=tot-act,iss=ISSUES.filter(x=>String(x.status||'')==='Open').length;
-  const card=(ic2,lab,num,col)=>$('div',{style:'background:#fff;border:1px solid #e9e9ef;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px'},$('div',{style:'width:40px;height:40px;border-radius:12px;background:'+col+'22;display:flex;align-items:center;justify-content:center;flex:none;color:'+col,innerHTML:ic(ic2)}),$('div',{},$('div',{style:'font:800 22px/1.1 Arial,Helvetica,sans-serif',textContent:num}),$('div',{style:'font-size:12px;color:#6b6b76;font-weight:700',textContent:lab})));
-  return $('div',{style:'display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px'},card('users','Total Staff',tot,'#7c3aed'),card('check','Active Staff',act,'#16a34a'),card('pause','Inactive Staff',ina,'#f59e0b'),card('alert','Staff Issues',iss,'#e11d48'));
- };
- const drawDetail=()=>{
-  detailBox.innerHTML='';
-  if(!SEL){detailBox.append($('div',{className:'panel'},$('div',{className:'ph'},$('h3',{innerHTML:ic('user')+' Staff Details'})),$('p',{className:'hint',textContent:'Pick a member from the list to see the profile, activity, issues and permissions.'})));return}
-  const m=SEL,role=ROLES.find(r=>r.id===m.role)||{name:m.role||'Staff',sections:[],actions:[]};
-  const p=$('div',{className:'panel',style:'padding:0;overflow:hidden'});
-  p.append($('div',{className:'ph',style:'padding:12px 14px;margin:0;background:#faf7ff;border-bottom:1px solid #efeaf8'},$('h3',{innerHTML:ic('user')+' Staff Details'}),$('span',{className:'pill '+(m.suspended?'off':'on'),style:'margin-left:auto',textContent:m.suspended?'Suspended':'Active'})));
-  const head2=$('div',{style:'display:flex;gap:14px;padding:14px;align-items:flex-start'});
-  head2.append($('div',{style:'width:64px;height:64px;border-radius:50%;background:'+(m.photo?'#f0eefb':'linear-gradient(135deg,#7c3aed,#a78bfa)')+';color:#fff;display:flex;align-items:center;justify-content:center;font:800 24px Arial;flex:none;background-size:cover;background-position:center'+(m.photo?';background-image:url('+m.photo+')':''),textContent:m.photo?'':String(m.name||m.user||'?').slice(0,1).toUpperCase()}));
-  const info=$('div',{style:'flex:1;min-width:0'});
-  info.append($('div',{style:'font:800 17px/1.2 Arial',textContent:m.name||'-'}),$('div',{style:'display:inline-block;margin:6px 0;background:#f3e8ff;color:#6d28d9;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800',textContent:RLAB[String(m.role)]||role.name||m.role||'Staff'}));
-  if(m.contact)info.append($('div',{style:'font-size:12.5px;color:#4b4368;margin-top:2px',textContent:'+91 '+String(m.contact).replace(/\D/g,'').slice(-10)}));
-  info.append($('div',{style:'font-size:11.5px;color:#8b8b96;margin-top:4px',textContent:'Staff ID #'+String(m.user||'').toUpperCase()}),$('div',{style:'font-size:11.5px;color:#8b8b96',textContent:'Joined '+fmtD(m.created)}));
-  head2.append(info);p.append(head2);
-  const tabs=$('div',{style:'display:flex;gap:6px;padding:0 14px 10px;flex-wrap:wrap'});
-  [['overview','Overview'],['activity','Activity Log'],['issues','Issues & Requests'],['perms','Permissions']].forEach(x=>{tabs.append($('button',{className:'btn s',style:DTAB===x[0]?'background:#7c3aed;color:#fff':'background:#f3f4f6;color:#333',textContent:x[1],on:{click:()=>{DTAB=x[0];drawDetail()}}}))});
-  p.append(tabs);
-  const body=$('div',{style:'padding:0 14px 12px'});
-  if(DTAB==='overview'){
-   const rows=[['Department',role.name||m.role||'-'],['Status',m.suspended?'Suspended':'Active'],['Last active',String(m.last||'never')],['Staff ID',String(m.user||'').toUpperCase()]];
-   rows.forEach(r=>{body.append($('div',{style:'display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #f4f1fa;font-size:12.5px'},$('span',{style:'color:#8b8b96;font-weight:700',textContent:r[0]}),$('b',{textContent:r[1]})))});
-  } else if(DTAB==='activity'){
-   body.append($('p',{className:'hint',textContent:'Last actions this member took, newest first.'}));
-   const rows=(ACTROWS||[]).filter(x=>String(x.detail||'').indexOf(String(m.user))>=0||String(x.action||'').indexOf('['+String(m.user)+']')>=0).slice(0,12);
-   if(!rows.length)body.append($('p',{className:'hint',textContent:'Nothing logged today for this member.'}));
-   rows.forEach(x=>body.append($('div',{style:'padding:6px 0;border-bottom:1px solid #f4f1fa;font-size:12px'},$('b',{textContent:String(x.action||'').replace(/^STAFF /,'')}),$('span',{style:'color:#8b8b96',textContent:' · '+String(x.ts||'')}))));
-  } else if(DTAB==='issues'){
-   const mine=ISSUES.filter(x=>String(x.user||'')===String(m.user));
-   if(!mine.length)body.append($('p',{className:'hint',textContent:'This member has not raised any issue.'}));
-   mine.forEach(x=>body.append($('div',{style:'padding:7px 0;border-bottom:1px solid #f4f1fa;font-size:12.5px'},$('div',{style:'font-weight:700',textContent:x.subject||'-'}),$('div',{style:'color:#8b8b96;font-size:11.5px',textContent:String(x.ts||'')+' · '+String(x.status||'')}))));
-  } else {
-   body.append($('div',{style:'font-size:12px;font-weight:800;margin:4px 0 6px',textContent:'Can open'}),$('div',{style:'font-size:12.5px;color:#4b4368',textContent:(role.sections||[]).map(k=>((SECT.find(x=>x[0]===k)||[])[1]||k)).join(', ')||'nothing ticked'}));
-   body.append($('div',{style:'font-size:12px;font-weight:800;margin:10px 0 6px',textContent:'Can do'}),$('div',{style:'font-size:12.5px;color:#4b4368',textContent:(role.actions||[]).join(', ')||'nothing extra'}));
-  }
-  p.append(body);
-  const btns=$('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 12px'});
-  btns.append($('button',{className:'btn s',style:'justify-content:center',innerHTML:ic('dots')+' Edit Details',on:{click:()=>openForm(m)}}),
-   $('button',{className:'btn s',style:'justify-content:center',innerHTML:ic('star')+' Reset Password',on:{click:async()=>{const np=prompt('New password for '+String(m.user).toUpperCase()+' (at least 6 characters). Never send a permanent password on WhatsApp.');if(!np)return;if(String(np).length<6){toast('At least 6 characters',true);return}try{await api('POST','../api/staff-save',JSON.stringify({user:m.user,name:m.name,contact:m.contact,role:m.role,pass:np}));toast('Password changed, tell them only over a call')}catch(e){toast(e.message,true)}}}}),
-   $('button',{className:'btn s',style:'justify-content:center;background:#25D366;color:#fff',innerHTML:'Share Login via WhatsApp',on:{click:()=>{const n=waNum(m.contact);if(!n){toast('No mobile number saved for this member',true);return}const txt='Novra staff login\nID: '+String(m.user).toUpperCase()+'\nOpen: '+location.origin+'/staff\nPassword is not sent here. Ask the owner for a one-time password.';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank')}}}),
-   $('button',{className:'btn s',style:'justify-content:center',innerHTML:ic('grid')+' View Activity',on:{click:()=>{DTAB='activity';drawDetail()}}}));
-  p.append(btns);
-  const msgBox=$('div',{style:'padding:0 14px 14px'});
-  msgBox.append($('div',{style:'font-size:12px;font-weight:800;margin-bottom:6px',textContent:'Send Staff Message'}));
-  const ta=$('textarea',{placeholder:'Type your message...',style:'width:100%;min-height:64px;border:1px solid #e3e5e8;border-radius:10px;padding:10px;font:13px Arial'});
-  const sb=$('button',{className:'btn s',style:'margin-top:8px;background:#7c3aed;color:#fff',innerHTML:ic('send')+' Send Message',on:{click:async()=>{const t=String(ta.value||'').trim();if(!t){toast('Write a message first',true);return}sb.disabled=true;try{await api('POST','../api/staff-msg',JSON.stringify({user:m.user,text:t}));toast('Message sent');ta.value=''}catch(e){toast(e.message,true)}sb.disabled=false}}});
-  msgBox.append(ta,sb);p.append(msgBox);
-  detailBox.append(p);
- };
- const openCreate=()=>{
-  const old=formBox.querySelector('.igw');if(old)old.remove();
-  const st={step:1,name:'',user:'',pass:'',role:(ROLES[0]||{id:'support'}).id,photo:'',contact:''};
-  const w=$('div',{className:'igw',style:'max-width:440px;margin:0 auto 16px;border:1px solid #dbdbdb;border-radius:16px;background:#fff;overflow:hidden'});
-  const head2=$('div',{style:'display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #efefef'});
-  const closeB=$('button',{className:'btn s',style:'width:auto;padding:4px 9px',textContent:'✕',on:{click:()=>w.remove()}});
-  head2.append(closeB,$('div',{style:'font:800 15px Arial;letter-spacing:.5px',textContent:'NØVRA'}),$('div',{style:'margin-left:auto;font-size:11.5px;color:#8e8e8e',textContent:'Create staff account'}));
-  w.append(head2);
-  const body=$('div',{style:'padding:22px 22px 18px;text-align:center'});
-  w.append(body);
-  const dots=()=>{const d=$('div',{style:'display:flex;gap:5px;justify-content:center;margin-bottom:16px'});for(let i=1;i<=5;i++){d.append($('div',{style:'width:26px;height:3px;border-radius:2px;background:'+(i<=st.step?'#7c3aed':'#efefef')}))}return d};
-  const field=(ph,type,val,oninput)=>{const inp=$('input',{type:type||'text',placeholder:ph,value:val||'',style:'width:100%;padding:12px 14px;border:1px solid #dbdbdb;border-radius:10px;font:14px Arial;background:#fafafa;margin-bottom:10px',on:{input:e=>oninput(e.target.value)}});return inp};
-  const nextBtn=(label,fn,off)=>{const b=$('button',{className:'btn',style:'width:100%;background:'+(off?'#b9a6f5':'#7c3aed')+';color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800',textContent:label||'Next',on:{click:()=>{if(off)return;fn()}}});return b};
-  const draw=()=>{
-   body.innerHTML='';body.append(dots());
-   if(st.step===1){
-    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:'Add a photo'}));
-    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'A face on the account makes the team easier to spot.'}));
-    const av=$('div',{style:'width:104px;height:104px;border-radius:50%;margin:0 auto 16px;background:'+(st.photo?'#fff':'#f0eefb')+';display:flex;align-items:center;justify-content:center;font:800 40px Arial;color:#7c3aed;overflow:hidden;border:1px solid #efefef',textContent:st.photo?'':(st.name?st.name.slice(0,1).toUpperCase():'')});
-    if(st.photo)av.style.backgroundImage='url('+st.photo+')',av.style.backgroundSize='cover',av.style.backgroundPosition='center';
-    const file=$('input',{type:'file',accept:'image/*',style:'display:none',on:{change:e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const cx=c.getContext('2d');const m=Math.min(im.width,im.height);cx.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);st.photo=c.toDataURL('image/jpeg',0.72);draw()};im.src=r.result};r.readAsDataURL(f)}}});
-    body.append(av,file,$('button',{className:'btn s',style:'width:100%;background:#f0eefb;color:#7c3aed;border:0;margin-bottom:8px',textContent:st.photo?'Change photo':'Upload photo',on:{click:()=>file.click()}}));
-    if(st.photo)body.append($('button',{className:'btn s',style:'width:100%;background:#fff;color:#e11d48;border:1px solid #efefef;margin-bottom:8px',textContent:'Remove photo',on:{click:()=>{st.photo='';draw()}}}));
-    body.append(nextBtn('Next',()=>{st.step=2;draw()}));
-    body.append($('button',{className:'btn s',style:'width:100%;background:#fff;border:0;color:#8e8e8e;margin-top:8px',textContent:'Skip for now',on:{click:()=>{st.photo='';st.step=2;draw()}}}));
-   } else if(st.step===2){
-    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:"What's the full name?"}));
-    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'This is what the team sees.'}));
-    body.append(field('Full name',null,st.name,v=>{st.name=v}));
-    body.append(field('Mobile number (for WhatsApp login share)',null,st.contact,v=>{st.contact=String(v||'').replace(/\D/g,'').slice(0,10)}));
-    body.append(nextBtn('Next',()=>{if(st.name.trim().length<2){toast('Write the full name',true);return}if(!st.user)st.user=suggestUser(st.name);st.step=3;draw()}));
-   } else if(st.step===3){
-    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:'Pick a staff ID'}));
-    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'They use this ID with the password to sign in at /staff.'}));
-    const inp=field('staff id',null,st.user,v=>{st.user=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20)});
-    body.append(inp);
-    const hint=$('div',{style:'font-size:12px;margin:2px 0 12px;min-height:16px'});
-    const check=()=>{const u=String(st.user||'');const taken=ITEMS.some(m=>String(m.user)===u);if(!u){hint.textContent='';hint.style.color='#8e8e8e';return}if(taken){hint.textContent='That ID is already taken';hint.style.color='#e11d48'}else if(u.length<3){hint.textContent='At least 3 characters';hint.style.color='#e11d48'}else{hint.textContent='Available';hint.style.color='#16a34a'}};
-    inp.addEventListener('input',check);check();
-    body.append(hint);
-    body.append(nextBtn('Next',()=>{const u=String(st.user||'');if(u.length<3){toast('At least 3 characters',true);return}if(ITEMS.some(m=>String(m.user)===u)){toast('That ID is already taken',true);return}st.step=4;draw()}));
-    body.append($('button',{className:'btn s',style:'width:100%;background:#fff;border:0;color:#7c3aed;margin-top:6px',textContent:'Use a suggested ID',on:{click:()=>{st.user=suggestUser(st.name);draw()}}}));
-   } else if(st.step===4){
-    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:'Create a password'}));
-    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'At least 6 characters. Share it only over a call, never in a public chat.'}));
-    const wrap=$('div',{style:'position:relative'});
-    const inp=$('input',{type:'password',placeholder:'Password',value:st.pass||'',style:'width:100%;padding:12px 44px 12px 14px;border:1px solid #dbdbdb;border-radius:10px;font:14px Arial;background:#fafafa;margin-bottom:10px',on:{input:e=>{st.pass=e.target.value;strength()}}});
-    const eye=$('button',{type:'button',className:'btn s',style:'position:absolute;right:6px;top:6px;width:auto;background:#fff;border:0;padding:6px 8px;color:#7c3aed;font-weight:800',textContent:'Show',style2:1,on:{click:()=>{const p=inp.type==='password';inp.type=p?'text':'password';eye.textContent=p?'Hide':'Show';eye.style.color='#7c3aed'}}});
-    wrap.append(inp,eye);
-    const s2=$('div',{style:'font-size:12px;min-height:16px;margin-bottom:8px'});
-    const strength=()=>{const v=String(st.pass||'');s2.textContent=v.length<6?'Too short':(v.length<10?'Okay':'Strong');s2.style.color=v.length<6?'#e11d48':(v.length<10?'#f59e0b':'#16a34a')};
-    body.append(wrap,s2);
-    body.append(nextBtn('Next',()=>{if(String(st.pass||'').length<6){toast('At least 6 characters',true);return}st.step=5;draw()}));
-   } else if(st.step===5){
-    body.append($('div',{style:'font:800 18px Arial;margin-bottom:6px',textContent:'Choose the role'}));
-    body.append($('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:14px',textContent:'What this member can open. You can change it later.'}));
-    const roles=(ROLES.length?ROLES:[{id:'support',name:'Support'},{id:'packer',name:'Packer'}]);
-    roles.forEach(r=>{const on=st.role===r.id;body.append($('button',{className:'btn s',style:'width:100%;margin-bottom:8px;text-align:left;background:'+(on?'#f0eefb':'#fff')+';border:1.5px solid '+(on?'#7c3aed':'#efefef')+';color:#262626;border-radius:10px;padding:12px 14px',on:{click:()=>{st.role=r.id;draw()}}},$('b',{textContent:RLAB[String(r.id)]||r.name}),$('div',{style:'font-size:11.5px;color:#8e8e8e',textContent:(r.sections||[]).join(', ')||'basic access'})))});
-    body.append($('div',{style:'display:flex;align-items:center;gap:10px;margin:14px 0;padding:10px;background:#fafafa;border-radius:10px;text-align:left'},$('div',{style:'width:40px;height:40px;border-radius:50%;background:#f0eefb;display:flex;align-items:center;justify-content:center;font:800 16px Arial;color:#7c3aed;background-image:'+(st.photo?'url('+st.photo+')':'none')+';background-size:cover',textContent:st.photo?'':String(st.name||'?').slice(0,1).toUpperCase()}),$('div',{},$('div',{style:'font-weight:800;font-size:13px',textContent:st.name||'-'}),$('div',{style:'font-size:11.5px;color:#8e8e8e',textContent:'#'+String(st.user||'').toUpperCase()+' · '+(RLAB[String(st.role)]||st.role)}))));
-    const b=nextBtn('Create account',async()=>{
-      b.disabled=true;b.textContent='Creating...';
-      try{const d=await api('POST','../api/staff-save',JSON.stringify({user:st.user,name:st.name,contact:st.contact,pass:st.pass,role:st.role,photo:st.photo}));
-        const sid=String(d.id||String(d.user||'').toUpperCase());
-        body.innerHTML='';body.append(dots());
-        body.append($('div',{style:'font:800 18px Arial;margin-bottom:4px',textContent:'Account created'}),$('div',{style:'font-size:13px;color:#8e8e8e;margin-bottom:16px',textContent:'Share these two things with '+st.name+'.'}));
-        body.append($('div',{style:'background:#fafafa;border:1px solid #efefef;border-radius:12px;padding:14px;text-align:left;margin-bottom:12px'},$('div',{style:'font-size:11px;color:#8e8e8e;font-weight:800;text-transform:uppercase',textContent:'Staff ID'}),$('div',{style:'font:800 22px Arial;letter-spacing:2px;margin-bottom:10px',textContent:sid}),$('div',{style:'font-size:11px;color:#8e8e8e;font-weight:800;text-transform:uppercase',textContent:'Password'}),$('div',{style:'font:700 16px Arial;word-break:break-all',textContent:st.pass})));
-        const wa=$('button',{className:'btn',style:'width:100%;background:#25D366;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;margin-bottom:8px',textContent:'Send on WhatsApp',on:{click:()=>{const n=waNum(st.contact);const txt='Novra staff login\nID: '+sid+'\nPassword: '+st.pass+'\nOpen: '+location.origin+'/staff';window.open('https://wa.me/'+(n||'')+'?text='+encodeURIComponent(txt),'_blank')}}});
-        body.append(wa,$('button',{className:'btn s',style:'width:100%;background:#fff;border:1px solid #efefef;border-radius:10px;padding:11px;font-weight:700;color:#262626',textContent:'Done',on:{click:()=>{w.remove();load()}}}));
-        load();
-      }catch(e){b.disabled=false;b.textContent='Create account';toast(e.message,true)}
-    });
-    body.append(b);
-   }
-  };
-  draw();formBox.insertBefore(w,formBox.firstChild);
- };
- const suggestUser=(name)=>{
-  const base=String(name||'staff').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12)||'staff';
-  let u='nv'+base.slice(0,10),i=1;
-  while(ITEMS.some(m=>String(m.user)===u)){u='nv'+base.slice(0,8)+i;i++}
-  return u;
- };
- const drawList=()=>{
-  listBox.innerHTML='';
-  const groups=[{id:'__all',name:'All Staff'}].concat(ROLES.map(r=>({id:r.id,name:RLAB[String(r.id)]||r.name}))).concat([{id:'__other',name:'Other'}]);
-  const cnt=id=>id==='__all'?ITEMS.length:ITEMS.filter(m=>id==='__other'?!ROLES.some(r=>r.id===m.role):m.role===id).length;
-  const curF=LISTF||'__all';
-  const tabBar=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px'});
-  groups.forEach(g=>{const on=curF===g.id;tabBar.append($('button',{className:'btn s',style:on?'background:#111;color:#fff':'background:#eef0f4;color:#333',innerHTML:es(g.name)+' <span style="opacity:.75">('+cnt(g.id)+')</span>',on:{click:()=>{LISTF=g.id;drawList()}}}))});
-  listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('user')+' Members ('+ITEMS.length+')'})),tabBar);
-  const rowsAll=curF==='__all'?ITEMS:ITEMS.filter(m=>curF==='__other'?!ROLES.some(r=>r.id===m.role):m.role===curF);
-  if(!ITEMS.length){listBox.append($('p',{className:'hint',textContent:'No members yet. Tap Add Member to make the first one.'}));return}
-  if(!rowsAll.length){listBox.append($('p',{className:'hint',textContent:'Nobody in this group yet.'}));return}
-  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>#</th><th>Staff Details</th><th>Department</th><th>Status</th><th>Last Active</th><th>Actions</th></tr></thead>';
-  const tb=$('tbody');t.append(tb);
-  rowsAll.forEach((m,i)=>{
-   const role=ROLES.find(r=>r.id===m.role)||{};
-   const tr=$('tr');
-   tr.append($('td',{textContent:String(i+1)}),
-    $('td',{},(function(){const row=$('div',{style:'display:flex;align-items:center;gap:9px'});const av=$('div',{style:'width:34px;height:34px;border-radius:50%;flex:none;background:'+(m.photo?'#f0eefb':'linear-gradient(135deg,#7c3aed,#a78bfa)')+';color:#fff;display:flex;align-items:center;justify-content:center;font:800 13px Arial;background-size:cover;background-position:center'+(m.photo?';background-image:url('+m.photo+')':''),textContent:m.photo?'':String(m.name||m.user||'?').slice(0,1).toUpperCase()});row.append(av,$('div',{},$('div',{style:'font-weight:700;font-size:13px',textContent:m.name||'-'}),$('div',{style:'font:800 12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:1px;color:#8b8b96',textContent:'#'+String(m.user||'').toUpperCase()})));return row})()),
-    $('td',{textContent:RLAB[String(m.role)]||role.name||m.role||'-'}),
-    $('td',{},$('span',{className:'pill '+(m.suspended?'off':'on'),textContent:m.suspended?'Inactive':'Active'})),
-    $('td',{textContent:String(m.last||'never')}),
-    $('td',{},(function(){const box=$('div',{style:'display:flex;gap:6px;flex-wrap:wrap;align-items:center'});
-      box.append($('button',{className:'btn s',title:'View profile',textContent:'View',on:{click:()=>{SEL=m;DTAB='overview';drawDetail()}}}),
-        $('button',{className:'btn s',title:'Edit details',textContent:'Edit',on:{click:()=>openForm(m)}}),
-        $('button',{className:'btn s',title:'More actions',textContent:'...',on:{click:()=>{
-          const td=tr.lastChild;const old=td.querySelector('.morebox');if(old)old.remove();
-          const w=$('div',{className:'morebox',style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px'});
-          w.append($('button',{className:'btn s',innerHTML:ic('clip')+' Copy ID',on:{click:()=>copyId(m.user)}}),
-            $('button',{className:'btn s',innerHTML:ic('tick')+(m.suspended?' Unsuspend':' Suspend'),on:{click:async()=>{try{await api('POST','../api/staff-suspend',JSON.stringify({user:m.user,suspended:!m.suspended}));toast(m.suspended?'Unsuspended':'Suspended');load()}catch(e){toast(e.message,true)}}}}),
-            $('button',{className:'btn s g',innerHTML:ic('box')+' Remove',on:{click:async()=>{if(!confirm('Remove '+m.user+'?'))return;try{await api('POST','../api/staff-remove',JSON.stringify({user:m.user}));toast('Removed');load()}catch(e){toast(e.message,true)}}}}));
-          td.append(w);
-        }}}));
-      return box})()));
-   tb.append(tr);
-  });
-  listBox.append(t);
- };
- const drawAct=(rows)=>{
-  actBox.innerHTML='';
-  actBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('grid')+' Staff activity'}),$('span',{className:'hint',textContent:'Grouped by team. Each line is one action; the owner can edit a line.'})));
-  const f=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px'});
-  const day=$('input',{type:'date',value:FILT.day,style:'max-width:170px;margin:0',on:{change:e=>{FILT.day=e.target.value;load()}}});
-  const usel=$('select',{style:'max-width:220px;margin:0',on:{change:e=>{FILT.user=e.target.value;load()}}});
-  usel.append($('option',{value:'',textContent:'All members'}));ITEMS.forEach(m=>usel.append($('option',{value:m.user,textContent:m.name?m.name+' ('+m.user+')':m.user,selected:FILT.user===m.user})));
-  f.append(day,usel);actBox.append(f);
-  const pres=$('div',{style:'margin:6px 0 14px'});
-  pres.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin-bottom:6px'},'Who was active on '+FILT.day));
-  const pt=$('table',{className:'tbl'});pt.innerHTML='<thead><tr><th>Name and ID</th><th>Role</th><th>Last login</th><th>Active on this day</th></tr></thead>';
-  const ptb=$('tbody');pt.append(ptb);
-  ITEMS.forEach(m=>{const tr2=$('tr');const last=String(m.last||'');const act=last.slice(0,10)===FILT.day?$('span',{className:'pill on',textContent:'Yes'}):$('span',{className:'pill off',textContent:'No'});tr2.append($('td',{},$('div',{style:'font-weight:700;font-size:13px',textContent:m.name||'-'}),$('div',{style:'font:800 12px/1.4 Arial,Helvetica,sans-serif;letterSpacing:1px;color:#8b8b96',textContent:'#'+String(m.user||'').toUpperCase()})),$('td',{textContent:RLAB[String(m.role)]||m.role||'-'}),$('td',{textContent:last||'never'}),$('td',{},act));ptb.append(tr2)});
-  pres.append(pt);actBox.append(pres);
-  if(!rows.length){actBox.append($('p',{className:'hint',textContent:'Nothing logged for this day.'}));return}
-  const who=x=>{const m2=String(x.action||'').match(/\[([a-z0-9._-]+)\]/i);return m2?m2[1]:'system'};
-  const groupOf=x=>{const u=who(x);if(u==='admin')return 'Owner (main admin)';const rec=ITEMS.filter(z=>String(z.user)===u)[0];const r=rec?String(rec.role):'';if(!rec)return 'Other';return RLAB[r]||'Other'};
-  const order=['Support','Packer','Manager','Owner (main admin)','Other'];
-  const groups={};rows.forEach(x=>{const g=groupOf(x);(groups[g]=groups[g]||[]).push(x)});
-  const pretty=s2=>String(s2||'').replace(/^STAFF /,'').replace(/_/g,' ');
-  const shown=Object.keys(groups).sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?9:ia)-(ib<0?9:ib)});
-  shown.forEach(g=>{
-   const list=groups[g];
-   const box=$('div',{style:'border:1px solid #efefef;border-radius:12px;margin-bottom:10px;overflow:hidden'});
-   box.append($('div',{style:'display:flex;align-items:center;gap:8px;padding:9px 12px;background:#faf7ff;border-bottom:1px solid #f0eafb'},$('div',{style:'font-weight:800;font-size:12.5px',textContent:g}),$('span',{className:'pill on',style:'margin-left:auto',textContent:String(list.length)+' actions'})));
-   list.forEach(x=>{
-    const u=who(x);const rec=ITEMS.filter(z=>String(z.user)===u)[0];const nm=rec?(rec.name||rec.user):(u==='admin'?'Owner':u);
-    const row=$('div',{style:'display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #f6f2fd;align-items:flex-start'});
-    const av=$('div',{style:'width:30px;height:30px;border-radius:50%;flex:none;background:'+(rec&&rec.photo?'#f0eefb':'linear-gradient(135deg,#7c3aed,#a78bfa)')+';color:#fff;display:flex;align-items:center;justify-content:center;font:800 12px Arial;background-size:cover;background-position:center'+(rec&&rec.photo?';background-image:url('+rec.photo+')':''),textContent:rec&&rec.photo?'':String(nm||'?').slice(0,1).toUpperCase()});
-    const mid=$('div',{style:'flex:1;min-width:0'});
-    mid.append($('div',{style:'font-weight:700;font-size:12.5px',textContent:pretty(x.action)+' · '+String(nm)}),$('div',{style:'font-size:11.5px;color:#6b6b76;margin-top:2px;word-break:break-word',textContent:(x.detail||'no detail')+(x.edited?' (edited '+x.edited+')':'')}),$('div',{style:'font-size:11px;color:#a5a5b0;margin-top:2px',textContent:'Screen: '+(x.path||'-')}));
-    const right=$('div',{style:'text-align:right;flex:none'});
-    right.append($('div',{style:'font-size:11px;color:#8b8b96',textContent:String(x.ts||'')}),$('div',{style:'margin-top:4px;display:flex;gap:6px;justify-content:flex-end'},$('span',{className:'pill '+(String(x.status)==='200'?'on':'off'),textContent:String(x.status||'-')}),$('button',{className:'btn s',style:'width:auto;padding:4px 9px',textContent:'Edit',on:{click:()=>{
-      const cur=prompt('Edit this activity line. The change is marked as edited by the owner.',String(x.detail||''));
-      if(cur===null)return;
-      (async()=>{try{await api('POST','../api/staff-activity',JSON.stringify({action:'edit',id:x.id,detail:cur}));toast('Activity line updated');load()}catch(e){toast(e.message,true)}})();
-    }}})));
-    row.append(av,mid,right);box.append(row);
-   });
-   actBox.append(box);
-  });
- };
- const load=async()=>{try{const [c,w,l]=await Promise.all([api('GET','../api/carts'),api('GET','../api/wishlists'),api('GET','../api/offers')]);
-  C=[];(c.items||[]).forEach(x=>{(x.items||[]).forEach(i=>{const p=P0(i.product);C.push({cid:x.cid||'',name:x.name||'',phone:x.phone||'',product:i.product||'',price:p?Number(p.price):null,date:x.ts||x.date||'',mkt:!!x.mkt})})});
-  W=[];(w.items||[]).forEach(x=>{(x.wish||[]).forEach(n=>{const p=P0(n);W.push({cid:x.cid||'',name:x.name||'',phone:x.phone||'',product:n,price:p?Number(p.price):null,date:'',mkt:!!x.mkt})})});
-  LOG=l.items||[];
-  const purch=(D.orders.items||[]).filter(o=>!['Cancelled','Declined'].includes(o.status)).length;
-  stats.innerHTML='';stats.append(stat('tag',String(w.items?w.items.length:0),'Wishlisted customers'),stat('cart',String(c.items?c.items.length:0),'Cart abandoned customers'),stat('send',String(LOG.filter(x=>x.kind=='sent').length),'Offers sent'),stat('users',String(purch),'Successful purchases'));
-  drawTabs();drawTable()}catch(e){box.textContent=e.message}};
- coup.onchange=paintPrev;disc.onchange=paintPrev;tpl.oninput=paintPrev;promo.oninput=paintPrev;
- const ed=$('div',{className:'panel'},$('h4',{textContent:'Message'}),$('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px'},$('div',{},$('div',{className:'hint',textContent:'Discount'}),disc),$('div',{},$('div',{className:'hint',textContent:'Coupon (only active coupons)'}),coup)),$('div',{className:'hint',textContent:'Placeholders: {name} {product} {discount} {coupon} {link}'}),tpl,$('h4',{style:'margin-top:12px',textContent:'Preview'}),prev,$('p',{className:'hint',textContent:'The WhatsApp and SMS buttons open with this message already filled in. You press send yourself.'}));
- ed.append($('div',{style:'margin-top:10px'},$('div',{className:'hint',textContent:'Design or video link (Instagram post or reel, optional). It is added to the end of the message.'}),promo));
- pg.append(ed,tabs,box);
- const lc=liveCoupons();if(!lc.length)coup.append($('option',{value:'',textContent:'No active coupon in Offers & Fees'}));else lc.forEach(c=>coup.append($('option',{value:c.code,textContent:c.code+(c.type=='flat'?(' \u00b7 '+fmt(c.value)+' off'):(' \u00b7 '+c.value+'% off'))})));
- paintPrev();load();
-};
-
 V.campaigns=pg=>{pg.append(...head('Campaigns','Pick who to write to, write the message, then send it to each customer on WhatsApp yourself. One tap per customer: nothing is sent automatically, there is no API and no cost.'));
  const box=$('div',{className:'panel'});pg.append(box);
  const aud=$('select',{style:'width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px'},[['all','All customers'],['VIP','VIP'],['New','New'],['Regular','Regular'],['At risk','At risk'],['ordered','Has ordered'],['none','Has never ordered']].map(([v,l])=>$('option',{value:v,textContent:l})));
@@ -2405,30 +2054,45 @@ const copyId=u=>{const t=String(u||'').toUpperCase();try{navigator.clipboard.wri
  };
  const drawAct=(rows)=>{
   actBox.innerHTML='';
-  actBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('chart')+' Staff activity'}),$('span',{className:'hint',textContent:'What each member did, day by day. Tap Fix to open the screen where you can correct it.'})));
+  actBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('grid')+' Staff activity'}),$('span',{className:'hint',textContent:'Grouped by team. Each line is one action; the owner can edit a line.'})));
   const f=$('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px'});
   const day=$('input',{type:'date',value:FILT.day,style:'max-width:170px;margin:0',on:{change:e=>{FILT.day=e.target.value;load()}}});
   const usel=$('select',{style:'max-width:220px;margin:0',on:{change:e=>{FILT.user=e.target.value;load()}}});
   usel.append($('option',{value:'',textContent:'All members'}));ITEMS.forEach(m=>usel.append($('option',{value:m.user,textContent:m.name?m.name+' ('+m.user+')':m.user,selected:FILT.user===m.user})));
   f.append(day,usel);actBox.append(f);
-  const todayKey=(function(){const t2=new Date();return t2.getFullYear()+'-'+String(t2.getMonth()+1).padStart(2,'0')+'-'+String(t2.getDate()).padStart(2,'0')})();
   const pres=$('div',{style:'margin:6px 0 14px'});
   pres.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin-bottom:6px'},'Who was active on '+FILT.day));
-  const pt=$('table',{className:'tbl'});pt.innerHTML='<thead><tr><th>Name and ID</th><th>Last login</th><th>Active on this day</th></tr></thead>';
+  const pt=$('table',{className:'tbl'});pt.innerHTML='<thead><tr><th>Name and ID</th><th>Role</th><th>Last login</th><th>Active on this day</th></tr></thead>';
   const ptb=$('tbody');pt.append(ptb);
-  ITEMS.forEach(m=>{const tr2=$('tr');const last=String(m.last||'');const act=last.slice(0,10)===FILT.day?$('span',{className:'pill on',textContent:'Yes'}):$('span',{className:'pill off',textContent:'No'});tr2.append($('td',{},$('div',{style:'font-weight:700;font-size:13px',textContent:m.name||'-'}),$('div',{style:'font:800 13px/1.4 Arial,Helvetica,sans-serif;letterSpacing:1px',textContent:String(m.user||'').toUpperCase()})),$('td',{textContent:last||'never'}),$('td',{},act));ptb.append(tr2)});
+  ITEMS.forEach(m=>{const tr2=$('tr');const last=String(m.last||'');const act=last.slice(0,10)===FILT.day?$('span',{className:'pill on',textContent:'Yes'}):$('span',{className:'pill off',textContent:'No'});tr2.append($('td',{},$('div',{style:'font-weight:700;font-size:13px',textContent:m.name||'-'}),$('div',{style:'font:800 12px/1.4 Arial,Helvetica,sans-serif;letterSpacing:1px;color:#8b8b96',textContent:'#'+String(m.user||'').toUpperCase()})),$('td',{textContent:RLAB[String(m.role)]||m.role||'-'}),$('td',{textContent:last||'never'}),$('td',{},act));ptb.append(tr2)});
   pres.append(pt);actBox.append(pres);
   if(!rows.length){actBox.append($('p',{className:'hint',textContent:'Nothing logged for this day.'}));return}
-  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>When</th><th>Member</th><th>Did</th><th>Screen</th><th>Result</th><th>Fix</th></tr></thead>';
-  const tb=$('tbody');t.append(tb);
-  const pageOf=p2=>{const x=String(p2||'');if(/order/i.test(x))return 'orders';if(/inventor|stock/i.test(x))return 'inventory';if(/return/i.test(x))return 'returns';if(/ticket/i.test(x))return 'support';if(/customer/i.test(x))return 'customers';if(/product/i.test(x))return 'products';return 'audit'};
-  rows.forEach(x=>{
-   const tr=$('tr');
-   tr.append($('td',{textContent:x.ts||''}),$('td',{textContent:String(x.detail||'').replace(/^who=/,'')||'-'}),$('td',{textContent:String(x.action||'').replace(/^STAFF /,'')}),$('td',{textContent:String(x.path||'')}),$('td',{textContent:String(x.status||'')}),
-    $('td',{},$('button',{className:'btn s',innerHTML:ic('edit')+' Fix',on:{click:()=>go(pageOf(x.path))}})));
-   tb.append(tr);
+  const who=x=>{const m2=String(x.action||'').match(/\[([a-z0-9._-]+)\]/i);return m2?m2[1]:'system'};
+  const groupOf=x=>{const u=who(x);if(u==='admin')return 'Owner (main admin)';const rec=ITEMS.filter(z=>String(z.user)===u)[0];const r=rec?String(rec.role):'';if(!rec)return 'Other';return RLAB[r]||'Other'};
+  const order=['Support','Packer','Manager','Owner (main admin)','Other'];
+  const groups={};rows.forEach(x=>{const g=groupOf(x);(groups[g]=groups[g]||[]).push(x)});
+  const pretty=s2=>String(s2||'').replace(/^STAFF /,'').replace(/_/g,' ');
+  const shown=Object.keys(groups).sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?9:ia)-(ib<0?9:ib)});
+  shown.forEach(g=>{
+   const list=groups[g];
+   const box=$('div',{style:'border:1px solid #efefef;border-radius:12px;margin-bottom:10px;overflow:hidden'});
+   box.append($('div',{style:'display:flex;align-items:center;gap:8px;padding:9px 12px;background:#faf7ff;border-bottom:1px solid #f0eafb'},$('div',{style:'font-weight:800;font-size:12.5px',textContent:g}),$('span',{className:'pill on',style:'margin-left:auto',textContent:String(list.length)+' actions'})));
+   list.forEach(x=>{
+    const u=who(x);const rec=ITEMS.filter(z=>String(z.user)===u)[0];const nm=rec?(rec.name||rec.user):(u==='admin'?'Owner':u);
+    const row=$('div',{style:'display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #f6f2fd;align-items:flex-start'});
+    const av=$('div',{style:'width:30px;height:30px;border-radius:50%;flex:none;background:'+(rec&&rec.photo?'#f0eefb':'linear-gradient(135deg,#7c3aed,#a78bfa)')+';color:#fff;display:flex;align-items:center;justify-content:center;font:800 12px Arial;background-size:cover;background-position:center'+(rec&&rec.photo?';background-image:url('+rec.photo+')':''),textContent:rec&&rec.photo?'':String(nm||'?').slice(0,1).toUpperCase()});
+    const mid=$('div',{style:'flex:1;min-width:0'});
+    mid.append($('div',{style:'font-weight:700;font-size:12.5px',textContent:pretty(x.action)+' · '+String(nm)}),$('div',{style:'font-size:11.5px;color:#6b6b76;margin-top:2px;word-break:break-word',textContent:(x.detail||'no detail')+(x.edited?' (edited '+x.edited+')':'')}),$('div',{style:'font-size:11px;color:#a5a5b0;margin-top:2px',textContent:'Screen: '+(x.path||'-')}));
+    const right=$('div',{style:'text-align:right;flex:none'});
+    right.append($('div',{style:'font-size:11px;color:#8b8b96',textContent:String(x.ts||'')}),$('div',{style:'margin-top:4px;display:flex;gap:6px;justify-content:flex-end'},$('span',{className:'pill '+(String(x.status)==='200'?'on':'off'),textContent:String(x.status||'-')}),$('button',{className:'btn s',style:'width:auto;padding:4px 9px',textContent:'Edit',on:{click:()=>{
+      const cur=prompt('Edit this activity line. The change is marked as edited by the owner.',String(x.detail||''));
+      if(cur===null)return;
+      (async()=>{try{await api('POST','../api/staff-activity',JSON.stringify({action:'edit',id:x.id,detail:cur}));toast('Activity line updated');load()}catch(e){toast(e.message,true)}})();
+    }}})));
+    row.append(av,mid,right);box.append(row);
+   });
+   actBox.append(box);
   });
-  actBox.append(t);
  };
  const load=async()=>{
   let d;try{d=await api('GET','../api/staff')}catch(e){toast(e.message,true);return}
