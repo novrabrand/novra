@@ -1008,6 +1008,33 @@ async function onRequestInner({ request, env, params }) {
       try { await db.prepare('DELETE FROM catwant WHERE id=?1').bind(id).run(); } catch (e) {}
       return J({ ok: true });
     }
+    if (p[0] === 'purge-test' && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      if (String(b.confirm || '') !== 'DELETE-TEST-DATA') return J({ error: 'Confirm string missing' }, 400);
+      const db = await getDb(env); if (!db) return J({ error: 'Storage not connected' }, 500);
+      const counts = {};
+      const del = async (label, sql) => { try { const r = await db.prepare(sql).run(); counts[label] = (r && r.meta && (r.meta.changes != null ? r.meta.changes : r.meta.rows_written)) || 0; } catch (e) { counts[label] = 'skip'; } };
+      await del('orders', 'DELETE FROM orders');
+      await del('tickets', 'DELETE FROM tickets');
+      await del('ticket_messages', 'DELETE FROM tmsgs');
+      await del('coming_soon', 'DELETE FROM catwant');
+      await del('otrash', 'DELETE FROM otash');
+      await del('staff_activity', "DELETE FROM audit WHERE action LIKE 'STAFF %'");
+      let carts = 0;
+      try {
+        const ix = JSON.parse((await kv.get('cart:idx')) || '[]');
+        for (const x of ix) { if (x && x.cid) { try { await kv.delete('cart:' + x.cid); carts++; } catch (e) {} } }
+        await kv.put('cart:idx', '[]');
+      } catch (e) {}
+      counts.carts = carts;
+      let wish = 0;
+      try {
+        const ci = JSON.parse((await kv.get('idx:cust')) || '[]');
+        for (const c of ci) { if (!c || !c.email) continue; const raw = await kv.get('u:' + c.email); if (!raw) continue; let u = {}; try { u = JSON.parse(raw); } catch (e) { continue; } if (Array.isArray(u.wish) && u.wish.length) { u.wish = []; wish++; await kv.put('u:' + c.email, JSON.stringify(u)); } }
+      } catch (e) {}
+      counts.wishlists = wish;
+      return J({ ok: true, counts });
+    }
     // ---- Staff: separate panel logins, roles with per-section and per-action ticks, suspend, activity ----
     if (p[0] === 'staff' && method === 'GET') {
       const list = (await stfList(kv)).map(x => ({ user: x.user, name: x.name || '', contact: x.contact || '', role: x.role, suspended: !!x.suspended, created: x.created || '', last: x.last || '' }));
