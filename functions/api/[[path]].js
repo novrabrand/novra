@@ -1018,6 +1018,10 @@ async function onRequestInner({ request, env, params }) {
       const b = await request.json().catch(() => ({}));
       let user = cln(b.user, 60).toLowerCase().replace(/[^a-z0-9._-]/g, '');
       const l = await stfList(kv);
+      if (!user && b.name) {
+        const dup = l.find(x => x && String(x.name || '').toLowerCase() === String(b.name || '').toLowerCase() && String(x.contact || '') === String(b.contact || ''));
+        if (dup) return J({ ok: true, user: dup.user, id: String(dup.user).toUpperCase(), existed: true });
+      }
       if (!user) {
         const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         for (let t = 0; t < 20; t++) {
