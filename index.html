@@ -1807,7 +1807,7 @@ var FEE_SCHED={p:10,c:10};
 })();
 </script>
 <script>
-const BUILD='b566';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
+const BUILD='b567';(()=>{const ck=async()=>{try{const r=await fetch('/ver.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j.b&&j.b!==BUILD&&!document.querySelector('#pd.cfm')&&!document.querySelector('.nvm')){try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}catch(e){}};setTimeout(ck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ck()});setInterval(ck,120000)})();
 const P={
 tee:'<path d="M60 30 L80 24 Q100 42 120 24 L140 30 L182 64 L162 88 L142 76 L142 176 L58 176 L58 76 L38 88 L18 64 Z"/>',
 hoodie:'<path d="M58 44 L82 32 Q100 52 118 32 L142 44 L186 152 L162 160 L142 98 L142 180 L58 180 L58 98 L38 160 L14 152 Z"/><path d="M74 36 Q100 -4 126 36 Q100 62 74 36Z" fill-opacity=".55"/><path d="M70 140 H130 L136 168 H64Z" fill-opacity=".35"/>',
@@ -4146,9 +4146,9 @@ function csWrap(){var w=doc.getElementById('nvcsWrap');if(!w){w=doc.createElemen
 function applyDept(n){var ids=['prod','bprod'],total=0;
  var per={};
  ids.forEach(function(id){var g=doc.getElementById(id);if(!g){return}var cards=g.querySelectorAll('.pc');if(!cards.length){per[id]=-1;return}var vis=0;for(var k=0;k<cards.length;k++){var c=cards[k],sm=c.querySelector('small');var lbl=sm?String(sm.textContent||''):'';var ok=deptOf(lbl)===n;c.style.display=ok?'':'none';if(ok)vis++}per[id]=vis;total+=vis});
- ids.forEach(function(id){var g=doc.getElementById(id);if(!g)return;var v=per[id];if(v===undefined||v<0)return;if(total>0){g.classList.toggle('nvhide',!(v>0));if(v>0)g.classList.toggle('fsl',id==='prod')}else{g.classList.add('nvhide')}});
+ ids.forEach(function(id){var g=doc.getElementById(id);if(!g)return;var v=per[id];if(v===undefined||v<0)return;if(total>0){if(v>0){g.style.removeProperty('display');g.classList.remove('nvhide');g.classList.toggle('fsl',id==='prod')}else{g.classList.add('nvhide');g.style.setProperty('display','none','important')}}else{g.classList.add('nvhide');g.style.setProperty('display','none','important')}});
  var w=csWrap();if(total){w.style.display='none';w.innerHTML=''}
- else{['prod','bprod'].forEach(function(id){var g=doc.getElementById(id);if(g&&g.querySelectorAll('.pc').length)g.classList.add('nvhide')});w.innerHTML=csHTML(n);w.style.display=''}
+ else{['prod','bprod'].forEach(function(id){var g=doc.getElementById(id);if(g&&g.querySelectorAll('.pc').length){g.classList.add('nvhide');g.style.setProperty('display','none','important')}});w.innerHTML=csHTML(n);w.style.display=''}
  return total}
 
 /* 1: card add to bag */
