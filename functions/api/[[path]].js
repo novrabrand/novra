@@ -965,6 +965,19 @@ async function onRequestInner({ request, env, params }) {
       } catch (e) { desc = String(e && e.message || e).slice(0, 120); }
       return J({ ok, description: desc });
     }
+    if (p[0] === 'tg-updates' && method === 'POST') {
+      let st = {}; try { st = JSON.parse((await kv.get('c:settings')) || '{}'); } catch (e) {}
+      const tok = String(st.tg_token || '').replace(/\s+/g, '');
+      if (!tok) return J({ error: 'Add the bot token in Settings first.' }, 400);
+      try {
+        const r = await fetch('https://api.telegram.org/bot' + tok + '/getUpdates?limit=50');
+        const j = await r.json().catch(() => ({}));
+        if (!j || !j.ok) return J({ ok: false, description: (j && j.description) || 'Telegram said no' }, 200);
+        const seen = {};
+        (j.result || []).forEach(u => { const c = (u.message && u.message.chat) || (u.edited_message && u.edited_message.chat) || (u.my_chat_member && u.my_chat_member.chat); if (c && c.id != null) seen[c.id] = { id: String(c.id), type: c.type || '', name: [c.first_name, c.last_name].filter(Boolean).join(' ') || c.title || c.username || '' }; });
+        return J({ ok: true, chats: Object.values(seen) });
+      } catch (e) { return J({ ok: false, description: String(e && e.message || e).slice(0, 120) }, 200); }
+    }
     // ---- Staff: separate panel logins, roles with per-section and per-action ticks, suspend, activity ----
     if (p[0] === 'staff' && method === 'GET') {
       const list = (await stfList(kv)).map(x => ({ user: x.user, name: x.name || '', contact: x.contact || '', role: x.role, suspended: !!x.suspended, created: x.created || '', last: x.last || '' }));
