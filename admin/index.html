@@ -176,7 +176,7 @@ const IC={bag:'M6 8h12l-1 12H7L6 8zM9 8a3 3 0 016 0',card:'M3 6h18v12H3zM3 10h18
 const ic=(n,c)=>`<svg viewBox="0 0 24 24"${c?' style="color:'+c+'"':''}><path d="${IC[n]}"/></svg>`;
 const ART={tee:'<path d="M60 22L18 44l14 24 16-8v90h104V60l16 8 14-24-42-22q-10 18-40 18T60 22z"/>',hoodie:'<path d="M62 30L16 54l12 30 18-8v86h108V76l18 8 12-30-46-24q-8 14-38 14T62 30z"/><path d="M80 24q20 30 40 0" fill="none" stroke="#fff6" stroke-width="3"/>',jog:'<path d="M58 20h84l10 160h-42l-10-96-10 96H48z"/>',cap:'<path d="M40 120q0-70 70-70t70 70z"/><path d="M110 118h86q4 14-30 16-40 2-56-16z"/>',tote:'<path d="M50 70h100l8 110H42z"/><path d="M78 70q0-40 22-40t22 40" fill="none" stroke="currentColor" stroke-width="8"/>',shoe:'<path d="M20 120q0-40 30-40l30 20 30-10 40 20q30 6 30 30v10H20z"/>'};
 const art=(t,c)=>`<svg viewBox="0 0 200 200" style="color:${c||'#111'}" fill="${c||'#111'}">${ART[t]||''}</svg>`;
-const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['wanted','Wanted','bell'],['reminders','Reminder Offers','send'],['customers','Customers','users'],['carts','Carts & Wishlists','cart'],['offers','Offers & Fees','tag'],['coins','Coins','tag'],['rewards','Rewards','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['home','Home Sections','grid'],['marketing','Announcement Bar','mega'],['#mk','Marketing'],['coupons','Coupons','tag'],['referrals','Referrals','tag'],['reviews','Reviews & Ratings','tag'],['analytics','Analytics','chart'],['campaigns','Campaigns','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit'],['protection','Fake Order Protection','gear'],['fraud','Fraud Check','users'],['stockview','Stock View','chart'],['trash','Order Trash','undo'],['content','Content Editor','file']];
+const NAV=[['dashboard','Dashboard','home'],['hero','Hero Slides','image'],['products','Products','box'],['brands','Brands','tag'],['categories','Categories','grid'],['payments','Payments','card'],['orders','Orders','cart'],['wanted','Wanted','bell'],['reminders','Reminder Offers','send'],['customers','Customers','users'],['carts','Carts & Wishlists','cart'],['offers','Offers & Fees','tag'],['coins','Coins','tag'],['rewards','Rewards','tag'],['inventory','Inventory','box'],['returns','Returns','cart'],['support','Support','users'],['notifications','Notifications','mega'],['push','Push Alerts','tag'],['home','Home Sections','grid'],['marketing','Announcement Bar','mega'],['#mk','Marketing'],['coupons','Coupons','tag'],['referrals','Referrals','tag'],['reviews','Reviews & Ratings','tag'],['analytics','Analytics','chart'],['campaigns','Campaigns','mega'],['site','Texts & Footer','edit'],['settings','Settings','gear'],['audit','Activity Log','edit'],['staff','Staff','users'],['protection','Fake Order Protection','gear'],['fraud','Fraud Check','users'],['stockview','Stock View','chart'],['trash','Order Trash','undo'],['content','Content Editor','file']];
 const NIC={referrals:'tag',reviews:'chat',campaigns:'send',dashboard:'home',hero:'image',products:'box',brands:'tag',categories:'grid',payments:'card',orders:'cart',wanted:'bell',reminders:'send',customers:'users',carts:'bag',offers:'pct',coupons:'ticket',coins:'coin',rewards:'trophy',inventory:'layers',returns:'undo',support:'chat',notifications:'bell',push:'send',analytics:'chart',home:'layout',marketing:'mega',site:'file',settings:'gear',audit:'clip'};
 const NCOL={referrals:'#0f766e',reviews:'#c026d3',campaigns:'#ea580c',dashboard:'#7c3aed',hero:'#ec4899',products:'#0ea5e9',brands:'#f59e0b',categories:'#14b8a6',payments:'#22c55e',orders:'#ef4444',wanted:'#b91c1c',reminders:'#7c3aed',customers:'#8b5cf6',carts:'#f97316',offers:'#e11d48',coupons:'#06b6d4',coins:'#eab308',rewards:'#d946ef',inventory:'#3b82f6',returns:'#f43f5e',support:'#10b981',notifications:'#fb7185',push:'#6366f1',analytics:'#0891b2',home:'#a855f7',marketing:'#db2777',site:'#64748b',settings:'#475569',audit:'#0d9488',protection:'#dc2626',fraud:'#7c3aed',stockview:'#0891b2',trash:'#64748b',content:'#0d9488',};
 const KEYS=['site','hero','categories','products','brands','marketing','orders','coupons','settings'];
@@ -750,7 +750,8 @@ const draw=()=>{bar.innerHTML='';const isShip=o=>/^(Confirmed|Packing)$/.test(o.
 box.innerHTML='';const t=q.value.trim().toLowerCase();const L=all.filter(o=>((filt=='All')||(filt=='To ship'?isShip(o):o.status==filt))&&(!t||[o.id,o.customer,o.phone,o.email].some(x=>String(x||'').toLowerCase().includes(t))));window.__lastOrders=L;if(!all.length)box.append(empty('No orders yet','Nothing has been ordered.'));else if(!L.length)box.append(empty('No orders here','Try another filter.'));if(L.length)box.append($('div',{className:'otbl-head'},$('span',{textContent:''}),$('span',{textContent:'#'}),$('span',{textContent:'Order ID'}),$('span',{textContent:'Product name'}),$('span',{textContent:'Customer'}),$('span',{textContent:'Amount'}),$('span',{textContent:'Status'}),$('span',{textContent:'Action'})));L.forEach((o,ix)=>box.append(card(o,ix)))};
 const loadUp=async()=>{try{const d=await api('GET','../api/unpaid');window.__up=d.items||[]}catch(e){}};const refresh=async()=>{if(busy)return;busy=true;try{await load('orders');await loadUp();if(page=='orders')draw()}catch(e){}busy=false};loadUp().then(()=>{if(page=='orders')draw()});
 pg.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px'},$('button',{className:'btn',type:'button',style:'width:auto;padding:10px 16px',textContent:'+ Manual order',on:{click:()=>manualOrder()}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:10px 16px',textContent:'Export CSV',on:{click:()=>exportOrders()}}),$('button',{className:'btn s',type:'button',style:'width:auto;padding:10px 16px',textContent:'Print all packing slips',on:{click:()=>{const L=window.__lastOrders||[];if(!L.length)return toast('Nothing to print here',true);printSlips(L)}}})));
-pg.append(bar,q,box);draw();if(window.__ot)clearInterval(window.__ot);window.__ot=setInterval(()=>{if(page!='orders'){clearInterval(window.__ot);return}if(document.hidden||document.querySelector('.item[open] input:focus,.item[open] textarea:focus'))return;refresh()},15000)};
+try{const _dl=new URLSearchParams(location.search).get('order');if(_dl&&q){q.value=_dl;draw()}}catch(e){}
+ pg.append(bar,q,box);draw();if(window.__ot)clearInterval(window.__ot);window.__ot=setInterval(()=>{if(page!='orders'){clearInterval(window.__ot);return}if(document.hidden||document.querySelector('.item[open] input:focus,.item[open] textarea:focus'))return;refresh()},15000)};
 let NVFRAUD=null,NVFRAUDP=null;
 const nvFraudLoad=()=>{if(!NVFRAUDP)NVFRAUDP=api('GET','../api/fraud').then(d=>{NVFRAUD={};(d.items||[]).forEach(m=>{if(m&&m.phone)NVFRAUD[m.phone]=m});return NVFRAUD}).catch(()=>{NVFRAUD={};return NVFRAUD});return NVFRAUDP};
 const nvFraudBadge=(host,o)=>{nvFraudLoad().then(map=>{const ph=String(o.phone||'').replace(/\D/g,'').slice(-10);const m=map[ph];if(!m||!m.orders)return;const safe=m.safe,can=m.cancel_rate;const col=safe>=80?'#13803a':safe>=50?'#b45309':'#b00020';const sm=document.createElement('small');sm.style.cssText='display:block;font-size:11px;font-weight:700;margin-top:3px;color:'+col;sm.textContent=safe+'% safe \u00b7 '+can+'% cancel \u00b7 '+m.orders+' order'+(m.orders>1?'s':'');host.appendChild(sm)})};
@@ -1119,6 +1120,79 @@ V.support=pg=>{pg.append(...head('Customer Support','Every ticket is its own con
 V.coupons=pg=>{const a=D.coupons.items;pg.append(...head('Coupons','Create discount codes. They are saved here and will apply at checkout once payments are connected.'));if(!a.length)pg.append(empty('No coupons yet','Press + Add new below.'));pg.append(listUI('',a,S.coupons.fields,x=>(x.code||'(new)')+' · '+(x.type=='flat'?fmt(x.value):(x.value||0)+'%')+(x.active===false?' · hidden':'')),savebar('coupons'))};
 S.products.fields=S.products.fields.filter(f=>f.t!='stock');
 S.orders.fields.push({t:'num',k:'shipping',l:'Shipping charge (Rs)'},{t:'text',k:'courier',l:'Courier partner (e.g. Delhivery)'},{t:'text',k:'tracking',l:'AWB / tracking number'},{t:'text',k:'tracking_url',l:'Tracking link (optional)'},{t:'text',k:'dispatch',l:'Dispatch date (YYYY-MM-DD)'});
+
+
+V.staff=pg=>{
+ pg.append(...head('Staff','Staff do not get the main admin. Each person gets their own login for the staff panel at /staff, and sees only the sections and actions their role allows.'));
+ const linkBox=$('div',{className:'panel'});linkBox.style.marginBottom='16px';pg.append(linkBox);
+ linkBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Staff panel link'})),
+  $('p',{className:'hint',textContent:'Send this link to your staff. They log in there with the username and password you set below. It is not the admin.'}),
+  $('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},$('code',{id:'stflink',textContent:location.origin+'/staff',style:'background:#f3f4f6;padding:10px 12px;border-radius:8px;font-size:14px'}),
+   $('button',{className:'btn s',innerHTML:ic('copy')+' Copy link',on:{click:()=>{try{navigator.clipboard.writeText(location.origin+'/staff');toast('Link copied')}catch(e){toast('Copy it by hand',true)}}}})));
+ const rolesBox=$('div',{className:'panel'});rolesBox.style.marginBottom='16px';pg.append(rolesBox);
+ const addBox=$('div',{className:'panel'});addBox.style.marginBottom='16px';pg.append(addBox);
+ const listBox=$('div',{className:'panel'});listBox.style.marginBottom='16px';pg.append(listBox);
+ const actBox=$('div',{className:'panel'});pg.append(actBox);
+ const SECT=[['orders','Orders'],['stock','Stock'],['returns','Returns'],['support','Support'],['customers','Customers'],['products','Products']], ACT=[['order_status','Change order status'],['order_cancel','Cancel an order'],['stock_update','Change stock numbers'],['ticket_reply','Reply to support tickets'],['customer_view','See customer details']];
+ let ROLES=[];
+ const chk=(on,label,fn)=>{const w=$('label',{style:'display:inline-flex;align-items:center;gap:7px;background:'+(on?'#dcf5e3':'#f3f4f6')+';border:1px solid '+(on?'#13803a':'#e3e5e8')+';color:'+(on?'#0b5d2b':'#555')+';border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0;cursor:pointer;width:auto'},$('input',{type:'checkbox',checked:on,style:'width:16px;height:16px;margin:0',on:{change:e=>fn(e.target.checked)}}),label);return w};
+ const drawRoles=()=>{
+  rolesBox.innerHTML='';
+  rolesBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('gear')+' Roles and what they can open'}),$('span',{className:'hint',textContent:'Tick a section to show it, tick an action to allow it'})));
+  ROLES.forEach((r,ri)=>{
+   const card=$('div',{style:'border:1px solid #e3e5e8;border-radius:12px;padding:12px;margin-bottom:10px'});
+   card.append($('div',{style:'display:flex;gap:8px;align-items:center;margin-bottom:8px'},$('input',{value:r.name,style:'max-width:220px;margin:0',on:{input:e=>{r.name=e.target.value;dirty=true}}}),
+    $('button',{className:'btn s g',innerHTML:ic('del')+' Remove',on:{click:()=>{ROLES.splice(ri,1);drawRoles()}}})));
+   card.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:6px 0 6px'},'Sections'));
+   const sw=$('div');SECT.forEach(([k,l])=>{sw.append(chk((r.sections||[]).includes(k),l,on=>{r.sections=on?(r.sections||[]).concat([k]):(r.sections||[]).filter(x=>x!==k);drawRoles()}))});card.append(sw);
+   card.append($('div',{style:'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b8b96;font-weight:800;margin:10px 0 6px'},'Actions'));
+   const aw=$('div');ACT.forEach(([k,l])=>{aw.append(chk((r.actions||[]).includes(k),l,on=>{r.actions=on?(r.actions||[]).concat([k]):(r.actions||[]).filter(x=>x!==k);drawRoles()}))});card.append(aw);
+   rolesBox.append(card);
+  });
+  rolesBox.append($('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
+   $('button',{className:'btn s',innerHTML:ic('edit')+' Add a role',on:{click:()=>{ROLES.push({id:'role'+ROLES.length+1,name:'New role',sections:['orders'],actions:['order_status']});drawRoles()}}}),
+   $('button',{className:'btn',style:'width:auto',innerHTML:ic('copy')+' Save roles',on:{click:async()=>{try{await api('POST','../api/staff-roles',JSON.stringify({roles:ROLES}));toast('Roles saved')}catch(e){toast(e.message,true)}}}})));
+ };
+ const drawList=(items)=>{
+  listBox.innerHTML='';
+  listBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Staff ('+items.length+')'})));
+  if(!items.length){listBox.append($('p',{className:'hint',textContent:'No staff yet. Add the first person below.'}));return}
+  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>Name</th><th>Login</th><th>Contact</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>';
+  const tb=$('tbody');t.append(tb);
+  items.forEach(m=>{
+   const tr=$('tr');
+   tr.append($('td',{textContent:m.name||'-'}),$('td',{textContent:m.user}),$('td',{textContent:m.contact||'-'}),$('td',{textContent:(ROLES.find(r=>r.id===m.role)||{}).name||m.role}),
+    $('td',{},$('span',{className:'pill '+(m.suspended?'off':'on'),textContent:m.suspended?'Suspended':'Active'})),
+    $('td',{},$('button',{className:'btn s '+(m.suspended?'':'g'),innerHTML:ic(m.suspended?'up':'down')+(m.suspended?' Unsuspend':' Suspend'),on:{click:async()=>{try{await api('POST','../api/staff-suspend',JSON.stringify({user:m.user,suspended:!m.suspended}));toast(m.suspended?'Unsuspended':'Suspended');load()}catch(e){toast(e.message,true)}}}}),
+      $('button',{className:'btn s g',innerHTML:ic('del')+' Remove',style:'margin-left:6px',on:{click:async()=>{if(!confirm('Remove '+m.user+'?'))return;try{await api('POST','../api/staff-remove',JSON.stringify({user:m.user}));toast('Removed');load()}catch(e){toast(e.message,true)}}}})));
+   tb.append(tr);
+  });
+  listBox.append(t);
+ };
+ const drawAdd=()=>{
+  addBox.innerHTML='';
+  addBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('users')+' Add a staff member'})));
+  addBox.append($('label',{textContent:'Name'}),$('input',{id:'stn',placeholder:'Ravi Kumar'}),
+   $('label',{textContent:'Mobile or email (for your records)'}),$('input',{id:'stc',placeholder:'9000000000'}),
+   $('label',{textContent:'Login username'}),$('input',{id:'stu',placeholder:'ravi',autocomplete:'off'}),
+   $('label',{textContent:'Password (at least 6 characters)'}),$('input',{id:'stp',type:'password',autocomplete:'new-password'}),
+   $('label',{textContent:'Role'}));
+  const sel=$('select',{id:'str'});ROLES.forEach(r=>sel.append($('option',{value:r.id,textContent:r.name})));addBox.append(sel);
+  addBox.append($('button',{className:'btn',innerHTML:ic('users')+' Create staff login',on:{click:async()=>{try{await api('POST','../api/staff-save',JSON.stringify({name:$('#stn').value,contact:$('#stc').value,user:$('#stu').value,pass:$('#stp').value,role:$('#str').value}));toast('Staff login created');load()}catch(e){toast(e.message,true)}}}}));
+ };
+ const load=async()=>{
+  let d;try{d=await api('GET','../api/staff')}catch(e){toast(e.message,true);return}
+  ROLES=(d.roles&&d.roles.length)?d.roles:[];drawRoles();drawAdd();drawList(d.items||[]);
+  actBox.innerHTML='';
+  actBox.append($('div',{className:'ph'},$('h3',{innerHTML:ic('chart')+' Staff activity'}),$('span',{className:'hint',textContent:'What each staff login did in the panel'})));
+  if(!(d.activity||[]).length){actBox.append($('p',{className:'hint',textContent:'No staff activity yet.'}));return}
+  const t=$('table',{className:'tbl'});t.innerHTML='<thead><tr><th>When</th><th>Login</th><th>Action</th><th>Result</th></tr></thead>';
+  const tb=$('tbody');t.append(tb);
+  (d.activity||[]).forEach(x=>{const tr=$('tr');tr.append($('td',{textContent:x.ts||''}),$('td',{textContent:(x.detail||'').replace(/^who=/,'')||'-'}),$('td',{textContent:(x.action||'').replace(/^STAFF /,'')}),$('td',{textContent:String(x.status||'')}));tb.append(tr)});
+  actBox.append(t);
+ };
+ load();
+};
 
 V.protection=pg=>{
  pg.append(...head('Fake Order Protection','Block a customer with a reason, and cap how many orders one mobile number or one network can place in an hour. Blocked attempts are logged below.'));
@@ -1543,7 +1617,7 @@ V.rewards=pg=>{pg.append(...head('Rewards','Who is winning the reward'));
  };
  load('');
 };
-V.settings=pg=>{pg.append(...head('Settings','Store details'));const w=$('div',{className:'panel'});[['store_name','Store name'],['seg_new_days','Customer segments: New means joined or first order within this many days (default 30)'],['seg_vip_orders','Customer segments: VIP means this many orders or more (default 3)'],['seg_vip_spend','Customer segments: or total spend at or above this amount in Rs (default 5000)'],['seg_risk_days','Customer segments: At risk means no order for this many days (default 60)'],['email','Contact email'],['phone','Phone'],['whatsapp','WhatsApp number'],['address','Address'],['currency','Currency label'],['low_stock','Low stock alert (alert when stock is at or below this number, default 5)'],['gstin','GSTIN (shown on invoice, optional)'],['coin_cap','Coins usable on one order (default 10)']].forEach(([k,l])=>w.append(field({t:'text',k,l},D.settings)));w.append(field({t:'area',k:'invoice_terms',l:'Invoice terms (one per line, optional)'},D.settings),field({t:'img',k:'invoice_signature',l:'Invoice signature (optional, replaces the saved signature; a transparent PNG looks best)'},D.settings));
+V.settings=pg=>{pg.append(...head('Settings','Store details'));const w=$('div',{className:'panel'});[['store_name','Store name'],['seg_new_days','Customer segments: New means joined or first order within this many days (default 30)'],['seg_vip_orders','Customer segments: VIP means this many orders or more (default 3)'],['seg_vip_spend','Customer segments: or total spend at or above this amount in Rs (default 5000)'],['seg_risk_days','Customer segments: At risk means no order for this many days (default 60)'],['email','Contact email'],['phone','Phone'],['whatsapp','WhatsApp number'],['address','Address'],['currency','Currency label'],['low_stock','Low stock alert (alert when stock is at or below this number, default 5)'],['gstin','GSTIN (shown on invoice, optional)'],['coin_cap','Coins usable on one order (default 10)'],['tg_token','Telegram bot token (optional, sends a message on every new order)'],['tg_chat','Telegram chat id (optional, where the message goes)']].forEach(([k,l])=>w.append(field({t:'text',k,l},D.settings)));w.append(field({t:'area',k:'invoice_terms',l:'Invoice terms (one per line, optional)'},D.settings),field({t:'img',k:'invoice_signature',l:'Invoice signature (optional, replaces the saved signature; a transparent PNG looks best)'},D.settings));
  w.append($('p',{className:'hint',textContent:'Login: username and password are set on the server. To change them, ask your developer.'}));pg.append(w);pkPanel(pg);pg.append(savebar('settings'))};
 async function start(){try{await Promise.all(KEYS.map(load));KEYS.forEach(k=>{if(!D[k]||D[k].error)throw 1});view();try{nvWatch()}catch(e){}}catch(x){loginUI()}}
 
