@@ -1224,7 +1224,7 @@ document.getElementById('go').onclick=async function(){
   await api('POST','/api/staff-login',{user:document.getElementById('u').value,pass:document.getElementById('p').value});
   var me=await api('GET','/api/staff-me');
   if(!me||!me.ok)throw new Error('Login failed');
-  S.me=me;S.page=String(me.role)==='packer'?'pdash':((me.sections||[]).indexOf('support')>=0?'dash':navFor()[0]);show();render();
+  S.me=me;S.page=String(me.role)==='packer'?'pdash':(String(me.role)==='manager'?'mdash':((me.sections||[]).indexOf('support')>=0?'dash':navFor()[0]));show();render();
  }catch(x){e.textContent=x.message}
  b.disabled=false;b.textContent='Sign in';
 };
@@ -1233,7 +1233,7 @@ document.getElementById('out').onclick=logout;
 document.getElementById('gs').onsubmit=function(ev){ev.preventDefault();var q=document.getElementById('gq').value.trim();if(!q)return;S.q=q;go(String((S.me||{}).role)==='packer'?'porders':'customers',{q:q})};
 document.getElementById('bellbtn').onclick=function(){go('tickets');document.getElementById('bellbadge').style.display='none'};
 (async function(){
- try{var me=await api('GET','/api/staff-me');if(me&&me.ok){S.me=me;S.page=String(me.role)==='packer'?'pdash':((me.sections||[]).indexOf('support')>=0?'dash':navFor()[0]);show();render();}}catch(e){}
+ try{var me=await api('GET','/api/staff-me');if(me&&me.ok){S.me=me;S.page=String(me.role)==='packer'?'pdash':(String(me.role)==='manager'?'mdash':((me.sections||[]).indexOf('support')>=0?'dash':navFor()[0]));show();render();}}catch(e){}
 })();
 setInterval(function(){try{api('GET','/api/staff-me')}catch(e){}},60000);
 window.addEventListener('unhandledrejection',function(ev){try{toast('Error: '+(ev.reason&&ev.reason.message||ev.reason||'unknown'),1)}catch(e){}});

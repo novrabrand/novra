@@ -2070,6 +2070,12 @@ async function onRequestInner({ request, env, params }) {
           await aud6('manager_' + dec, id + ' ' + l[ix].title);
           return J({ ok: true, status: dec });
         }
+        if (a === 'mreqdel') {
+          if (!mgrOK) return J({ error: 'Only a manager can remove a request.' }, 403);
+          const id6 = C6(b.id, 40); const l6 = await reqList6(); const keep = l6.filter(x => x && x.id !== id6);
+          await kv.put('req:list', JSON.stringify(keep)); await aud6('manager_req_delete', id6);
+          return J({ ok: true, removed: l6.length - keep.length });
+        }
         if (a === 'call') {
           const customer = C6(b.customer, 60), phone = C6(b.phone, 20).replace(/\D/g, '').slice(-10), order = C6(b.order_id, 40), dir = b.direction === 'out' ? 'out' : 'in', outcome = C6(b.outcome, 40), note = C6(b.note, 800);
           if (!customer || phone.length < 10) return J({ error: 'Enter the customer name and mobile number.' }, 400);
