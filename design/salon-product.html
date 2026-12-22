@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Velvet Salon · Product page · Nøvra design preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#FAF6F2;color:#231A20;font-family:'Plus Jakarta Sans', Arial, sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.note{background:#6B2158;color:#fff;font:600 11px/1.4 'Plus Jakarta Sans', Arial, sans-serif;text-align:center;padding:6px 10px;letter-spacing:.02em}
+.hd{position:sticky;top:0;z-index:20;background:#FAF6F2;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:none;box-shadow:0 6px 20px rgba(35,26,32,.06)}
+.hd img{height:26px;display:block;margin:0 auto}
+.hd .ic{width:22px;height:22px;opacity:.8;flex:none}
+.hd .sp{width:22px;flex:none}
+.dep{display:flex;gap:14px;padding:12px 14px 0;overflow:auto;scrollbar-width:none}
+.dep::-webkit-scrollbar{display:none}
+.dep b{font:600 12px/1 'Plus Jakarta Sans', Arial, sans-serif;color:#786B72;padding-bottom:8px;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase}
+.dep b.on{color:#231A20;border-bottom:1.5px solid #C9A44C}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #E6E6EC;margin-top:0}
+.seg b{font:600 11px/1 'Plus Jakarta Sans', Arial, sans-serif;text-align:center;padding:12px 4px;color:#786B72;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid transparent}
+.seg b.on{color:#6B2158;border-bottom:2px solid #6B2158}
+.circ{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
+.circ .c{text-align:center}
+.circ .c i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:50%;background:#FFFFFF;border:1px solid rgba(0,0,0,.06);margin-bottom:6px;overflow:hidden;box-shadow:0 6px 20px rgba(35,26,32,.06)}
+.circ .c i svg{width:64%;max-height:64%}
+.circ .c span{font:600 10.5px/1.2 'Plus Jakarta Sans', Arial, sans-serif;color:#231A20;letter-spacing:.02em}
+.hero{margin:14px;border-radius:16px 16px 16px 16px;overflow:hidden;position:relative;background:linear-gradient(150deg,#FFFFFF,#FAF6F2);border:0;border-radius:120px 120px 16px 16px;}
+.hero .art{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#FAF6F2 0%,#FAF6F2f2 22%,transparent 62%);pointer-events:none}
+.hero .copy,.hero .cta{position:relative;z-index:2}
+.hero.split{display:block}
+.hero.split:after{display:none}
+.hero.split .art{background:#FFFFFF}
+.hero.split .copy{position:static;padding:14px;border-top:1px solid #E6E6EC}
+.hero .art svg{width:74%;max-height:86%}
+.hero .copy{position:absolute;left:16px;right:16px;bottom:16px}
+.hero .copy em{display:block;font:600 10px/1 'Plus Jakarta Sans', Arial, sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#C9A44C;margin-bottom:8px}
+.hero .copy h1{margin:0 0 6px;font:600 30px/1.08 'Plus Jakarta Sans', Arial, sans-serif;letter-spacing:-.01em}
+.hero .copy p{margin:0;font:13px/1.5 'Plus Jakarta Sans', Arial, sans-serif;color:#786B72}
+.hero .cta{display:inline-block;margin-top:12px;padding:11px 20px;background:#6B2158;color:#fff;border-radius:999px;font:600 12px/1 'Plus Jakarta Sans', Arial, sans-serif;letter-spacing:.04em}
+.sec{padding:6px 14px 0}
+.sec h2{margin:10px 0 12px;font:600 20px/1.2 'Plus Jakarta Sans', Arial, sans-serif;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+.sec h2 a{margin-left:auto;font:600 11px/1 'Plus Jakarta Sans', Arial, sans-serif;color:#D9468F;letter-spacing:.04em}
+.gr2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gr3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pc{background:#FFFFFF;border-radius:16px;overflow:hidden;border:0;box-shadow:0 6px 20px rgba(35,26,32,.06)}
+.pc .im{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:#FFFFFF}
+.pc .im svg{width:80%}
+.pc .cat{font:600 9.5px/1 'Plus Jakarta Sans', Arial, sans-serif;letter-spacing:.14em;color:#786B72;padding:10px 10px 0}
+.pc .nm{font:500 14px/1.35 'Plus Jakarta Sans', Arial, sans-serif;padding:5px 10px 0}
+.pc .pr{font:600 15px/1 'Plus Jakarta Sans', Arial, sans-serif;padding:7px 10px 12px}
+.story{margin:8px 14px 0;border-radius:16px;overflow:hidden;background:#FFFFFF;border:0}
+.story .im{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.story .im svg{width:52%}
+.story .tx{padding:12px 14px}
+.story .tx b{font:600 13px/1.3 'Plus Jakarta Sans', Arial, sans-serif}
+.story .tx p{margin:4px 0 0;color:#786B72;font-size:11.5px;line-height:1.5}
+.strip{display:flex;gap:8px;overflow:auto;padding:4px 14px 0;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip .pc{flex:none;width:62%}
+.nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:#FAF6F2;border-top:none;box-shadow:0 -4px 18px rgba(35,26,32,.07);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;z-index:30;border-radius:18px 18px 0 0;}
+.nav div{text-align:center;font:600 9.5px/1.6 'Plus Jakarta Sans', Arial, sans-serif;color:#786B72;letter-spacing:.06em}
+.nav div.on{color:#6B2158}
+.nav div i{display:block;width:22px;height:22px;margin:0 auto 4px;opacity:.9}
+.nav div i svg{width:100%;height:100%;display:block}
+.pad{height:84px}
+/* product page */
+.gal{position:relative;background:#FFFFFF;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;border-radius:16px;margin:12px;overflow:hidden}
+.gal svg{width:70%}
+.gal .dots{position:absolute;bottom:12px;left:0;right:0;display:flex;gap:5px;justify-content:center}
+.gal .dots i{width:5px;height:5px;border-radius:50%;background:#786B72;opacity:.35}
+.gal .dots i.on{opacity:1;background:#6B2158;width:14px;border-radius:3px}
+.badges{display:flex;gap:6px;padding:12px 14px 0;flex-wrap:wrap}
+.badges span{font:600 10px/1 'Plus Jakarta Sans', Arial, sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:999px;border:1px solid #E6E6EC;color:#786B72;background:#FBEDF3}
+.pinfo{padding:12px 14px 0}
+.pinfo h1{margin:0;font:600 20px/1.25 'Plus Jakarta Sans', Arial, sans-serif;letter-spacing:-.01em}
+.pinfo .pr{margin-top:8px;font:700 20px/1 'Plus Jakarta Sans', Arial, sans-serif;color:#231A20}
+.pinfo .pr small{font:400 11px/1 'Plus Jakarta Sans', Arial, sans-serif;color:#786B72;margin-left:6px}
+.tax{font-size:11px;color:#786B72;margin-top:6px}
+.sz{padding:16px 14px 0}
+.sz .lb{display:flex;align-items:center;font:600 11px/1 'Plus Jakarta Sans', Arial, sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#786B72;margin-bottom:10px}
+.sz .lb a{margin-left:auto;color:#D9468F;letter-spacing:0}
+.sz .row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sz .row b{border:1px solid #E1E1E8;border-radius:999px;text-align:center;padding:12px 0;font:600 13px/1 'Plus Jakarta Sans', Arial, sans-serif}
+.sz .row b.on{border-color:#6B2158;background:#FBEDF3;color:#6B2158;}
+.cta2{display:grid;gap:10px;padding:18px 14px 0}
+.btn{display:block;text-align:center;padding:16px;border-radius:999px;font:700 13px/1 'Plus Jakarta Sans', Arial, sans-serif;letter-spacing:.04em}
+.btn.solid{background:#6B2158;color:#fff}
+.btn.out{border:1.5px solid #6B2158;color:#6B2158;background:transparent}
+.acc{margin:16px 14px 0;border-top:1px solid #E6E6EC}
+.acc .r{border-bottom:1px solid #E6E6EC;padding:15px 0;display:flex;align-items:center;font:600 12.5px/1 'Plus Jakarta Sans', Arial, sans-serif}
+.acc .r span{margin-left:auto;color:#786B72}
+.acc .r p{margin:8px 0 0;font:400 12px/1.6 'Plus Jakarta Sans', Arial, sans-serif;color:#786B72}
+.saloncard{background:#FFFFFF;border-radius:16px;box-shadow:0 6px 20px rgba(35,26,32,.06);padding:14px;margin:12px 14px 0}
+</style></head><body>
+<div class="note">Design direction preview · Velvet Salon · not the live site</div>
+<header class="hd"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h10"/></svg><img src="../logo-mark.png" alt="Nøvra"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></header>
+<div class="gal"><div id="gart"></div><div class="dots"><i class="on"></i><i></i><i></i><i></i></div></div><div class="saloncard"><div class="badges" style="padding:0"><span>400 GSM</span><span>Combed cotton</span><span>Made in India</span></div><div class="pinfo" style="padding:12px 0 0"><h1>Noir Heavy Hoodie</h1><div class="pr">₹ 2,799 <small>MRP incl. of all taxes</small></div><div class="tax">Colour: Noir · 400 GSM fleece</div></div></div><div class="saloncard"><div class="sz" style="padding:0"><div class="lb">Select size<a href="#">Size guide</a></div><div class="row"><b class="">S</b><b class="on">M</b><b class="">L</b><b class="">XL</b><b class="">XXL</b></div></div></div><div class="cta2"><a class="btn solid" href="#">Add to bag</a><a class="btn out" href="#">Buy now</a></div><div class="acc"><div class="r">Product details<span>+</span></div><div class="r">Fit &amp; care<span>+</span></div><div class="r">Delivery<span>+</span></div><div class="r">Returns<span>+</span></div></div><div class="pad"></div><nav class="nav"><div class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></i>Home</div><div class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></i>Category</div><div class="on"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i>Bag</div><div class=""><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 21c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/></svg></i>Profile</div></nav><script src="art.js"></script><script>
+document.getElementById('gart').innerHTML=art('hoodie','#111',1);
+</script></body></html>
