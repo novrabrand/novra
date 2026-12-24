@@ -115,15 +115,18 @@ details.pes>summary .d{color:#777;font-size:12px;flex-basis:100%}
 </style><style id="nvglass">
 :root{--nvacc:#7c3aed}
 body{background:radial-gradient(1100px 520px at 8% -8%,#efe7ff 0,rgba(239,231,255,0) 60%),radial-gradient(900px 460px at 102% -4%,#e4f5ff 0,rgba(228,245,255,0) 58%),#f6f5fa}
-.page .panel{background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 10px 30px rgba(31,16,53,.08),inset 0 1px 0 rgba(255,255,255,.9);transition:box-shadow .2s ease,transform .2s ease}
+.page .panel{background:rgba(255,255,255,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 10px 30px rgba(31,16,53,.08),inset 0 1px 0 rgba(255,255,255,.9);transition:box-shadow .2s ease,transform .2s ease}
 .page .panel:hover{box-shadow:0 16px 42px rgba(31,16,53,.13);transform:translateY(-2px)}
 .page .ph h3{display:flex;align-items:center;gap:8px;color:var(--nvacc)}
 .page .ph h3 svg{color:var(--nvacc)}
-.page .stat{background:rgba(255,255,255,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-left:3px solid var(--nvacc);border-radius:14px;transition:transform .18s ease,box-shadow .18s ease}
+.page .stat{background:rgba(255,255,255,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.9);border-left:3px solid var(--nvacc);border-radius:14px;transition:transform .18s ease,box-shadow .18s ease}
 .page .stat:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(31,16,53,.12)}
 .page .stat b{color:var(--nvacc)}
-.page>.panel:nth-child(2){animation-delay:.03s}.page>.panel:nth-child(3){animation-delay:.06s}.page>.panel:nth-child(4){animation-delay:.09s}.page>.panel:nth-child(5){animation-delay:.12s}.page>.panel:nth-child(n+6){animation-delay:.15s}
-@media(max-width:640px){.page .panel{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px}}
+@keyframes nvIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.nv-in .dcard,.nv-in>.panel{animation:nvIn .45s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
+.nv-in .dcard:nth-child(2){animation-delay:60ms}.nv-in .dcard:nth-child(3){animation-delay:120ms}.nv-in .dcard:nth-child(4){animation-delay:180ms}
+.nv-in>.panel:nth-child(2){animation-delay:60ms}.nv-in>.panel:nth-child(3){animation-delay:120ms}.nv-in>.panel:nth-child(4){animation-delay:180ms}.nv-in>.panel:nth-child(5){animation-delay:240ms}.nv-in>.panel:nth-child(n+6){animation-delay:300ms}
+@media(max-width:640px){.page .panel{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.page .panel,.page .stat{animation:none!important;transition:none!important}}
 </style>
 </head><body><div id="app"></div><script>
@@ -448,7 +451,9 @@ V.dashboard=pg=>{
    card('linear-gradient(135deg,#0e9f8f,#34d3c6)','Orders',String(inr.length),dl(inr.length,prv.length)),
    card('linear-gradient(135deg,#ea580c,#fb923c)','Average order value',fmt(Math.round(aov)),dl(Math.round(aov),Math.round(paov))),
    custCard));
- setTimeout(()=>{pg.querySelectorAll('.dcard .vv').forEach(el=>countUp(el,el.textContent))},40);
+ const _first=(()=>{try{const f=sessionStorage.getItem('nvDash')==='1';if(f)sessionStorage.removeItem('nvDash');return f}catch(e){return false}})();
+ if(_first)pg.classList.add('nv-in');
+ setTimeout(()=>{pg.querySelectorAll('.dcard .vv').forEach((el,i)=>setTimeout(()=>countUp(el,el.textContent),_first?i*60+90:40))},_first?10:40);
  const _ist=Date.now()+19800000,_today=new Date(_ist).toISOString().slice(0,10),_month=_today.slice(0,7);
  const _real=D.orders.items.filter(o=>!/^(Cancelled|Declined)$/.test(o.status)&&!/^DEMO/.test(o.payment||''));
  const _day=o=>String(o.date||'').slice(0,10);
@@ -2576,7 +2581,7 @@ async function start(){try{await Promise.all(KEYS.map(load));KEYS.forEach(k=>{if
 
 function loginUI(){const a=document.getElementById('app');a.innerHTML='';const e=$('div',{className:'err'});
  const u=$('input',{placeholder:'Username',autocomplete:'username',autocapitalize:'none'}),p=$('input',{type:'password',placeholder:'Password',autocomplete:'current-password'});
- const go=async()=>{e.textContent='';try{await api('POST','../api/login',JSON.stringify({username:u.value,password:p.value}));start()}catch(x){e.textContent=x.message}};
+ const go=async()=>{e.textContent='';try{await api('POST','../api/login',JSON.stringify({username:u.value,password:p.value}));try{sessionStorage.setItem('nvDash','1')}catch(e){}start()}catch(x){e.textContent=x.message}};
  p.addEventListener('keydown',ev=>ev.key=='Enter'&&go());
  a.append($('div',{className:'login'},$('div',{className:'lbox'},$('div',{style:'background:#111;border-radius:18px;padding:12px 18px;display:inline-block;margin-bottom:6px'},$('img',{src:'../logo-mark.png',style:'width:120px;height:auto;display:block'})),$('h1',{textContent:'NOVRA',style:'letter-spacing:.16em'}),$('p',{style:'margin:-4px 0 10px;font-size:13px;letter-spacing:.22em;color:#666',textContent:'ADMIN PANEL'}),$('p',{textContent:'Log in to manage your store'}),u,$('div',{style:'height:10px'}),p,e,$('button',{className:'btn',textContent:'Log in',on:{click:go}}),$('div',{style:'height:10px'}),$('button',{className:'btn',style:'background:#fff;color:#111;border:1.5px solid #111',textContent:'Log in with face or fingerprint',on:{click:async()=>{e.textContent='';try{await pkLogin();start()}catch(x){e.textContent=x.name=='NotAllowedError'?'Cancelled or timed out.':x.message}}}}))))}
 
