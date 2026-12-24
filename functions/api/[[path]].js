@@ -343,7 +343,28 @@ const NOMAIL = '@phone.novra';
 const pubU = u => ({ id: u.id, prefs: u.prefs || {}, name: u.name, email: u.contact !== undefined ? u.contact : (String(u.email).endsWith(NOMAIL) ? '' : u.email), photo: u.photo || 0, phone: u.phone, pin: u.pin || '', addresses: u.addresses || [], wish: u.wish || [], created: u.created, verified: !!(u.verified || u.otpv), refcode: u.refcode || '' });
 // OTP provider switch. 'demo' = code is returned to the browser and shown on screen (NO SMS is sent, NOT secure).
 // Later: 'sms' / 'email' provider that sends the code and never returns it.
-const OTP_MODE = 'demo'; // 'demo' | 'email' (email needs env.RESEND_API_KEY and env.MAIL_FROM, a sender on a domain verified in Resend)
+const OTP_MODE = 'demo'; // base mode: 'demo' | 'email' (email needs env.RESEND_API_KEY and env.MAIL_FROM, a sender on a domain verified in Resend)
+// SMS gateway (Android phone running a local SMS REST server). Config lives in KV as otp:gw = {url,key};
+// env.OTP_GW_URL / env.OTP_GW_KEY also work. It is only ever used on staging hostnames, so this code can be
+// promoted to live without sending a single real SMS until the mode is deliberately switched.
+const gwCfg = async (env, kv) => { let c = null; try { const raw = await kv.get('otp:gw'); if (raw) c = JSON.parse(raw); } catch (e) {} const url = String((c && c.url) || env.OTP_GW_URL || '').trim(); const key = String((c && c.key) || env.OTP_GW_KEY || '').trim(); return url && key ? { url: url.replace(/\/+$/, ''), key: key } : null; };
+const sendSmsGw = async (env, kv, ph, code) => {
+  const c = await gwCfg(env, kv);
+  if (!c) return { ok: false, why: 'gateway not configured' };
+  const text = 'Your Novra verification code is ' + code + '. It expires in 5 minutes.';
+  const note = async o => { try { await kv.put('otp:last', JSON.stringify(o), { expirationTtl: 86400 }); } catch (e) {} };
+  try {
+    const r = await fetch(c.url + '/api/send', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': c.key }, body: JSON.stringify({ phone_number: '+91' + ph, message: text, request_id: 'novra-' + ph + '-' + Date.now() }) });
+    const j = await r.json().catch(() => ({}));
+    const ok = !!(r.ok && j.success !== false);
+    await note({ ts: nowS(), to: '******' + ph.slice(-4), status: r.status, ok: ok, err: String(j.error || j.message || '').slice(0, 90), echo: JSON.stringify(j).slice(0, 400) });
+    return { ok: ok, why: 'gateway replied ' + r.status };
+  } catch (e) {
+    await note({ ts: nowS(), to: '******' + ph.slice(-4), status: 0, ok: false, err: String((e && e.message) || e).slice(0, 90) });
+    return { ok: false, why: 'gateway unreachable' };
+  }
+};
+const otpModeFor = async (env, kv, request) => { try { if (!onStaging(request)) return OTP_MODE; } catch (e) { return OTP_MODE; } return (await gwCfg(env, kv)) ? 'sms' : OTP_MODE; };
 const sendMail = async (env, to, code) => { const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: 'Your verification code', text: 'Your code is ' + code + '. It expires in 5 minutes. If you did not ask for it, ignore this email.' }) }); return r.ok; };
 const OTP_DEMO_ACCOUNT_ACCESS = false;
 // Demo OTP: the code is shown on screen instead of being sent, and it only ever works for these
@@ -523,6 +544,7 @@ async function onRequestInner({ request, env, params }) {
     if (p[0] === 'cust') {
       if (!kv) return J({ error: 'Storage not connected' }, 500);
       const act = p[1];
+      const MODE = await otpModeFor(env, kv, request);
       if (act === 'me' && method === 'GET') { const u = await custFrom(request, kv); return J({ user: u ? pubU(u) : null }); }
       if (act === 'pushkey' && method === 'GET') { try { const k = await pushKeys(kv); return J({ key: k.publicKey }); } catch (e) { return J({ error: 'Notifications are not available' }, 503); } }
       if (act === 'coins' && method === 'GET') {
@@ -546,11 +568,11 @@ async function onRequestInner({ request, env, params }) {
         if (b.terms !== true) return J({ error: 'Please accept the Terms and Privacy Policy' }, 400);
         if (ph.length !== 10) return J({ error: 'Please enter a 10 digit phone number' }, 400);
         if (pw.length < 8 || pw.length > 100) return J({ error: 'Password must be at least 8 characters' }, 400);
-        if (OTP_MODE !== 'demo' && !(await otpOk(kv, 'signup', ph, b.otp))) return J({ error: 'Wrong or expired OTP. Please request a new one.' }, 400);
+        if (MODE !== 'demo' && !(await otpOk(kv, 'signup', ph, b.otp))) return J({ error: 'Wrong or expired OTP. Please request a new one.' }, 400);
         if (await kv.get('u:' + email)) return J({ error: 'This email already has an account. Please log in.' }, 409);
         if (await kv.get('ph:' + ph)) return J({ error: 'This phone number already has an account. Please log in.' }, 409);
         const salt = rnd(16);
-        const u = { id: 'C' + Date.now().toString(36).toUpperCase(), name, email, phone: ph, salt, hash: await pbk(pw, salt), addresses: [], wish: [], otpv: OTP_MODE !== 'demo', terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+        const u = { id: 'C' + Date.now().toString(36).toUpperCase(), name, email, phone: ph, salt, hash: await pbk(pw, salt), addresses: [], wish: [], otpv: MODE !== 'demo', terms: new Date().toISOString().slice(0, 10), created: new Date().toISOString().slice(0, 16).replace('T', ' ') };
         u.refcode = await newRefCode(kv, name);
         await kv.put('u:' + email, JSON.stringify(u)); await kv.put('ph:' + ph, email); await kv.put('rc:' + u.refcode, email);
         try { const refc = String(b.ref || '').trim().toUpperCase(); if (refc && refc !== u.refcode) { const rem = await kv.get('rc:' + refc); if (rem && rem !== email) { const ru = JSON.parse((await kv.get('u:' + rem)) || 'null'); const db0 = await getDb(env); if (ru && db0) { await coinAdd(db0, ru.id, 10, 'referral', u.id, 'Referral ' + refc + ' was used'); u.referred_by = refc; await kv.put('u:' + email, JSON.stringify(u)); } } } } catch (e) {}
@@ -564,7 +586,7 @@ async function onRequestInner({ request, env, params }) {
         if (ph.length !== 10) return J({ error: 'Please enter a 10 digit mobile number' }, 400);
         const rk = 'or:' + ph, n = Number((await kv.get(rk)) || 0); if (n >= 5) return J({ error: 'Too many requests. Please wait 15 minutes.' }, 429);
         await kv.put(rk, String(n + 1), { expirationTtl: 900 });
-        if (OTP_MODE === 'demo') {
+        if (MODE === 'demo') {
           if (purpose !== 'login') return J({ error: 'OTP is not active yet.' }, 503);
           const code = newDemoCode();
           await kv.put('o:' + purpose + ':' + ph, JSON.stringify({ h: await sha(code + ':' + ph + ':' + purpose), t: 0 }), { expirationTtl: 300 });
@@ -574,12 +596,13 @@ async function onRequestInner({ request, env, params }) {
         if (purpose !== 'signup') { if (!OTP_DEMO_ACCOUNT_ACCESS) return J({ error: 'OTP login is not available yet.' }, 503); if (!(await kv.get('ph:' + ph))) return J({ error: 'No account found for this number.' }, 404); }
         const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
         await kv.put('o:' + purpose + ':' + ph, JSON.stringify({ h: await sha(code + ':' + ph + ':' + purpose), t: 0 }), { expirationTtl: 300 });
-        if (OTP_MODE === 'email') { const to = purpose === 'signup' ? cln(b.email, 120).toLowerCase() : String(await kv.get('ph:' + ph)); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to) || to.endsWith(NOMAIL)) return J({ error: 'An email address is needed to send the OTP' }, 400); if (!(await sendMail(env, to, code))) return J({ error: 'Could not send the email. Try again later.' }, 502); return J({ ok: true, sent_to: to.replace(/^(.).*(@.*)$/, '$1***$2') }); }
-        return J(OTP_MODE === 'demo' ? { ok: true, demo: true, demo_otp: code } : { ok: true });
+        if (MODE === 'email') { const to = purpose === 'signup' ? cln(b.email, 120).toLowerCase() : String(await kv.get('ph:' + ph)); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to) || to.endsWith(NOMAIL)) return J({ error: 'An email address is needed to send the OTP' }, 400); if (!(await sendMail(env, to, code))) return J({ error: 'Could not send the email. Try again later.' }, 502); return J({ ok: true, sent_to: to.replace(/^(.).*(@.*)$/, '$1***$2') }); }
+        if (MODE === 'sms') { const g = await sendSmsGw(env, kv, ph, code); if (!g.ok) return J({ error: 'Could not send the SMS right now (' + g.why + '). Please try again in a minute.' }, 502); return J({ ok: true }); }
+        return J(MODE === 'demo' ? { ok: true, demo: true, demo_otp: code } : { ok: true });
       }
       if ((act === 'otplogin' || act === 'reset') && method === 'POST') {
         const b = await request.json().catch(() => ({})); const ph = cln(b.phone, 20).replace(/\D/g, '').slice(-10), purpose = act === 'reset' ? 'reset' : 'login';
-        if (OTP_MODE === 'demo') {
+        if (MODE === 'demo') {
           if (act === 'reset') return J({ error: 'Password reset is not active yet.' }, 503);
           if (!(await otpOk(kv, purpose, ph, b.otp))) return J({ error: 'Wrong or expired code. Please request a new one.' }, 400);
           let em = await kv.get('ph:' + ph);
@@ -1173,6 +1196,24 @@ async function onRequestInner({ request, env, params }) {
       if (ix >= 0) l[ix] = rec; else l.push(rec);
       await kv.put('stf:list', JSON.stringify(l));
       return J({ ok: true, user: rec.user, id: rec.user.toUpperCase(), items: l.map(x => ({ user: x.user, name: x.name, contact: x.contact, role: x.role, suspended: !!x.suspended, created: x.created || '', photo: x.photo || '' })) });
+    }
+    if (p[0] === 'otp-gw') {
+      const isAdmG = await isAuthed(request, env);
+      if (!isAdmG) return J({ error: 'Login needed' }, 401);
+      const kvG = env.NOVRA_KV;
+      if (!kvG) return J({ error: 'Storage not connected' }, 500);
+      if (method === 'GET') {
+        const c = await gwCfg(env, kvG);
+        let last = null; try { const raw = await kvG.get('otp:last'); if (raw) last = JSON.parse(raw); } catch (e) {}
+        return J({ url: c ? c.url : '', has_key: !!(c && c.key), last: last });
+      }
+      const b = await request.json().catch(() => ({}));
+      const url = String(b.url || '').trim(); const key = String(b.key || '').trim();
+      if (!url) { await kvG.delete('otp:gw'); return J({ ok: true, cleared: true }); }
+      if (!/^https:\/\/[a-z0-9.\-]+(:[0-9]+)?(\/.*)?$/i.test(url)) return J({ error: 'The gateway URL must start with https:// and use a normal host name.' }, 400);
+      if (key.length < 8) return J({ error: 'That API key looks too short.' }, 400);
+      await kvG.put('otp:gw', JSON.stringify({ url: url, key: key }));
+      return J({ ok: true, url: url });
     }
     if (p[0] === 'staff-activity' && method === 'POST') {
       const b = await request.json().catch(() => ({}));
